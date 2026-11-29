@@ -13,7 +13,7 @@ class LoanEligibilityService
     const MINIMUM_MEMBERSHIP_MONTHS = 6;
     const MAX_DEDUCTION_RATIO = 0.67;
 
-    public function checkEligibility(Member $member, LoanProduct $loanProduct, float $requestedAmount): array
+    public function checkEligibility(Member $member, LoanProduct $loanProduct, float $requestedAmount, ?int $excludeLoanId = null): array
     {
         $checks = [
             'is_active_member' => $this->isActiveMember($member),
@@ -22,7 +22,7 @@ class LoanEligibilityService
             'meets_membership_duration' => $this->meetsMembershipDuration($member),
             'has_income_source' => $this->hasIncomeSource($member),
             'has_good_credit_history' => $this->hasGoodCreditHistory($member),
-            'deductions_within_limit' => $this->deductionsWithinLimit($member, $requestedAmount, $loanProduct),
+            'deductions_within_limit' => $this->deductionsWithinLimit($member, $requestedAmount, $loanProduct, $excludeLoanId),
         ];
 
         $eligible = !in_array(false, $checks, true);
@@ -130,7 +130,7 @@ class LoanEligibilityService
     /**
      * Check if total deductions don't exceed 2/3 of gross salary
      */
-    private function deductionsWithinLimit(Member $member, float $requestedAmount, LoanProduct $loanProduct): bool
+    private function deductionsWithinLimit(Member $member, float $requestedAmount, LoanProduct $loanProduct, ?int $excludeLoanId = null): bool
     {
         if ($member->monthly_income <= 0) {
             return false;
@@ -144,6 +144,7 @@ class LoanEligibilityService
 
         $existingLoansRepayment = $member->loans()
             ->where('status', 'active')
+            ->when($excludeLoanId, fn($query) => $query->where('id', '!=', $excludeLoanId))
             ->sum('monthly_repayment');
 
         $totalDeductions = $existingLoansRepayment + $proposedRepayment;

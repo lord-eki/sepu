@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\GuaranteeLock;
 use App\Models\Loan;
 use App\Models\LoanGuarantor;
+use App\Models\LoanProduct;
 use App\Models\Member;
 use App\Services\Accounting\AccountBalanceService;
 use DomainException;
@@ -46,7 +47,12 @@ class GuaranteeService
                 throw new DomainException('You have no active deposits account to guarantee with.');
             }
 
-            $this->balances->hold($account->id, $g->guaranteed_amount);
+            $carried = $this->carryableFrom($loan->parent_loan_id, $loan->loanProduct, $guarantorMember->id, (float) $g->guaranteed_amount);
+            $held    = round((float) $g->guaranteed_amount - $carried, 2);
+
+            if ($held > 0) {
+                $this->balances->hold($account->id, $held);
+            }
 
             GuaranteeLock::create([
                 'loan_id'             => $loan->id,
@@ -54,6 +60,7 @@ class GuaranteeService
                 'guarantor_member_id' => $guarantorMember->id,
                 'account_id'          => $account->id,
                 'amount'              => $g->guaranteed_amount,
+                'carried_amount'      => $carried,
                 'status'              => 'active',
             ]);
 
@@ -65,7 +72,7 @@ class GuaranteeService
         });
     }
 
-    /** Guarantor declines. */
+    /** Guarantor declines. The loan keeps waiting; the applicant must add a replacement. */
     public function reject(Loan $loan, Member $guarantorMember, ?string $comments = null): LoanGuarantor
     {
         return DB::transaction(function () use ($loan, $guarantorMember, $comments) {
@@ -120,6 +127,7 @@ class GuaranteeService
             }
 
             $available = (float) $member->accounts()->where('account_type', 'share_deposits')->sum('available_balance');
+            $available += $this->carryableFrom($loan->parent_loan_id, $loan->loanProduct, $memberId, $amount);
             if ($available + 0.005 < $amount) {
                 throw new DomainException(
                     trim($member->first_name . ' ' . $member->last_name) .
@@ -203,15 +211,53 @@ class GuaranteeService
         }
     }
 
+    // Releases a lock's held deposits, leaving out any part still covered by the parent loan's lock.
     private function releaseLock(GuaranteeLock $lock, string $reason): void
     {
-        $this->balances->releaseHold($lock->account_id, $lock->amount);
+        $held = round((float) $lock->amount - (float) $lock->carried_amount, 2);
+
+        if ($held > 0) {
+            $this->balances->releaseHold($lock->account_id, $held);
+        }
 
         $lock->update([
             'status'         => 'released',
             'released_at'    => now(),
             'release_reason' => $reason,
         ]);
+    }
+
+    // Returns how much of a guarantee the guarantor's lock on the loan being topped up already covers.
+    public function carryableFrom(?int $parentLoanId, ?LoanProduct $product, int $memberId, float $amount): float
+    {
+        if (! $parentLoanId || ! $product?->settle_existing_balance) {
+            return 0.0;
+        }
+
+        $locked = (float) GuaranteeLock::where('loan_id', $parentLoanId)
+            ->where('guarantor_member_id', $memberId)
+            ->where('status', 'active')
+            ->sum('amount');
+
+        return round(min($amount, $locked), 2);
+    }
+
+    // Swaps the settled parent's locks for the top-up's: releases the parent's, then holds what the top-up had carried over.
+    public function rolloverToTopUp(Loan $parent, Loan $topUp): void
+    {
+        DB::transaction(function () use ($parent, $topUp) {
+            $this->releaseForLoan($parent, 'top_up_settled');
+
+            GuaranteeLock::where('loan_id', $topUp->id)
+                ->where('status', 'active')
+                ->where('carried_amount', '>', 0)
+                ->lockForUpdate()
+                ->get()
+                ->each(function (GuaranteeLock $lock) {
+                    $this->balances->hold($lock->account_id, $lock->carried_amount);
+                    $lock->update(['carried_amount' => 0]);
+                });
+        });
     }
 
     private function depositsAccount(int $memberId): ?Account

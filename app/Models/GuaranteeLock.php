@@ -15,6 +15,7 @@ class GuaranteeLock extends Model
         'guarantor_member_id',
         'account_id',
         'amount',
+        'carried_amount',
         'status',
         'released_at',
         'release_reason'
@@ -22,7 +23,8 @@ class GuaranteeLock extends Model
 
     protected $casts = [
         'amount' => 'decimal:2',
-        'released_at' => 'datetime'
+        'released_at' => 'datetime',
+        'carried_amount' => 'decimal:2'
     ];
 
     public function loan()

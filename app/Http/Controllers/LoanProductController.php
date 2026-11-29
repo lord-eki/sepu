@@ -5,8 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreLoanProductRequest;
 use App\Http\Requests\UpdateLoanProductRequest;
 use App\Models\LoanProduct;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Http\RedirectResponse;
+
 
 class LoanProductController extends Controller
 {
@@ -30,17 +31,22 @@ class LoanProductController extends Controller
         return Inertia::render('LoanProducts/Create');
     }
 
-    /**
-     * Store a newly created loan product.
-     */
-    public function store(StoreLoanProductRequest $request)
+ // Creates a loan product from validated input, including its top-up settings.
+    public function store(StoreLoanProductRequest $request): RedirectResponse
     {
-        $validated = $request->validated();
-
-        LoanProduct::create($validated);
-
+        LoanProduct::create($request->validated());
+ 
         return redirect()->route('loan-products.index')
             ->with('success', 'Loan product created successfully.');
+    }
+ 
+    // Updates a loan product from validated input.
+    public function update(UpdateLoanProductRequest $request, LoanProduct $loanProduct): RedirectResponse
+    {
+        $loanProduct->update($request->validated());
+ 
+        return redirect()->route('loan-products.index')
+            ->with('success', 'Loan product updated successfully.');
     }
 
     /**
@@ -63,18 +69,6 @@ class LoanProductController extends Controller
         ]);
     }
 
-    /**
-     * Update the specified loan product.
-     */
-    public function update(UpdateLoanProductRequest $request, LoanProduct $loanProduct)
-    {
-        $validated = $request->validated();
-
-        $loanProduct->update($validated);
-
-        return redirect()->route('loan-products.index')
-            ->with('success', 'Loan product updated successfully.');
-    }
 
     /**
      * Remove the specified loan product.

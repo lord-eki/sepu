@@ -223,6 +223,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::delete('/{loan}/guarantors/{guarantor}', [LoanController::class, 'removeGuarantor'])->name('remove-guarantor');
         Route::post('/{loan}/guarantors/{guarantor}/accept', [LoanController::class, 'acceptGuarantee'])->name('accept-guarantee');
         Route::post('/{loan}/guarantors/{guarantor}/reject', [LoanController::class, 'rejectGuarantee'])->name('reject-guarantee');
+        Route::get('/{loan}/top-up-eligibility', [LoanController::class, 'topUpEligibility'])->name('top-up-eligibility');
     });
 
     //  Dividends 

@@ -3,6 +3,9 @@
 namespace Tests\Support;
 
 use App\Models\Account;
+use App\Models\GuaranteeLock;
+use App\Models\LoanGuarantor;
+use App\Services\Accounting\AccountBalanceService;
 use App\Models\ChartOfAccount;
 use App\Models\Loan;
 use App\Models\LoanMigrationBatch;
@@ -276,5 +279,29 @@ final class Scenario
     public static function ledgerBalance(string $code): float
     {
         return (float) ChartOfAccount::where('account_code', $code)->value('current_balance');
+    }
+
+    // Records an accepted guarantee on a loan and holds the guarantor's deposits for it.
+    public static function guarantee(Loan $loan, Member $guarantor, float $amount): GuaranteeLock
+    {
+        $account = Account::where('member_id', $guarantor->id)->where('account_type', 'share_deposits')->firstOrFail();
+
+        $record = LoanGuarantor::create([
+            'loan_id' => $loan->id,
+            'guarantor_member_id' => $guarantor->id,
+            'guaranteed_amount' => $amount,
+            'status' => 'accepted',
+        ]);
+
+        app(AccountBalanceService::class)->hold($account->id, $amount);
+
+        return GuaranteeLock::create([
+            'loan_id' => $loan->id,
+            'loan_guarantor_id' => $record->id,
+            'guarantor_member_id' => $guarantor->id,
+            'account_id' => $account->id,
+            'amount' => $amount,
+            'status' => 'active',
+        ]);
     }
 }

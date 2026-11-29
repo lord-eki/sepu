@@ -102,7 +102,7 @@ class LoanSettlementService
             'penalty_balance' => 0,
         ]);
 
-        $this->guarantees->releaseForLoan($parent, 'top_up_settled');
+        $this->guarantees->rolloverToTopUp($parent, $topUp);
 
         $this->audit->record('loan.top_up_settled', $parent, $by, [], [
             'top_up' => $topUp->loan_number,

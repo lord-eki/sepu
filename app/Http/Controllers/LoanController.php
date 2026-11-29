@@ -24,6 +24,12 @@ use App\Http\Requests\RecordLoanRepaymentRequest;
 use App\Services\Loans\LoanRepaymentService;
 use App\Services\Loans\LoanStatementService;
 use DomainException;
+use App\Exceptions\LoanApplicationRejected;
+use App\Http\Requests\StoreLoanApplicationRequest;
+use App\Services\Loans\LoanApplicationService;
+use App\Services\Loans\TopUpEligibilityService;
+use Illuminate\Http\JsonResponse;
+use Throwable;
 
 class LoanController extends Controller
 {
@@ -176,223 +182,31 @@ class LoanController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created loan application
-     */
-    public function store(StoreLoanRequest $request)
+
+    // Submits a loan or top-up application and answers in the JSON shape the application form reads.
+    public function store(StoreLoanApplicationRequest $request, LoanApplicationService $applications): JsonResponse
     {
-
-        $user = Auth::user();
-
-        if ($user->role === 'member') {
-            abort_unless($user->member, 403, 'No member profile is linked to this account.');
-            $request->merge(['member_id' => $user->member->id]);
-        }
-
-        $data = $request->validated();
-
-
         try {
-            DB::beginTransaction();
-
-            $loanProduct = LoanProduct::findOrFail($data->loan_product_id);
-            $member = Member::findOrFail($data->member_id);
-
-            $eligibilityService = new LoanEligibilityService;
-            $eligibility = $eligibilityService->checkEligibility(
-                $member,
-                $loanProduct,
-                $request->applied_amount
-            );
-
-            if (!$eligibility['eligible']) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Member is not eligible for this loan',
-                    'eligibility' => $eligibility,
-                ], 422);
-            }
-
-            if (
-                $data->applied_amount < $loanProduct->min_amount ||
-                $data->applied_amount > $loanProduct->max_amount
-            ) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Loan amount outside allowed range.',
-                ], 422);
-            }
-
-            if (
-                $request->term_months < $loanProduct->min_term_months ||
-                $request->term_months > $loanProduct->max_term_months
-            ) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Loan term outside allowed range.',
-                ], 422);
-            }
-
-            $existingLoans = Loan::where('member_id', $data->member_id)
-                ->whereIn('status', Loan::OPEN_STATUSES)
-                ->count();
-
-            if ($existingLoans > 0) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Member has existing active loan applications.',
-                ], 422);
-            }
-
-            $totalGuaranteed = collect($data->guarantors)
-                ->sum('guaranteed_amount');
-
-            if ($totalGuaranteed < $data->applied_amount) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Total guarantor amount must equal or exceed requested loan amount.',
-                ], 422);
-            }
-
-            foreach ($data->guarantors as $guarantorData) {
-
-                if ($guarantorData['member_id'] == $data->member_id) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Applicant cannot be their own guarantor.',
-                    ], 422);
-                }
-
-                $guarantor = Member::findOrFail($guarantorData['member_id']);
-
-                $depositBalance = $guarantor->accounts()
-                    ->where('account_type', 'share_deposits')
-                    ->sum('available_balance');
-
-                if ($depositBalance < $guarantorData['guaranteed_amount']) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => $guarantor->first_name . ' has insufficient deposits to guarantee requested amount.',
-                    ], 422);
-                }
-            }
-
-
-            $calc = app(LoanCalculatorService::class)->summary(
-                (float) $data->applied_amount,
-                (float) $loanProduct->interest_rate,
-                (int) $data->term_months,
-                (float) $loanProduct->processing_fee_rate,
-                (float) $loanProduct->insurance_rate,
-            );
-
-            $processingFee    = $calc['processing_fee'];
-            $insuranceFee     = $calc['insurance_fee'];
-            $monthlyRepayment = $calc['monthly_payment'];
-            $totalRepayable   = $calc['total_repayable'];
-
-            $documents = [];
-
-            if ($request->hasFile('documents')) {
-                foreach ($data->file('documents') as $index => $file) {
-                    $filename = Str::uuid() . '.' . $file->extension();
-                    $path = $file->storeAs('loan-documents', $filename, 'local');
-
-                    $documents[] = [
-                        'type' => $data->document_types[$index] ?? 'Document',
-                        'name' => $file->getClientOriginalName(),
-                        'path' => $path,
-                        'disk' => 'local',
-                    ];
-                }
-            }
-
-            $loan = Loan::create([
-                'loan_number' => $this->generateLoanNumber(),
-                'member_id' => $data->member_id,
-                'loan_product_id' => $data->loan_product_id,
-                'applied_amount' => $data->applied_amount,
-                'interest_rate' => $loanProduct->interest_rate,
-                'term_months' => $data->term_months,
-                'monthly_repayment' => $monthlyRepayment,
-                'total_repayable' => $totalRepayable,
-                'processing_fee' => $processingFee,
-                'insurance_fee' => $insuranceFee,
-                'purpose' => $data->purpose,
-                'status' => 'pending_guarantor_approval',
-                'application_date' => now(),
-                'documents' => $documents,
-                'outstanding_balance' => 0,
-                'principal_balance' => 0,
-                'interest_balance' => 0,
-                'penalty_balance' => 0,
-                'days_in_arrears' => 0,
-            ]);
-
-
-
-            foreach ($data->guarantors as $guarantorData) {
-
-                $guarantorMember = Member::with('user')->findOrFail($guarantorData['member_id']);
-
-                LoanGuarantor::create([
-                    'loan_id' => $loan->id,
-                    'guarantor_member_id' => $guarantorData['member_id'],
-                    'guaranteed_amount' => $guarantorData['guaranteed_amount'],
-                    'status' => 'pending',
-                ]);
-
-                if ($guarantorMember->user) {
-
-                    app(NotificationService::class)->create(
-                        $guarantorMember->user->id,
-                        'Guarantor Request',
-                        'You have been requested to guarantee a loan of KES ' . number_format($guarantorData['guaranteed_amount']),
-                        'guarantor_request',
-                        'system'
-                    )->update([
-                        'metadata' => [
-                            'loan_id' => $loan->id,
-                            'loan_number' => $loan->loan_number,
-                            'guaranteed_amount' => $guarantorData['guaranteed_amount'],
-                            'borrower' => $member->first_name . ' ' . $member->last_name,
-                        ]
-                    ]);
-                }
-            }
-            /**
-             * AUDIT LOG
-             */
-            AuditLog::create([
-                'user_id' => Auth::id(),
-                'action' => 'loan_application_created',
-                'model_type' => 'App\Models\Loan',
-                'model_id' => $loan->id,
-                'new_values' => $loan->toArray(),
-                'ip_address' => request()->ip(),
-                'user_agent' => request()->userAgent(),
-            ]);
-
-            DB::commit();
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Loan submitted. Waiting for guarantor approvals.',
-                'data' => $loan->load([
-                    'member',
-                    'loanProduct',
-                    'guarantors.guarantorMember'
-                ]),
-            ]);
-        } catch (\Exception $e) {
-
-            DB::rollback();
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Error in creating loan application: ' . ErrorMessage::from($e),
-            ], 500);
+            $loan = $applications->apply($request->validated(), $request->file('documents', []), Auth::user());
+        } catch (LoanApplicationRejected $e) {
+            return response()->json(array_merge(['success' => false, 'message' => $e->getMessage()], $e->details), 422);
+        } catch (Throwable $e) {
+            return response()->json(['success' => false, 'message' => ErrorMessage::from($e)], 500);
         }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Loan submitted. Waiting for guarantor approvals.',
+            'data' => $loan,
+        ]);
+    }
+
+    // Tells the borrower or staff whether a loan can be topped up and what settling it would cost.
+    public function topUpEligibility(Loan $loan, TopUpEligibilityService $topUps): JsonResponse
+    {
+        Gate::authorize('view', $loan);
+
+        return response()->json($topUps->check($loan));
     }
 
     /**
@@ -705,26 +519,6 @@ class LoanController extends Controller
     }
 
 
-    // Generate unique loan number
-    private function generateLoanNumber()
-    {
-        $prefix = 'LN';
-        $year = date('Y');
-        $month = date('m');
-
-        $lastLoan = Loan::where('loan_number', 'like', "{$prefix}{$year}{$month}%")
-            ->orderBy('loan_number', 'desc')
-            ->first();
-
-        if ($lastLoan) {
-            $lastNumber = intval(substr($lastLoan->loan_number, -4));
-            $newNumber = $lastNumber + 1;
-        } else {
-            $newNumber = 1;
-        }
-
-        return $prefix . $year . $month . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
-    }
 
     // Generate unique account number
     private function generateAccountNumber()
