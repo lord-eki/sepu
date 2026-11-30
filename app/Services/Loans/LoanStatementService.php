@@ -4,7 +4,7 @@ namespace App\Services\Loans;
 
 use App\Models\Loan;
 use App\Models\JournalEntry;
-use App\Services\Accounting\LedgerService;
+use App\Services\Accounts\LedgerService;
 
 class LoanStatementService
 {

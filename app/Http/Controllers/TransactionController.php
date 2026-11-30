@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Transaction;
 use App\Models\Account;
 use App\Models\Member;
-use App\Services\Accounting\AccountBalanceService;
+use App\Services\Accounts\AccountBalanceService;
 use App\Support\ErrorMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;

@@ -24,7 +24,7 @@ use Inertia\Response;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use App\Exports\MembersExport;
-use App\Services\Accounting\AccountBalanceService;
+use App\Services\Accounts\AccountBalanceService;
 use App\Support\ErrorMessage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;

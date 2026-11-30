@@ -5,8 +5,8 @@ namespace App\Services\Loans;
 use App\Models\Loan;
 use App\Models\LoanRepayment;
 use App\Models\User;
-use App\Services\Accounting\AccountBalanceService;
-use App\Services\Accounting\LedgerService;
+use App\Services\Accounts\AccountBalanceService;
+use App\Services\Accounts\LedgerService;
 use App\Services\Audit\AuditRecorder;
 use DomainException;
 

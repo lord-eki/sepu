@@ -8,7 +8,7 @@ use App\Models\Loan;
 use App\Models\LoanGuarantor;
 use App\Models\LoanProduct;
 use App\Models\Member;
-use App\Services\Accounting\AccountBalanceService;
+use App\Services\Accounts\AccountBalanceService;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 

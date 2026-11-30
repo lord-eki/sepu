@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Accounting;
+namespace App\Services\Accounts;
 
 use App\Models\Account;
 use App\Models\JournalEntry;

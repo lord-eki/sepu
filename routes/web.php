@@ -181,12 +181,6 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
             Route::get('/{account}/share-transfer',  [AccountController::class, 'showShareTransfer'])->name('share-transfer.show');
             Route::post('/{account}/share-transfer', [AccountController::class, 'shareTransfer'])->name('share-transfer');
         });
-
-        Route::middleware('role:admin,management')->group(function () {
-            Route::get('/shares/summary',   [AccountController::class, 'sharesSummary'])->name('shares.summary');
-            Route::get('/shares/register',  [AccountController::class, 'sharesRegister'])->name('shares.register');
-            Route::post('/shares/transfer', [AccountController::class, 'transferShares'])->name('shares.transfer');
-        });
     });
 
     //  Loan Products 
@@ -394,17 +388,11 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
     //  Internal API 
     Route::prefix('api')->name('api.')->middleware('role:admin,management,accountant,loan_officer')->group(function () {
         Route::get('/search/members',  [MemberController::class, 'searchMembers'])->name('search.members');
-        Route::get('/search/accounts', [AccountController::class, 'searchAccounts'])->name('search.accounts');
         Route::get('/stats/dashboard',    [ReportController::class, 'dashboardStats'])->name('stats.dashboard');
         Route::get('/stats/members',      [MemberController::class, 'memberStats'])->name('stats.members');
-        Route::get('/stats/loans',        [LoanController::class, 'loanStats'])->name('stats.loans');
-        Route::get('/stats/transactions', [TransactionController::class, 'transactionStats'])->name('stats.transactions');
         Route::post('/validate/member-id',        [MemberController::class, 'validateMemberId'])->name('validate.member-id');
-        Route::post('/validate/account-number',   [AccountController::class, 'validateAccountNumber'])->name('validate.account-number');
         Route::post('/calculate/dividend-projection', [DividendController::class, 'calculateDividendProjection'])->name('calculate.dividend-projection');
         Route::get('/export/members',              [MemberController::class, 'exportMembers'])->name('export.members');
-        Route::get('/export/transactions',         [TransactionController::class, 'exportTransactions'])->name('export.transactions');
-        Route::get('/export/dividends/{dividend}', [DividendController::class, 'exportDividend'])->name('export.dividend');
     });
 
     Route::prefix('api/loan-setup')->middleware('role:admin,management')->group(function () {
@@ -417,7 +405,6 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
     Route::prefix('schedule')->name('schedule.')->middleware(['role:admin,accountant', 'throttle:money'])->group(function () {
         Route::get('/', [ScheduleController::class, 'index'])->name('index');
         Route::get('/monthly-deposit',          [ScheduleController::class, 'monthlyDeposit'])->name('monthly-deposit');
-        Route::post('/monthly-deposit/preview', [ScheduleController::class, 'previewMonthlyDeposits'])->name('monthly-deposit.preview');
         Route::post('/monthly-deposit/run',     [ScheduleController::class, 'runMonthlyDeposits'])->name('monthly-deposit.run');
         Route::get('/loan-repayment',       [ScheduleController::class, 'loanRepayment'])->name('loan-repayment');
         Route::post('/loan-repayment/run',  [ScheduleController::class, 'runLoanRepayments'])->name('loan-repayment.run');

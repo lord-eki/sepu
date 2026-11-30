@@ -8,6 +8,10 @@ use Illuminate\Validation\Rule;
 use App\Models\Member;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\ResetSystemUserPasswordRequest;
+use App\Services\Users\SystemUserPasswordService;
+use DomainException;
+use Illuminate\Http\RedirectResponse;
 
 
 class SystemUserController extends Controller
@@ -23,10 +27,10 @@ class SystemUserController extends Controller
 
         if ($request->has('search')) {
             $search = $request->input('search');
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
             });
         }
 
@@ -75,10 +79,10 @@ class SystemUserController extends Controller
         $members = Member::with('user')
             ->whereNotNull('user_id')
             ->whereHas('user', function ($q) {
-                $q->where('role', 'member'); 
+                $q->where('role', 'member');
             })
             ->get()
-            ->map(fn ($m) => [
+            ->map(fn($m) => [
                 'user_id' => $m->user_id,
                 'full_name' => $m->first_name . ' ' . $m->last_name,
                 'email' => $m->user->email,
@@ -125,7 +129,7 @@ class SystemUserController extends Controller
             abort(403, 'Unauthorized access.');
         }
 
-        $systemUser->load(['loans', 'transactions' => function($query) {
+        $systemUser->load(['loans', 'transactions' => function ($query) {
             $query->latest()->limit(10);
         }]);
 
@@ -185,7 +189,7 @@ class SystemUserController extends Controller
     }
 
 
- /**
+    /**
      * Remove system privileges from the specified user
      */
     public function destroy(User $systemUser)
@@ -207,6 +211,18 @@ class SystemUserController extends Controller
             ->with('success', 'System user reverted to normal member successfully.');
     }
 
+
+    // Resets a staff user's password and forces them to choose a new one at next login.
+    public function updatePassword(ResetSystemUserPasswordRequest $request, User $systemUser, SystemUserPasswordService $passwords): RedirectResponse
+    {
+        try {
+            $passwords->reset($systemUser, Auth::user(), $request->validated('password'));
+        } catch (DomainException $e) {
+            return back()->withErrors(['password' => $e->getMessage()]);
+        }
+
+        return back()->with('success', 'Password reset. The user must change it at next login.');
+    }
 
 
     /**
@@ -331,7 +347,7 @@ class SystemUserController extends Controller
 
         $users = User::whereIn('id', $validated['user_ids'])
             ->where('role', '!=', 'member')
-            ->where('id', '!=', Auth::id()) 
+            ->where('id', '!=', Auth::id())
             ->get();
 
         if ($users->isEmpty()) {
@@ -348,7 +364,7 @@ class SystemUserController extends Controller
                 $message = 'Users deactivated successfully.';
                 break;
             case 'delete':
-                $deletableUsers = $users->filter(function($user) {
+                $deletableUsers = $users->filter(function ($user) {
                     return !$user->loans()->exists() && !$user->transactions()->exists();
                 });
                 $deletableUsers->each->delete();

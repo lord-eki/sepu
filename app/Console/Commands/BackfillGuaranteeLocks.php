@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Account;
 use App\Models\GuaranteeLock;
 use App\Models\LoanGuarantor;
-use App\Services\Accounting\AccountBalanceService;
+use App\Services\Accounts\AccountBalanceService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 

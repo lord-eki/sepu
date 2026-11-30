@@ -5,7 +5,7 @@ namespace Tests\Support;
 use App\Models\Account;
 use App\Models\GuaranteeLock;
 use App\Models\LoanGuarantor;
-use App\Services\Accounting\AccountBalanceService;
+use App\Services\Accounts\AccountBalanceService;
 use App\Models\ChartOfAccount;
 use App\Models\Loan;
 use App\Models\LoanMigrationBatch;
