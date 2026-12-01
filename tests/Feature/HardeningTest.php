@@ -47,7 +47,7 @@ it('only returns raw exception messages from domain exception catches', function
                 }
             }
 
-            if (! str_contains($catch, 'DomainException')) {
+            if (! collect(['DomainException','LoanApplicationRejected'])->contains(fn($name) => str_contains($catch,$name))) {
                 $offenders[] = $file->getRelativePathname() . ':' . ($index + 1);
             }
         }

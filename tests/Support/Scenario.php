@@ -112,6 +112,9 @@ final class Scenario
             '42200' => ['Processing Fees', 'revenue', 'operating_revenue', 'credit'],
             '42400' => ['Penalty Charges', 'revenue', 'operating_revenue', 'credit'],
             '42500' => ['Withdrawal Fees', 'revenue', 'operating_revenue', 'credit'],
+            '21600' => ['Tax Payable', 'liability', 'current_liability', 'credit'],
+            '32000' => ['Statutory Reserves', 'equity', 'member_equity', 'credit'],
+            '34000' => ['Current Year Surplus', 'equity', 'member_equity', 'credit']
         ];
 
         foreach ($rows as $code => [$name, $type, $category, $normal]) {

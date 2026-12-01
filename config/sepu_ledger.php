@@ -16,6 +16,11 @@ return [
         'entrance_fee_income'   => '42100',
         'opening_balance'       => '33000',
         'top_up_settlement'     => '21300',
+        'dividend_appropriation'  => '34000',
+        'statutory_reserve'       => '32000',
+        'withholding_tax_payable' => '21600',
+        'excise_duty_payable'     => '21600',
+        'dividend_fee_income'     => '42200',
     ],
 
     'cash_by_method' => [

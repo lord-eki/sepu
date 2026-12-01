@@ -11,13 +11,14 @@ class MemberDividend extends Model
 
     protected $fillable = [
         'dividend_id', 'member_id', 'shares_balance', 'dividend_amount',
-        'status', 'payment_date', 'transaction_id'
+        'status', 'payment_date', 'transaction_id','metadata'
     ];
 
     protected $casts = [
         'shares_balance' => 'decimal:2',
         'dividend_amount' => 'decimal:2',
         'payment_date' => 'date',
+        'metadata' => 'array'
     ];
 
     public function dividend()

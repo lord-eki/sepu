@@ -12,7 +12,8 @@ class Dividend extends Model
     protected $fillable = [
         'dividend_year', 'total_profit', 'dividend_rate', 'total_dividends',
         'status', 'calculation_date', 'approval_date', 'distribution_date',
-        'calculated_by', 'approved_by', 'notes'
+        'calculated_by', 'approved_by', 'notes','reversed_by','reversed_at',
+        'approval_notes','distributable_surplus','statutory_reserve','reversal_reason'
     ];
 
     protected $casts = [
@@ -22,6 +23,9 @@ class Dividend extends Model
         'calculation_date' => 'date',
         'approval_date' => 'date',
         'distribution_date' => 'date',
+        'distributable_surplus' => 'decimal:2',
+        'statutory_reserve' => 'decimal:2',
+        'reversed_at' => 'datetime'
     ];
 
     public function memberDividends()

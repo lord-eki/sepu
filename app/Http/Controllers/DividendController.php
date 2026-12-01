@@ -14,6 +14,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use App\Http\Requests\ApproveDividendRequest;
+use App\Http\Requests\ReverseDividendRequest;
+use App\Services\Dividends\DividendDeductions;
+use App\Services\Dividends\DividendDeclarationService;
+use App\Services\Dividends\DividendPaymentService;
+use App\Services\Dividends\DividendSettings;
+use DomainException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 
 class DividendController extends Controller
 {
@@ -23,15 +32,7 @@ class DividendController extends Controller
      */
     private function getSettings(): array
     {
-        $rows = DividendSetting::pluck('value', 'key')->toArray();
-
-        return [
-            'share_dividend_rate'   => (float) ($rows['share_dividend_rate']   ?? 17),
-            'deposit_interest_rate' => (float) ($rows['deposit_interest_rate'] ?? 11),
-            'tax_rate'              => (float) ($rows['tax_rate']               ??  5),
-            'processing_fee'        => (float) ($rows['processing_fee']         ?? 300),
-            'excise_duty'           => (float) ($rows['excise_duty']            ??  60),
-        ];
+        return app(DividendSettings::class)->load();
     }
 
 
@@ -150,32 +151,16 @@ class DividendController extends Controller
         ];
     }
 
-    /**
-     * Combine and apply tax + deductions.
-     */
-    private function calcNetPayable(
-        float $shareDividend,
-        float $depositInterest,
-        float $taxRate,
-        float $processingFee,
-        float $exciseDuty
-    ): array {
+    // Combines the share dividend and deposit interest, then takes tax and the flat deductions the gross can cover.
+    private function calcNetPayable(float $shareDividend, float $depositInterest, float $taxRate, float $processingFee, float $exciseDuty): array
+    {
+        $gross = round($shareDividend + $depositInterest, 2);
 
-        $gross = $shareDividend + $depositInterest;
-
-        $tax = $gross * ($taxRate / 100);
-
-        $net =  max(0, $gross - $tax - $processingFee - $exciseDuty);
-
-        return [
+        return array_merge([
             'share_dividend' => round($shareDividend, 2),
             'deposit_interest' => round($depositInterest, 2),
-            'gross' => round($gross, 2),
-            'tax' => round($tax, 2),
-            'processing_fee' => $processingFee,
-            'excise_duty' => $exciseDuty,
-            'net_payable' => round($net, 2),
-        ];
+            'gross' => $gross,
+        ], DividendDeductions::calculate($gross, $taxRate, $processingFee, $exciseDuty));
     }
 
 
@@ -314,7 +299,7 @@ class DividendController extends Controller
             ->paginate(20);
 
         $memberDividends->getCollection()->transform(function ($md) {
-            $md->breakdown = json_decode($md->metadata ?? '{}', true);
+            $md->breakdown = $md->metadata ?? [];
             return $md;
         });
 
@@ -465,9 +450,10 @@ class DividendController extends Controller
                 'total_deposit_interest' => round(collect($memberResults)->sum('deposit_interest'), 2),
                 'total_gross'            => round(collect($memberResults)->sum('gross'), 2),
                 'total_tax'              => round(collect($memberResults)->sum('tax'), 2),
-                'total_processing_fees'  => round(collect($memberResults)->count() * $settings['processing_fee'], 2),
-                'total_excise_duties'    => round(collect($memberResults)->count() * $settings['excise_duty'], 2),
                 'total_net_payable'      => round(collect($memberResults)->sum('net_payable'), 2),
+                'total_processing_fees'  => round(collect($memberResults)->sum('processing_fee'), 2),
+                'total_excise_duties'    => round(collect($memberResults)->sum('excise_duty'), 2),
+                'total_uncollected'      => round(collect($memberResults)->sum('uncollected_deductions'), 2),
             ];
 
             $preview = array_slice(
@@ -492,222 +478,77 @@ class DividendController extends Controller
         }
     }
 
-    /**
-     * Approve a dividend.
-     */
-    public function approve(Request $request, Dividend $dividend)
+ // Approves a calculated dividend against the certified surplus and books the declaration.
+    public function approve(ApproveDividendRequest $request, Dividend $dividend, DividendDeclarationService $declarations): RedirectResponse
     {
-        if ($dividend->status !== 'calculated') {
-            return redirect()->route('dividends.show', $dividend)
-                ->with('error', 'Only calculated dividends can be approved.');
-        }
-
-        $validated = $request->validate([
-            'approval_notes' => 'nullable|string|max:1000',
-        ]);
-
         try {
-            $dividend->update([
-                'status'         => 'approved',
-                'approval_date'  => now(),
-                'approved_by'    => Auth::id(),
-                'approval_notes' => $validated['approval_notes'],
-            ]);
-
-            return redirect()->route('dividends.show', $dividend)
-                ->with('success', 'Dividend approved successfully.');
-        } catch (\Exception $e) {
-            Log::error('Dividend approval failed: ' . ErrorMessage::from($e));
-
-            return back()->with('error', 'Failed to approve dividend. Please try again.');
+            $declarations->declare($dividend, Auth::user(), (float) $request->validated('distributable_surplus'), $request->validated('approval_notes'));
+        } catch (DomainException $e) {
+            return redirect()->route('dividends.show', $dividend)->with('error', $e->getMessage());
         }
+ 
+        return redirect()->route('dividends.show', $dividend)->with('success', 'Dividend approved successfully.');
     }
-
-    /**
-     * Distribute dividends.
-     */
-    public function distribute(Request $request, Dividend $dividend)
+ 
+    // Pays every pending member dividend and marks the dividend distributed once none are left.
+    public function distribute(Dividend $dividend, DividendPaymentService $payments): RedirectResponse
     {
         if ($dividend->status !== 'approved') {
-            return redirect()->route('dividends.show', $dividend)
-                ->with('error', 'Only approved dividends can be distributed.');
+            return redirect()->route('dividends.show', $dividend)->with('error', 'Only approved dividends can be distributed.');
         }
-
-        try {
-            DB::beginTransaction();
-
-            $memberDividends  = MemberDividend::with('member.financeConfig')
-                ->where('dividend_id', $dividend->id)
-                ->where('status', 'pending')
-                ->get();
-
-            $distributedCount = 0;
-            $failedCount      = 0;
-
-            foreach ($memberDividends as $memberDividend) {
-                try {
-                    $accountId = $memberDividend->member->financeConfig?->dividend_account_id;
-
-                    $dividendAccount = $accountId
-                        ? Account::where('id', $accountId)->where('is_active', true)->first()
-                        : null;
-
-                    if (! $dividendAccount) {
-                        Log::warning("No configured dividend account for member {$memberDividend->member_id}");
-                        $failedCount++;
-                        continue;
-                    }
-
-                    $netAmount = $memberDividend->dividend_amount;
-
-                    $transaction = Transaction::create([
-                        'transaction_id'   => $this->generateTransactionId(),
-                        'account_id'       => $dividendAccount->id,
-                        'member_id'        => $memberDividend->member_id,
-                        'transaction_type' => 'dividend_payment',
-                        'amount'           => $netAmount,
-                        'balance_before'   => $dividendAccount->balance,
-                        'balance_after'    => $dividendAccount->balance + $netAmount,
-                        'description'      => "Dividend net credit for year {$dividend->dividend_year}",
-                        'reference_number' => "DIV-{$dividend->dividend_year}-{$memberDividend->member->membership_id}",
-                        'payment_method'   => 'system_transfer',
-                        'status'           => 'completed',
-                        'processed_by'     => Auth::id(),
-                        'processed_at'     => now(),
-                    ]);
-
-                    $dividendAccount->update([
-                        'balance'              => $dividendAccount->balance + $netAmount,
-                        'available_balance'    => $dividendAccount->available_balance + $netAmount,
-                        'last_transaction_at'  => now(),
-                    ]);
-
-                    $memberDividend->update([
-                        'status'         => 'paid',
-                        'payment_date'   => now(),
-                        'transaction_id' => $transaction->id,
-                    ]);
-
-                    $distributedCount++;
-                } catch (\Exception $e) {
-                    Log::error("Failed to distribute dividend to member {$memberDividend->member_id}: " . \App\Support\ErrorMessage::from($e));
-                    $failedCount++;
-                }
+ 
+        $paid = 0;
+        $failures = [];
+ 
+        foreach ($this->memberDividendsIn($dividend, 'pending') as $memberDividend) {
+            try {
+                $payments->pay($memberDividend, Auth::user());
+                $paid++;
+            } catch (DomainException $e) {
+                $failures[] = "{$memberDividend->member->membership_id}: {$e->getMessage()}";
             }
-
-            if ($failedCount === 0) {
-                $dividend->update([
-                    'status'            => 'distributed',
-                    'distribution_date' => now(),
-                ]);
-            }
-
-            DB::commit();
-
-            $message = "Dividend distribution completed. {$distributedCount} members paid successfully.";
-            if ($failedCount > 0) {
-                $message .= " {$failedCount} payments failed.";
-            }
-
-            return redirect()->route('dividends.show', $dividend)->with('success', $message);
-        } catch (\Exception $e) {
-            DB::rollback();
-            Log::error('Dividend distribution failed: ' . ErrorMessage::from($e));
-
-            return back()->with('error', 'Failed to distribute dividends. Please try again.');
         }
+ 
+        if (! MemberDividend::where('dividend_id', $dividend->id)->where('status', 'pending')->exists()) {
+            $dividend->update(['status' => 'distributed', 'distribution_date' => now()]);
+        }
+ 
+        return $this->batchResult($dividend, "Dividend distribution completed. {$paid} members paid successfully.", $failures);
     }
-
-    /**
-     * Reverse dividend distribution.
-     */
-    public function reverse(Request $request, Dividend $dividend)
+ 
+    // Reverses every paid member dividend that can still be taken back, and returns the dividend to approved once all are.
+    public function reverse(ReverseDividendRequest $request, Dividend $dividend, DividendPaymentService $payments): RedirectResponse
     {
         if ($dividend->status !== 'distributed') {
-            return redirect()->route('dividends.show', $dividend)
-                ->with('error', 'Only distributed dividends can be reversed.');
+            return redirect()->route('dividends.show', $dividend)->with('error', 'Only distributed dividends can be reversed.');
         }
-
-        $validated = $request->validate([
-            'reason' => 'required|string|max:500',
-        ]);
-
-        try {
-            DB::beginTransaction();
-
-            $memberDividends = MemberDividend::with(['member', 'transaction'])
-                ->where('dividend_id', $dividend->id)
-                ->where('status', 'paid')
-                ->get();
-
-            $reversedCount = 0;
-            $failedCount   = 0;
-
-            foreach ($memberDividends as $memberDividend) {
-                try {
-                    if ($memberDividend->transaction) {
-                        $transaction = $memberDividend->transaction;
-                        $account     = Account::find($transaction->account_id);
-
-                        Transaction::create([
-                            'transaction_id'   => $this->generateTransactionId(),
-                            'account_id'       => $account->id,
-                            'member_id'        => $memberDividend->member_id,
-                            'transaction_type' => 'dividend_reversal',
-                            'amount'           => -$memberDividend->dividend_amount,
-                            'balance_before'   => $account->balance,
-                            'balance_after'    => $account->balance - $memberDividend->dividend_amount,
-                            'description'      => "Dividend reversal for year {$dividend->dividend_year} – {$validated['reason']}",
-                            'reference_number' => "DIV-REV-{$dividend->dividend_year}-{$memberDividend->member->membership_id}",
-                            'payment_method'   => 'system_transfer',
-                            'status'           => 'completed',
-                            'processed_by'     => Auth::id(),
-                            'processed_at'     => now(),
-                        ]);
-
-                        $account->update([
-                            'balance'             => $account->balance - $memberDividend->dividend_amount,
-                            'available_balance'   => $account->available_balance - $memberDividend->dividend_amount,
-                            'last_transaction_at' => now(),
-                        ]);
-
-                        $memberDividend->update([
-                            'status'         => 'pending',
-                            'payment_date'   => null,
-                            'transaction_id' => null,
-                        ]);
-
-                        $reversedCount++;
-                    }
-                } catch (\Exception $e) {
-                    Log::error("Failed to reverse dividend for member {$memberDividend->member_id}: " . \App\Support\ErrorMessage::from($e));
-                    $failedCount++;
-                }
+ 
+        $reason = $request->validated('reason');
+        $reversed = 0;
+        $failures = [];
+ 
+        foreach ($this->memberDividendsIn($dividend, 'paid') as $memberDividend) {
+            try {
+                $payments->reversePayment($memberDividend, $reason, Auth::user());
+                $reversed++;
+            } catch (DomainException $e) {
+                $failures[] = "{$memberDividend->member->membership_id}: {$e->getMessage()}";
             }
-
+        }
+ 
+        if (! MemberDividend::where('dividend_id', $dividend->id)->where('status', 'paid')->exists()) {
             $dividend->update([
-                'status'           => 'approved',
+                'status' => 'approved',
                 'distribution_date' => null,
-                'reversal_reason'  => $validated['reason'],
-                'reversed_by'      => Auth::id(),
-                'reversed_at'      => now(),
+                'reversal_reason' => $reason,
+                'reversed_by' => Auth::id(),
+                'reversed_at' => now(),
             ]);
-
-            DB::commit();
-
-            $message = "Dividend reversal completed. {$reversedCount} payments reversed successfully.";
-            if ($failedCount > 0) {
-                $message .= " {$failedCount} reversals failed.";
-            }
-
-            return redirect()->route('dividends.show', $dividend)->with('success', $message);
-        } catch (\Exception $e) {
-            DB::rollback();
-            Log::error('Dividend reversal failed: ' . ErrorMessage::from($e));
-
-            return back()->with('error', 'Failed to reverse dividends. Please try again.');
         }
+ 
+        return $this->batchResult($dividend, "Dividend reversal completed. {$reversed} payments reversed successfully.", $failures);
     }
+ 
 
 
     // Member level actions
@@ -732,7 +573,7 @@ class DividendController extends Controller
             ->where('member_id', $member->id)
             ->firstOrFail();
 
-        $breakdown = json_decode($memberDividend->metadata ?? '{}', true);
+        $breakdown = $memberDividend->metadata ?? [];
 
         $depositTransactions = Transaction::with('account')
             ->where('member_id', $member->id)
@@ -749,76 +590,39 @@ class DividendController extends Controller
         ]);
     }
 
-    /**
-     * Pay an individual member's dividend .
-     */
-    public function payMemberDividend(Request $request, Dividend $dividend, Member $member)
+ // Pays one member's approved dividend straight away.
+    public function payMemberDividend(Dividend $dividend, Member $member, DividendPaymentService $payments): RedirectResponse
     {
-        if ($dividend->status !== 'approved') {
-            return back()->with('error', 'Dividend must be approved before individual payments.');
+        $memberDividend = MemberDividend::where('dividend_id', $dividend->id)->where('member_id', $member->id)->first();
+ 
+        if (! $memberDividend) {
+            return back()->with('error', 'Member dividend not found.');
         }
-
-        $memberDividend = MemberDividend::where('dividend_id', $dividend->id)
-            ->where('member_id', $member->id)
-            ->first();
-
-        if (! $memberDividend || $memberDividend->status === 'paid') {
-            return back()->with('error', 'Member dividend not found or already paid.');
-        }
-
+ 
         try {
-            DB::beginTransaction();
-
-            $accountId = $member->financeConfig?->dividend_account_id;
-
-            $dividendAccount = $accountId
-                ? Account::where('id', $accountId)->where('is_active', true)->first()
-                : null;
-
-            if (! $dividendAccount) {
-                DB::rollBack();
-                return back()->with('error', 'Member does not have a configured dividend payout account.');
-            }
-
-            $netAmount = $memberDividend->dividend_amount;
-
-            $transaction = Transaction::create([
-                'transaction_id'   => $this->generateTransactionId(),
-                'account_id'       => $dividendAccount->id,
-                'member_id'        => $member->id,
-                'transaction_type' => 'dividend_payment',
-                'amount'           => $netAmount,
-                'balance_before'   => $dividendAccount->balance,
-                'balance_after'    => $dividendAccount->balance + $netAmount,
-                'description'      => "Dividend net credit for year {$dividend->dividend_year}",
-                'reference_number' => "DIV-{$dividend->dividend_year}-{$member->membership_id}",
-                'payment_method'   => 'system_transfer',
-                'status'           => 'completed',
-                'processed_by'     => Auth::id(),
-                'processed_at'     => now(),
-            ]);
-
-            $dividendAccount->update([
-                'balance'             => $dividendAccount->balance + $netAmount,
-                'available_balance'   => $dividendAccount->available_balance + $netAmount,
-                'last_transaction_at' => now(),
-            ]);
-
-            $memberDividend->update([
-                'status'         => 'paid',
-                'payment_date'   => now(),
-                'transaction_id' => $transaction->id,
-            ]);
-
-            DB::commit();
-
-            return back()->with('success', 'Member dividend paid successfully to their dividend account.');
-        } catch (\Exception $e) {
-            DB::rollback();
-            Log::error('Member dividend payment failed: ' . ErrorMessage::from($e));
-
-            return back()->with('error', 'Failed to pay member dividend. Please try again.');
+            $payments->pay($memberDividend, Auth::user());
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
         }
+ 
+        return back()->with('success', 'Member dividend paid successfully to their dividend account.');
+    }
+ 
+    // Loads a dividend's member dividends in one status with their members.
+    private function memberDividendsIn(Dividend $dividend, string $status)
+    {
+        return MemberDividend::with('member')->where('dividend_id', $dividend->id)->where('status', $status)->get();
+    }
+ 
+    // Redirects to the dividend with the batch summary, showing failures when there were any.
+    private function batchResult(Dividend $dividend, string $message, array $failures): RedirectResponse
+    {
+        if ($failures === []) {
+            return redirect()->route('dividends.show', $dividend)->with('success', $message);
+        }
+ 
+        return redirect()->route('dividends.show', $dividend)
+            ->with('error', $message . ' ' . count($failures) . ' failed: ' . implode(' | ', array_slice($failures, 0, 5)));
     }
 
     //Reports and analysis
@@ -966,28 +770,28 @@ class DividendController extends Controller
         return $results;
     }
 
-    /**
-     * Persist per-member dividend rows into member_dividends.
-     */
+    // Saves each member's dividend with the full breakdown the payment and reversal steps rely on.
     private function persistMemberDividends(Dividend $dividend, array $memberResults): void
     {
         foreach ($memberResults as $result) {
             MemberDividend::create([
-                'dividend_id'    => $dividend->id,
-                'member_id'      => $result['member_id'],
+                'dividend_id' => $dividend->id,
+                'member_id' => $result['member_id'],
                 'shares_balance' => $result['share_capital'],
-                'dividend_amount' => $result['net_payable'],  
-                'status'         => 'pending',
-                'metadata'       => json_encode([
-                    'share_capital'             => $result['share_capital'],
-                    'share_dividend'            => $result['share_dividend'],
-                    'total_qualifying_deposits' => $result['total_qualifying_deposits'],
-                    'deposit_interest'          => $result['deposit_interest'],
-                    'gross'                     => $result['gross'],
-                    'processing_fee'            => $result['processing_fee'],
-                    'excise_duty'               => $result['excise_duty'],
-                    'net_payable'               => $result['net_payable'],
-                    'monthly_breakdown'         => $result['monthly_breakdown'],
+                'dividend_amount' => $result['net_payable'],
+                'status' => 'pending',
+                'metadata' => Arr::only($result, [
+                    'share_capital',
+                    'share_dividend',
+                    'total_qualifying_deposits',
+                    'deposit_interest',
+                    'gross',
+                    'tax',
+                    'processing_fee',
+                    'excise_duty',
+                    'uncollected_deductions',
+                    'net_payable',
+                    'monthly_breakdown',
                 ]),
             ]);
         }
