@@ -2,71 +2,49 @@
 
 namespace App\Jobs;
 
+use App\Exceptions\DeliveryFailed;
 use App\Models\Notification;
-use App\Models\User;
-use App\Services\SmsService;
-use App\Services\EmailService;
+use App\Services\Notifications\NotificationDelivery;
+use App\Support\ErrorMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class SendNotificationJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected $notification;
-    protected $user;
+    public int $tries = 3;
 
-    public function __construct(Notification $notification, User $user)
+
+    public function __construct(public int $notificationId) {}
+
+    public function backoff(): array
     {
-        $this->notification = $notification;
-        $this->user = $user;
+        return [60, 300];
     }
 
-    public function handle(SmsService $smsService, EmailService $emailService)
+    public function handle(NotificationDelivery $delivery): void
     {
-        try {
-            $this->notification->update(['status' => 'pending']);
+        $notification = Notification::find($this->notificationId);
 
-            switch ($this->notification->channel) {
-                case 'sms':
-                    $result = $smsService->sendSms(
-                        $this->user->phone,
-                        $this->notification->message
-                    );
-                    break;
-                
-                case 'email':
-                    $result = $emailService->sendEmail(
-                        $this->user->email,
-                        $this->notification->title,
-                        $this->notification->message
-                    );
-                    break;
-                
-                default:
-                    $result = true; 
-                    break;
-            }
-
-            $this->notification->update([
-                'status' => $result ? 'sent' : 'failed',
-                'sent_at' => now()
-            ]);
-
-        } catch (\Exception $e) {
-            Log::error('Notification failed: ' . $e->getMessage());
-            $this->notification->update(['status' => 'failed']);
-            throw $e;
+        if ($notification) {
+            $delivery->deliver($notification);
         }
     }
 
-    public function failed(\Exception $exception)
+    public function failed(Throwable $exception): void
     {
-        $this->notification->update(['status' => 'failed']);
-        Log::error('SendNotificationJob failed: ' . $exception->getMessage());
+        $notification = Notification::find($this->notificationId);
+
+        $notification?->update([
+            'status' => 'failed',
+            'metadata' => array_merge($notification->metadata ?? [], [
+                'error' => $exception instanceof DeliveryFailed ? $exception->getMessage() : ErrorMessage::from($exception),
+            ]),
+        ]);
     }
 }

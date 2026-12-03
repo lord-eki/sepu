@@ -9,6 +9,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use App\Services\Sms\AfricasTalkingGateway;
+use App\Services\Sms\LogSmsGateway;
+use App\Services\Sms\SmsGateway;
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -17,7 +21,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(SmsGateway::class, fn () => match (config('sms.driver')) {
+            'africastalking' => new AfricasTalkingGateway(),
+            default => new LogSmsGateway(),
+        });
     }
 
     /**

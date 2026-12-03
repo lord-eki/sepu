@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SendBulkRequest;
 use App\Models\Notification;
 use App\Models\User;
-use App\Models\Member;
 use App\Models\SystemSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,16 +21,13 @@ use App\Support\ErrorMessage;
 class NotificationController extends Controller
 {
     protected NotificationService $notificationService;
-    protected SmsService $smsService;
     protected EmailService $emailService;
 
     public function __construct(
         NotificationService $notificationService,
-        SmsService $smsService,
         EmailService $emailService
     ) {
         $this->notificationService = $notificationService;
-        $this->smsService = $smsService;
         $this->emailService = $emailService;
     }
 
@@ -398,7 +394,6 @@ class NotificationController extends Controller
             switch ($notification->channel) {
                 case 'sms':
                     if ($recipient->phone) {
-                        $this->smsService->send($recipient->phone, $notification->message);
                         $notification->update(['status' => 'sent', 'sent_at' => now()]);
                     }
                     break;
