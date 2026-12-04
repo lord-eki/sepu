@@ -11,15 +11,15 @@ use App\Models\{
     Transaction,
     Loan,
     LoanRepayment,
-    Dividend,
     MemberDividend,
-    Budget,
-    BudgetItem,
-    PaymentVoucher
+    PaymentVoucher,
+    ChartOfAccount
 };
 use App\Support\ErrorMessage;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Response;
+use App\Http\Requests\FinancialReportRequest;
+use App\Services\Reports\LedgerReportService;
 
 class ReportController extends Controller
 {
@@ -28,7 +28,7 @@ class ReportController extends Controller
         return Inertia::render('Reports/Index');
     }
 
-    
+
     /**
      * Financial Reports
      */
@@ -37,181 +37,53 @@ class ReportController extends Controller
         return Inertia::render('Reports/Financial/Index');
     }
 
-    public function balanceSheet(Request $request)
+    // Shows the balance sheet built from the ledger as at a date.
+    public function balanceSheet(FinancialReportRequest $request, LedgerReportService $reports)
     {
-        $date = $request->input('date', Carbon::now()->format('Y-m-d'));
-        $asOf = Carbon::parse($date)->endOfDay();
-        $assets = [
-            'current_assets' => [
-                'cash_and_equivalents' => $this->getCashAndEquivalents($asOf),
-                'loans_receivable' => $this->getLoansReceivable($asOf),
-                'other_receivables' => $this->getOtherReceivables($asOf),
-            ],
-            'non_current_assets' => [
-                'property_equipment' => $this->getPropertyEquipment($asOf),
-                'investments' => $this->getInvestments($asOf),
-            ]
-        ];
-
-        $liabilities = [
-            'current_liabilities' => [
-                'member_deposits' => $this->getMemberDeposits($asOf),
-                'accrued_expenses' => $this->getAccruedExpenses($asOf),
-                'other_payables' => $this->getOtherPayables($asOf),
-            ],
-            'non_current_liabilities' => [
-                'long_term_debt' => $this->getLongTermDebt($asOf),
-            ]
-        ];
-
-        $equity = [
-            'share_capital' => $this->getShareCapital($asOf),
-            'retained_earnings' => $this->getRetainedEarnings($asOf),
-            'reserves' => $this->getReserves($asOf),
-        ];
-
-        $totalAssets = collect($assets)->flatten()->sum();
-        $totalLiabilities = collect($liabilities)->flatten()->sum();
-        $totalEquity = collect($equity)->flatten()->sum();
-
         return Inertia::render('Reports/Financial/BalanceSheet', [
-            'assets' => $this->mapAccounts($assets),
-            'liabilities' => $this->mapAccounts($liabilities),
-            'equity' => $this->mapAccounts($equity),
-            'totals' => [
-                'total_assets' => $totalAssets,
-                'total_liabilities' => $totalLiabilities,
-                'total_equity' => $totalEquity,
-            ],
-            'date' => $date,
+            'report' => $reports->balanceSheet($request->asOf()),
+            'date' => $request->asOf()->toDateString(),
         ]);
-
     }
 
-    public function incomeStatement(Request $request)
+    // Shows every posting on one ledger account for a period with a running balance.
+    public function generalLedger(FinancialReportRequest $request, ChartOfAccount $chartAccount, LedgerReportService $reports)
     {
-        $startDate = $request->input('start_date', Carbon::now()->startOfYear()->format('Y-m-d'));
-        $endDate = $request->input('end_date', Carbon::now()->format('Y-m-d'));
+        return Inertia::render('Reports/Financial/GeneralLedger', [
+            'report' => $reports->accountStatement($chartAccount, $request->start(), $request->end()),
+        ]);
+    }
 
-        $start = Carbon::parse($startDate)->startOfDay();
-        $end = Carbon::parse($endDate)->endOfDay();
-
-        $revenue = [
-            'interest_income' => $this->getInterestIncome($start, $end),
-            'loan_fees' => $this->getLoanFees($start, $end),
-            'service_charges' => $this->getServiceCharges($start, $end),
-            'other_income' => $this->getOtherIncome($start, $end),
-        ];
-
-        $expenses = [
-            'interest_expense' => $this->getInterestExpense($start, $end),
-            'staff_costs' => $this->getStaffCosts($start, $end),
-            'administrative_expenses' => $this->getAdministrativeExpenses($start, $end),
-            'loan_loss_provision' => $this->getLoanLossProvision($start, $end),
-            'other_expenses' => $this->getOtherExpenses($start, $end),
-        ];
-
-        $totalRevenue = collect($revenue)->sum();
-        $totalExpenses = collect($expenses)->sum();
-        $netIncome = $totalRevenue - $totalExpenses;
-
+    // Shows revenue and expenses from the ledger for a period.
+    public function incomeStatement(FinancialReportRequest $request, LedgerReportService $reports)
+    {
         return Inertia::render('Reports/Financial/IncomeStatement', [
-            'revenue' => $revenue,
-            'expenses' => $expenses,
-            'totals' => [
-                'revenue' => $totalRevenue,
-                'expenses' => $totalExpenses,
-                'net_income' => $netIncome,
-            ],
-            'start_date' => $startDate,
-            'end_date' => $endDate,
+            'report' => $reports->incomeStatement($request->start(), $request->end()),
+            'start_date' => $request->start()->toDateString(),
+            'end_date' => $request->end()->toDateString(),
         ]);
     }
 
-    public function cashFlow(Request $request)
+
+    // Shows the cash and bank movement for a period and where it came from.
+    public function cashFlow(FinancialReportRequest $request, LedgerReportService $reports)
     {
-        $startDate = $request->input('start_date', Carbon::now()->startOfYear()->format('Y-m-d'));
-        $endDate = $request->input('end_date', Carbon::now()->format('Y-m-d'));
-    
-        $start = Carbon::parse($startDate)->startOfDay();
-        $end = Carbon::parse($endDate)->endOfDay();
-    
-        $operatingActivities = [
-            'net_income' => $this->getNetIncome($start, $end),
-            'loan_disbursements' => $this->getLoanDisbursements($start, $end),
-            'loan_repayments' => $this->getLoanRepayments($start, $end),
-            'member_deposits' => $this->getMemberDepositsFlow($start, $end),
-            'member_withdrawals' => $this->getMemberWithdrawalsFlow($start, $end),
-        ];
-    
-        $investingActivities = [
-            'equipment_purchases' => DB::table('payment_vouchers')
-                ->where('voucher_type', 'equipment')
-                ->where('status', 'approved')
-                ->whereBetween('approval_date', [$start, $end])
-                ->sum('amount'),
-    
-            'investments' => DB::table('payment_vouchers')
-                ->where('voucher_type', 'investment')
-                ->where('status', 'approved')
-                ->whereBetween('approval_date', [$start, $end])
-                ->sum('amount'),
-        ];
-    
-        $financingActivities = [
-            'share_capital' => DB::table('payment_vouchers')
-                ->where('voucher_type', 'share_capital')
-                ->where('status', 'approved')
-                ->whereBetween('approval_date', [$start, $end])
-                ->sum('amount'),
-    
-            'dividend_payments' => DB::table('payment_vouchers')
-                ->where('voucher_type', 'dividend')
-                ->where('status', 'approved')
-                ->whereBetween('approval_date', [$start, $end])
-                ->sum('amount'),
-        ];
-    
-        $netOperatingCash = collect($operatingActivities)->sum();
-        $netInvestingCash = collect($investingActivities)->sum();
-        $netFinancingCash = collect($financingActivities)->sum();
-        $netCashFlow = $netOperatingCash + $netInvestingCash + $netFinancingCash;
-    
         return Inertia::render('Reports/Financial/CashFlow', [
-            'operating_activities' => $operatingActivities,
-            'investing_activities' => $investingActivities,
-            'financing_activities' => $financingActivities,
-            'totals' => [
-                'operating' => $netOperatingCash,
-                'investing' => $netInvestingCash,
-                'financing' => $netFinancingCash,
-                'net_cash_flow' => $netCashFlow,
-            ],
-            'start_date' => $startDate,
-            'end_date' => $endDate,
+            'report' => $reports->cashMovements($request->start(), $request->end()),
+            'start_date' => $request->start()->toDateString(),
+            'end_date' => $request->end()->toDateString(),
         ]);
     }
-    
 
-    public function trialBalance(Request $request)
+
+    // Shows the trial balance built from the ledger as at a date.
+    public function trialBalance(FinancialReportRequest $request, LedgerReportService $reports)
     {
-        $date = $request->input('date', Carbon::now()->format('Y-m-d'));
-        $asOf = Carbon::parse($date)->endOfDay();
-        $accounts = $this->getTrialBalanceAccounts($asOf);
-        $totalDebits = collect($accounts)->sum('debit');
-        $totalCredits = collect($accounts)->sum('credit');
-
         return Inertia::render('Reports/Financial/TrialBalance', [
-            'accounts' => $accounts,
-            'totals' => [
-                'debits' => $totalDebits,
-                'credits' => $totalCredits,
-                'difference' => $totalDebits - $totalCredits,
-            ],
-            'date' => $date,
+            'report' => $reports->trialBalance($request->asOf(), (bool) $request->validated('include_zero')),
+            'date' => $request->asOf()->toDateString(),
         ]);
     }
-
     /**
      * Member Reports
      */
@@ -229,9 +101,9 @@ class ReportController extends Controller
         $endDate = $request->input('end_date');
 
         $query = Member::with([
-                'user:id,phone,email',
-                'accounts'
-            ])
+            'user:id,phone,email',
+            'accounts'
+        ])
             ->select([
                 'id',
                 'user_id',
@@ -286,25 +158,25 @@ class ReportController extends Controller
 
     public function memberShares(Request $request)
     {
-        $members = Member::with(['accounts' => function($query) {
+        $members = Member::with(['accounts' => function ($query) {
             $query->where('account_type', 'shares');
         }])
-        ->whereHas('accounts', function($query) {
-            $query->where('account_type', 'shares');
-        })
-        ->select(['id', 'membership_id', 'first_name', 'last_name', 'membership_date'])
-        ->get()
-        ->map(function($member) {
-            $shareAccount = $member->accounts->first();
-            return [
-                'member_id' => $member->id,
-                'membership_id' => $member->membership_id,
-                'name' => $member->first_name . ' ' . $member->last_name,
-                'shares_balance' => $shareAccount ? $shareAccount->balance : 0,
-                'account_number' => $shareAccount ? $shareAccount->account_number : null,
-                'membership_date' => $member->membership_date,
-            ];
-        });
+            ->whereHas('accounts', function ($query) {
+                $query->where('account_type', 'shares');
+            })
+            ->select(['id', 'membership_id', 'first_name', 'last_name', 'membership_date'])
+            ->get()
+            ->map(function ($member) {
+                $shareAccount = $member->accounts->first();
+                return [
+                    'member_id' => $member->id,
+                    'membership_id' => $member->membership_id,
+                    'name' => $member->first_name . ' ' . $member->last_name,
+                    'shares_balance' => $shareAccount ? $shareAccount->balance : 0,
+                    'account_number' => $shareAccount ? $shareAccount->account_number : null,
+                    'membership_date' => $member->membership_date,
+                ];
+            });
 
         $summary = [
             'total_members' => $members->count(),
@@ -321,25 +193,25 @@ class ReportController extends Controller
 
     public function memberSavings(Request $request)
     {
-        $members = Member::with(['accounts' => function($query) {
+        $members = Member::with(['accounts' => function ($query) {
             $query->where('account_type', 'share_deposits');
         }])
-        ->whereHas('accounts', function($query) {
-            $query->where('account_type', 'share_deposits');
-        })
-        ->select(['id', 'membership_id', 'first_name', 'last_name', 'membership_date'])
-        ->get()
-        ->map(function($member) {
-            $savingsAccount = $member->accounts->first();
-            return [
-                'member_id' => $member->id,
-                'membership_id' => $member->membership_id,
-                'name' => $member->first_name . ' ' . $member->last_name,
-                'savings_balance' => $savingsAccount ? $savingsAccount->balance : 0,
-                'account_number' => $savingsAccount ? $savingsAccount->account_number : null,
-                'last_transaction' => $savingsAccount ? $savingsAccount->last_transaction_at : null,
-            ];
-        });
+            ->whereHas('accounts', function ($query) {
+                $query->where('account_type', 'share_deposits');
+            })
+            ->select(['id', 'membership_id', 'first_name', 'last_name', 'membership_date'])
+            ->get()
+            ->map(function ($member) {
+                $savingsAccount = $member->accounts->first();
+                return [
+                    'member_id' => $member->id,
+                    'membership_id' => $member->membership_id,
+                    'name' => $member->first_name . ' ' . $member->last_name,
+                    'savings_balance' => $savingsAccount ? $savingsAccount->balance : 0,
+                    'account_number' => $savingsAccount ? $savingsAccount->account_number : null,
+                    'last_transaction' => $savingsAccount ? $savingsAccount->last_transaction_at : null,
+                ];
+            });
 
         $summary = [
             'total_members' => $members->count(),
@@ -357,19 +229,19 @@ class ReportController extends Controller
     public function memberLoans(Request $request)
     {
         $status = $request->input('status');
-        
+
         $query = Member::with(['loans.loanProduct'])
             ->whereHas('loans');
 
         if ($status) {
-            $query->whereHas('loans', function($q) use ($status) {
+            $query->whereHas('loans', function ($q) use ($status) {
                 $q->where('status', $status);
             });
         }
 
         $members = $query->select(['id', 'membership_id', 'first_name', 'last_name'])
             ->get()
-            ->map(function($member) use ($status) {
+            ->map(function ($member) use ($status) {
                 $loansQuery = $member->loans();
                 if ($status) {
                     $loansQuery->where('status', $status);
@@ -383,7 +255,7 @@ class ReportController extends Controller
                     'total_loans' => $loans->count(),
                     'total_disbursed' => $loans->sum('disbursed_amount'),
                     'total_outstanding' => $loans->sum('outstanding_balance'),
-                    'loans' => $loans->map(function($loan) {
+                    'loans' => $loans->map(function ($loan) {
                         return [
                             'loan_number' => $loan->loan_number,
                             'product_name' => $loan->loanProduct->name,
@@ -427,13 +299,20 @@ class ReportController extends Controller
             ->whereBetween('disbursement_date', [$startDate, $endDate])
             ->whereNotNull('disbursement_date')
             ->select([
-                'id', 'loan_number', 'member_id', 'loan_product_id', 
-                'disbursed_amount', 'outstanding_balance', 'status', 
-                'disbursement_date', 'maturity_date', 'days_in_arrears'
+                'id',
+                'loan_number',
+                'member_id',
+                'loan_product_id',
+                'disbursed_amount',
+                'outstanding_balance',
+                'status',
+                'disbursement_date',
+                'maturity_date',
+                'days_in_arrears'
             ])
             ->get();
 
-        $portfolioByProduct = $loans->groupBy('loanProduct.name')->map(function($productLoans) {
+        $portfolioByProduct = $loans->groupBy('loanProduct.name')->map(function ($productLoans) {
             return [
                 'count' => $productLoans->count(),
                 'total_disbursed' => $productLoans->sum('disbursed_amount'),
@@ -442,7 +321,7 @@ class ReportController extends Controller
             ];
         });
 
-        $portfolioByStatus = $loans->groupBy('status')->map(function($statusLoans) {
+        $portfolioByStatus = $loans->groupBy('status')->map(function ($statusLoans) {
             return [
                 'count' => $statusLoans->count(),
                 'total_disbursed' => $statusLoans->sum('disbursed_amount'),
@@ -474,9 +353,15 @@ class ReportController extends Controller
             ->where('status', 'active')
             ->where('days_in_arrears', '>', 0)
             ->select([
-                'id', 'loan_number', 'member_id', 'loan_product_id',
-                'disbursed_amount', 'outstanding_balance', 'days_in_arrears',
-                'disbursement_date', 'maturity_date'
+                'id',
+                'loan_number',
+                'member_id',
+                'loan_product_id',
+                'disbursed_amount',
+                'outstanding_balance',
+                'days_in_arrears',
+                'disbursement_date',
+                'maturity_date'
             ])
             ->orderBy('days_in_arrears', 'desc')
             ->get();
@@ -498,7 +383,7 @@ class ReportController extends Controller
 
         return Inertia::render('Reports/Loans/Arrears', [
             'loans' => $loans,
-            'arrears_analysis' => $arrearsAnalysis->map(function($group) {
+            'arrears_analysis' => $arrearsAnalysis->map(function ($group) {
                 return [
                     'count' => $group->count(),
                     'total_outstanding' => $group->sum('outstanding_balance'),
@@ -519,15 +404,20 @@ class ReportController extends Controller
             ->whereBetween('disbursement_date', [$startDate, $endDate])
             ->whereNotNull('disbursement_date')
             ->select([
-                'id', 'loan_number', 'member_id', 'loan_product_id',
-                'disbursed_amount', 'disbursement_date', 'disbursed_by'
+                'id',
+                'loan_number',
+                'member_id',
+                'loan_product_id',
+                'disbursed_amount',
+                'disbursement_date',
+                'disbursed_by'
             ])
             ->orderBy('disbursement_date', 'desc')
             ->get();
 
-        $dailyDisbursements = $disbursements->groupBy(function($loan) {
+        $dailyDisbursements = $disbursements->groupBy(function ($loan) {
             return Carbon::parse($loan->disbursement_date)->format('Y-m-d');
-        })->map(function($dayLoans) {
+        })->map(function ($dayLoans) {
             return [
                 'count' => $dayLoans->count(),
                 'total_amount' => $dayLoans->sum('disbursed_amount'),
@@ -559,16 +449,23 @@ class ReportController extends Controller
             ->whereBetween('payment_date', [$startDate, $endDate])
             ->whereNotNull('payment_date')
             ->select([
-                'id', 'loan_id', 'transaction_id', 'due_date', 'payment_date',
-                'expected_amount', 'paid_amount', 'principal_amount', 
-                'interest_amount', 'penalty_amount'
+                'id',
+                'loan_id',
+                'transaction_id',
+                'due_date',
+                'payment_date',
+                'expected_amount',
+                'paid_amount',
+                'principal_amount',
+                'interest_amount',
+                'penalty_amount'
             ])
             ->orderBy('payment_date', 'desc')
             ->get();
 
-        $dailyCollections = $repayments->groupBy(function($repayment) {
+        $dailyCollections = $repayments->groupBy(function ($repayment) {
             return Carbon::parse($repayment->payment_date)->format('Y-m-d');
-        })->map(function($dayRepayments) {
+        })->map(function ($dayRepayments) {
             return [
                 'count' => $dayRepayments->count(),
                 'total_amount' => $dayRepayments->sum('paid_amount'),
@@ -612,8 +509,17 @@ class ReportController extends Controller
         $transactions = Transaction::with(['member', 'account', 'processedBy'])
             ->whereDate('created_at', $transactionDate)
             ->select([
-                'id', 'transaction_id', 'member_id', 'account_id', 'transaction_type',
-                'amount', 'description', 'payment_method', 'status', 'processed_by', 'created_at'
+                'id',
+                'transaction_id',
+                'member_id',
+                'account_id',
+                'transaction_type',
+                'amount',
+                'description',
+                'payment_method',
+                'status',
+                'processed_by',
+                'created_at'
             ])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -626,9 +532,9 @@ class ReportController extends Controller
             'transfers' => $transactions->where('transaction_type', 'transfer'),
         ];
 
-        $hourlyBreakdown = $transactions->groupBy(function($transaction) {
+        $hourlyBreakdown = $transactions->groupBy(function ($transaction) {
             return Carbon::parse($transaction->created_at)->format('H:00');
-        })->map(function($hourTransactions) {
+        })->map(function ($hourTransactions) {
             return [
                 'count' => $hourTransactions->count(),
                 'total_amount' => $hourTransactions->sum('amount'),
@@ -652,13 +558,17 @@ class ReportController extends Controller
         $transactions = Transaction::with(['member', 'account'])
             ->whereBetween('created_at', [$startDate, $endDate])
             ->select([
-                'id', 'transaction_type', 'amount', 'created_at', 'status'
+                'id',
+                'transaction_type',
+                'amount',
+                'created_at',
+                'status'
             ])
             ->get();
 
-        $dailyBreakdown = $transactions->groupBy(function($transaction) {
+        $dailyBreakdown = $transactions->groupBy(function ($transaction) {
             return Carbon::parse($transaction->created_at)->format('Y-m-d');
-        })->map(function($dayTransactions) {
+        })->map(function ($dayTransactions) {
             return [
                 'count' => $dayTransactions->count(),
                 'total_amount' => $dayTransactions->sum('amount'),
@@ -667,7 +577,7 @@ class ReportController extends Controller
             ];
         });
 
-        $typeBreakdown = $transactions->groupBy('transaction_type')->map(function($typeTransactions) {
+        $typeBreakdown = $transactions->groupBy('transaction_type')->map(function ($typeTransactions) {
             return [
                 'count' => $typeTransactions->count(),
                 'total_amount' => $typeTransactions->sum('amount'),
@@ -697,13 +607,16 @@ class ReportController extends Controller
 
         $transactions = Transaction::whereBetween('created_at', [$startDate, $endDate])
             ->select([
-                'transaction_type', 'amount', 'created_at', 'status'
+                'transaction_type',
+                'amount',
+                'created_at',
+                'status'
             ])
             ->get();
 
-        $monthlyBreakdown = $transactions->groupBy(function($transaction) {
+        $monthlyBreakdown = $transactions->groupBy(function ($transaction) {
             return Carbon::parse($transaction->created_at)->format('Y-m');
-        })->map(function($monthTransactions) {
+        })->map(function ($monthTransactions) {
             return [
                 'count' => $monthTransactions->count(),
                 'total_amount' => $monthTransactions->sum('amount'),
@@ -712,10 +625,10 @@ class ReportController extends Controller
             ];
         });
 
-        $quarterlyBreakdown = $transactions->groupBy(function($transaction) {
+        $quarterlyBreakdown = $transactions->groupBy(function ($transaction) {
             $quarter = Carbon::parse($transaction->created_at)->quarter;
             return "Q{$quarter}";
-        })->map(function($quarterTransactions) {
+        })->map(function ($quarterTransactions) {
             return [
                 'count' => $quarterTransactions->count(),
                 'total_amount' => $quarterTransactions->sum('amount'),
@@ -763,701 +676,623 @@ class ReportController extends Controller
                 'today_amount' => Transaction::whereDate('created_at', $today)->sum('amount'),
                 'this_month' => Transaction::where('created_at', '>=', $thisMonth)->count(),
                 'this_month_amount' => Transaction::where('created_at', '>=', $thisMonth)->sum('amount'),
-            'this_year' => Transaction::where('created_at', '>=', $thisYear)->count(),
-            'this_year_amount' => Transaction::where('created_at', '>=', $thisYear)->sum('amount'),
-        ],
-        'savings' => [
-            'total_balance' => Account::where('account_type', 'share_deposits')->sum('balance'),
-            'total_accounts' => Account::where('account_type', 'share_deposits')->count(),
-            'average_balance' => Account::where('account_type', 'share_deposits')->avg('balance'),
-        ],
-        'shares' => [
-            'total_balance' => Account::where('account_type', 'share_capital')->sum('balance'),
-            'total_accounts' => Account::where('account_type', 'share_capital')->count(),
-            'average_balance' => Account::where('account_type', 'share_capital')->avg('balance'),
-        ],
-    ]);
-}
-
-/**
- * Regulatory Reports
- */
-public function RegulatoryIndex()
-{
-    return Inertia::render('Reports/Regulatory/Index');
-}
-public function statutoryReports(Request $request)
-{
-    $year = $request->input('year', Carbon::now()->year);
-    $quarter = $request->input('quarter');
-    $periods = $this->getReportingPeriods($year, $quarter);
-    
-    $reports = [
-        'membership_report' => $this->generateMembershipReport($periods),
-        'financial_performance' => $this->generateFinancialPerformanceReport($periods),
-        'loan_portfolio_report' => $this->generateLoanPortfolioReport($periods),
-        'liquidity_report' => $this->generateLiquidityReport($periods),
-        'capital_adequacy' => $this->generateCapitalAdequacyReport($periods),
-        'governance_report' => $this->generateGovernanceReport($periods),
-    ];
-    
-    return Inertia::render('Reports/Regulatory/Statutory', [
-        'reports' => $reports,
-        'year' => $year,
-        'quarter' => $quarter,
-        'periods' => $periods,
-    ]);
-}
-
-public function complianceReports(Request $request)
-{
-    $startDate = $request->input('start_date', Carbon::now()->startOfYear()->format('Y-m-d'));
-    $endDate = $request->input('end_date', Carbon::now()->format('Y-m-d'));
-    
-    $start = Carbon::parse($startDate);
-    $end = Carbon::parse($endDate);
-    
-    $compliance = [
-        'kyc_compliance' => $this->checkKYCCompliance($start, $end),
-        'aml_monitoring' => $this->checkAMLCompliance($start, $end),
-        'liquidity_ratios' => $this->calculateLiquidityRatios($start, $end),
-        'capital_ratios' => $this->calculateCapitalRatios($start, $end),
-        'lending_limits' => $this->checkLendingLimits($start, $end),
-        'reserve_requirements' => $this->checkReserveRequirements($start, $end),
-        'regulatory_submissions' => $this->getRegulatorySubmissions($start, $end),
-    ];
-    
-    $complianceScore = $this->calculateComplianceScore($compliance);
-    
-    return Inertia::render('Reports/Regulatory/Compliance', [
-        'compliance' => $compliance,
-        'compliance_score' => $complianceScore,
-        'start_date' => $startDate,
-        'end_date' => $endDate,
-    ]);
-}
-
-/**
- * Custom Reports
- */
-public function customBuilder(Request $request)
-{
-    $dataSources = [
-        'members' => [
-            'name' => 'Members',
-            'fields' => [
-                'membership_id', 'first_name', 'last_name', 'id_number', 
-                'phone', 'email', 'county', 'occupation', 'membership_status',
-                'membership_date', 'created_at', 'updated_at'
+                'this_year' => Transaction::where('created_at', '>=', $thisYear)->count(),
+                'this_year_amount' => Transaction::where('created_at', '>=', $thisYear)->sum('amount'),
             ],
-        ],
-        'accounts' => [
-            'name' => 'Accounts',
-            'fields' => [
-                'account_number', 'account_type', 'balance', 'available_balance',
-                'status', 'last_transaction_at', 'created_at'
+            'savings' => [
+                'total_balance' => Account::where('account_type', 'share_deposits')->sum('balance'),
+                'total_accounts' => Account::where('account_type', 'share_deposits')->count(),
+                'average_balance' => Account::where('account_type', 'share_deposits')->avg('balance'),
             ],
-        ],
-        'transactions' => [
-            'name' => 'Transactions',
-            'fields' => [
-                'transaction_id', 'transaction_type', 'amount', 'balance_before',
-                'balance_after', 'description', 'payment_method', 'status',
-                'created_at'
+            'shares' => [
+                'total_balance' => Account::where('account_type', 'share_capital')->sum('balance'),
+                'total_accounts' => Account::where('account_type', 'share_capital')->count(),
+                'average_balance' => Account::where('account_type', 'share_capital')->avg('balance'),
             ],
-        ],
-        'loans' => [
-            'name' => 'Loans',
-            'fields' => [
-                'loan_number', 'disbursed_amount', 'outstanding_balance',
-                'interest_rate', 'status', 'disbursement_date', 'maturity_date',
-                'days_in_arrears', 'created_at'
-            ],
-        ],
-        'loan_repayments' => [
-            'name' => 'Loan Repayments',
-            'fields' => [
-                'due_date', 'payment_date', 'expected_amount', 'paid_amount',
-                'principal_amount', 'interest_amount', 'penalty_amount',
-                'status', 'created_at'
-            ],
-        ],
-        'dividends' => [
-            'name' => 'Dividends',
-            'fields' => [
-                'year', 'profit_amount', 'dividend_rate', 'total_shares',
-                'status', 'approved_at', 'created_at'
-            ],
-        ],
-    ];
-    
-    $templates = [
-        'member_summary' => [
-            'name' => 'Member Summary Report',
-            'description' => 'Comprehensive member information with account balances',
-            'data_sources' => ['members', 'accounts'],
-        ],
-        'loan_analysis' => [
-            'name' => 'Loan Analysis Report',
-            'description' => 'Detailed loan portfolio analysis with repayment tracking',
-            'data_sources' => ['loans', 'loan_repayments', 'members'],
-        ],
-        'financial_activity' => [
-            'name' => 'Financial Activity Report',
-            'description' => 'Transaction analysis and financial movement tracking',
-            'data_sources' => ['transactions', 'accounts', 'members'],
-        ],
-        'dividend_distribution' => [
-            'name' => 'Dividend Distribution Report',
-            'description' => 'Member dividend allocations and payment status',
-            'data_sources' => ['dividends', 'member_dividends', 'members'],
-        ],
-    ];
-    
-    return Inertia::render('Reports/Custom/Builder', [
-        'data_sources' => $dataSources,
-        'templates' => $templates,
-        'saved_reports' => $this->getSavedCustomReports(),
-    ]);
-}
-
-public function generateCustom(Request $request)
-{
-    $validated = $request->validate([
-        'report_name' => 'required|string|max:255',
-        'data_sources' => 'required|array',
-        'selected_fields' => 'required|array',
-        'filters' => 'nullable|array',
-        'group_by' => 'nullable|string',
-        'sort_by' => 'nullable|string',
-        'sort_direction' => 'nullable|in:asc,desc',
-        'date_range' => 'nullable|array',
-        'format' => 'nullable|in:table,chart,export',
-        'save_report' => 'nullable|boolean',
-    ]);
-    
-    try {
-        $query = $this->buildCustomQuery($validated);
-        
-        if (!empty($validated['filters'])) {
-            $query = $this->applyCustomFilters($query, $validated['filters']);
-        }
-        
-        if (!empty($validated['date_range'])) {
-            $query = $this->applyDateRange($query, $validated['date_range']);
-        }
-        
-        if (!empty($validated['group_by'])) {
-            $query = $this->applyGrouping($query, $validated['group_by']);
-        }
-        
-        if (!empty($validated['sort_by'])) {
-            $direction = $validated['sort_direction'] ?? 'asc';
-            $query = $query->orderBy($validated['sort_by'], $direction);
-        }
-        
-        $results = $query->get();
-        
-        $processedResults = $this->processCustomResults($results, $validated);
-        
-        if ($validated['save_report'] ?? false) {
-            $this->saveCustomReport($validated, $processedResults);
-        }
-        
-        return response()->json([
-            'success' => true,
-            'data' => $processedResults,
-            'report_name' => $validated['report_name'],
-            'generated_at' => Carbon::now()->toISOString(),
         ]);
-        
-    } catch (\Exception $e) {
-        return response()->json([
-            'success' => false,
-            'error' => 'Error generating custom report: ' . ErrorMessage::from($e),
-        ], 500);
     }
-}
 
-/**
- * Export Methods
- */
-public function exportReport(Request $request)
-{
-    $reportType = $request->input('report_type');
-    $format = $request->input('format', 'excel');
-    $data = $request->input('data', []);
-    
-    switch ($format) {
-        case 'pdf':
-            return $this->exportToPDF($reportType, $data);
-        case 'csv':
-            return $this->exportToCSV($reportType, $data);
-        case 'excel':
-        default:
-            return $this->exportToExcel($reportType, $data);
+    /**
+     * Regulatory Reports
+     */
+    public function RegulatoryIndex()
+    {
+        return Inertia::render('Reports/Regulatory/Index');
     }
-}
-
-
-/**
- * Helper Methods for Balance Sheet
- */
-private function getCashAndEquivalents($asOf)
-{
-    return Account::where('account_type', 'cash')
-        ->where('created_at', '<=', $asOf)
-        ->sum('balance');
-}
-
-private function getLoansReceivable($asOf)
-{
-    return Loan::where('status', 'active')
-        ->where('disbursement_date', '<=', $asOf)
-        ->sum('outstanding_balance');
-}
-
-private function getOtherReceivables($asOf)
-{
-    return Transaction::where('transaction_type', 'receivable')
-        ->where('created_at', '<=', $asOf)
-        ->sum('amount');
-}
-
-private function getPropertyEquipment($asOf)
-{
-    return PaymentVoucher::where('voucher_type', 'asset_purchase')
-        ->where('approval_date', '<=', $asOf)
-        ->sum('amount');
-}
-
-
-private function getInvestments($asOf)
-{
-    return Account::where('account_type', 'investment')
-        ->where('created_at', '<=', $asOf)
-        ->sum('balance');
-}
-
-private function getMemberDeposits($asOf)
-{
-    return Account::whereIn('account_type', ['share_deposits', 'share_capital'])
-        ->where('created_at', '<=', $asOf)
-        ->sum('balance');
-}
-
-private function getAccruedExpenses($asOf)
-{
-    return PaymentVoucher::where('status', 'approved')
-        ->where('voucher_type', 'expense')
-        ->where('approval_date', '<=', $asOf)
-        ->whereNull('payment_date') 
-        ->sum('amount');
-}
-
-private function getOtherPayables($asOf)
-{
-    return Transaction::where('transaction_type', 'payable')
-        ->where('created_at', '<=', $asOf)
-        ->sum('amount');
-}
-
-private function getLongTermDebt($asOf)
-{
-    return Account::where('account_type', 'debt')
-        ->where('created_at', '<=', $asOf)
-        ->sum('balance');
-}
-
-private function getShareCapital($asOf)
-{
-    return Account::where('account_type', 'shares')
-        ->where('created_at', '<=', $asOf)
-        ->sum('balance');
-}
-
-private function getRetainedEarnings($asOf)
-{
-    $currentYear = Carbon::parse($asOf)->year;
-    $netIncome = $this->getNetIncome(
-        Carbon::createFromDate($currentYear, 1, 1),
-        $asOf
-    );
-    
-    return $netIncome;
-}
-
-private function getReserves($asOf)
-{
-    return Account::where('account_type', 'reserve')
-        ->where('created_at', '<=', $asOf)
-        ->sum('balance');
-}
-
-/**
- * Helper Methods for Income Statement
- */
-private function getInterestIncome($start, $end)
-{
-    return LoanRepayment::whereBetween('payment_date', [$start, $end])
-        ->sum('interest_amount');
-}
-
-private function getLoanFees($start, $end)
-{
-    return Transaction::where('transaction_type', 'fee')
-        ->whereBetween('created_at', [$start, $end])
-        ->sum('amount');
-}
-
-private function getServiceCharges($start, $end)
-{
-    return Transaction::where('transaction_type', 'service_charge')
-        ->whereBetween('created_at', [$start, $end])
-        ->sum('amount');
-}
-
-private function getOtherIncome($start, $end)
-{
-    return Transaction::where('transaction_type', 'other_income')
-        ->whereBetween('created_at', [$start, $end])
-        ->sum('amount');
-}
-
-private function getInterestExpense($start, $end)
-{
-    return Transaction::where('transaction_type', 'interest_expense')
-        ->whereBetween('created_at', [$start, $end])
-        ->sum('amount');
-}
-
-
-private function getStaffCosts($start, $end)
-{
-    return PaymentVoucher::where('voucher_type', 'staff_cost')
-        ->whereBetween('approval_date', [$start, $end])
-        ->sum('amount');
-}
-
-private function getAdministrativeExpenses($start, $end)
-{
-    return PaymentVoucher::where('voucher_type', 'administrative')
-        ->whereBetween('approval_date', [$start, $end])
-        ->sum('amount');
-}
-
-private function getOtherExpenses($start, $end)
-{
-    return PaymentVoucher::where('voucher_type', 'other_expense')
-        ->whereBetween('approval_date', [$start, $end])
-        ->sum('amount');
-}
-
-private function getLoanLossProvision($start, $end)
-{
-    return Transaction::where('transaction_type', 'loan_loss_provision')
-        ->whereBetween('created_at', [$start, $end])
-        ->sum('amount');
-}
-
-private function getNetIncome($start, $end)
-{
-    $revenue =
-        $this->getInterestIncome($start, $end) +
-        $this->getLoanFees($start, $end) +
-        $this->getServiceCharges($start, $end) +
-        $this->getOtherIncome($start, $end);
-
-    $expenses =
-        $this->getInterestExpense($start, $end) +
-        $this->getStaffCosts($start, $end) +
-        $this->getAdministrativeExpenses($start, $end) +
-        $this->getLoanLossProvision($start, $end) +
-        $this->getOtherExpenses($start, $end);
-
-    return $revenue - $expenses;
-}
-
-/**
- * Helper Methods for Cash Flow
- */
-private function getLoanDisbursements($start, $end)
-{
-    return Loan::whereBetween('disbursement_date', [$start, $end])
-        ->sum('disbursed_amount') * -1; 
-}
-
-private function getLoanRepayments($start, $end)
-{
-    return LoanRepayment::whereBetween('payment_date', [$start, $end])
-        ->sum('paid_amount');
-}
-
-private function getMemberDepositsFlow($start, $end)
-{
-    return Transaction::where('transaction_type', 'deposit')
-        ->whereBetween('created_at', [$start, $end])
-        ->sum('amount');
-}
-
-private function getMemberWithdrawalsFlow($start, $end)
-{
-    return Transaction::where('transaction_type', 'withdrawal')
-        ->whereBetween('created_at', [$start, $end])
-        ->sum('amount') * -1; 
-}
-
-
-private function getDividendPayments($start, $end)
-{
-    return MemberDividend::whereBetween('paid_at', [$start, $end])
-        ->sum('amount') * -1; 
-}
-
-/**
- * Helper Methods for Trial Balance
- */
-private function getTrialBalanceAccounts($asOf)
-{
-    return collect([
-        ['account_name' => 'Cash', 'debit' => $this->getCashAndEquivalents($asOf), 'credit' => 0],
-        ['account_name' => 'Loans Receivable', 'debit' => $this->getLoansReceivable($asOf), 'credit' => 0],
-        ['account_name' => 'Member Deposits', 'debit' => 0, 'credit' => $this->getMemberDeposits($asOf)],
-        ['account_name' => 'Share Capital', 'debit' => 0, 'credit' => $this->getShareCapital($asOf)],
-        ['account_name' => 'Retained Earnings', 'debit' => 0, 'credit' => $this->getRetainedEarnings($asOf)],
-    ]);
-}
-
-/**
- *  Helper Methods
- */
-private function calculatePortfolioAtRiskRatio()
-{
-    $totalOutstanding = Loan::where('status', 'active')->sum('outstanding_balance');
-    $portfolioAtRisk = Loan::where('status', 'active')
-        ->where('days_in_arrears', '>', 0)
-        ->sum('outstanding_balance');
-    
-    return $totalOutstanding > 0 ? ($portfolioAtRisk / $totalOutstanding) * 100 : 0;
-}
-
-private function calculateCollectionRate($startDate, $endDate)
-{
-    $expectedAmount = LoanRepayment::whereBetween('due_date', [$startDate, $endDate])
-        ->sum('expected_amount');
-    
-    $collectedAmount = LoanRepayment::whereBetween('payment_date', [$startDate, $endDate])
-        ->sum('paid_amount');
-    
-    return $expectedAmount > 0 ? ($collectedAmount / $expectedAmount) * 100 : 0;
-}
-
-private function calculateTransactionGrowthRate($year)
-{
-    $currentYear = Transaction::whereYear('created_at', $year)->sum('amount');
-    $previousYear = Transaction::whereYear('created_at', $year - 1)->sum('amount');
-    
-    return $previousYear > 0 ? (($currentYear - $previousYear) / $previousYear) * 100 : 0;
-}
-
-private function getReportingPeriods($year, $quarter)
-{
-    return [];
-}
-
-private function generateMembershipReport($periods)
-{
-    return [];
-}
-
-private function generateFinancialPerformanceReport($periods)
-{
-    return [];
-}
-
-private function generateLoanPortfolioReport($periods)
-{
-    return [];
-}
-
-private function generateLiquidityReport($periods)
-{
-    return [];
-}
-
-private function generateCapitalAdequacyReport($periods)
-{
-    return [];
-}
-
-private function generateGovernanceReport($periods)
-{
-    return [];
-}
-
-private function checkKYCCompliance($start, $end)
-{
-    return [];
-}
-
-private function checkAMLCompliance($start, $end)
-{
-    return [];
-}
-
-private function calculateLiquidityRatios($start, $end)
-{
-    return [];
-}
-
-private function calculateCapitalRatios($start, $end)
-{
-    return [];
-}
-
-private function checkLendingLimits($start, $end)
-{
-    return [];
-}
-
-private function checkReserveRequirements($start, $end)
-{
-    return [];
-}
-
-private function getRegulatorySubmissions($start, $end)
-{
-    return [];
-}
-
-private function calculateComplianceScore($compliance)
-{
-    return 0;
-}
-
-private function getSavedCustomReports()
-{
-    return [];
-}
-
-private function buildCustomQuery($validated)
-{
-    return collect();
-}
-
-private function applyCustomFilters($query, $filters)
-{
-    return $query;
-}
-
-private function applyDateRange($query, $dateRange)
-{
-    return $query;
-}
-
-private function applyGrouping($query, $groupBy)
-{
-    return $query;
-}
-
-private function processCustomResults($results, $validated)
-{
-    return $results;
-}
-
-private function saveCustomReport($validated, $results)
-{
-    return true;
-}
-
-private function exportToPDF($reportType, $data)
-{
-    return Response::make('', 200, [
-        'Content-Type' => 'application/pdf',
-        'Content-Disposition' => 'attachment; filename="report.pdf"'
-    ]);
-}
-
-private function exportToCSV($reportType, $data)
-{
-    return Response::make('', 200, [
-        'Content-Type' => 'text/csv',
-        'Content-Disposition' => 'attachment; filename="report.csv"'
-    ]);
-}
-
-private function exportToExcel($reportType, $data)
-{
-    return Response::make('', 200, [
-        'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'Content-Disposition' => 'attachment; filename="report.xlsx"'
-    ]);
-}
-
-private function mapAccounts(array $data)
-{
-    return collect($data)
-        ->flatMap(function ($group) {
-            return collect($group)->map(function ($amount, $name) {
-                return [
-                    'name' => ucwords(str_replace('_', ' ', $name)),
-                    'balance' => (float) $amount,
-                ];
-            });
-        })
-        ->values();
-}
-
-
-private function buildReportData($reportType, $start, $end, $asOf)
-{
-    switch ($reportType) {
-
-        case 'trial_balance':
-            return $this->getTrialBalanceAccounts($asOf)
-                ->map(fn($acc) => [
-                    'Account' => $acc['account_name'],
-                    'Debit'   => $acc['debit'],
-                    'Credit'  => $acc['credit'],
-                ])->toArray();
-
-
-        case 'balance_sheet':
-            return [
-                ['Account' => 'Cash & Equivalents', 'Amount' => $this->getCashAndEquivalents($asOf)],
-                ['Account' => 'Loans Receivable', 'Amount' => $this->getLoansReceivable($asOf)],
-                ['Account' => 'Investments', 'Amount' => $this->getInvestments($asOf)],
-                ['Account' => 'Member Deposits', 'Amount' => $this->getMemberDeposits($asOf)],
-                ['Account' => 'Share Capital', 'Amount' => $this->getShareCapital($asOf)],
-                ['Account' => 'Retained Earnings', 'Amount' => $this->getRetainedEarnings($asOf)],
-            ];
-
-
-        case 'income_statement':
-            return [
-                ['Account' => 'Interest Income', 'Amount' => $this->getInterestIncome($start, $end)],
-                ['Account' => 'Loan Fees', 'Amount' => $this->getLoanFees($start, $end)],
-                ['Account' => 'Service Charges', 'Amount' => $this->getServiceCharges($start, $end)],
-                ['Account' => 'Staff Costs', 'Amount' => $this->getStaffCosts($start, $end)],
-                ['Account' => 'Administrative Expenses', 'Amount' => $this->getAdministrativeExpenses($start, $end)],
-                ['Account' => 'Net Income', 'Amount' => $this->getNetIncome($start, $end)],
-            ];
-
-
-        case 'cash_flow':
-            return [
-                ['Activity' => 'Loan Disbursements', 'Amount' => $this->getLoanDisbursements($start, $end)],
-                ['Activity' => 'Loan Repayments', 'Amount' => $this->getLoanRepayments($start, $end)],
-                ['Activity' => 'Member Deposits', 'Amount' => $this->getMemberDepositsFlow($start, $end)],
-                ['Activity' => 'Withdrawals', 'Amount' => $this->getMemberWithdrawalsFlow($start, $end)],
-                ['Activity' => 'Dividend Payments', 'Amount' => $this->getDividendPayments($start, $end)],
-            ];
-
-        default:
-            return [];
+    public function statutoryReports(Request $request)
+    {
+        $year = $request->input('year', Carbon::now()->year);
+        $quarter = $request->input('quarter');
+        $periods = $this->getReportingPeriods($year, $quarter);
+
+        $reports = [
+            'membership_report' => $this->generateMembershipReport($periods),
+            'financial_performance' => $this->generateFinancialPerformanceReport($periods),
+            'loan_portfolio_report' => $this->generateLoanPortfolioReport($periods),
+            'liquidity_report' => $this->generateLiquidityReport($periods),
+            'capital_adequacy' => $this->generateCapitalAdequacyReport($periods),
+            'governance_report' => $this->generateGovernanceReport($periods),
+        ];
+
+        return Inertia::render('Reports/Regulatory/Statutory', [
+            'reports' => $reports,
+            'year' => $year,
+            'quarter' => $quarter,
+            'periods' => $periods,
+        ]);
     }
+
+    public function complianceReports(Request $request)
+    {
+        $startDate = $request->input('start_date', Carbon::now()->startOfYear()->format('Y-m-d'));
+        $endDate = $request->input('end_date', Carbon::now()->format('Y-m-d'));
+
+        $start = Carbon::parse($startDate);
+        $end = Carbon::parse($endDate);
+
+        $compliance = [
+            'kyc_compliance' => $this->checkKYCCompliance($start, $end),
+            'aml_monitoring' => $this->checkAMLCompliance($start, $end),
+            'liquidity_ratios' => $this->calculateLiquidityRatios($start, $end),
+            'capital_ratios' => $this->calculateCapitalRatios($start, $end),
+            'lending_limits' => $this->checkLendingLimits($start, $end),
+            'reserve_requirements' => $this->checkReserveRequirements($start, $end),
+            'regulatory_submissions' => $this->getRegulatorySubmissions($start, $end),
+        ];
+
+        $complianceScore = $this->calculateComplianceScore($compliance);
+
+        return Inertia::render('Reports/Regulatory/Compliance', [
+            'compliance' => $compliance,
+            'compliance_score' => $complianceScore,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+        ]);
+    }
+
+    /**
+     * Custom Reports
+     */
+    public function customBuilder(Request $request)
+    {
+        $dataSources = [
+            'members' => [
+                'name' => 'Members',
+                'fields' => [
+                    'membership_id',
+                    'first_name',
+                    'last_name',
+                    'id_number',
+                    'phone',
+                    'email',
+                    'county',
+                    'occupation',
+                    'membership_status',
+                    'membership_date',
+                    'created_at',
+                    'updated_at'
+                ],
+            ],
+            'accounts' => [
+                'name' => 'Accounts',
+                'fields' => [
+                    'account_number',
+                    'account_type',
+                    'balance',
+                    'available_balance',
+                    'status',
+                    'last_transaction_at',
+                    'created_at'
+                ],
+            ],
+            'transactions' => [
+                'name' => 'Transactions',
+                'fields' => [
+                    'transaction_id',
+                    'transaction_type',
+                    'amount',
+                    'balance_before',
+                    'balance_after',
+                    'description',
+                    'payment_method',
+                    'status',
+                    'created_at'
+                ],
+            ],
+            'loans' => [
+                'name' => 'Loans',
+                'fields' => [
+                    'loan_number',
+                    'disbursed_amount',
+                    'outstanding_balance',
+                    'interest_rate',
+                    'status',
+                    'disbursement_date',
+                    'maturity_date',
+                    'days_in_arrears',
+                    'created_at'
+                ],
+            ],
+            'loan_repayments' => [
+                'name' => 'Loan Repayments',
+                'fields' => [
+                    'due_date',
+                    'payment_date',
+                    'expected_amount',
+                    'paid_amount',
+                    'principal_amount',
+                    'interest_amount',
+                    'penalty_amount',
+                    'status',
+                    'created_at'
+                ],
+            ],
+            'dividends' => [
+                'name' => 'Dividends',
+                'fields' => [
+                    'year',
+                    'profit_amount',
+                    'dividend_rate',
+                    'total_shares',
+                    'status',
+                    'approved_at',
+                    'created_at'
+                ],
+            ],
+        ];
+
+        $templates = [
+            'member_summary' => [
+                'name' => 'Member Summary Report',
+                'description' => 'Comprehensive member information with account balances',
+                'data_sources' => ['members', 'accounts'],
+            ],
+            'loan_analysis' => [
+                'name' => 'Loan Analysis Report',
+                'description' => 'Detailed loan portfolio analysis with repayment tracking',
+                'data_sources' => ['loans', 'loan_repayments', 'members'],
+            ],
+            'financial_activity' => [
+                'name' => 'Financial Activity Report',
+                'description' => 'Transaction analysis and financial movement tracking',
+                'data_sources' => ['transactions', 'accounts', 'members'],
+            ],
+            'dividend_distribution' => [
+                'name' => 'Dividend Distribution Report',
+                'description' => 'Member dividend allocations and payment status',
+                'data_sources' => ['dividends', 'member_dividends', 'members'],
+            ],
+        ];
+
+        return Inertia::render('Reports/Custom/Builder', [
+            'data_sources' => $dataSources,
+            'templates' => $templates,
+            'saved_reports' => $this->getSavedCustomReports(),
+        ]);
+    }
+
+    public function generateCustom(Request $request)
+    {
+        $validated = $request->validate([
+            'report_name' => 'required|string|max:255',
+            'data_sources' => 'required|array',
+            'selected_fields' => 'required|array',
+            'filters' => 'nullable|array',
+            'group_by' => 'nullable|string',
+            'sort_by' => 'nullable|string',
+            'sort_direction' => 'nullable|in:asc,desc',
+            'date_range' => 'nullable|array',
+            'format' => 'nullable|in:table,chart,export',
+            'save_report' => 'nullable|boolean',
+        ]);
+
+        try {
+            $query = $this->buildCustomQuery($validated);
+
+            if (!empty($validated['filters'])) {
+                $query = $this->applyCustomFilters($query, $validated['filters']);
+            }
+
+            if (!empty($validated['date_range'])) {
+                $query = $this->applyDateRange($query, $validated['date_range']);
+            }
+
+            if (!empty($validated['group_by'])) {
+                $query = $this->applyGrouping($query, $validated['group_by']);
+            }
+
+            if (!empty($validated['sort_by'])) {
+                $direction = $validated['sort_direction'] ?? 'asc';
+                $query = $query->orderBy($validated['sort_by'], $direction);
+            }
+
+            $results = $query->get();
+
+            $processedResults = $this->processCustomResults($results, $validated);
+
+            if ($validated['save_report'] ?? false) {
+                $this->saveCustomReport($validated, $processedResults);
+            }
+
+            return response()->json([
+                'success' => true,
+                'data' => $processedResults,
+                'report_name' => $validated['report_name'],
+                'generated_at' => Carbon::now()->toISOString(),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Error generating custom report: ' . ErrorMessage::from($e),
+            ], 500);
+        }
+    }
+
+    /**
+     * Export Methods
+     */
+    public function exportReport(Request $request)
+    {
+        $reportType = $request->input('report_type');
+        $format = $request->input('format', 'excel');
+        $data = $request->input('data', []);
+
+        switch ($format) {
+            case 'pdf':
+                return $this->exportToPDF($reportType, $data);
+            case 'csv':
+                return $this->exportToCSV($reportType, $data);
+            case 'excel':
+            default:
+                return $this->exportToExcel($reportType, $data);
+        }
+    }
+
+
+
+    private function getLoansReceivable($asOf)
+    {
+        return Loan::where('status', 'active')
+            ->where('disbursement_date', '<=', $asOf)
+            ->sum('outstanding_balance');
+    }
+
+
+    private function getInvestments($asOf)
+    {
+        return Account::where('account_type', 'investment')
+            ->where('created_at', '<=', $asOf)
+            ->sum('balance');
+    }
+
+    private function getMemberDeposits($asOf)
+    {
+        return Account::whereIn('account_type', ['share_deposits', 'share_capital'])
+            ->where('created_at', '<=', $asOf)
+            ->sum('balance');
+    }
+
+
+    private function getShareCapital($asOf)
+    {
+        return Account::where('account_type', 'shares')
+            ->where('created_at', '<=', $asOf)
+            ->sum('balance');
+    }
+
+    private function getRetainedEarnings($asOf)
+    {
+        $currentYear = Carbon::parse($asOf)->year;
+        $netIncome = $this->getNetIncome(
+            Carbon::createFromDate($currentYear, 1, 1),
+            $asOf
+        );
+
+        return $netIncome;
+    }
+
+ 
+
+    /**
+     * Helper Methods for Income Statement
+     */
+    private function getInterestIncome($start, $end)
+    {
+        return LoanRepayment::whereBetween('payment_date', [$start, $end])
+            ->sum('interest_amount');
+    }
+
+    private function getLoanFees($start, $end)
+    {
+        return Transaction::where('transaction_type', 'fee')
+            ->whereBetween('created_at', [$start, $end])
+            ->sum('amount');
+    }
+
+    private function getServiceCharges($start, $end)
+    {
+        return Transaction::where('transaction_type', 'service_charge')
+            ->whereBetween('created_at', [$start, $end])
+            ->sum('amount');
+    }
+
+    private function getOtherIncome($start, $end)
+    {
+        return Transaction::where('transaction_type', 'other_income')
+            ->whereBetween('created_at', [$start, $end])
+            ->sum('amount');
+    }
+
+    private function getInterestExpense($start, $end)
+    {
+        return Transaction::where('transaction_type', 'interest_expense')
+            ->whereBetween('created_at', [$start, $end])
+            ->sum('amount');
+    }
+
+
+    private function getStaffCosts($start, $end)
+    {
+        return PaymentVoucher::where('voucher_type', 'staff_cost')
+            ->whereBetween('approval_date', [$start, $end])
+            ->sum('amount');
+    }
+
+    private function getAdministrativeExpenses($start, $end)
+    {
+        return PaymentVoucher::where('voucher_type', 'administrative')
+            ->whereBetween('approval_date', [$start, $end])
+            ->sum('amount');
+    }
+
+    private function getOtherExpenses($start, $end)
+    {
+        return PaymentVoucher::where('voucher_type', 'other_expense')
+            ->whereBetween('approval_date', [$start, $end])
+            ->sum('amount');
+    }
+
+    private function getLoanLossProvision($start, $end)
+    {
+        return Transaction::where('transaction_type', 'loan_loss_provision')
+            ->whereBetween('created_at', [$start, $end])
+            ->sum('amount');
+    }
+
+    private function getNetIncome($start, $end)
+    {
+        $revenue =
+            $this->getInterestIncome($start, $end) +
+            $this->getLoanFees($start, $end) +
+            $this->getServiceCharges($start, $end) +
+            $this->getOtherIncome($start, $end);
+
+        $expenses =
+            $this->getInterestExpense($start, $end) +
+            $this->getStaffCosts($start, $end) +
+            $this->getAdministrativeExpenses($start, $end) +
+            $this->getLoanLossProvision($start, $end) +
+            $this->getOtherExpenses($start, $end);
+
+        return $revenue - $expenses;
+    }
+
+    /**
+     * Helper Methods for Cash Flow
+     */
+    private function getLoanDisbursements($start, $end)
+    {
+        return Loan::whereBetween('disbursement_date', [$start, $end])
+            ->sum('disbursed_amount') * -1;
+    }
+
+    private function getLoanRepayments($start, $end)
+    {
+        return LoanRepayment::whereBetween('payment_date', [$start, $end])
+            ->sum('paid_amount');
+    }
+
+    private function getMemberDepositsFlow($start, $end)
+    {
+        return Transaction::where('transaction_type', 'deposit')
+            ->whereBetween('created_at', [$start, $end])
+            ->sum('amount');
+    }
+
+    private function getMemberWithdrawalsFlow($start, $end)
+    {
+        return Transaction::where('transaction_type', 'withdrawal')
+            ->whereBetween('created_at', [$start, $end])
+            ->sum('amount') * -1;
+    }
+
+
+    private function getDividendPayments($start, $end)
+    {
+        return MemberDividend::whereBetween('paid_at', [$start, $end])
+            ->sum('amount') * -1;
+    }
+
+ 
+
+    /**
+     *  Helper Methods
+     */
+    private function calculatePortfolioAtRiskRatio()
+    {
+        $totalOutstanding = Loan::where('status', 'active')->sum('outstanding_balance');
+        $portfolioAtRisk = Loan::where('status', 'active')
+            ->where('days_in_arrears', '>', 0)
+            ->sum('outstanding_balance');
+
+        return $totalOutstanding > 0 ? ($portfolioAtRisk / $totalOutstanding) * 100 : 0;
+    }
+
+    private function calculateCollectionRate($startDate, $endDate)
+    {
+        $expectedAmount = LoanRepayment::whereBetween('due_date', [$startDate, $endDate])
+            ->sum('expected_amount');
+
+        $collectedAmount = LoanRepayment::whereBetween('payment_date', [$startDate, $endDate])
+            ->sum('paid_amount');
+
+        return $expectedAmount > 0 ? ($collectedAmount / $expectedAmount) * 100 : 0;
+    }
+
+    private function calculateTransactionGrowthRate($year)
+    {
+        $currentYear = Transaction::whereYear('created_at', $year)->sum('amount');
+        $previousYear = Transaction::whereYear('created_at', $year - 1)->sum('amount');
+
+        return $previousYear > 0 ? (($currentYear - $previousYear) / $previousYear) * 100 : 0;
+    }
+
+    private function getReportingPeriods($year, $quarter)
+    {
+        return [];
+    }
+
+    private function generateMembershipReport($periods)
+    {
+        return [];
+    }
+
+    private function generateFinancialPerformanceReport($periods)
+    {
+        return [];
+    }
+
+    private function generateLoanPortfolioReport($periods)
+    {
+        return [];
+    }
+
+    private function generateLiquidityReport($periods)
+    {
+        return [];
+    }
+
+    private function generateCapitalAdequacyReport($periods)
+    {
+        return [];
+    }
+
+    private function generateGovernanceReport($periods)
+    {
+        return [];
+    }
+
+    private function checkKYCCompliance($start, $end)
+    {
+        return [];
+    }
+
+    private function checkAMLCompliance($start, $end)
+    {
+        return [];
+    }
+
+    private function calculateLiquidityRatios($start, $end)
+    {
+        return [];
+    }
+
+    private function calculateCapitalRatios($start, $end)
+    {
+        return [];
+    }
+
+    private function checkLendingLimits($start, $end)
+    {
+        return [];
+    }
+
+    private function checkReserveRequirements($start, $end)
+    {
+        return [];
+    }
+
+    private function getRegulatorySubmissions($start, $end)
+    {
+        return [];
+    }
+
+    private function calculateComplianceScore($compliance)
+    {
+        return 0;
+    }
+
+    private function getSavedCustomReports()
+    {
+        return [];
+    }
+
+    private function buildCustomQuery($validated)
+    {
+        return collect();
+    }
+
+    private function applyCustomFilters($query, $filters)
+    {
+        return $query;
+    }
+
+    private function applyDateRange($query, $dateRange)
+    {
+        return $query;
+    }
+
+    private function applyGrouping($query, $groupBy)
+    {
+        return $query;
+    }
+
+    private function processCustomResults($results, $validated)
+    {
+        return $results;
+    }
+
+    private function saveCustomReport($validated, $results)
+    {
+        return true;
+    }
+
+    private function exportToPDF($reportType, $data)
+    {
+        return Response::make('', 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="report.pdf"'
+        ]);
+    }
+
+    private function exportToCSV($reportType, $data)
+    {
+        return Response::make('', 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="report.csv"'
+        ]);
+    }
+
+    private function exportToExcel($reportType, $data)
+    {
+        return Response::make('', 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="report.xlsx"'
+        ]);
+    }
+
+    private function mapAccounts(array $data)
+    {
+        return collect($data)
+            ->flatMap(function ($group) {
+                return collect($group)->map(function ($amount, $name) {
+                    return [
+                        'name' => ucwords(str_replace('_', ' ', $name)),
+                        'balance' => (float) $amount,
+                    ];
+                });
+            })
+            ->values();
+    }
+
 }
-
-
-}
-
