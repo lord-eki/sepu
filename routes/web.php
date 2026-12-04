@@ -346,6 +346,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
             Route::get('/custom/builder',   [ReportController::class, 'customBuilder'])->name('custom.builder');
             Route::post('/custom/generate', [ReportController::class, 'generateCustom'])->name('custom.generate');
             Route::get('/export',           [ReportController::class, 'exportReport'])->name('export');
+            Route::get('/financial/general-ledger/{chartAccount}', [ReportController::class, 'generalLedger'])->name('financial.general-ledger');
         });
     });
 
