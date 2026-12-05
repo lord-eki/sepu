@@ -1,13 +1,17 @@
+
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { PageProps as InertiaPageProps } from '@inertiajs/core';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { AlertCircle, Briefcase, Camera, CheckCircle2, MapPin, Pencil, Phone, Save, ShieldCheck, User, X } from 'lucide-vue-next';
+import {
+    AlertCircle, Briefcase, Camera, CheckCircle2, MapPin,
+    Pencil, Phone, Save, ShieldCheck, User, X,
+    Mail, CalendarDays, Hash, Building2, Wallet,
+    MapPinned, UserRound, LockKeyhole, Loader2
+} from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
-
-/* ---------------- INTERFACES ---------------- */
+import type { PageProps as InertiaPageProps } from '@inertiajs/core';
 
 interface Member {
     id: number;
@@ -62,44 +66,41 @@ interface PageProps extends InertiaPageProps {
     };
 }
 
-/* ---------------- PAGE ---------------- */
-
 const page = usePage<PageProps>();
+const member = computed(() => page.props.member);
+const user = computed(() => page.props.user);
 
-/* ---------------- FLASH ---------------- */
-
+const isEditing = ref(false);
 const flashVisible = ref(true);
+const previewUrl = ref<string | null>(null);
+const imageError = ref(false);
 
-const successMessage = computed(() => (flashVisible.value ? page.props.flash?.success || null : null));
+const successMessage = computed(() =>
+    flashVisible.value ? page.props.flash?.success || null : null
+);
 
-const errorMessage = computed(() => (flashVisible.value ? page.props.flash?.error || null : null));
+const errorMessage = computed(() =>
+    flashVisible.value ? page.props.flash?.error || null : null
+);
 
 watch(
     () => [page.props.flash?.success, page.props.flash?.error],
     ([success, error]) => {
         if (success || error) {
             flashVisible.value = true;
-
-            setTimeout(() => {
-                flashVisible.value = false;
-            }, 4000);
+            setTimeout(() => flashVisible.value = false, 4000);
         }
     },
-    { immediate: true },
+    { immediate: true }
 );
 
-/* ---------------- COMPUTED ---------------- */
+const formatDate = (date?: string | null) =>
+    date ? new Date(date).toLocaleDateString('en-GB') : '-';
 
-const member = computed(() => page.props.member);
-const user = computed(() => page.props.user);
-
-const isEditing = ref(false);
-
-const formatDate = (date: string | null | undefined) => (date ? new Date(date).toLocaleDateString('en-GB') : '-');
-
-const formatCurrency = (amount: number | null | undefined) => (amount ? new Intl.NumberFormat('en-KE').format(amount) : '0');
-
-/* ---------------- FORM ---------------- */
+const formatCurrency = (amount?: number | null) =>
+    amount != null
+        ? new Intl.NumberFormat('en-KE').format(amount)
+        : '0';
 
 const form = useForm({
     middle_name: member.value.middle_name,
@@ -114,19 +115,16 @@ const form = useForm({
     emergency_contact_name: member.value.emergency_contact_name,
     emergency_contact_phone: member.value.emergency_contact_phone,
     emergency_contact_relationship: member.value.emergency_contact_relationship,
-    marital_status: member.value.marital_status ? member.value.marital_status.toLowerCase().trim() : '',
+    marital_status: member.value.marital_status
+        ? member.value.marital_status.toLowerCase().trim()
+        : '',
     profile_photo: null as File | null,
 });
-
-const previewUrl = ref<string | null>(null);
-const imageError = ref(false);
-
-/* ---------------- PHOTO ---------------- */
 
 function handlePhotoUpload(event: Event) {
     const target = event.target as HTMLInputElement;
 
-    if (target.files && target.files[0]) {
+    if (target.files?.[0]) {
         const file = target.files[0];
 
         form.profile_photo = file;
@@ -135,11 +133,12 @@ function handlePhotoUpload(event: Event) {
         form.post(route('member.updatePhoto'), {
             forceFormData: true,
             preserveScroll: true,
+            onError: () => {
+                previewUrl.value = null;
+            },
         });
     }
 }
-
-/* ---------------- SUBMIT ---------------- */
 
 function submit() {
     form.put(route('member.updateProfile'), {
@@ -150,163 +149,160 @@ function submit() {
     });
 }
 
+function cancelEditing() {
+    form.reset();
+    form.clearErrors();
+    isEditing.value = false;
+}
+
 watch(
     () => form.errors.profile_photo,
     (error) => {
         if (error) {
-            setTimeout(() => {
-                form.clearErrors('profile_photo');
-            }, 4000);
+            setTimeout(() => form.clearErrors('profile_photo'), 4000);
         }
-    },
+    }
 );
+
+const overview = computed(() => [
+    { label: 'Username', value: user.value.username || 'N/A', icon: UserRound },
+    { label: 'ID Number', value: member.value.id_number || '-', icon: Hash },
+    { label: 'Date of Birth', value: formatDate(member.value.date_of_birth), icon: CalendarDays },
+    { label: 'Gender', value: member.value.gender || '-', icon: User },
+    { label: 'Membership Status', value: member.value.membership_status || '-', icon: ShieldCheck },
+    { label: 'Joined On', value: formatDate(member.value.membership_date), icon: CalendarDays },
+]);
 </script>
 
 <template>
     <Head title="My Profile" />
 
     <AppLayout :breadcrumbs="[{ title: 'My Profile', href: '/member/profile' }]">
-        <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 p-4 sm:p-6 lg:p-8">
+        <main class="min-h-screen bg-slate-50/80 p-3 sm:p-5 lg:p-8">
             <div class="mx-auto max-w-7xl space-y-6">
-                <!-- FLASH -->
-                <transition
+
+                <!-- FLASH NOTIFICATIONS -->
+                <Transition
                     enter-active-class="transition duration-300"
-                    enter-from-class="opacity-0 -translate-y-3"
+                    enter-from-class="opacity-0 -translate-y-2"
                     enter-to-class="opacity-100 translate-y-0"
                     leave-active-class="transition duration-200"
-                    leave-to-class="opacity-0 -translate-y-3"
+                    leave-to-class="opacity-0"
                 >
                     <div
                         v-if="successMessage || errorMessage"
-                        :class="[
-                            successMessage ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700',
-                            'flex items-center gap-3 rounded-2xl border px-5 py-4 shadow-sm backdrop-blur-xl',
-                        ]"
+                        class="flex items-center gap-3 rounded-2xl border p-4 shadow-sm"
+                        :class="successMessage
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : 'border-rose-200 bg-rose-50 text-rose-700'"
                     >
-                        <component :is="successMessage ? CheckCircle2 : AlertCircle" class="h-5 w-5 shrink-0" />
-
+                        <component
+                            :is="successMessage ? CheckCircle2 : AlertCircle"
+                            class="h-5 w-5 shrink-0"
+                        />
                         <p class="flex-1 text-sm font-medium">
                             {{ successMessage || errorMessage }}
                         </p>
-
-                        <button @click="flashVisible = false" class="rounded-lg p-1 transition hover:bg-black/5">
+                        <button @click="flashVisible = false" class="rounded-lg p-1 hover:bg-black/5">
                             <X class="h-4 w-4" />
                         </button>
                     </div>
-                </transition>
+                </Transition>
 
-                <!-- HERO -->
-                <section class="relative rounded-[32px] bg-gradient-to-br from-[#0F172A] via-[#132F57] to-[#1E3A8A] p-6 shadow-2xl sm:p-8">
-                    <div class="absolute -top-20 -right-20 h-72 w-72 rounded-full bg-orange-400/20 blur-3xl"></div>
+                <!-- PROFILE HERO -->
+                <section class="relative isolate overflow-hidden rounded-3xl bg-[#0A2342] shadow-xl">
+                    <div class="absolute inset-0 bg-gradient-to-br from-[#0A2342] via-[#12365D] to-[#0A2342]"></div>
+                    <div class="absolute -right-20 -top-32 h-80 w-80 rounded-full bg-orange-500/15 blur-3xl"></div>
+                    <div class="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-blue-400/10 blur-3xl"></div>
 
-                    <div class="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-blue-400/20 blur-3xl"></div>
+                    <div class="relative flex flex-col gap-7 p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:p-10">
 
-                    <div class="relative z-10 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-                        <!-- LEFT -->
-                        <div class="flex items-center gap-5">
-                            <div class="group relative">
-                                <!-- PREVIEW -->
-                                <img
-                                    v-if="previewUrl"
-                                    :src="previewUrl"
-                                    alt="Preview"
-                                    class="h-28 w-28 rounded-3xl border-4 border-white/20 object-cover shadow-2xl"
-                                />
+                        <div class="flex min-w-0 flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
 
-                                <!-- SAVED IMAGE -->
-                                <img
-                                    v-else-if="member.profile_photo && !imageError"
-                                    :src="`/storage/${member.profile_photo}`"
-                                    alt="Profile"
-                                    @error="imageError = true"
-                                    class="h-24 w-24 rounded-3xl border-4 border-white/20 object-cover shadow-2xl"
-                                />
+                            <!-- PROFILE PHOTO -->
+                            <div class="relative shrink-0">
+                                <div class="h-28 w-28 overflow-hidden rounded-3xl border-4 border-white/20 bg-white/10 shadow-xl sm:h-32 sm:w-32">
+                                    <img
+                                        v-if="previewUrl"
+                                        :src="previewUrl"
+                                        alt="Profile preview"
+                                        class="h-full w-full object-cover"
+                                    />
 
-                                <!-- DEFAULT AVATAR -->
-                                <div
-                                    v-else
-                                    class="flex h-24 w-24 items-center justify-center rounded-3xl border border-white/20 bg-gradient-to-br from-slate-200/20 to-slate-400/20 shadow-2xl backdrop-blur-xl"
-                                >
-                                    <User class="h-10 w-10 text-white/80" />
+                                    <img
+                                        v-else-if="member.profile_photo && !imageError"
+                                        :src="`/storage/${member.profile_photo}`"
+                                        alt="Profile photo"
+                                        @error="imageError = true"
+                                        class="h-full w-full object-cover"
+                                    />
+
+                                    <div v-else class="flex h-full w-full items-center justify-center">
+                                        <User class="h-14 w-14 text-white/60" />
+                                    </div>
                                 </div>
 
-                                <!-- Upload -->
-                                <div class="group relative">
-                                    <label
-                                        class="absolute -right-2 -bottom-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl bg-orange-500 text-white shadow-lg transition hover:scale-105 hover:bg-orange-600"
-                                    >
-                                        <Camera class="h-4 w-4" />
-                                        <input type="file" accept="image/*" @change="handlePhotoUpload" class="hidden" />
-                                    </label>
+                                <label
+                                    class="absolute -bottom-2 -right-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border-4 border-[#12365D] bg-orange-500 text-white shadow-lg transition hover:bg-orange-600"
+                                    title="Change profile photo"
+                                >
+                                    <Camera class="h-4 w-4" />
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        class="hidden"
+                                        @change="handlePhotoUpload"
+                                    />
+                                </label>
 
-                                    <!-- Floating Error -->
-                                    <transition
-                                        enter-active-class="transition-all duration-300"
-                                        enter-from-class="opacity-0 translate-y-2 scale-95"
-                                        enter-to-class="opacity-100 translate-y-0 scale-100"
-                                        leave-active-class="transition-all duration-200"
-                                        leave-to-class="opacity-0 scale-95"
-                                    >
-                                        <div
-                                            v-if="form.errors.profile_photo"
-                                            class="absolute top-full left-[60%] z-50 mt-3 w-64 -translate-x-0 rounded-2xl border border-rose-300/40 bg-rose-500/90 px-4 py-3 shadow-2xl backdrop-blur-xl sm:w-72"
-                                        >
-                                            <div class="flex items-start gap-3">
-                                                <AlertCircle class="mt-0.5 h-5 w-5 shrink-0 text-rose-100" />
-
-                                                <div class="flex-1">
-                                                    <p class="text-xs font-semibold tracking-wider text-rose-100 uppercase">Upload Failed</p>
-
-                                                    <p class="mt-1 text-sm text-white">
-                                                        {{ form.errors.profile_photo }}
-                                                    </p>
-                                                </div>
-
-                                                <button
-                                                    @click="form.clearErrors('profile_photo')"
-                                                    class="rounded-lg p-1 transition hover:bg-white/10"
-                                                >
-                                                    <X class="h-4 w-4 text-white" />
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </transition>
+                                <div
+                                    v-if="form.errors.profile_photo"
+                                    class="absolute left-0 top-full z-20 mt-4 w-64 rounded-xl bg-rose-600 p-3 text-xs text-white shadow-xl"
+                                >
+                                    {{ form.errors.profile_photo }}
                                 </div>
                             </div>
 
-                            <div>
-                                <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-1.5 backdrop-blur">
-                                    <ShieldCheck class="h-4 w-4 text-emerald-400" />
-
-                                    <span class="text-xs font-medium text-white"> Verified <span class="max-sm:hidden">Member</span> </span>
+                            <!-- MEMBER DETAILS -->
+                            <div class="min-w-0">
+                                <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">
+                                    <ShieldCheck class="h-4 w-4" />
+                                    VERIFIED MEMBER
                                 </div>
 
-                                <h1 class="mt-4 text-2xl font-bold tracking-tight text-white">{{ member.first_name }} {{ member.last_name }}</h1>
+                                <h1 class="break-words text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                                    {{ member.first_name }} {{ member.last_name }}
+                                </h1>
 
-                                <p class="mt-2 text-sm text-slate-300">
-                                    Membership ID:
-                                    <span class="font-semibold text-white">
+                                <p class="mt-2 text-sm text-blue-100/70">
+                                    Member ID:
+                                    <span class="font-bold tracking-wide text-white">
                                         {{ member.membership_id }}
                                     </span>
+                                </p>
+
+                                <p class="mt-2 text-sm text-blue-100/60">
+                                    Manage your personal information and membership details.
                                 </p>
                             </div>
                         </div>
 
-                        <!-- ACTIONS -->
-                        <div class="flex flex-wrap gap-3">
+                        <!-- ACTION BUTTONS -->
+                        <div class="flex flex-wrap justify-center gap-3 sm:justify-start lg:justify-end">
                             <Button
                                 v-if="!isEditing"
                                 @click="isEditing = true"
-                                class="h-12 rounded-2xl bg-white px-5 text-sm font-semibold text-slate-900 shadow-xl hover:bg-slate-100"
+                                class="h-11 rounded-xl bg-white px-5 font-semibold text-[#0A2342] shadow-lg hover:bg-slate-100"
                             >
                                 <Pencil class="mr-2 h-4 w-4" />
                                 Edit Profile
                             </Button>
 
-                            <template v-if="isEditing">
+                            <template v-else>
                                 <Button
-                                    @click="isEditing = false"
-                                    class="h-12 rounded-2xl border border-white/20 bg-white/10 px-5 text-white hover:bg-white/20"
+                                    @click="cancelEditing"
+                                    variant="outline"
+                                    class="h-11 rounded-xl border-white/30 bg-white/10 px-5 text-white hover:bg-white/20"
                                 >
                                     Cancel
                                 </Button>
@@ -314,10 +310,10 @@ watch(
                                 <Button
                                     @click="submit"
                                     :disabled="form.processing"
-                                    class="h-12 rounded-2xl bg-orange-500 px-5 font-semibold text-white shadow-xl hover:bg-orange-600"
+                                    class="h-11 rounded-xl bg-orange-500 px-5 font-semibold text-white hover:bg-orange-600"
                                 >
-                                    <Save class="mr-2 h-4 w-4" />
-
+                                    <Loader2 v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
+                                    <Save v-else class="mr-2 h-4 w-4" />
                                     {{ form.processing ? 'Saving...' : 'Save Changes' }}
                                 </Button>
                             </template>
@@ -325,124 +321,193 @@ watch(
                     </div>
                 </section>
 
-                <!-- CONTENT -->
-                <div class="grid gap-6 xl:grid-cols-[360px,1fr]">
-                    <!-- SIDEBAR -->
-                    <div class="space-y-6">
-                        <!-- INFO CARD -->
-                        <div class="rounded-[30px] border border-slate-200 bg-white p-6 shadow-sm">
-                            <h2 class="text-lg font-bold text-slate-900">Profile Overview</h2>
+                <!-- PAGE CONTENT -->
+                <div class="grid min-w-0 gap-6 xl:grid-cols-[340px_minmax(0,1fr)]">
 
-                            <div class="mt-6 space-y-4 sm:flex sm:gap-6">
+                    <!-- LEFT SIDEBAR -->
+                    <aside class="space-y-6">
+
+                        <!-- PROFILE OVERVIEW -->
+                        <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+                            <div class="mb-5 flex items-center justify-between">
+                                <div>
+                                    <h2 class="text-lg font-bold text-slate-900">Profile Overview</h2>
+                                    <p class="mt-1 text-xs text-slate-500">Your membership details</p>
+                                </div>
+                                <div class="rounded-xl bg-blue-50 p-2.5 text-blue-700">
+                                    <ShieldCheck class="h-5 w-5" />
+                                </div>
+                            </div>
+
+                            <div class="space-y-1">
                                 <div
-                                    v-for="info in [
-                                        { label: 'Username', value: user.username || 'N/A' },
-                                        { label: 'ID Number', value: member.id_number || '-' },
-                                        { label: 'Date of Birth', value: formatDate(member.date_of_birth) },
-                                        { label: 'Gender', value: member.gender || '-' },
-                                        { label: 'Membership Status', value: member.membership_status || '-' },
-                                        { label: 'Joined On', value: formatDate(member.membership_date) },
-                                    ]"
-                                    :key="info.label"
-                                    class="rounded-2xl border border-slate-100 bg-slate-50 p-4"
+                                    v-for="item in overview"
+                                    :key="item.label"
+                                    class="flex items-start gap-3 rounded-xl px-3 py-3 transition hover:bg-slate-50"
                                 >
-                                    <p class="text-xs tracking-wide text-slate-500 uppercase">
-                                        {{ info.label }}
-                                    </p>
+                                    <div class="mt-0.5 rounded-lg bg-slate-100 p-2 text-slate-500">
+                                        <component :is="item.icon" class="h-4 w-4" />
+                                    </div>
 
-                                    <p class="mt-1 font-semibold text-slate-800">
-                                        {{ info.value }}
-                                    </p>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-xs font-medium text-slate-500">
+                                            {{ item.label }}
+                                        </p>
+                                        <p class="mt-1 break-words text-sm font-semibold text-slate-800">
+                                            {{ item.value }}
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        </section>
 
-                        <!-- QUICK STATS -->
-                        <div class="rounded-[30px] bg-gradient-to-br from-orange-400 to-orange-500 p-6 text-white shadow-xl">
-                            <div class="flex items-center gap-3">
-                                <Briefcase class="h-6 w-6" />
+                        <!-- EMPLOYMENT CARD -->
+                        <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-orange-600 p-6 text-white shadow-lg">
+                            <div class="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10"></div>
 
-                                <h3 class="text-lg font-bold">Employment</h3>
-                            </div>
-
-                            <div class="mt-5 space-y-4">
-                                <div>
-                                    <p class="text-sm text-orange-100">Occupation</p>
-
-                                    <p class="font-semibold">
-                                        {{ member.occupation || 'Not Provided' }}
-                                    </p>
+                            <div class="relative">
+                                <div class="flex items-center gap-3">
+                                    <div class="rounded-xl bg-white/15 p-2.5">
+                                        <Briefcase class="h-5 w-5" />
+                                    </div>
+                                    <h3 class="text-lg font-bold">Employment</h3>
                                 </div>
 
-                                <div>
-                                    <p class="text-sm text-orange-100">Monthly Income</p>
+                                <div class="mt-6 space-y-5">
+                                    <div>
+                                        <p class="text-xs font-medium text-orange-100">Occupation</p>
+                                        <p class="mt-1 text-base font-semibold">
+                                            {{ member.occupation || 'Not Provided' }}
+                                        </p>
+                                    </div>
 
-                                    <p class="font-semibold">KES {{ formatCurrency(member.monthly_income) }}</p>
+                                    <div>
+                                        <p class="text-xs font-medium text-orange-100">Employer</p>
+                                        <p class="mt-1 text-base font-semibold">
+                                            {{ member.employer || 'Not Provided' }}
+                                        </p>
+                                    </div>
+
+                                    <div class="border-t border-white/20 pt-4">
+                                        <p class="text-xs font-medium text-orange-100">Monthly Income</p>
+                                        <p class="mt-1 text-2xl font-bold">
+                                            KES {{ formatCurrency(member.monthly_income) }}
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
+                        </section>
+
+                        <!-- SECURITY NOTE -->
+                        <div class="flex items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
+                            <LockKeyhole class="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+                            <div>
+                                <p class="text-sm font-semibold text-blue-900">Account Security</p>
+                                <p class="mt-1 text-xs leading-relaxed text-blue-800/70">
+                                    Your membership information is protected. Contact SACCO support if you notice incorrect details.
+                                </p>
+                            </div>
                         </div>
-                    </div>
+                    </aside>
 
-                    <!-- MAIN FORM -->
-                    <div class="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm">
-                        <!-- HEADER -->
-                        <div class="border-b border-slate-100 px-6 py-5">
-                            <h2 class="text-2xl font-bold text-slate-900">Personal Information</h2>
+                    <!-- MAIN INFORMATION -->
+                    <section class="min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
 
-                            <p class="mt-1 text-sm text-slate-500">Manage your personal details and emergency contacts</p>
+                        <!-- SECTION HEADER -->
+                        <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-900">Personal Information</h2>
+                                <p class="mt-1 text-sm text-slate-500">
+                                    Manage your personal details and emergency contacts.
+                                </p>
+                            </div>
+
+                            <span
+                                class="w-fit rounded-full px-3 py-1.5 text-xs font-semibold"
+                                :class="isEditing
+                                    ? 'bg-orange-50 text-orange-700'
+                                    : 'bg-slate-100 text-slate-600'"
+                            >
+                                {{ isEditing ? 'EDITING MODE' : 'VIEWING MODE' }}
+                            </span>
                         </div>
 
-                        <!-- FORM -->
-                        <div class="space-y-10 p-6">
-                            <!-- BASIC -->
+                        <div class="space-y-9 p-5 sm:p-7">
+
+                            <!-- BASIC INFORMATION -->
                             <section>
-                                <div class="mb-5 flex items-center gap-2">
-                                    <User class="h-5 w-5 text-blue-600" />
-
-                                    <h3 class="text-lg font-semibold text-slate-900">Basic Information</h3>
+                                <div class="mb-5 flex items-center gap-3">
+                                    <div class="rounded-xl bg-blue-50 p-2.5 text-blue-700">
+                                        <User class="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-slate-900">Basic Information</h3>
+                                        <p class="text-xs text-slate-500">Personal and employment details</p>
+                                    </div>
                                 </div>
 
-                                <div class="grid gap-5 md:grid-cols-2">
-                                    <template
-                                        v-for="field in [
-                                            { key: 'first_name', label: 'First Name', disabled: true },
-                                            { key: 'last_name', label: 'Last Name', disabled: true },
-                                            { key: 'middle_name', label: 'Middle Name' },
-                                            { key: 'email', label: 'Email', disabled: true },
-                                            { key: 'phone', label: 'Phone', disabled: true },
-                                            { key: 'occupation', label: 'Occupation' },
-                                            { key: 'employer', label: 'Employer' },
-                                            { key: 'monthly_income', label: 'Monthly Income', type: 'number' },
-                                        ]"
-                                        :key="field.key"
-                                    >
-                                        <div>
-                                            <label class="mb-2 block text-sm font-medium text-slate-700">
-                                                {{ field.label }}
-                                            </label>
+                                <div class="grid gap-5 sm:grid-cols-2">
+                                    <div>
+                                        <label class="form-label">First Name</label>
+                                        <input :value="member.first_name" disabled class="input-modern" />
+                                    </div>
 
-                                            <input
-                                                v-if="['first_name', 'last_name', 'email', 'phone'].includes(field.key)"
-                                                :value="field.key === 'email' ? user.email : field.key === 'phone' ? user.phone : member[field.key]"
-                                                type="text"
-                                                disabled
-                                                class="input-modern bg-slate-100"
-                                            />
+                                    <div>
+                                        <label class="form-label">Last Name</label>
+                                        <input :value="member.last_name" disabled class="input-modern" />
+                                    </div>
 
+                                    <div>
+                                        <label class="form-label">Middle Name</label>
+                                        <input v-model="form.middle_name" :disabled="!isEditing" class="input-modern" />
+                                        <p v-if="form.errors.middle_name" class="form-error">{{ form.errors.middle_name }}</p>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Email Address</label>
+                                        <div class="relative">
+                                            <Mail class="field-icon" />
+                                            <input :value="user.email" disabled class="input-modern with-icon" />
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Phone Number</label>
+                                        <div class="relative">
+                                            <Phone class="field-icon" />
+                                            <input :value="user.phone || member.phone" disabled class="input-modern with-icon" />
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Occupation</label>
+                                        <input v-model="form.occupation" :disabled="!isEditing" class="input-modern" />
+                                        <p v-if="form.errors.occupation" class="form-error">{{ form.errors.occupation }}</p>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Employer</label>
+                                        <input v-model="form.employer" :disabled="!isEditing" class="input-modern" />
+                                        <p v-if="form.errors.employer" class="form-error">{{ form.errors.employer }}</p>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Monthly Income (KES)</label>
+                                        <div class="relative">
+                                            <Wallet class="field-icon" />
                                             <input
-                                                v-else
-                                                v-model="form[field.key as keyof typeof form]"
-                                                :type="field.type || 'text'"
+                                                v-model="form.monthly_income"
+                                                type="number"
+                                                min="0"
                                                 :disabled="!isEditing"
-                                                class="input-modern"
+                                                class="input-modern with-icon"
                                             />
                                         </div>
-                                    </template>
+                                        <p v-if="form.errors.monthly_income" class="form-error">{{ form.errors.monthly_income }}</p>
+                                    </div>
 
-                                    <!-- MARITAL -->
                                     <div>
-                                        <label class="mb-2 block text-sm font-medium text-slate-700"> Marital Status </label>
-
+                                        <label class="form-label">Marital Status</label>
                                         <select v-model="form.marital_status" :disabled="!isEditing" class="input-modern">
                                             <option value="">Select Status</option>
                                             <option value="single">Single</option>
@@ -450,43 +515,52 @@ watch(
                                             <option value="divorced">Divorced</option>
                                             <option value="widowed">Widowed</option>
                                         </select>
+                                        <p v-if="form.errors.marital_status" class="form-error">{{ form.errors.marital_status }}</p>
                                     </div>
                                 </div>
                             </section>
 
-                            <!-- ADDRESS -->
-                            <section>
-                                <div class="mb-5 flex items-center gap-2">
-                                    <MapPin class="h-5 w-5 text-orange-500" />
+                            <div class="border-t border-slate-100"></div>
 
-                                    <h3 class="text-lg font-semibold text-slate-900">Address Information</h3>
+                            <!-- ADDRESS INFORMATION -->
+                            <section>
+                                <div class="mb-5 flex items-center gap-3">
+                                    <div class="rounded-xl bg-orange-50 p-2.5 text-orange-600">
+                                        <MapPinned class="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-slate-900">Address Information</h3>
+                                        <p class="text-xs text-slate-500">Your residential and postal address</p>
+                                    </div>
                                 </div>
 
-                                <div class="grid gap-5 md:grid-cols-2">
-                                    <div
-                                        v-for="field in [
-                                            { key: 'physical_address', label: 'Physical Address' },
-                                            { key: 'postal_address', label: 'Postal Address' },
-                                            { key: 'city', label: 'City' },
-                                            { key: 'county', label: 'County' },
-                                        ]"
-                                        :key="field.key"
-                                    >
-                                        <label class="mb-2 block text-sm font-medium text-slate-700">
-                                            {{ field.label }}
-                                        </label>
-
-                                        <input
-                                            v-model="form[field.key as keyof typeof form]"
-                                            type="text"
-                                            :disabled="!isEditing"
-                                            class="input-modern"
-                                        />
+                                <div class="grid gap-5 sm:grid-cols-2">
+                                    <div>
+                                        <label class="form-label">Physical Address</label>
+                                        <input v-model="form.physical_address" :disabled="!isEditing" class="input-modern" />
+                                        <p v-if="form.errors.physical_address" class="form-error">{{ form.errors.physical_address }}</p>
                                     </div>
 
                                     <div>
-                                        <label class="mb-2 block text-sm font-medium text-slate-700"> Country </label>
+                                        <label class="form-label">Postal Address</label>
+                                        <input v-model="form.postal_address" :disabled="!isEditing" class="input-modern" />
+                                        <p v-if="form.errors.postal_address" class="form-error">{{ form.errors.postal_address }}</p>
+                                    </div>
 
+                                    <div>
+                                        <label class="form-label">City / Town</label>
+                                        <input v-model="form.city" :disabled="!isEditing" class="input-modern" />
+                                        <p v-if="form.errors.city" class="form-error">{{ form.errors.city }}</p>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">County</label>
+                                        <input v-model="form.county" :disabled="!isEditing" class="input-modern" />
+                                        <p v-if="form.errors.county" class="form-error">{{ form.errors.county }}</p>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Country</label>
                                         <select v-model="form.country" :disabled="!isEditing" class="input-modern">
                                             <option value="">Select Country</option>
                                             <option value="Kenya">Kenya</option>
@@ -496,69 +570,127 @@ watch(
                                             <option value="Burundi">Burundi</option>
                                             <option value="South Sudan">South Sudan</option>
                                         </select>
+                                        <p v-if="form.errors.country" class="form-error">{{ form.errors.country }}</p>
                                     </div>
                                 </div>
                             </section>
 
-                            <!-- EMERGENCY -->
+                            <div class="border-t border-slate-100"></div>
+
+                            <!-- EMERGENCY CONTACT -->
                             <section>
-                                <div class="mb-5 flex items-center gap-2">
-                                    <Phone class="h-5 w-5 text-emerald-600" />
-
-                                    <h3 class="text-lg font-semibold text-slate-900">Emergency Contact</h3>
+                                <div class="mb-5 flex items-center gap-3">
+                                    <div class="rounded-xl bg-emerald-50 p-2.5 text-emerald-600">
+                                        <Phone class="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-slate-900">Emergency Contact</h3>
+                                        <p class="text-xs text-slate-500">Person to contact in case of an emergency</p>
+                                    </div>
                                 </div>
 
-                                <div class="grid gap-5 md:grid-cols-2">
-                                    <div
-                                        v-for="field in [
-                                            { key: 'emergency_contact_name', label: 'Contact Name' },
-                                            { key: 'emergency_contact_phone', label: 'Contact Phone' },
-                                            { key: 'emergency_contact_relationship', label: 'Relationship' },
-                                        ]"
-                                        :key="field.key"
-                                    >
-                                        <label class="mb-2 block text-sm font-medium text-slate-700">
-                                            {{ field.label }}
-                                        </label>
+                                <div class="grid gap-5 sm:grid-cols-2">
+                                    <div>
+                                        <label class="form-label">Contact Name</label>
+                                        <input v-model="form.emergency_contact_name" :disabled="!isEditing" class="input-modern" />
+                                        <p v-if="form.errors.emergency_contact_name" class="form-error">{{ form.errors.emergency_contact_name }}</p>
+                                    </div>
 
-                                        <input
-                                            v-model="form[field.key as keyof typeof form]"
-                                            type="text"
-                                            :disabled="!isEditing"
-                                            class="input-modern"
-                                        />
+                                    <div>
+                                        <label class="form-label">Contact Phone</label>
+                                        <input v-model="form.emergency_contact_phone" :disabled="!isEditing" class="input-modern" />
+                                        <p v-if="form.errors.emergency_contact_phone" class="form-error">{{ form.errors.emergency_contact_phone }}</p>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Relationship</label>
+                                        <input v-model="form.emergency_contact_relationship" :disabled="!isEditing" class="input-modern" />
+                                        <p v-if="form.errors.emergency_contact_relationship" class="form-error">{{ form.errors.emergency_contact_relationship }}</p>
                                     </div>
                                 </div>
                             </section>
+
+                            <!-- BOTTOM ACTIONS -->
+                            <div v-if="isEditing" class="flex flex-col-reverse justify-end gap-3 border-t border-slate-100 pt-6 sm:flex-row">
+                                <Button
+                                    @click="cancelEditing"
+                                    variant="outline"
+                                    class="h-11 rounded-xl px-6"
+                                >
+                                    Cancel
+                                </Button>
+
+                                <Button
+                                    @click="submit"
+                                    :disabled="form.processing"
+                                    class="h-11 rounded-xl bg-[#0A2342] px-7 text-white hover:bg-[#12365D]"
+                                >
+                                    <Loader2 v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
+                                    <Save v-else class="mr-2 h-4 w-4" />
+                                    {{ form.processing ? 'Saving...' : 'Save Changes' }}
+                                </Button>
+                            </div>
                         </div>
-                    </div>
+                    </section>
                 </div>
             </div>
-        </div>
+        </main>
     </AppLayout>
 </template>
 
-<style>
+<style scoped>
+.form-label {
+    display: block;
+    margin-bottom: 0.55rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #475569;
+}
+
 .input-modern {
     width: 100%;
-    border-radius: 16px;
-    border: 1px solid #dbe3ee;
-    background: white;
-    padding: 0.85rem 1rem;
-    font-size: 0.95rem;
+    min-width: 0;
+    min-height: 46px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background-color: #fff;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.875rem;
     color: #0f172a;
-    transition: all 0.2s ease;
     outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
 }
 
 .input-modern:focus {
-    border-color: #fb923c;
-    box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.15);
+    border-color: #f97316;
+    box-shadow: 0 0 0 3px rgb(249 115 22 / 12%);
 }
 
 .input-modern:disabled {
     cursor: not-allowed;
-    background: #f8fafc;
+    background-color: #f8fafc;
     color: #64748b;
+    border-color: #e9eef5;
+}
+
+.input-modern.with-icon {
+    padding-left: 2.65rem;
+}
+
+.field-icon {
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    color: #94a3b8;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.form-error {
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: #e11d48;
 }
 </style>

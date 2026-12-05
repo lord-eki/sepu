@@ -1,3 +1,4 @@
+
 <script setup lang="ts">
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -6,8 +7,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
-import { ArrowUpRight, BadgeDollarSign, Bell, Eye, EyeOff, Landmark, Receipt, TrendingUp, Wallet, X } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import {
+    ArrowDownLeft,
+    ArrowUpRight,
+    BadgeDollarSign,
+    Bell,
+    CalendarDays,
+    CheckCircle2,
+    Clock3,
+    Eye,
+    EyeOff,
+    Landmark,
+    Receipt,
+    TrendingUp,
+    Wallet,
+    X,
+} from 'lucide-vue-next';
+import { computed, onUnmounted, ref, watch } from 'vue';
 
 interface Member {
     id: number;
@@ -59,51 +75,10 @@ interface NotificationItem {
     id: number;
     message: string;
     created_at: string;
+    metadata?: Record<string, any>;
+    data?: Record<string, any>;
+    type?: string;
 }
-
-const page = usePage();
-
-const notificationCounts = computed(() => {
-    return page.props.notificationCounts ?? { unread_notifications: 0, pending_transactions: 0, pending_vouchers: 0 };
-});
-
-const notificationCount = computed(() => {
-    return (
-        Number(notificationCounts.value.unread_notifications) +
-        Number(notificationCounts.value.pending_transactions) +
-        Number(notificationCounts.value.pending_vouchers)
-    );
-});
-
-const flash = computed(() => page.props.flash || {});
-
-const showFlash = ref(false);
-const flashType = ref<'success' | 'error'>('success');
-const flashMessage = ref('');
-
-watch(
-    flash,
-    (val) => {
-        if (val?.success) {
-            flashType.value = 'success';
-            flashMessage.value = val.success;
-            showFlash.value = true;
-
-            setTimeout(() => {
-                showFlash.value = false;
-            }, 5000);
-        } else if (val?.error) {
-            flashType.value = 'error';
-            flashMessage.value = val.error;
-            showFlash.value = true;
-
-            setTimeout(() => {
-                showFlash.value = false;
-            }, 5000);
-        }
-    },
-    { immediate: true },
-);
 
 const props = defineProps<{
     member: Member;
@@ -114,43 +89,132 @@ const props = defineProps<{
     notifications: NotificationItem[];
 }>();
 
-const fmtMoney = (v: number) =>
-    new Intl.NumberFormat(undefined, {
+const page = usePage();
+
+const notificationCounts = computed(() => {
+    return page.props.notificationCounts ?? {
+        unread_notifications: 0,
+        pending_transactions: 0,
+        pending_vouchers: 0,
+    };
+});
+
+const notificationCount = computed(() =>
+    Number(notificationCounts.value.unread_notifications || 0) +
+    Number(notificationCounts.value.pending_transactions || 0) +
+    Number(notificationCounts.value.pending_vouchers || 0)
+);
+
+const flash = computed(() => page.props.flash || {});
+
+const showFlash = ref(false);
+const flashType = ref<'success' | 'error'>('success');
+const flashMessage = ref('');
+let flashTimeout: ReturnType<typeof setTimeout> | undefined;
+
+const clearFlashTimeout = () => {
+    if (flashTimeout) clearTimeout(flashTimeout);
+};
+
+watch(
+    () => [flash.value?.success, flash.value?.error],
+    ([success, error]) => {
+        const message = success || error;
+
+        if (!message) return;
+
+        clearFlashTimeout();
+        flashType.value = success ? 'success' : 'error';
+        flashMessage.value = String(message);
+        showFlash.value = true;
+
+        flashTimeout = setTimeout(() => {
+            showFlash.value = false;
+        }, 5000);
+    },
+    { immediate: true },
+);
+
+onUnmounted(clearFlashTimeout);
+
+const fmtMoney = (value: number | string | null | undefined) =>
+    new Intl.NumberFormat('en-KE', {
         style: 'currency',
         currency: 'KES',
         maximumFractionDigits: 0,
-    }).format(v || 0);
+    }).format(Number(value) || 0);
 
-const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '—');
+const fmtDate = (date?: string | null) =>
+    date ? new Date(date).toLocaleDateString('en-KE', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    }) : '—';
 
-const fullName = computed(() => `${props.member.first_name} ${props.member.last_name}`);
+const fullName = computed(() =>
+    `${props.member.first_name} ${props.member.last_name}`
+);
 
-const totalBalance = computed(() => {
-    const deposits = Number(props.stats?.accounts?.share_deposits_balance || 0);
-
-    return deposits;
-});
+const totalBalance = computed(() =>
+    Number(props.stats?.accounts?.share_deposits_balance || 0)
+);
 
 const showBalances = ref(true);
+const showNotifications = ref(false);
 
 const toggleBalances = () => {
     showBalances.value = !showBalances.value;
 };
 
-const showNotifications = ref(false);
-
 const toggleNotifications = () => {
     showNotifications.value = !showNotifications.value;
 };
 
-const recentTx = computed(() => props.recentTransactions.slice(0, 5));
+const recentTx = computed(() =>
+    props.recentTransactions.slice(0, 5)
+);
 
-const openNotification = (n: any) => {
-    const data = n.metadata || n.data || {};
+const statsCards = computed(() => [
+    {
+        title: 'Share Deposits',
+        value: fmtMoney(props.stats?.accounts?.share_deposits_balance),
+        icon: Wallet,
+        iconStyle: 'bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300',
+        description: 'Your member deposits',
+    },
+    {
+        title: 'Share Capital',
+        value: fmtMoney(props.stats?.accounts?.share_capital_balance),
+        icon: BadgeDollarSign,
+        iconStyle: 'bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300',
+        description: 'Your share capital',
+    },
+    {
+        title: 'Active Loans',
+        value: String(props.stats?.loans?.active_loans || 0),
+        icon: TrendingUp,
+        iconStyle: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300',
+        description: 'Current loan facilities',
+        isCount: true,
+    },
+]);
 
-    axios.post(`/notifications/${n.id}/read`).catch(() => {});
+const creditTypes = [
+    'deposit',
+    'loan_disbursement',
+    'dividend_payment',
+    'interest_payment',
+    'share_capital_contribution',
+];
 
-    if (n.type === 'guarantor_request' && data.loan_id) {
+const openNotification = (notification: NotificationItem) => {
+    const data = notification.metadata || notification.data || {};
+
+    axios.post(`/notifications/${notification.id}/read`).catch(() => {});
+
+    showNotifications.value = false;
+
+    if (notification.type === 'guarantor_request' && data.loan_id) {
         router.visit(`/guarantor-requests/${data.loan_id}`);
         return;
     }
@@ -164,361 +228,458 @@ const openNotification = (n: any) => {
 <template>
     <AppLayout
         :breadcrumbs="[
-            {
-                title: 'Dashboard',
-                href: '/dashboard',
-            },
+            { title: 'Dashboard', href: '/dashboard' },
         ]"
     >
         <Head title="Dashboard" />
 
-        <div
-            class="sm:px-6lg:px-8 min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100 px-4 py-5 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
-        >
-            <!-- HEADER -->
-            <div
-                class="relative rounded-[28px] bg-gradient-to-br from-[#0F172A] via-[#132F57] to-[#1E3A8A] p-5 shadow-xl max-sm:overflow-hidden sm:p-7"
-            >
-                <!-- glow -->
-                <div class="absolute top-0 right-0 h-56 w-56 translate-x-1/4 -translate-y-1/4 rounded-full bg-blue-400/20 blur-3xl"></div>
+        <div class="min-h-screen overflow-x-hidden bg-slate-50 px-4 py-5 sm:px-6 sm:py-7 lg:px-8 dark:bg-slate-950">
+            <div class="mx-auto w-full max-w-7xl space-y-8">
 
-                <div class="relative z-10">
-                    <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                        <!-- LEFT -->
-                        <div>
-                            <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-orange-500/90 px-3 py-1 backdrop-blur">
-                                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-
-                                <span class="text-xs text-slate-100"> SEPU SACCO </span>
-                            </div>
-
-                            <h1 class="mt-4 text-xl font-bold tracking-tight text-white sm:text-2xl">
-                                Welcome,
-                                <span class="text-blue-300">
-                                    {{ fullName }}
-                                </span>
-                            </h1>
-
-                            <p class="mt-2 text-sm text-slate-300">Here's your SACCO financial overview.</p>
+                <!-- Flash notification -->
+                <Transition
+                    enter-active-class="transition duration-300 ease-out"
+                    enter-from-class="-translate-y-2 opacity-0"
+                    enter-to-class="translate-y-0 opacity-100"
+                    leave-active-class="transition duration-200 ease-in"
+                    leave-from-class="translate-y-0 opacity-100"
+                    leave-to-class="-translate-y-2 opacity-0"
+                >
+                    <div
+                        v-if="showFlash"
+                        class="flex items-start justify-between gap-3 rounded-2xl border p-4 shadow-sm"
+                        :class="flashType === 'success'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300'
+                            : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300'"
+                    >
+                        <div class="flex items-center gap-3">
+                            <CheckCircle2 v-if="flashType === 'success'" class="h-5 w-5 shrink-0" />
+                            <X v-else class="h-5 w-5 shrink-0" />
+                            <p class="text-sm font-medium">{{ flashMessage }}</p>
                         </div>
 
-                        <!-- RIGHT -->
+                        <button @click="showFlash = false" class="shrink-0 rounded-lg p-1 hover:bg-black/5">
+                            <X class="h-4 w-4" />
+                        </button>
+                    </div>
+                </Transition>
+
+                <!-- Welcome header -->
+                <section class="relative isolate overflow-hidden rounded-3xl bg-[#0A2342] p-5 shadow-xl shadow-slate-900/10 sm:p-8 lg:p-9">
+                    <div class="absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-400/15 blur-3xl"></div>
+                    <div class="absolute -bottom-32 right-1/3 -z-10 h-64 w-64 rounded-full bg-orange-500/10 blur-3xl"></div>
+
+                    <div class="flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
+                        <div class="min-w-0">
+                            <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5">
+                                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                                <span class="text-[11px] font-semibold tracking-[0.16em] text-white/90 uppercase">
+                                    SEPU SACCO
+                                </span>
+                            </div>
+
+                            <h1 class="mt-5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                                Welcome back,
+                                <span class="text-orange-400">{{ fullName }}</span>
+                            </h1>
+
+                            <p class="mt-2 max-w-lg text-sm leading-6 text-blue-100/75 sm:text-base">
+                                Your financial overview, accounts and loan activities — all in one place.
+                            </p>
+                        </div>
+
                         <div class="flex flex-wrap items-center gap-3">
-                            <!-- TOTAL BALANCE -->
-                            <div
-                                class="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 backdrop-blur-xl dark:bg-slate-900"
-                            >
-                                <div>
-                                    <p class="text-[11px] tracking-wider text-slate-300 uppercase">Total Balance</p>
+                            <!-- Balance display -->
+                            <div class="min-w-0 flex-1 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur sm:min-w-[210px] sm:flex-none">
+                                <p class="text-[11px] font-medium tracking-wider text-blue-100/70 uppercase">
+                                    Share Deposits Balance
+                                </p>
 
-                                    <div class="mt-1 flex items-center gap-2 text-white">
-                                        <h2 class="text-lg font-bold tracking-tight sm:text-xl">
-                                            {{ showBalances ? fmtMoney(totalBalance) : '••••••••' }}
-                                        </h2>
-
-                                        <div class="hidden items-center gap-1 text-xs text-emerald-300 sm:flex">
-                                            <ArrowUpRight class="h-3.5 w-3.5" />
-                                            Active
-                                        </div>
-                                    </div>
+                                <div class="mt-2 flex items-center gap-2">
+                                    <h2 class="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                                        {{ showBalances ? fmtMoney(totalBalance) : '••••••••' }}
+                                    </h2>
+                                    <span class="hidden items-center gap-1 text-xs font-medium text-emerald-300 sm:inline-flex">
+                                        <ArrowUpRight class="h-4 w-4" />
+                                        Active
+                                    </span>
                                 </div>
                             </div>
 
-                            <!-- EYE -->
+                            <!-- Toggle balance -->
                             <button
                                 @click="toggleBalances"
-                                class="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/10 backdrop-blur transition hover:bg-white/20 dark:bg-slate-900"
+                                :aria-label="showBalances ? 'Hide balances' : 'Show balances'"
+                                class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
                             >
-                                <Eye v-if="showBalances" class="h-5 w-5 text-white" />
-
-                                <EyeOff v-else class="h-5 w-5 text-white" />
+                                <Eye v-if="showBalances" class="h-5 w-5" />
+                                <EyeOff v-else class="h-5 w-5" />
                             </button>
 
-                            <!-- NOTIFICATIONS -->
+                            <!-- Notifications -->
                             <div class="relative">
                                 <button
                                     @click="toggleNotifications"
-                                    class="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-white/10 backdrop-blur transition hover:bg-white/20 dark:bg-slate-900"
+                                    aria-label="Notifications"
+                                    :aria-expanded="showNotifications"
+                                    class="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
                                 >
-                                    <Bell class="h-5 w-5 text-white" />
+                                    <Bell class="h-5 w-5" />
 
                                     <span
-                                        class="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] text-white"
+                                        v-if="notificationCount > 0"
+                                        class="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white ring-2 ring-[#0A2342]"
                                     >
-                                        {{ notificationCount }}
+                                        {{ notificationCount > 99 ? '99+' : notificationCount }}
                                     </span>
                                 </button>
 
-                                <!-- Notification Dropdown -->
+                                <!-- Dropdown backdrop -->
                                 <div
                                     v-if="showNotifications"
-                                    class="dark:bg-slate-900` fixed top-20 left-1/2 z-50 w-[95vw] max-w-md -translate-x-1/2 rounded-2xl border bg-white shadow-2xl sm:absolute sm:top-14 sm:right-0 sm:left-auto sm:translate-x-0 dark:border-slate-700"
+                                    @click="showNotifications = false"
+                                    class="fixed inset-0 z-40 bg-slate-950/20 sm:bg-transparent"
+                                ></div>
+
+                                <!-- Dropdown -->
+                                <div
+                                    v-if="showNotifications"
+                                    class="fixed left-1/2 top-24 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-14 sm:w-96 sm:translate-x-0 dark:border-slate-700 dark:bg-slate-900"
                                 >
-                                    <!-- Backdrop -->
-                                    <div @click="showNotifications = false"></div>
-
-                                    <!-- Notification Box -->
-                                    <div class="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl dark:bg-slate-900">
-                                        <!-- Header -->
-                                        <div class="flex items-center justify-between border-b p-4">
-                                            <h3 class="font-semibold text-slate-700">Notifications</h3>
-
-                                            <!-- Close -->
-                                            <button @click="showNotifications = false" class="rounded-full p-1 transition hover:bg-slate-100">
-                                                <X class="h-5 w-5 text-slate-500" />
-                                            </button>
+                                    <div class="flex items-center justify-between border-b border-slate-100 px-4 py-4 dark:border-slate-800">
+                                        <div>
+                                            <h3 class="font-semibold text-slate-900 dark:text-white">Notifications</h3>
+                                            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                                                Your latest account updates
+                                            </p>
                                         </div>
 
-                                        <!-- Notifications -->
-                                        <div v-if="notifications?.length" class="max-h-[70vh] overflow-y-auto">
-                                            <div
-                                                v-for="n in notifications"
-                                                :key="n.id"
-                                                @click="openNotification(n)"
-                                                class="cursor-pointer border-b p-4 transition hover:bg-slate-50 dark:bg-slate-800"
-                                            >
-                                                <p class="text-sm text-slate-700">
-                                                    {{ n.message }}
-                                                </p>
+                                        <button
+                                            @click="showNotifications = false"
+                                            aria-label="Close notifications"
+                                            class="rounded-xl p-2 text-slate-500 transition hover:bg-slate-100 dark:hover:bg-slate-800"
+                                        >
+                                            <X class="h-4 w-4" />
+                                        </button>
+                                    </div>
 
-                                                <p class="mt-1 text-xs text-slate-400 dark:text-slate-500">
-                                                    {{ fmtDate(n.created_at) }}
+                                    <div v-if="notifications?.length" class="max-h-[65vh] overflow-y-auto">
+                                        <button
+                                            v-for="notification in notifications"
+                                            :key="notification.id"
+                                            @click="openNotification(notification)"
+                                            class="flex w-full gap-3 border-b border-slate-100 p-4 text-left transition last:border-0 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60"
+                                        >
+                                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">
+                                                <Bell class="h-4 w-4" />
+                                            </span>
+
+                                            <span class="min-w-0 flex-1">
+                                                <span class="block text-sm leading-5 text-slate-700 dark:text-slate-200">
+                                                    {{ notification.message }}
+                                                </span>
+                                                <span class="mt-1.5 flex items-center gap-1 text-xs text-slate-400">
+                                                    <Clock3 class="h-3 w-3" />
+                                                    {{ fmtDate(notification.created_at) }}
+                                                </span>
+                                            </span>
+                                        </button>
+                                    </div>
+
+                                    <div v-else class="px-6 py-10 text-center">
+                                        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800">
+                                            <Bell class="h-5 w-5" />
+                                        </span>
+                                        <p class="mt-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                                            You're all caught up
+                                        </p>
+                                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                            No new notifications at the moment.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Financial overview -->
+                <section>
+                    <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-semibold tracking-[0.16em] text-orange-600 uppercase dark:text-orange-400">
+                                Account summary
+                            </p>
+                            <h2 class="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                                Financial Overview
+                            </h2>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            Your account at a glance
+                        </p>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        <Card
+                            v-for="stat in statsCards"
+                            :key="stat.title"
+                            class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
+                        >
+                            <CardContent class="p-5 sm:p-6">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">
+                                            {{ stat.title }}
+                                        </p>
+
+                                        <h3 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                                            {{ stat.isCount ? stat.value : (showBalances ? stat.value : '••••••••') }}
+                                        </h3>
+
+                                        <p class="mt-2 text-xs text-slate-400 dark:text-slate-500">
+                                            {{ stat.description }}
+                                        </p>
+                                    </div>
+
+                                    <div
+                                        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+                                        :class="stat.iconStyle"
+                                    >
+                                        <component :is="stat.icon" class="h-5 w-5" />
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </section>
+
+                <!-- Main content -->
+                <section>
+                    <div class="mb-5">
+                        <p class="text-xs font-semibold tracking-[0.16em] text-orange-600 uppercase dark:text-orange-400">
+                            Account activity
+                        </p>
+                        <h2 class="mt-1 text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                            Your SACCO Activities
+                        </h2>
+                    </div>
+
+                    <Tabs default-value="loans" class="w-full">
+                        <div class="overflow-x-auto pb-1">
+                            <TabsList class="inline-flex h-auto min-w-max rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
+                                <TabsTrigger
+                                    value="loans"
+                                    class="rounded-lg px-5 py-2.5 text-sm data-[state=active]:bg-[#0A2342] data-[state=active]:text-white dark:data-[state=active]:bg-blue-700"
+                                >
+                                    <Landmark class="mr-2 h-4 w-4" />
+                                    Loans
+                                    <span class="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                                        {{ activeLoans?.length || 0 }}
+                                    </span>
+                                </TabsTrigger>
+
+                                <TabsTrigger
+                                    value="transactions"
+                                    class="rounded-lg px-5 py-2.5 text-sm data-[state=active]:bg-[#0A2342] data-[state=active]:text-white dark:data-[state=active]:bg-blue-700"
+                                >
+                                    <Receipt class="mr-2 h-4 w-4" />
+                                    Transactions
+                                </TabsTrigger>
+                            </TabsList>
+                        </div>
+
+                        <!-- Loans -->
+                        <TabsContent value="loans" class="mt-5">
+                            <div v-if="activeLoans?.length" class="grid gap-4 lg:grid-cols-2">
+                                <Card
+                                    v-for="loan in activeLoans"
+                                    :key="loan.id"
+                                    class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
+                                >
+                                    <CardContent class="p-5 sm:p-6">
+                                        <div class="flex flex-wrap items-start justify-between gap-3">
+                                            <div class="min-w-0">
+                                                <div class="flex items-center gap-2">
+                                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#0A2342] dark:bg-blue-500/10 dark:text-blue-300">
+                                                        <Landmark class="h-4 w-4" />
+                                                    </span>
+                                                    <h3 class="font-semibold text-slate-900 dark:text-white">
+                                                        {{ loan.loanProduct?.name || 'Loan Facility' }}
+                                                    </h3>
+                                                </div>
+
+                                                <p class="mt-2 text-xs font-medium capitalize text-slate-500 dark:text-slate-400">
+                                                    {{ loan.status.replaceAll('_', ' ') }}
+                                                </p>
+                                            </div>
+
+                                            <Badge class="rounded-lg border-0 bg-orange-50 px-3 py-1.5 font-semibold text-orange-700 dark:bg-orange-500/10 dark:text-orange-300">
+                                                {{ fmtMoney(loan.outstanding_balance || 0) }}
+                                            </Badge>
+                                        </div>
+
+                                        <div class="my-5 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+                                            <div>
+                                                <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                                    <CalendarDays class="h-3.5 w-3.5" />
+                                                    Next Payment
+                                                </div>
+                                                <p class="mt-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                                    {{ fmtDate(loan.first_repayment_date) }}
+                                                </p>
+                                            </div>
+
+                                            <div>
+                                                <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                                                    <Wallet class="h-3.5 w-3.5" />
+                                                    Disbursed
+                                                </div>
+                                                <p class="mt-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                                    {{ fmtMoney(loan.disbursed_amount || 0) }}
                                                 </p>
                                             </div>
                                         </div>
 
-                                        <!-- Empty -->
-                                        <div v-else class="p-8 text-center text-sm text-slate-500">No notifications</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                                        <div class="flex flex-wrap gap-2">
+                                            <Button as-child class="rounded-xl bg-[#0A2342] px-5 hover:bg-[#12365f]">
+                                                <Link :href="route('loans.show', loan.id)">
+                                                    View Details
+                                                    <ArrowUpRight class="ml-2 h-4 w-4" />
+                                                </Link>
+                                            </Button>
 
-            <!-- STATS -->
-            <div class="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                <Card
-                    v-for="stat in [
-                        {
-                            title: 'Share Deposits',
-                            value: fmtMoney(stats.accounts.share_deposits_balance || 0),
-                            icon: Wallet,
-                            color: 'from-blue-500 to-cyan-500',
-                        },
-                        {
-                            title: 'Share Capital',
-                            value: fmtMoney(stats.accounts.share_capital_balance || 0),
-                            icon: BadgeDollarSign,
-                            color: 'from-orange-500 to-amber-500',
-                        },
-                        {
-                            title: 'Active Loans',
-                            value: stats.loans.active_loans || 0,
-                            icon: TrendingUp,
-                            color: 'from-emerald-500 to-green-500',
-                        },
-                    ]"
-                    :key="stat.title"
-                    class="border-0bg-white rounded-[28px] border border-slate-200 shadow-sm transition-all duration-300 hover:shadow-xl dark:border-slate-700 dark:bg-slate-900"
-                >
-                    <CardContent class="p-6">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <p class="text-sm text-slate-500">
-                                    {{ stat.title }}
+                                            <Button as-child variant="outline" class="rounded-xl border-slate-200 px-5 dark:border-slate-700">
+                                                <Link :href="route('loans.repayments', loan.id)">
+                                                    <Receipt class="mr-2 h-4 w-4" />
+                                                    Repay
+                                                </Link>
+                                            </Button>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </div>
+
+                            <!-- Empty loans -->
+                            <div
+                                v-else
+                                class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center dark:border-slate-700 dark:bg-slate-900"
+                            >
+                                <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-[#0A2342] dark:bg-blue-500/10 dark:text-blue-300">
+                                    <Landmark class="h-6 w-6" />
+                                </span>
+
+                                <h3 class="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+                                    No Active Loans
+                                </h3>
+
+                                <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500 dark:text-slate-400">
+                                    You currently don't have any active loan facilities. When you apply and receive a loan, it will appear here.
                                 </p>
 
-                                <h3 class="mt-3 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                                    <span v-if="showBalances">
-                                        {{ stat.value }}
-                                    </span>
-
-                                    <span v-else> ••••••• </span>
-                                </h3>
-                            </div>
-
-                            <div
-                                :class="`bg-gradient-to-br ${stat.color}`"
-                                class="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg"
-                            >
-                                <component :is="stat.icon" class="h-6 w-6" />
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-
-            <!-- TABS -->
-            <section class="mt-10">
-                <Tabs default-value="loans" class="w-full">
-                    <div class="overflow-x-auto">
-                        <TabsList class="h-auto rounded-2xl border border-slate-200 bg-white p-1 dark:bg-slate-900">
-                            <TabsTrigger value="loans" class="rounded-xl px-5 py-3 data-[state=active]:bg-blue-800 data-[state=active]:text-white">
-                                <Landmark class="mr-2 h-4 w-4" />
-                                Loans
-                            </TabsTrigger>
-
-                            <TabsTrigger
-                                value="transactions"
-                                class="rounded-xl px-5 py-3 data-[state=active]:bg-blue-900 data-[state=active]:text-white"
-                            >
-                                <Receipt class="mr-2 h-4 w-4" />
-                                Transactions
-                            </TabsTrigger>
-                        </TabsList>
-                    </div>
-
-                    <!-- LOANS -->
-                    <TabsContent value="loans" class="mt-6">
-                        <div v-if="activeLoans?.length" class="grid gap-6 lg:grid-cols-2">
-                            <Card
-                                v-for="loan in activeLoans"
-                                :key="loan.id"
-                                class="rounded-[28px] border-0 bg-white shadow-sm transition hover:shadow-xl dark:bg-slate-900"
-                            >
-                                <CardContent class="p-6">
-                                    <div class="flex items-start justify-between">
-                                        <div>
-                                            <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">
-                                                {{ loan.loanProduct?.name || 'Loan Facility' }}
-                                            </h3>
-
-                                            <p class="mt-1 text-sm text-slate-500 capitalize dark:text-slate-400">
-                                                {{ loan.status }}
-                                            </p>
-                                        </div>
-
-                                        <Badge class="rounded-full bg-orange-100 px-4 py-1 text-orange-700">
-                                            {{ fmtMoney(loan.outstanding_balance || 0) }}
-                                        </Badge>
-                                    </div>
-
-                                    <div class="mt-6 space-y-3 text-sm">
-                                        <div class="flex justify-between">
-                                            <span class="text-slate-500 dark:text-slate-400"> Next Payment </span>
-
-                                            <span class="font-medium text-slate-800">
-                                                {{ fmtDate(loan.first_repayment_date) }}
-                                            </span>
-                                        </div>
-
-                                        <div class="flex justify-between">
-                                            <span class="text-slate-500 dark:text-slate-400"> Disbursed </span>
-
-                                            <span class="font-medium text-slate-800">
-                                                {{ fmtMoney(loan.disbursed_amount || 0) }}
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    <div class="mt-6 flex gap-3">
-                                        <Button as-child class="rounded-xl">
-                                            <Link :href="route('loans.show', loan.id)"> View </Link>
-                                        </Button>
-
-                                        <Button as-child variant="outline" class="rounded-xl">
-                                            <Link :href="route('loans.repayments', loan.id)"> Repay </Link>
-                                        </Button>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
-
-                        <!-- empty -->
-                        <div v-else class="rounded-[32px] border border-dashed border-slate-300 p-12 text-center dark:bg-slate-900">
-                            <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-slate-100">
-                                <Landmark class="h-8 w-8 text-slate-400 dark:text-slate-500" />
-                            </div>
-
-                            <h3 class="mt-5 text-lg font-semibold text-slate-800">No Active Loans</h3>
-
-                            <p class="mx-auto mt-2 max-w-md text-slate-500 max-sm:text-sm dark:text-slate-400">
-                                You currently don’t have any active loans.
-                            </p>
-
-                            <Button as-child class="mt-6 rounded-xl bg-blue-800">
-                                <Link :href="route('my-loans')"> Apply for Loan </Link>
-                            </Button>
-                        </div>
-                    </TabsContent>
-
-                    <!-- TRANSACTIONS -->
-                    <TabsContent value="transactions" class="mt-6">
-                        <div class="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm dark:bg-slate-900">
-                            <div class="flex items-center justify-between border-b p-5">
-                                <h3 class="font-semibold text-slate-800">Recent Transactions</h3>
-
-                                <Button as-child variant="outline" size="sm" class="rounded-xl">
-                                    <Link :href="route('members.transactions', member.id)"> View All </Link>
+                                <Button as-child class="mt-5 rounded-xl bg-[#0A2342] hover:bg-[#12365f]">
+                                    <Link :href="route('my-loans')">
+                                        Explore Loan Options
+                                        <ArrowUpRight class="ml-2 h-4 w-4" />
+                                    </Link>
                                 </Button>
                             </div>
+                        </TabsContent>
 
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-sm">
-                                    <thead class="bg-slate-50 dark:bg-slate-800">
-                                        <tr class="text-slate-500 dark:text-slate-400">
-                                            <th class="p-4 text-left font-medium">Date</th>
+                        <!-- Transactions -->
+                        <TabsContent value="transactions" class="mt-5">
+                            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-6 dark:border-slate-800">
+                                    <div>
+                                        <h3 class="font-semibold text-slate-900 dark:text-white">
+                                            Recent Transactions
+                                        </h3>
+                                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                            Your latest account activity
+                                        </p>
+                                    </div>
 
-                                            <th class="p-4 text-left font-medium">Type</th>
+                                    <Button as-child variant="outline" size="sm" class="rounded-xl border-slate-200 dark:border-slate-700">
+                                        <Link :href="route('members.transactions', member.id)">
+                                            View All
+                                            <ArrowUpRight class="ml-2 h-4 w-4" />
+                                        </Link>
+                                    </Button>
+                                </div>
 
-                                            <th class="p-4 text-left font-medium">Account</th>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full min-w-[650px] text-sm">
+                                        <thead class="bg-slate-50 dark:bg-slate-800/70">
+                                            <tr class="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+                                                <th class="px-5 py-4 text-left">Date</th>
+                                                <th class="px-5 py-4 text-left">Transaction</th>
+                                                <th class="px-5 py-4 text-left">Account</th>
+                                                <th class="px-5 py-4 text-right">Amount</th>
+                                                <th class="px-5 py-4 text-right">Type</th>
+                                            </tr>
+                                        </thead>
 
-                                            <th class="p-4 text-right font-medium">Amount</th>
+                                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                            <tr
+                                                v-for="transaction in recentTx"
+                                                :key="transaction.id"
+                                                class="transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                                            >
+                                                <td class="whitespace-nowrap px-5 py-4 text-slate-500 dark:text-slate-400">
+                                                    {{ fmtDate(transaction.created_at) }}
+                                                </td>
 
-                                            <th class="p-4 text-right font-medium">Status</th>
-                                        </tr>
-                                    </thead>
+                                                <td class="px-5 py-4 font-medium capitalize text-slate-800 dark:text-slate-200">
+                                                    {{ transaction.transaction_type.replaceAll('_', ' ') }}
+                                                </td>
 
-                                    <tbody>
-                                        <tr v-for="t in recentTx" :key="t.id" class="border-t transition hover:bg-slate-50 dark:bg-slate-800">
-                                            <td class="p-4">
-                                                {{ fmtDate(t.created_at) }}
-                                            </td>
+                                                <td class="px-5 py-4 text-slate-500 dark:text-slate-400">
+                                                    {{ transaction.account?.account_type?.replaceAll('_', ' ') || '—' }}
+                                                </td>
 
-                                            <td class="p-4 capitalize">
-                                                {{ t.transaction_type.replace('_', ' ') }}
-                                            </td>
+                                                <td class="whitespace-nowrap px-5 py-4 text-right font-semibold text-slate-900 dark:text-white">
+                                                    {{ fmtMoney(transaction.amount) }}
+                                                </td>
 
-                                            <td class="p-4 capitalize">
-                                                {{ t.account?.account_type || '—' }}
-                                            </td>
+                                                <td class="px-5 py-4 text-right">
+                                                    <Badge
+                                                        v-if="creditTypes.includes(transaction.transaction_type)"
+                                                        class="border-0 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300"
+                                                    >
+                                                        <ArrowDownLeft class="mr-1 h-3 w-3" />
+                                                        Credit
+                                                    </Badge>
 
-                                            <td class="p-4 text-right font-semibold text-slate-800">
-                                                {{ fmtMoney(t.amount) }}
-                                            </td>
+                                                    <Badge
+                                                        v-else
+                                                        class="border-0 bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300"
+                                                    >
+                                                        <ArrowUpRight class="mr-1 h-3 w-3" />
+                                                        Debit
+                                                    </Badge>
+                                                </td>
+                                            </tr>
 
-                                            <td class="p-4 text-right">
-                                                <Badge
-                                                    v-if="
-                                                        [
-                                                            'deposit',
-                                                            'loan_disbursement',
-                                                            'dividend_payment',
-                                                            'interest_payment',
-                                                            'share_capital_contribution',
-                                                        ].includes(t.transaction_type)
-                                                    "
-                                                    class="bg-emerald-100 text-emerald-700"
-                                                >
-                                                    Credit
-                                                </Badge>
-
-                                                <Badge v-else class="bg-rose-100 text-rose-700"> Debit </Badge>
-                                            </td>
-                                        </tr>
-
-                                        <tr v-if="!recentTx.length">
-                                            <td colspan="5" class="p-8 text-center dark:text-slate-400">No transactions found</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
+                                            <tr v-if="!recentTx.length">
+                                                <td colspan="5" class="px-5 py-12 text-center">
+                                                    <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400 dark:bg-slate-800">
+                                                        <Receipt class="h-5 w-5" />
+                                                    </span>
+                                                    <p class="mt-3 text-sm font-medium text-slate-600 dark:text-slate-300">
+                                                        No transactions found
+                                                    </p>
+                                                    <p class="mt-1 text-xs text-slate-400">
+                                                        Your recent transactions will appear here.
+                                                    </p>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
-                        </div>
-                    </TabsContent>
-                </Tabs>
-            </section>
+                        </TabsContent>
+                    </Tabs>
+                </section>
+            </div>
         </div>
     </AppLayout>
 </template>
