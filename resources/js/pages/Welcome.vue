@@ -79,7 +79,7 @@ onUnmounted(() => {
                     <div class="relative z-10 order-2 lg:order-1">
 
                         <!-- Badge -->
-                        <div class="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-blue-50 px-4 py-2 text-xs font-bold tracking-wide text-[#0A2342] dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-300">
+                        <div class="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-blue-50 px-4 py-2 text-xs font-bold tracking-wide text-[#283891] dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-300">
                             <span class="relative flex h-2 w-2">
                                 <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60"></span>
                                 <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
@@ -90,7 +90,7 @@ onUnmounted(() => {
                         <!-- Heading -->
                         <h1 class="mt-7 max-w-2xl text-[2.7rem] leading-[1.12] font-black tracking-tight sm:text-5xl lg:text-6xl xl:text-[4.4rem]">
                             Together We
-                            <span class="block text-[#0A2342] dark:text-blue-400">
+                            <span class="block text-[#283891] dark:text-blue-400">
                                 Save More.
                             </span>
                             <span class="block text-[#F97316]">
@@ -128,7 +128,7 @@ onUnmounted(() => {
 
                             <Link
                                 :href="route('register')"
-                                class="group inline-flex items-center justify-center gap-3 rounded-xl bg-[#0A2342] px-8 py-4 text-sm font-bold text-white shadow-lg shadow-blue-950/15 transition-all duration-300 hover:-translate-y-1 hover:bg-[#12365f] dark:bg-blue-600 dark:hover:bg-blue-500"
+                                class="group inline-flex items-center justify-center gap-3 rounded-xl bg-[#283891] px-8 py-4 text-sm font-bold text-white shadow-lg shadow-blue-950/15 transition-all duration-300 hover:-translate-y-1 hover:bg-[#12365f] dark:bg-blue-600 dark:hover:bg-blue-500"
                             >
                                 Become a Member
                                 <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" />

@@ -54,7 +54,6 @@ watch(() => page.url, () => {
                             class="h-11 w-11 rounded-xl object-cover shadow-md transition duration-300 group-hover:scale-105"
                         />
                     </div>
-
                     <div class="leading-tight">
                         <h1 class="text-lg font-black tracking-tight text-[#0A2342] dark:text-white sm:text-xl">
                             SEPU <span class="text-[#F97316]">SACCO</span>
