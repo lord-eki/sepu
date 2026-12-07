@@ -24,7 +24,7 @@ use App\Http\Controllers\TransactionController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-
+use App\Http\Controllers\GeneratedReportController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
@@ -314,6 +314,12 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::get('/reports/pending',  [PaymentVoucherController::class, 'pendingReport'])->name('reports.pending');
         Route::get('/reports/approved', [PaymentVoucherController::class, 'approvedReport'])->name('reports.approved');
         Route::get('/reports/paid',     [PaymentVoucherController::class, 'paidReport'])->name('reports.paid');
+    });
+
+    Route::middleware('role:admin,management,accountant')->prefix('reports/generated')->name('reports.generated.')->group(function () {
+        Route::get('/', [GeneratedReportController::class, 'index'])->name('index');
+        Route::post('/', [GeneratedReportController::class, 'generate'])->name('generate')->middleware('throttle:10,1');
+        Route::get('/{report}/download', [GeneratedReportController::class, 'download'])->name('download');
     });
 
     //  Reports 
