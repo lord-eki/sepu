@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Account;
 use App\Models\Dividend;
-use App\Models\DividendSetting;
 use App\Models\Member;
 use App\Models\MemberDividend;
 use App\Models\Transaction;
@@ -23,9 +22,13 @@ use App\Services\Dividends\DividendSettings;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
+use App\Services\Accounts\BalanceHistoryService;
+use Carbon\Carbon;
 
 class DividendController extends Controller
 {
+
+    public function __construct(private BalanceHistoryService $history) {}
 
     /**
      * Load current dividend settings.
@@ -37,9 +40,7 @@ class DividendController extends Controller
 
 
 
-    /**
-     * Get a member's Share Capital balance as at 31 Dec of $year.
-     */
+    // Returns a member's Share Capital balance as at 31 Dec of the year, from completed transactions only.
     private function getShareCapitalAsAtDec31(int $memberId, int $year): float
     {
         $account = Account::where('member_id', $memberId)
@@ -47,15 +48,7 @@ class DividendController extends Controller
             ->where('is_active', true)
             ->first();
 
-        if (! $account) {
-            return 0.0;
-        }
-
-        $balance = Transaction::where('account_id', $account->id)
-            ->whereDate('created_at', '<=', "{$year}-12-31")
-            ->sum('amount');
-
-        return max(0.0, (float) $balance);
+        return $account ? $this->history->balanceAsAt($account->id, "{$year}-12-31") : 0.0;
     }
 
     /**
@@ -70,70 +63,32 @@ class DividendController extends Controller
         return $shareCapital * ($rate / 100);
     }
 
-    /**
-     *  Calculate monthly deposit interest and sum it.
-     */
+    // Works out each month's qualifying deposit and interest from the account's month-end balances.
     private function calcDepositInterest(int $memberId, int $year, float $interestRate): array
     {
-        $isLeapYear = date('L', strtotime("$year-01-01"));
-
-        $daysInMonth = [
-            1 => 31,
-            2 => $isLeapYear ? 29 : 28,
-            3 => 31,
-            4 => 30,
-            5 => 31,
-            6 => 30,
-            7 => 31,
-            8 => 31,
-            9 => 30,
-            10 => 31,
-            11 => 30,
-            12 => 31,
-        ];
-
         $account = Account::where('member_id', $memberId)
             ->where('account_type', 'share_deposits')
             ->where('is_active', true)
             ->first();
 
+        if (!$account) {
+            return ['total_qualifying_deposits' => 0, 'total_interest' => 0, 'monthly_breakdown' => []];
+        }
+
+        $balances = $this->history->monthEndBalances($account->id, $year);
+        $daysInYear = Carbon::create($year, 1, 1)->daysInYear;
         $totalQualifying = 0.0;
         $totalInterest = 0.0;
         $breakdown = [];
 
-        if (!$account) {
-            return [
-                'total_qualifying_deposits' => 0,
-                'total_interest' => 0,
-                'monthly_breakdown' => [],
-            ];
-        }
-        foreach ($daysInMonth as $month => $days) {
-
-            $lastDay = date('Y-m-t', strtotime("$year-$month-01"));
-
-            $balance = (float) Transaction::where('account_id', $account?->id)
-                ->whereDate('created_at', '<=', $lastDay)
-                ->sum('amount');
-
-            $balance = max(0, $balance);
-
-            if (!$account || $balance <= 0) {
-                $breakdown[] = [
-                    'month' => $month,
-                    'days' => $days,
-                    'balance' => 0,
-                    'qualifying_deposit' => 0,
-                    'monthly_interest' => 0,
-                ];
-                continue;
-            }
-
-            $qualifying = round(($days / 365) * $balance, 2);
-            $interest   = round($qualifying * ($interestRate / 100), 2);
+        foreach (range(1, 12) as $month) {
+            $days = Carbon::create($year, $month, 1)->daysInMonth;
+            $balance = $balances[$month];
+            $qualifying = round(($days / $daysInYear) * $balance, 2);
+            $interest = round($qualifying * ($interestRate / 100), 2);
 
             $totalQualifying = round($totalQualifying + $qualifying, 2);
-            $totalInterest   = round($totalInterest + $interest, 2);
+            $totalInterest = round($totalInterest + $interest, 2);
 
             $breakdown[] = [
                 'month' => $month,
@@ -478,7 +433,7 @@ class DividendController extends Controller
         }
     }
 
- // Approves a calculated dividend against the certified surplus and books the declaration.
+    // Approves a calculated dividend against the certified surplus and books the declaration.
     public function approve(ApproveDividendRequest $request, Dividend $dividend, DividendDeclarationService $declarations): RedirectResponse
     {
         try {
@@ -486,20 +441,20 @@ class DividendController extends Controller
         } catch (DomainException $e) {
             return redirect()->route('dividends.show', $dividend)->with('error', $e->getMessage());
         }
- 
+
         return redirect()->route('dividends.show', $dividend)->with('success', 'Dividend approved successfully.');
     }
- 
+
     // Pays every pending member dividend and marks the dividend distributed once none are left.
     public function distribute(Dividend $dividend, DividendPaymentService $payments): RedirectResponse
     {
         if ($dividend->status !== 'approved') {
             return redirect()->route('dividends.show', $dividend)->with('error', 'Only approved dividends can be distributed.');
         }
- 
+
         $paid = 0;
         $failures = [];
- 
+
         foreach ($this->memberDividendsIn($dividend, 'pending') as $memberDividend) {
             try {
                 $payments->pay($memberDividend, Auth::user());
@@ -508,25 +463,25 @@ class DividendController extends Controller
                 $failures[] = "{$memberDividend->member->membership_id}: {$e->getMessage()}";
             }
         }
- 
+
         if (! MemberDividend::where('dividend_id', $dividend->id)->where('status', 'pending')->exists()) {
             $dividend->update(['status' => 'distributed', 'distribution_date' => now()]);
         }
- 
+
         return $this->batchResult($dividend, "Dividend distribution completed. {$paid} members paid successfully.", $failures);
     }
- 
+
     // Reverses every paid member dividend that can still be taken back, and returns the dividend to approved once all are.
     public function reverse(ReverseDividendRequest $request, Dividend $dividend, DividendPaymentService $payments): RedirectResponse
     {
         if ($dividend->status !== 'distributed') {
             return redirect()->route('dividends.show', $dividend)->with('error', 'Only distributed dividends can be reversed.');
         }
- 
+
         $reason = $request->validated('reason');
         $reversed = 0;
         $failures = [];
- 
+
         foreach ($this->memberDividendsIn($dividend, 'paid') as $memberDividend) {
             try {
                 $payments->reversePayment($memberDividend, $reason, Auth::user());
@@ -535,7 +490,7 @@ class DividendController extends Controller
                 $failures[] = "{$memberDividend->member->membership_id}: {$e->getMessage()}";
             }
         }
- 
+
         if (! MemberDividend::where('dividend_id', $dividend->id)->where('status', 'paid')->exists()) {
             $dividend->update([
                 'status' => 'approved',
@@ -545,10 +500,10 @@ class DividendController extends Controller
                 'reversed_at' => now(),
             ]);
         }
- 
+
         return $this->batchResult($dividend, "Dividend reversal completed. {$reversed} payments reversed successfully.", $failures);
     }
- 
+
 
 
     // Member level actions
@@ -590,37 +545,37 @@ class DividendController extends Controller
         ]);
     }
 
- // Pays one member's approved dividend straight away.
+    // Pays one member's approved dividend straight away.
     public function payMemberDividend(Dividend $dividend, Member $member, DividendPaymentService $payments): RedirectResponse
     {
         $memberDividend = MemberDividend::where('dividend_id', $dividend->id)->where('member_id', $member->id)->first();
- 
+
         if (! $memberDividend) {
             return back()->with('error', 'Member dividend not found.');
         }
- 
+
         try {
             $payments->pay($memberDividend, Auth::user());
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
- 
+
         return back()->with('success', 'Member dividend paid successfully to their dividend account.');
     }
- 
+
     // Loads a dividend's member dividends in one status with their members.
     private function memberDividendsIn(Dividend $dividend, string $status)
     {
         return MemberDividend::with('member')->where('dividend_id', $dividend->id)->where('status', $status)->get();
     }
- 
+
     // Redirects to the dividend with the batch summary, showing failures when there were any.
     private function batchResult(Dividend $dividend, string $message, array $failures): RedirectResponse
     {
         if ($failures === []) {
             return redirect()->route('dividends.show', $dividend)->with('success', $message);
         }
- 
+
         return redirect()->route('dividends.show', $dividend)
             ->with('error', $message . ' ' . count($failures) . ' failed: ' . implode(' | ', array_slice($failures, 0, 5)));
     }
