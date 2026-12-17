@@ -97,6 +97,8 @@ class AccountBalanceService
                 throw new DomainException('A reversal cannot itself be reversed.');
             }
 
+            $this->assertReversalAllowed($orig,$user);
+
             $originalDirection = self::DIRECTION[$orig->transaction_type] ?? null;
             if (!$originalDirection) {
                 throw new DomainException("Transactions of type '{$orig->transaction_type}' cannot be reversed here yet.");
@@ -223,14 +225,31 @@ class AccountBalanceService
         return [$before, $after];
     }
 
+      // Stops the person who made a transaction from approving it when maker-checker is on.
     private function assertMakerChecker(Transaction $tx, User $approver): void
     {
         if (!config('sepu.maker_checker')) {
             return;
         }
 
-        if ($tx->created_by && (int) $tx->created_by === (int) $approver->id) {
+        $maker = $tx->created_by ?? $tx->processed_by;
+
+        if ($maker && (int) $maker === (int) $approver->id) {
             throw new DomainException('You cannot approve a transaction you created. Another authorised user must approve it.');
+        }
+    }
+
+    // Stops a user reversing a transaction they created, processed or approved when maker-checker is on.
+    private function assertReversalAllowed(Transaction $original, User $user): void
+    {
+        if (!config('sepu.maker_checker')) {
+            return;
+        }
+
+        $involved = array_filter([$original->created_by, $original->processed_by, $original->approved_by]);
+
+        if (in_array($user->id, array_map('intval', $involved), true)) {
+            throw new DomainException('You cannot reverse a transaction you were involved in. Another authorised user must do this.');
         }
     }
 

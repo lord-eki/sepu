@@ -27,8 +27,7 @@ function accountWithHistory(): Account
     $balances->credit($account->id, 100, $by);
 
     Carbon::setTestNow('2026-04-15');
-    $balances->reverse($debit, 'entered in error', $user);
-
+    $balances->reverse($debit, 'entered in error', Scenario::user('admin'));
     Carbon::setTestNow();
 
     return $account->fresh();

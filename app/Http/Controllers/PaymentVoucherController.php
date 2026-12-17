@@ -698,8 +698,13 @@ class PaymentVoucherController extends Controller
         ];
     }
 
+    // Auto-approves small vouchers by role and amount, but only when maker-checker is switched off.
     private function shouldAutoApprove($amount, $userRole)
     {
+        if (config('sepu.maker_checker')) {
+            return false;
+        }
+
         $thresholds = [
             'admin' => 1000000,
             'management' => 500000,
@@ -725,11 +730,16 @@ class PaymentVoucherController extends Controller
         return $voucher->status === 'pending';
     }
 
+    // Lets finance staff pay an approved voucher, never the person who approved it when maker-checker is on.
     private function canPay(PaymentVoucher $voucher)
     {
         $user = Auth::user();
 
         if (!in_array($user->role, ['admin', 'management', 'accountant'])) {
+            return false;
+        }
+
+        if (config('sepu.maker_checker') && (int) $voucher->approved_by === (int) $user->id) {
             return false;
         }
 
