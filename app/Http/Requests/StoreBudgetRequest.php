@@ -17,24 +17,21 @@ class StoreBudgetRequest extends FormRequest
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
+  
+       // Rules for creating a budget with its lines.
     public function rules(): array
     {
         return [
-            'budget_year'  => ['required', 'integer', 'min:' . Carbon::now()->year, 'max:' . (Carbon::now()->year + 5), Rule::unique('budgets', 'budget_year'),],
-            'title'        => ['required','string','max:255'],
-            'description'  => ['nullable','string'],
-            'total_budget' => ['required','numeric','min:0'],
-            'start_date'   => ['required','date'],
-            'end_date'     => ['required','date','after:start_date'],
-            'budget_items' => ['required','array|min:1'],
-            'budget_items.*.chart_of_account_id' => ['required','exists:charts_of_accounts,id'],
-            'budget_items.*.description'          => ['nullable','string'],
-            'budget_items.*.budgeted_amount'      => ['required','numeric|min:0'],
+            'budget_year' => ['required', 'integer', 'min:' . Carbon::now()->year, 'max:' . (Carbon::now()->year + 5), Rule::unique('budgets', 'budget_year')],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'total_budget' => ['required', 'numeric', 'min:0'],
+            'start_date' => ['required', 'date'],
+            'end_date' => ['required', 'date', 'after:start_date'],
+            'budget_items' => ['required', 'array', 'min:1'],
+            'budget_items.*.chart_of_account_id' => ['required', 'exists:charts_of_accounts,id'],
+            'budget_items.*.description' => ['nullable', 'string'],
+            'budget_items.*.budgeted_amount' => ['required', 'numeric', 'min:0'],
         ];
     }
 }

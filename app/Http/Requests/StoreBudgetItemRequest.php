@@ -15,17 +15,13 @@ class StoreBudgetItemRequest extends FormRequest
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
+    // Rules for one budget line.
     public function rules(): array
     {
         return [
-            'chart_of_account_id' => ['required','exists:charts_of_accounts,id'],
-            'description'         => ['nullable|string'],
-            'budgeted_amount'     => ['required|numeric|min:0'],
+            'chart_of_account_id' => ['required', 'exists:charts_of_accounts,id'],
+            'description' => ['nullable', 'string'],
+            'budgeted_amount' => ['required', 'numeric', 'min:0'],
         ];
     }
 }

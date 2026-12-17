@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use App\Services\NotificationService;
-use App\Services\SmsService;
 use App\Services\EmailService;
 use App\Support\ErrorMessage;
 
@@ -415,88 +414,4 @@ class NotificationController extends Controller
         }
     }
 
-    /**
-     * Get notification statistics for dashboard
-     */
-    public function getStats()
-    {
-        $user = Auth::user();
-        
-        return [
-            'unread_count' => Notification::where('user_id', $user->id)
-                ->where('is_read', false)
-                ->count(),
-            'today_count' => Notification::where('user_id', $user->id)
-                ->whereDate('created_at', today())
-                ->count(),
-            'recent_notifications' => Notification::where('user_id', $user->id)
-                ->orderBy('created_at', 'desc')
-                ->limit(5)
-                ->get(),
-        ];
-    }
-
-    /**
-     * Get unread notifications for real-time updates
-     */
-    public function getUnread()
-    {
-        $user = Auth::user();
-        
-        $notifications = Notification::where('user_id', $user->id)
-            ->where('is_read', false)
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return response()->json([
-            'notifications' => $notifications,
-            'count' => $notifications->count(),
-        ]);
-    }
-
-    /**
-     * Send test notification
-     */
-    public function sendTest(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'channel' => ['required', Rule::in(['sms', 'email', 'system'])],
-            'message' => 'required|string|max:160',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $user = Auth::user();
-
-        try {
-            $notification = SystemNotification::create([
-                'user_id' => $user->id,
-                'title' => 'Test Notification',
-                'message' => $request->message,
-                'type' => 'system',
-                'channel' => $request->channel,
-                'status' => 'pending',
-            ]);
-
-            $this->sendNotification($notification, $user);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Test notification sent successfully',
-            ]);
-
-        } catch (\Exception $e) {
-            Log::error('Test notification failed: ' . ErrorMessage::from($e));
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to send test notification: ' . ErrorMessage::from($e),
-            ], 500);
-        }
-    }
 }

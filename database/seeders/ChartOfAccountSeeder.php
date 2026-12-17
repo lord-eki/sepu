@@ -11,12 +11,10 @@ class ChartOfAccountSeeder extends Seeder
  
     public function run(): void
     {
-        DB::table('charts_of_accounts')->delete();
 
         $now = Carbon::now();
 
         $accounts = [
-            // ── ASSETS ──────────────────────────────────────────────────
             ['10000','ASSETS',              null,    'header',       'debit',  'Active'],
             ['11000','Current Assets',      '10000', 'asset',        'debit',  'Active'],
             ['11100','Cash on Hand',        '11000', 'asset',        'debit',  'Active'],
@@ -39,7 +37,6 @@ class ChartOfAccountSeeder extends Seeder
             ['12400','Motor Vehicles',      '12000', 'asset',        'debit',  'Active'],
             ['12900','Accumulated Depreciation','12000','contra_asset','credit','Active'],
 
-            // ── LIABILITIES ─────────────────────────────────────────────
             ['20000','LIABILITIES',         null,    'header',       'credit', 'Active'],
             ['21000','Current Liabilities', '20000', 'liability',    'credit', 'Active'],
             ['21100','Members Deposits',    '21000', 'liability',    'credit', 'Active'],
@@ -54,14 +51,12 @@ class ChartOfAccountSeeder extends Seeder
             ['22200','Other Borrowings',    '22000', 'liability',    'credit', 'Active'],
             ['22300','Interest Payable on Loans','22000','liability','credit', 'Active'],
 
-            // ── EQUITY ──────────────────────────────────────────────────
             ['30000','EQUITY',              null,    'header',       'credit', 'Active'],
             ['31000','Share Capital',       '30000', 'equity',       'credit', 'Active'],
             ['32000','Statutory Reserves',  '30000', 'equity',       'credit', 'Active'],
             ['33000','Retained Earnings',   '30000', 'equity',       'credit', 'Active'],
             ['34000','Current Year Surplus','30000', 'equity',       'credit', 'Active'],
 
-            // ── INCOME ──────────────────────────────────────────────────
             ['40000','INCOME',              null,    'header',       'credit', 'Active'],
             ['41000','Interest Income',     '40000', 'revenue',      'credit', 'Active'],
             ['41100','Interest on Members Loans','41000','revenue',  'credit', 'Active'],
@@ -76,7 +71,6 @@ class ChartOfAccountSeeder extends Seeder
             ['43100','Other Interest Income','43000','revenue',      'credit', 'Active'],
             ['43200','Miscellaneous Income','43000', 'revenue',      'credit', 'Active'],
 
-            // ── EXPENSES ────────────────────────────────────────────────
             ['50000','EXPENSES',            null,    'header',       'debit',  'Active'],
             ['51000','Administrative Expenses','50000','expense',    'debit',  'Active'],
             ['51100','Printing & Stationery','51000','expense',      'debit',  'Active'],
@@ -103,7 +97,6 @@ class ChartOfAccountSeeder extends Seeder
             ['56100','KUSCO Loan Interest', '56000', 'expense',      'debit',  'Active'],
         ];
 
-        // ── Pass 1: insert all rows (parent_account_id = null) ──────────
         $codeToId = [];
 
         foreach ($accounts as $idx => $row) {
@@ -112,13 +105,21 @@ class ChartOfAccountSeeder extends Seeder
             $level = $this->resolveLevel($code);
             $category = $this->resolveCategory($type, $normalBalance, $code);
 
+            $existing = DB::table('charts_of_accounts')->where('account_code', $code)->first();
+
+            if ($existing) {
+                $codeToId[$code] = $existing->id;
+
+                continue;
+            }
+
             $id = DB::table('charts_of_accounts')->insertGetId([
                 'account_code'      => $code,
                 'account_name'      => $name,
                 'account_type'      => $type,
                 'account_category'  => $category,
                 'normal_balance'    => $normalBalance,
-                'parent_account_id' => null,   // resolved in pass 2
+                'parent_account_id' => null,   
                 'description'       => $name,
                 'opening_balance'   => 0.00,
                 'current_balance'   => 0.00,
@@ -132,12 +133,12 @@ class ChartOfAccountSeeder extends Seeder
             $codeToId[$code] = $id;
         }
 
-        // ── Pass 2: set parent_account_id ───────────────────────────────
         foreach ($accounts as $row) {
             [$code, , $parentCode] = $row;
             if ($parentCode && isset($codeToId[$parentCode])) {
                 DB::table('charts_of_accounts')
                     ->where('id', $codeToId[$code])
+                    ->whereNull('parent_account_id')
                     ->update(['parent_account_id' => $codeToId[$parentCode]]);
             }
         }
@@ -146,7 +147,6 @@ class ChartOfAccountSeeder extends Seeder
     /** Derive level from account_code length / pattern */
     private function resolveLevel(string $code): int
     {
-        // x0000 = level 1 (header), xx000 = level 2, xxx00 = level 3, xxxxx = level 4
         if (str_ends_with($code, '0000')) return 1;
         if (str_ends_with($code, '000'))  return 2;
         if (str_ends_with($code, '00'))   return 3;

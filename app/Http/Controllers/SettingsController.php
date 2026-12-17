@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreFinancialSettingRequest;
 use App\Http\Requests\UpdateFinancialSettingsRequest;
 use App\Http\Requests\StoreSettingsRequest;
 use App\Http\Requests\UpdateLoanSettingsRequest;
@@ -24,7 +25,7 @@ class SettingsController extends Controller
     public function index()
     {
         $settings = $this->getSettingsGrouped();
-        
+
         return Inertia::render('Admin/Settings/Index', [
             'settings' => $settings,
             'lastBackup' => $this->getLastBackupInfo(),
@@ -51,55 +52,41 @@ class SettingsController extends Controller
         ]);
     }
 
-    /**
-     * Update general settings
-     */
 
+
+    // Saves the general settings and replaces the logo or favicon when a new file is uploaded.
     public function updateGeneral(StoreSettingsRequest $request)
     {
-    
         $validated = $request->validated();
 
         DB::transaction(function () use ($validated, $request) {
-
             $booleanFields = [
                 'maintenance_mode',
                 'member_registration_open',
                 'auto_generate_member_id',
                 'require_email_verification',
-                'require_phone_verification'
+                'require_phone_verification',
             ];
 
             foreach ($booleanFields as $field) {
-                $validated[$field] = $validated->boolean($field);
+                $validated[$field] = $request->boolean($field);
             }
 
             foreach ($validated as $key => $value) {
-
                 if (is_null($value)) {
                     continue;
                 }
 
-                if (in_array($key, ['logo', 'favicon'])) {
+                if (in_array($key, ['logo', 'favicon'], true)) {
+                    $this->replaceUploadedSetting($request, $key);
 
-                    if ($validated->hasFile($key)) {
-                        $oldSetting = SystemSetting::where('key', $key)->first();
+                    continue;
+                }
 
-                        if ($oldSetting && $oldSetting->value) {
-                            Storage::disk('public')->delete($oldSetting->value);
-                        }
+                $existing = SystemSetting::where('key', $key)->first();
 
-                        $path = $validated->file($key)->store('settings', 'public');
-                        $this->updateSetting($key, $path, 'general');
-                    }
-
-                } else {
-
-                    $existing = SystemSetting::where('key', $key)->first();
-
-                    if (!$existing || $existing->value != $value) {
-                        $this->updateSetting($key, $value, 'general');
-                    }
+                if (!$existing || $existing->value != $value) {
+                    $this->updateSetting($key, $value, 'general');
                 }
             }
 
@@ -107,6 +94,22 @@ class SettingsController extends Controller
         });
 
         return redirect()->back()->with('success', 'General settings updated successfully.');
+    }
+
+    // Stores a newly uploaded settings image and deletes the one it replaces.
+    private function replaceUploadedSetting(StoreSettingsRequest $request, string $key): void
+    {
+        if (!$request->hasFile($key)) {
+            return;
+        }
+
+        $old = SystemSetting::where('key', $key)->first();
+
+        if ($old && $old->value) {
+            Storage::disk('public')->delete($old->value);
+        }
+
+        $this->updateSetting($key, $request->file($key)->store('settings', 'public'), 'general');
     }
 
     /**
@@ -128,7 +131,7 @@ class SettingsController extends Controller
     /**
      * Update financial settings
      */
-    public function updateFinancial(StoreFinancialSettingsRequest $request)
+    public function updateFinancial(StoreFinancialSettingRequest $request)
     {
         $validated = $request->validated();
 
@@ -264,69 +267,7 @@ class SettingsController extends Controller
         ]);
     }
 
-    /**
-     * Create a new backup
-     */
-    public function createBackup(Request $request)
-    {
-        $validated = $request->validate([
-            'include_files' => ['boolean'],
-            'include_database' => ['boolean'],
-            'backup_type' => ['required', 'in:full,database,files'],
-            'description' => ['nullable', 'string', 'max:255']
-        ]);
 
-        try {
-            $backupService = new BackupService();
-            $backupPath = $backupService->createBackup($validated);
-
-            $this->logActivity('backup_created', 'System backup created', [
-                'backup_path' => $backupPath,
-                'backup_type' => $validated['backup_type']
-            ]);
-
-            return redirect()->back()->with('success', 'Backup created successfully.');
-        } catch (\Exception $e) {
-            Log::error('Backup creation failed', [
-                'error' => ErrorMessage::from($e),
-                'user_id' => Auth::id()
-            ]);
-
-            return redirect()->back()->with('error', 'Backup creation failed: ' . \App\Support\ErrorMessage::from($e));
-        }
-    }
-
-    /**
-     * Restore from backup
-     */
-    public function restoreBackup(Request $request)
-    {
-        $validated = $request->validate([
-            'backup_file' => ['required', 'string'],
-            'restore_type' => ['required', 'in:full,database,files'],
-            'confirm_restore' => ['required', 'boolean', 'accepted']
-        ]);
-
-        try {
-            $backupService = new BackupService();
-            $result = $backupService->restoreBackup($validated['backup_file'], $validated['restore_type']);
-
-            $this->logActivity('backup_restored', 'System restored from backup', [
-                'backup_file' => $validated['backup_file'],
-                'restore_type' => $validated['restore_type']
-            ]);
-
-            return redirect()->back()->with('success', 'System restored successfully.');
-        } catch (\Exception $e) {
-            Log::error('Backup restoration failed', [
-                'error' => ErrorMessage::from($e),
-                'backup_file' => $validated['backup_file'],
-                'user_id' => Auth::id()
-            ]);
-
-            return redirect()->back()->with('error', 'Backup restoration failed: ' . \App\Support\ErrorMessage::from($e));
-        }
-    }
 
     /**
      * Helper method to update system settings
@@ -334,7 +275,7 @@ class SettingsController extends Controller
     private function updateSetting($key, $value, $group = 'general')
     {
         $type = $this->getSettingType($value);
-        
+
         SystemSetting::updateOrCreate(
             ['key' => $key],
             [
@@ -368,8 +309,15 @@ class SettingsController extends Controller
     private function isPublicSetting($key)
     {
         $privateSetting = [
-            'password', 'secret', 'key', 'token', 'api_key', 'api_secret',
-            'email_password', 'sms_api_secret', 'push_vapid_private_key'
+            'password',
+            'secret',
+            'key',
+            'token',
+            'api_key',
+            'api_secret',
+            'email_password',
+            'sms_api_secret',
+            'push_vapid_private_key'
         ];
 
         foreach ($privateSetting as $private) {
@@ -454,7 +402,7 @@ class SettingsController extends Controller
     private function getBackupHistory()
     {
         $backupPath = storage_path('app/backups');
-        
+
         if (!is_dir($backupPath)) {
             return collect([]);
         }

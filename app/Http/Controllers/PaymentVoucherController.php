@@ -20,8 +20,11 @@ use Inertia\Inertia;
 use Carbon\Carbon;
 use App\Models\Account;
 use App\Support\ErrorMessage;
-use Barryvdh\DomPDF\Facade\Pdf; 
-
+use Barryvdh\DomPDF\Facade\Pdf;
+use DomainException;
+use Exception;
+use Illuminate\Support\Arr;
+use Throwable;
 
 class PaymentVoucherController extends Controller
 {
@@ -53,8 +56,8 @@ class PaymentVoucherController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('voucher_number', 'like', "%{$search}%")
-                  ->orWhere('payee_name', 'like', "%{$search}%")
-                  ->orWhere('purpose', 'like', "%{$search}%");
+                    ->orWhere('payee_name', 'like', "%{$search}%")
+                    ->orWhere('purpose', 'like', "%{$search}%");
             });
         }
 
@@ -100,12 +103,12 @@ class PaymentVoucherController extends Controller
             'members' => Member::active()
                 ->with('user:id,phone')
                 ->get()
-                ->map(fn ($member) => [
+                ->map(fn($member) => [
                     'id' => $member->id,
                     'first_name' => $member->first_name,
                     'last_name' => $member->last_name,
                     'membership_id' => $member->membership_id,
-                    'phone' => $member->user?->phone, 
+                    'phone' => $member->user?->phone,
                 ]),
 
         ]);
@@ -117,52 +120,23 @@ class PaymentVoucherController extends Controller
     public function store(StorePaymentVoucherRequest $request)
     {
         $data = $request->validated();
-
-       
+        $documents = [];
 
         DB::beginTransaction();
 
         try {
-            $voucherNumber = $this->generateVoucherNumber();
+            $documents = $this->storeDocuments($request->file('supporting_documents', []));
 
-            $documents = [];
-            if ($data->hasFile('supporting_documents')) {
-                foreach ($data->file('supporting_documents') as $file) {
-                    $path = $file->store('vouchers/documents', 'public');
-                    $documents[] = [
-                        'name' => $file->getClientOriginalName(),
-                        'path' => $path,
-                        'size' => $file->getSize(),
-                        'type' => $file->getClientMimeType(),
-                        'uploaded_at' => now(),
-                    ];
-                }
-            }
+            $this->assertWithinBudget($data['budget_item_id'] ?? null, (float) $data['amount']);
 
-            if ($data->budget_item_id) {
-                $budgetItem = BudgetItem::find($data->budget_item_id);
-                if ($budgetItem && $budgetItem->remaining_amount < $data->amount) {
-                    throw new \DomainException('Insufficient budget allocation. Available: ' . number_format($budgetItem->remaining_amount, 2));
-                }
-            }
-
-            $voucher = PaymentVoucher::create([
-                'voucher_number' => $voucherNumber,
-                'voucher_type' => $data->voucher_type,
-                'payee_name' => $data->payee_name,
-                'payee_phone' => $data->payee_phone,
-                'payee_account' => $data->payee_account,
-                'amount' => $data->amount,
-                'purpose' => $data->purpose,
-                'description' => $data->description,
-                'budget_item_id' => $data->budget_item_id,
-                'loan_id' => $data->loan_id,
+            $voucher = PaymentVoucher::create(array_merge(Arr::except($data, ['supporting_documents']), [
+                'voucher_number' => $this->generateVoucherNumber(),
                 'status' => 'pending',
                 'created_by' => Auth::id(),
                 'supporting_documents' => $documents,
-            ]);
+            ]));
 
-            if ($this->shouldAutoApprove($data->amount, Auth::user()->role)) {
+            if ($this->shouldAutoApprove($data['amount'], Auth::user()->role)) {
                 $voucher->update([
                     'status' => 'approved',
                     'approved_by' => Auth::id(),
@@ -173,17 +147,10 @@ class PaymentVoucherController extends Controller
 
             DB::commit();
 
-            return redirect()->route('vouchers.show', $voucher)
-                ->with('success', 'Payment voucher created successfully.');
-
-        } catch (\Exception $e) {
+            return redirect()->route('vouchers.show', $voucher)->with('success', 'Payment voucher created successfully.');
+        } catch (Throwable $e) {
             DB::rollBack();
-            
-            if (!empty($documents)) {
-                foreach ($documents as $doc) {
-                    Storage::disk('public')->delete($doc['path']);
-                }
-            }
+            $this->deleteStoredDocuments($documents);
 
             return back()->withErrors(['error' => ErrorMessage::from($e)])->withInput();
         }
@@ -255,37 +222,23 @@ class PaymentVoucherController extends Controller
 
         $data = $request->validated();
 
-      
-
         DB::beginTransaction();
 
         try {
-            if ($data->budget_item_id && $data->budget_item_id != $voucher->budget_item_id) {
-                $budgetItem = BudgetItem::find($data->budget_item_id);
-                if ($budgetItem && $budgetItem->remaining_amount < $data->amount) {
-                    throw new \DomainException('Insufficient budget allocation. Available: ' . number_format($budgetItem->remaining_amount, 2));
-                }
+            $budgetItemId = $data['budget_item_id'] ?? null;
+
+            if ($budgetItemId && (int) $budgetItemId !== (int) $voucher->budget_item_id) {
+                $this->assertWithinBudget($budgetItemId, (float) $data['amount']);
             }
 
-            $voucher->update([
-                'voucher_type' => $data->voucher_type,
-                'payee_name' => $data->payee_name,
-                'payee_phone' => $data->payee_phone,
-                'payee_account' => $data->payee_account,
-                'amount' => $data->amount,
-                'purpose' => $data->purpose,
-                'description' => $data->description,
-                'budget_item_id' => $data->budget_item_id,
-                'loan_id' => $data->loan_id,
-            ]);
+            $voucher->update($data);
 
             DB::commit();
 
-            return redirect()->route('vouchers.show', $voucher)
-                ->with('success', 'Payment voucher updated successfully.');
-
-        } catch (\Exception $e) {
+            return redirect()->route('vouchers.show', $voucher)->with('success', 'Payment voucher updated successfully.');
+        } catch (Throwable $e) {
             DB::rollBack();
+
             return back()->withErrors(['error' => ErrorMessage::from($e)])->withInput();
         }
     }
@@ -314,10 +267,50 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.index')
                 ->with('success', 'Payment voucher deleted successfully.');
-
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
+        }
+    }
+
+
+    // Stores the uploaded files and returns their details for the voucher.
+    private function storeDocuments(array $files): array
+    {
+        $documents = [];
+
+        foreach ($files as $file) {
+            $documents[] = [
+                'name' => $file->getClientOriginalName(),
+                'path' => $file->store('vouchers/documents', 'public'),
+                'size' => $file->getSize(),
+                'type' => $file->getClientMimeType(),
+                'uploaded_at' => now(),
+            ];
+        }
+
+        return $documents;
+    }
+
+    // Removes files that were stored for a voucher that failed to save.
+    private function deleteStoredDocuments(array $documents): void
+    {
+        foreach ($documents as $document) {
+            Storage::disk('public')->delete($document['path']);
+        }
+    }
+
+    // Throws when the budget line cannot cover the amount.
+    private function assertWithinBudget(int|string|null $budgetItemId, float $amount): void
+    {
+        if (!$budgetItemId) {
+            return;
+        }
+
+        $item = BudgetItem::whereKey($budgetItemId)->lockForUpdate()->first();
+
+        if ($item && (float) $item->remaining_amount < $amount) {
+            throw new DomainException('Insufficient budget allocation. Available: ' . number_format((float) $item->remaining_amount, 2));
         }
     }
 
@@ -374,7 +367,6 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.show', $voucher)
                 ->with('success', 'Payment voucher approved successfully.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
@@ -414,7 +406,6 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.show', $voucher)
                 ->with('success', 'Payment voucher rejected.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
@@ -467,7 +458,6 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.show', $voucher)
                 ->with('success', 'Payment processed successfully.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
@@ -506,7 +496,6 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.show', $voucher)
                 ->with('success', 'Payment voucher cancelled.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['error' =>  ErrorMessage::from($e)]);
@@ -552,7 +541,6 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.show', $voucher)
                 ->with('success', 'Documents uploaded successfully.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
@@ -594,7 +582,6 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.show', $voucher)
                 ->with('success', 'Document deleted successfully.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
@@ -696,7 +683,7 @@ class PaymentVoucherController extends Controller
             ->first();
 
         $sequence = $lastVoucher ? (int)substr($lastVoucher->voucher_number, -4) + 1 : 1;
-        
+
         return sprintf('PV%s%s%04d', $year, $month, $sequence);
     }
 
@@ -726,7 +713,7 @@ class PaymentVoucherController extends Controller
     private function canApprove(PaymentVoucher $voucher)
     {
         $user = Auth::user();
-        
+
         if ($voucher->created_by === $user->id) {
             return false;
         }
@@ -741,7 +728,7 @@ class PaymentVoucherController extends Controller
     private function canPay(PaymentVoucher $voucher)
     {
         $user = Auth::user();
-        
+
         if (!in_array($user->role, ['admin', 'management', 'accountant'])) {
             return false;
         }
@@ -752,7 +739,7 @@ class PaymentVoucherController extends Controller
     private function canEdit(PaymentVoucher $voucher)
     {
         $user = Auth::user();
-        
+
         if ($voucher->created_by !== $user->id && !in_array($user->role, ['admin', 'management'])) {
             return false;
         }
@@ -763,7 +750,7 @@ class PaymentVoucherController extends Controller
     private function canDelete(PaymentVoucher $voucher)
     {
         $user = Auth::user();
-        
+
         if ($voucher->created_by !== $user->id && $user->role !== 'admin') {
             return false;
         }
@@ -778,12 +765,12 @@ class PaymentVoucherController extends Controller
         if (!$accountId) {
             throw new \DomainException("Payment account is required for this transaction.");
         }
-         
+
         return Transaction::create([
             'transaction_id' => 'TXN' . time(),
             'transaction_type' => 'voucher_payment',
             'amount' => $voucher->amount,
-            'member_id' => $voucher->member_id, 
+            'member_id' => $voucher->member_id,
             'account_id' => $accountId,
             'description' => 'Payment for voucher: ' . $voucher->voucher_number,
             'payment_method' => $request->payment_method,
@@ -830,7 +817,7 @@ class PaymentVoucherController extends Controller
         }
     }
 
- private function notifyVoucherStatusChange(PaymentVoucher $voucher, $status)
+    private function notifyVoucherStatusChange(PaymentVoucher $voucher, $status)
     {
         $creator = User::find($voucher->created_by);
         if ($creator) {
@@ -865,31 +852,7 @@ class PaymentVoucherController extends Controller
         }
     }
 
-    /**
-     * Get voucher statistics for dashboard
-     */
-    public function getStats()
-    {
-        $stats = [
-            'total_vouchers' => PaymentVoucher::count(),
-            'pending_count' => PaymentVoucher::where('status', 'pending')->count(),
-            'approved_count' => PaymentVoucher::where('status', 'approved')->count(),
-            'paid_count' => PaymentVoucher::where('status', 'paid')->count(),
-            'rejected_count' => PaymentVoucher::where('status', 'rejected')->count(),
-            'cancelled_count' => PaymentVoucher::where('status', 'cancelled')->count(),
-            'pending_amount' => PaymentVoucher::where('status', 'pending')->sum('amount'),
-            'approved_amount' => PaymentVoucher::where('status', 'approved')->sum('amount'),
-            'paid_amount' => PaymentVoucher::where('status', 'paid')->sum('amount'),
-            'this_month_count' => PaymentVoucher::whereMonth('created_at', now()->month)
-                ->whereYear('created_at', now()->year)
-                ->count(),
-            'this_month_amount' => PaymentVoucher::whereMonth('created_at', now()->month)
-                ->whereYear('created_at', now()->year)
-                ->sum('amount'),
-        ];
 
-        return response()->json($stats);
-    }
 
     /**
      * Preview voucher as PDF
@@ -907,256 +870,9 @@ class PaymentVoucherController extends Controller
         $pdf = Pdf::loadView('vouchers.pdf', compact('voucher'))
             ->setPaper('a4');
 
-        return $pdf->stream('Voucher-'.$voucher->voucher_number.'.pdf');
+        return $pdf->stream('Voucher-' . $voucher->voucher_number . '.pdf');
     }
 
-
-    /**
-     * Export vouchers to Excel
-     */
-    public function exportExcel(Request $request)
-    {
-        $query = PaymentVoucher::with(['creator', 'approver', 'payer', 'budgetItem', 'loan.member']);
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled('voucher_type')) {
-            $query->where('voucher_type', $request->voucher_type);
-        }
-
-        if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
-        }
-
-        if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
-        }
-
-        $vouchers = $query->orderBy('created_at', 'desc')->get();
-
-       
-        $filename = 'payment_vouchers_' . now()->format('Y_m_d_H_i_s') . '.csv';
-        
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-        ];
-
-        $callback = function() use ($vouchers) {
-            $file = fopen('php://output', 'w');
-            
-            fputcsv($file, [
-                'Voucher Number',
-                'Type',
-                'Payee Name',
-                'Amount',
-                'Purpose',
-                'Status',
-                'Created By',
-                'Created At',
-                'Approved By',
-                'Approval Date',
-                'Payment Date',
-                'Budget Item',
-            ]);
-
-            foreach ($vouchers as $voucher) {
-                fputcsv($file, [
-                    $voucher->voucher_number,
-                    $voucher->voucher_type,
-                    $voucher->payee_name,
-                    $voucher->amount,
-                    $voucher->purpose,
-                    $voucher->status,
-                    $voucher->creator->name ?? '',
-                    $voucher->created_at->format('Y-m-d H:i:s'),
-                    $voucher->approver->name ?? '',
-                    $voucher->approval_date ? $voucher->approval_date->format('Y-m-d H:i:s') : '',
-                    $voucher->payment_date ? $voucher->payment_date->format('Y-m-d H:i:s') : '',
-                    $voucher->budgetItem->name ?? '',
-                ]);
-            }
-
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
-    }
-
-    /**
-     * Bulk approve vouchers
-     */
-    public function bulkApprove(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'voucher_ids' => 'required|array',
-            'voucher_ids.*' => 'exists:payment_vouchers,id',
-            'approval_notes' => 'nullable|string|max:1000',
-        ]);
-
-        if ($validator->fails()) {
-            throw new ValidationException($validator);
-        }
-
-        DB::beginTransaction();
-
-        try {
-            $vouchers = PaymentVoucher::whereIn('id', $request->voucher_ids)
-                ->where('status', 'pending')
-                ->get();
-
-            $approvedCount = 0;
-            $errors = [];
-
-            foreach ($vouchers as $voucher) {
-                if ($this->canApprove($voucher)) {
-                    $voucher->update([
-                        'status' => 'approved',
-                        'approved_by' => Auth::id(),
-                        'approval_date' => now(),
-                        'approval_notes' => $request->approval_notes,
-                    ]);
-
-                    $this->notifyVoucherStatusChange($voucher, 'approved');
-                    $approvedCount++;
-                } else {
-                    $errors[] = "Cannot approve voucher {$voucher->voucher_number}";
-                }
-            }
-
-            DB::commit();
-
-            $message = "{$approvedCount} vouchers approved successfully.";
-            if (!empty($errors)) {
-                $message .= " Errors: " . implode(', ', $errors);
-            }
-
-            return redirect()->back()->with('success', $message);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->withErrors(['error' => ErrorMessage::from($e)]);
-        }
-    }
-
-    /**
-     * Bulk reject vouchers
-     */
-    public function bulkReject(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'voucher_ids' => 'required|array',
-            'voucher_ids.*' => 'exists:payment_vouchers,id',
-            'rejection_reason' => 'required|string|max:1000',
-        ]);
-
-        if ($validator->fails()) {
-            throw new ValidationException($validator);
-        }
-
-        DB::beginTransaction();
-
-        try {
-            $vouchers = PaymentVoucher::whereIn('id', $request->voucher_ids)
-                ->where('status', 'pending')
-                ->get();
-
-            $rejectedCount = 0;
-            $errors = [];
-
-            foreach ($vouchers as $voucher) {
-                if ($this->canApprove($voucher)) {
-                    $voucher->update([
-                        'status' => 'rejected',
-                        'approved_by' => Auth::id(),
-                        'approval_date' => now(),
-                        'rejection_reason' => $request->rejection_reason,
-                    ]);
-
-                    $this->notifyVoucherStatusChange($voucher, 'rejected');
-                    $rejectedCount++;
-                } else {
-                    $errors[] = "Cannot reject voucher {$voucher->voucher_number}";
-                }
-            }
-
-            DB::commit();
-
-            $message = "{$rejectedCount} vouchers rejected successfully.";
-            if (!empty($errors)) {
-                $message .= " Errors: " . implode(', ', $errors);
-            }
-
-            return redirect()->back()->with('success', $message);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->withErrors(['error' => ErrorMessage::from($e)]);
-        }
-    }
-
-    /**
-     * Get voucher summary by type
-     */
-    public function getSummaryByType(Request $request)
-    {
-        $dateFrom = $request->date_from ?? now()->startOfMonth();
-        $dateTo = $request->date_to ?? now()->endOfMonth();
-
-        $summary = PaymentVoucher::selectRaw('
-            voucher_type,
-            COUNT(*) as count,
-            SUM(amount) as total_amount,
-            SUM(CASE WHEN status = "pending" THEN amount ELSE 0 END) as pending_amount,
-            SUM(CASE WHEN status = "approved" THEN amount ELSE 0 END) as approved_amount,
-            SUM(CASE WHEN status = "paid" THEN amount ELSE 0 END) as paid_amount
-        ')
-        ->whereBetween('created_at', [$dateFrom, $dateTo])
-        ->groupBy('voucher_type')
-        ->get();
-
-        return response()->json($summary);
-    }
-
-    /**
-     * Get voucher approval workflow
-     */
-    public function getApprovalWorkflow(PaymentVoucher $voucher)
-    {
-        $workflow = [
-            [
-                'step' => 'Created',
-                'status' => 'completed',
-                'user' => $voucher->creator->name ?? 'Unknown',
-                'date' => $voucher->created_at,
-                'notes' => 'Voucher created',
-            ]
-        ];
-
-        if ($voucher->status === 'approved' || $voucher->status === 'rejected' || $voucher->status === 'paid') {
-            $workflow[] = [
-                'step' => $voucher->status === 'rejected' ? 'Rejected' : 'Approved',
-                'status' => 'completed',
-                'user' => $voucher->approver->name ?? 'Unknown',
-                'date' => $voucher->approval_date,
-                'notes' => $voucher->status === 'rejected' ? $voucher->rejection_reason : $voucher->approval_notes,
-            ];
-        }
-
-        if ($voucher->status === 'paid') {
-            $workflow[] = [
-                'step' => 'Paid',
-                'status' => 'completed',
-                'user' => $voucher->payer->name ?? 'Unknown',
-                'date' => $voucher->payment_date,
-                'notes' => 'Payment processed',
-            ];
-        }
-
-        return response()->json($workflow);
-    }
 
     /**
      * Duplicate voucher 
@@ -1192,5 +908,4 @@ class PaymentVoucherController extends Controller
             ->route('vouchers.show', $newVoucher->id)
             ->with('success', 'Voucher duplicated. Please review and submit for approval.');
     }
-
 }

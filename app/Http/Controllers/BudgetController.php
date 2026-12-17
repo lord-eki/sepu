@@ -6,7 +6,6 @@ use App\Http\Requests\StoreBudgetItemRequest;
 use App\Http\Requests\StoreBudgetRequest;
 use App\Http\Requests\UpdateBudgetItemRequest;
 use App\Http\Requests\UpdateBudgetRequest;
-use App\Http\Requests\UpdateUtilizationRequest;
 use App\Models\Budget;
 use App\Models\BudgetItem;
 use App\Models\ChartOfAccount;
@@ -16,9 +15,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Carbon\Carbon;
+use DomainException;
+use Exception;
 
 class BudgetController extends Controller
 {
@@ -85,46 +85,32 @@ class BudgetController extends Controller
         try {
             DB::beginTransaction();
 
-            $itemsTotal = collect($data->budget_items)->sum('budgeted_amount');
-            if (abs($itemsTotal - $data->total_budget) > 0.01) {
-                throw new \DomainException('Budget items total must equal the total budget amount.');
-            }
+            $this->assertLinesMatchTotal($data);
 
             $budget = Budget::create([
-                'budget_year'  => $data->budget_year,
-                'title'        => $data->title,
-                'description'  => $data->description,
-                'total_budget' => $data->total_budget,
-                'status'       => 'draft',
-                'start_date'   => $data->start_date,
-                'end_date'     => $data->end_date,
-                'created_by'   => Auth::id(),
+                'budget_year' => $data['budget_year'],
+                'title' => $data['title'],
+                'description' => $data['description'] ?? null,
+                'total_budget' => $data['total_budget'],
+                'status' => 'draft',
+                'start_date' => $data['start_date'],
+                'end_date' => $data['end_date'],
+                'created_by' => Auth::id(),
             ]);
 
-            foreach ($data->budget_items as $item) {
-                $account = ChartOfAccount::findOrFail($item['chart_of_account_id']);
-
-                BudgetItem::create([
-                    'budget_id'           => $budget->id,
-                    'chart_of_account_id' => $account->id,
-                    'category'            => $account->account_category,
-                    'item_name'           => $account->account_name,
-                    'description'         => $item['description'] ?? null,
-                    'budgeted_amount'     => $item['budgeted_amount'],
-                    'spent_amount'        => 0,
-                    'remaining_amount'    => $item['budgeted_amount'],
-                ]);
-            }
+            $this->createLines($budget, $data['budget_items']);
 
             DB::commit();
 
             return redirect()->route('budgets.show', $budget)->with('success', 'Budget created successfully.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             Log::error('Budget creation failed: ' . ErrorMessage::from($e));
+
             return back()->withErrors(['error' => 'Failed to create budget: ' . ErrorMessage::from($e)])->withInput();
         }
     }
+
 
 
     //Show a budget
@@ -173,53 +159,35 @@ class BudgetController extends Controller
     public function update(UpdateBudgetRequest $request, Budget $budget)
     {
         if ($budget->status !== 'draft') {
-            return redirect()->route('budgets.show', $budget)
-                ->with('error', 'Only draft budgets can be updated.');
+            return redirect()->route('budgets.show', $budget)->with('error', 'Only draft budgets can be updated.');
         }
 
-        $data =  $request->validated();
+        $data = $request->validated();
 
         try {
             DB::beginTransaction();
 
-            $itemsTotal = collect($data->budget_items)->sum('budgeted_amount');
-            if (abs($itemsTotal - $data->total_budget) > 0.01) {
-                throw new \DomainException('Budget items total must equal the total budget amount.');
-            }
+            $this->assertLinesMatchTotal($data);
 
             $budget->update([
-                'budget_year'  => $data->budget_year,
-                'title'        => $data->title,
-                'description'  => $data->description,
-                'total_budget' => $data->total_budget,
-                'start_date'   => $data->start_date,
-                'end_date'     => $data->end_date,
+                'budget_year' => $data['budget_year'],
+                'title' => $data['title'],
+                'description' => $data['description'] ?? null,
+                'total_budget' => $data['total_budget'],
+                'start_date' => $data['start_date'],
+                'end_date' => $data['end_date'],
             ]);
 
             $budget->budgetItems()->delete();
-
-            foreach ($data->budget_items as $item) {
-                $account = ChartOfAccount::findOrFail($item['chart_of_account_id']);
-
-                BudgetItem::create([
-                    'budget_id'           => $budget->id,
-                    'chart_of_account_id' => $account->id,
-                    'category'            => $account->account_category,
-                    'item_name'           => $account->account_name,
-                    'description'         => $item['description'] ?? null,
-                    'budgeted_amount'     => $item['budgeted_amount'],
-                    'spent_amount'        => 0,
-                    'remaining_amount'    => $item['budgeted_amount'],
-                ]);
-            }
+            $this->createLines($budget, $data['budget_items']);
 
             DB::commit();
 
-            return redirect()->route('budgets.show', $budget)
-                ->with('success', 'Budget updated successfully.');
-        } catch (\Exception $e) {
+            return redirect()->route('budgets.show', $budget)->with('success', 'Budget updated successfully.');
+        } catch (Exception $e) {
             DB::rollBack();
             Log::error('Budget update failed: ' . ErrorMessage::from($e));
+
             return back()->withErrors(['error' => 'Failed to update budget: ' . ErrorMessage::from($e)])->withInput();
         }
     }
@@ -389,30 +357,31 @@ class BudgetController extends Controller
         try {
             DB::beginTransaction();
 
-            $account = ChartOfAccount::findOrFail($data->chart_of_account_id);
+            $account = ChartOfAccount::findOrFail($data['chart_of_account_id']);
 
             $item = BudgetItem::create([
-                'budget_id'           => $budget->id,
+                'budget_id' => $budget->id,
                 'chart_of_account_id' => $account->id,
-                'category'            => $account->account_category,
-                'item_name'           => $account->account_name,
-                'description'         => $data->description,
-                'budgeted_amount'     => $data->budgeted_amount,
-                'spent_amount'        => 0,
-                'remaining_amount'    => $data->budgeted_amount,
+                'category' => $account->account_category,
+                'item_name' => $account->account_name,
+                'description' => $data['description'] ?? null,
+                'budgeted_amount' => $data['budgeted_amount'],
+                'spent_amount' => 0,
+                'remaining_amount' => $data['budgeted_amount'],
             ]);
 
-            $budget->increment('total_budget', $data->budgeted_amount);
+            $budget->increment('total_budget', $data['budgeted_amount']);
 
             DB::commit();
 
             return response()->json([
                 'message' => 'Budget item added successfully.',
-                'item'    => $this->formatBudgetItem($item->load('chartOfAccount')),
+                'item' => $this->formatBudgetItem($item->load('chartOfAccount')),
             ]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             Log::error('Budget item creation failed: ' . ErrorMessage::from($e));
+
             return response()->json(['error' => 'Failed to add budget item: ' . ErrorMessage::from($e)], 500);
         }
     }
@@ -433,18 +402,17 @@ class BudgetController extends Controller
         try {
             DB::beginTransaction();
 
-            $account    = ChartOfAccount::findOrFail($data->chart_of_account_id);
-            $oldAmount  = (float) $item->budgeted_amount;
-            $newAmount  = (float) $data->budgeted_amount;
-            $difference = $newAmount - $oldAmount;
+            $account = ChartOfAccount::findOrFail($data['chart_of_account_id']);
+            $newAmount = (float) $data['budgeted_amount'];
+            $difference = $newAmount - (float) $item->budgeted_amount;
 
             $item->update([
                 'chart_of_account_id' => $account->id,
-                'category'            => $account->account_category,
-                'item_name'           => $account->account_name,
-                'description'         => $data->description,
-                'budgeted_amount'     => $newAmount,
-                'remaining_amount'    => $newAmount - $item->spent_amount,
+                'category' => $account->account_category,
+                'item_name' => $account->account_name,
+                'description' => $data['description'] ?? null,
+                'budgeted_amount' => $newAmount,
+                'remaining_amount' => $newAmount - $item->spent_amount,
             ]);
 
             $budget->increment('total_budget', $difference);
@@ -453,11 +421,12 @@ class BudgetController extends Controller
 
             return response()->json([
                 'message' => 'Budget item updated successfully.',
-                'item'    => $this->formatBudgetItem($item->load('chartOfAccount')),
+                'item' => $this->formatBudgetItem($item->load('chartOfAccount')),
             ]);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
             Log::error('Budget item update failed: ' . ErrorMessage::from($e));
+
             return response()->json(['error' => 'Failed to update budget item: ' . ErrorMessage::from($e)], 500);
         }
     }
@@ -492,17 +461,6 @@ class BudgetController extends Controller
         }
     }
 
-    //Update Utilization
-    public function updateUtilization(UpdateUtilizationRequest $request, BudgetItem $budgetItem)
-    {
-        $data = $request->validated();
-
-        $budgetItem->spent_amount     += $data['amount'];
-        $budgetItem->remaining_amount  = $budgetItem->budgeted_amount - $budgetItem->spent_amount;
-        $budgetItem->save();
-
-        return redirect()->back()->with('success', 'Utilization updated successfully!');
-    }
 
 
     // Variance report  
@@ -716,5 +674,34 @@ class BudgetController extends Controller
         $user = Auth::user();
         if ($budget->status !== 'draft') return false;
         return $budget->created_by === $user->id || in_array($user->role, ['management', 'admin']);
+    }
+
+    // Throws when the budget lines do not add up to the total budget.
+    private function assertLinesMatchTotal(array $data): void
+    {
+        $linesTotal = collect($data['budget_items'])->sum('budgeted_amount');
+
+        if (abs($linesTotal - (float) $data['total_budget']) > 0.01) {
+            throw new DomainException('Budget items total must equal the total budget amount.');
+        }
+    }
+
+    // Creates one budget line for each submitted chart-of-accounts row.
+    private function createLines(Budget $budget, array $lines): void
+    {
+        foreach ($lines as $line) {
+            $account = ChartOfAccount::findOrFail($line['chart_of_account_id']);
+
+            BudgetItem::create([
+                'budget_id' => $budget->id,
+                'chart_of_account_id' => $account->id,
+                'category' => $account->account_category,
+                'item_name' => $account->account_name,
+                'description' => $line['description'] ?? null,
+                'budgeted_amount' => $line['budgeted_amount'],
+                'spent_amount' => 0,
+                'remaining_amount' => $line['budgeted_amount'],
+            ]);
+        }
     }
 }

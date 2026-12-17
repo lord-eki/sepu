@@ -178,7 +178,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
             Route::post('/{account}/deposit',        [AccountController::class, 'deposit'])->name('deposit')->middleware('throttle:money');
             Route::get('/{account}/withdrawal',      [AccountController::class, 'showWithdrawal'])->name('withdrawal.show');
             Route::post('/{account}/withdrawal',     [AccountController::class, 'withdrawal'])->name('withdrawal')->middleware('throttle:money');
-            Route::get('/{account}/share-transfer',  [AccountController::class, 'showShareTransfer'])->name('share-transfer.show');
+            Route::get('/{account}/share-transfer',  [AccountController::class, 'showShareTransfer'])->name('share-transfer.show')->middleware('throttle:money');
             Route::post('/{account}/share-transfer', [AccountController::class, 'shareTransfer'])->name('share-transfer');
         });
     });
@@ -387,8 +387,6 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::get('/security',      [SettingsController::class, 'security'])->name('security');
         Route::post('/security',     [SettingsController::class, 'updateSecurity'])->name('update-security');
         Route::get('/backup',        [SettingsController::class, 'backup'])->name('backup');
-        Route::post('/backup/create',  [SettingsController::class, 'createBackup'])->name('create-backup');
-        Route::post('/backup/restore', [SettingsController::class, 'restoreBackup'])->name('restore-backup');
     });
 
     //  Internal API 
