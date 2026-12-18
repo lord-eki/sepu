@@ -26,6 +26,9 @@ class AccountBalanceService
         'share_sale'                 => 'debit'
     ];
 
+    private const LOAN_PAYMENT_TYPES = ['loan_repayment', 'loan_disbursement'];
+
+
     private const LEDGER_ROLE = [
         'share_deposits'   => 'member_deposits',
         'share_capital'    => 'share_capital',
@@ -103,6 +106,10 @@ class AccountBalanceService
             $originalDirection = self::DIRECTION[$orig->transaction_type] ?? null;
             if (!$originalDirection) {
                 throw new DomainException("Transactions of type '{$orig->transaction_type}' cannot be reversed here yet.");
+            }
+
+            if (in_array($orig->transaction_type, self::LOAN_PAYMENT_TYPES, true)) {
+                throw new DomainException('Loan payments cannot be reversed here: the loan balances, schedule and ledger would not follow. They need a loan repayment reversal.');
             }
 
             $direction = $originalDirection === 'credit' ? 'debit' : 'credit';
@@ -290,12 +297,7 @@ class AccountBalanceService
         $role = self::LEDGER_ROLE[$account->account_type] ?? null;
 
         if (!$role || !in_array($tx->transaction_type, ['deposit', 'share_capital_contribution', 'withdrawal', 'share_sale'], true)) {
-            Log::warning('No ledger rule for transaction; balance changed without a journal entry', [
-                'transaction_id' => $tx->transaction_id,
-                'type'           => $tx->transaction_type,
-            ]);
-
-            return null;
+            throw new DomainException("No ledger rule for a {$tx->transaction_type} on a {$account->account_type} account, so it was not posted.");
         }
 
         $method = $tx->payment_method ?: 'cash';

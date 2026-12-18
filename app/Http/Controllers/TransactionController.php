@@ -119,8 +119,8 @@ class TransactionController extends Controller
                 })
                 ->get(),
             'members' => Member::where('membership_status', 'active')->get(),
-            'transactionTypes' => $this->getTransactionTypes(),
-            'paymentMethods' => $this->getPaymentMethods(),
+            'transactionTypes' => $this->getManualTransactionTypes(),
+            'paymentMethods' => array_diff_key($this->getPaymentMethods(), ['system_transfer' => true]),
         ]);
     }
 
@@ -150,7 +150,7 @@ class TransactionController extends Controller
     /**
      * Display the specified transaction.
      */
-    public function show($id)
+    public function show(int $id)
     {
         $transaction = Transaction::with(['account', 'member', 'processedBy', 'loanRepayment'])
             ->findOrFail($id);
@@ -163,7 +163,7 @@ class TransactionController extends Controller
     /**
      * Show the form for editing the specified transaction.
      */
-    public function edit($id)
+    public function edit(int $id)
     {
         $transaction = Transaction::with(['account', 'member'])
             ->findOrFail($id);
@@ -175,15 +175,14 @@ class TransactionController extends Controller
             ], 400);
         }
 
-        $transactionTypes = $this->getTransactionTypes();
-        $paymentMethods = $this->getPaymentMethods();
+        ($this->getTransactionTypes());
 
         return response()->json([
             'success' => true,
             'data' => [
                 'transaction' => $transaction,
-                'transaction_types' => $transactionTypes,
-                'payment_methods' => $paymentMethods,
+                'transactionTypes' => $this->getManualTransactionTypes(),
+                'paymentMethods' => array_diff_key($this->getPaymentMethods(), ['system_transfer' => true]),
             ]
         ]);
     }
@@ -216,7 +215,7 @@ class TransactionController extends Controller
     /**
      * Remove the specified transaction from storage.
      */
-    public function destroy($id)
+    public function destroy(int $id)
     {
         $transaction = Transaction::findOrFail($id);
 
@@ -276,7 +275,7 @@ class TransactionController extends Controller
     /**
      * Reject a pending transaction.
      */
-    public function reject(Request $request, $id)
+    public function reject(Request $request, int $id)
     {
         $request->validate([
             'rejection_reason' => 'required|string|max:500',
@@ -310,11 +309,16 @@ class TransactionController extends Controller
         }
     }
 
+    // Lists the transaction types staff may enter by hand; every other type is created by its own process.
+    private function getManualTransactionTypes(): array
+    {
+        return ['deposit' => 'Deposit', 'withdrawal' => 'Withdrawal'];
+    }
 
     /**
      * Reverse a completed transaction.
      */
-    public function reverse(Request $request, $id, AccountBalanceService $balances)
+    public function reverse(Request $request, int $id, AccountBalanceService $balances)
     {
         $request->validate([
             'reversal_reason' => 'required|string|max:500',

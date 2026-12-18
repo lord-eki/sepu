@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PaymentVoucherRequest;
 use App\Http\Requests\StorePaymentVoucherRequest;
 use App\Http\Requests\UpdatePaymentVoucherRequest;
 use App\Models\PaymentVoucher;
 use App\Models\BudgetItem;
 use App\Models\Loan;
-use App\Models\Transaction;
 use App\Models\Member;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
-use Carbon\Carbon;
 use App\Models\Account;
+use App\Services\Vouchers\VoucherPaymentService;
 use App\Support\ErrorMessage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DomainException;
@@ -415,53 +415,25 @@ class PaymentVoucherController extends Controller
     /**
      * Process payment for the voucher.
      */
-    public function pay(Request $request, PaymentVoucher $voucher)
+    public function pay(PaymentVoucherRequest $request, PaymentVoucher $voucher, VoucherPaymentService $payments)
     {
         if (!$this->canPay($voucher)) {
             return redirect()->back()->withErrors(['error' => 'You cannot process payment for this voucher.']);
         }
 
-        $validator = Validator::make($request->all(), [
-            'payment_method' => 'required|in:cash,mobile_money,bank_transfer,cheque',
-            'payment_reference' => 'nullable|string|max:255',
-            'payment_notes' => 'nullable|string|max:1000',
-        ]);
-
-        if ($validator->fails()) {
-            throw new ValidationException($validator);
-        }
-
-        $request->merge(['account_id' => $request->acc_id]);
-
-        DB::beginTransaction();
-
         try {
-            $voucher->update([
-                'status' => 'paid',
-                'paid_by' => Auth::id(),
-                'payment_date' => now(),
-            ]);
+            $paid = $payments->pay($voucher, Auth::user(), $request->validated());
+        } catch (DomainException $e) {
+            return back()->withErrors(['error' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            report($e);
 
-            $transaction = $this->createPaymentTransaction($voucher, $request);
-
-            if ($voucher->budget_item_id) {
-                $budgetItem = BudgetItem::find($voucher->budget_item_id);
-                $budgetItem->increment('spent_amount', $voucher->amount);
-                $budgetItem->decrement('remaining_amount', $voucher->amount);
-            }
-
-            $this->handleVoucherTypePayment($voucher, $transaction);
-
-            DB::commit();
-
-            $this->notifyVoucherStatusChange($voucher, 'paid');
-
-            return redirect()->route('vouchers.show', $voucher)
-                ->with('success', 'Payment processed successfully.');
-        } catch (\Exception $e) {
-            DB::rollBack();
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
         }
+
+        $this->notifyVoucherStatusChange($paid, 'paid');
+
+        return redirect()->route('vouchers.show', $voucher)->with('success', 'Payment processed successfully.');
     }
 
     /**
@@ -768,43 +740,6 @@ class PaymentVoucherController extends Controller
         return $voucher->status === 'pending';
     }
 
-    private function createPaymentTransaction(PaymentVoucher $voucher, Request $request)
-    {
-
-        $accountId = $request->account_id;
-        if (!$accountId) {
-            throw new \DomainException("Payment account is required for this transaction.");
-        }
-
-        return Transaction::create([
-            'transaction_id' => 'TXN' . time(),
-            'transaction_type' => 'voucher_payment',
-            'amount' => $voucher->amount,
-            'member_id' => $voucher->member_id,
-            'account_id' => $accountId,
-            'description' => 'Payment for voucher: ' . $voucher->voucher_number,
-            'payment_method' => $request->payment_method,
-            'payment_reference' => $request->payment_reference,
-            'status' => 'completed',
-            'processed_by' => Auth::id(),
-            'processed_at' => now(),
-            'metadata' => [
-                'voucher_id' => $voucher->id,
-                'voucher_number' => $voucher->voucher_number,
-                'payment_notes' => $request->payment_notes,
-            ],
-        ]);
-    }
-
-    private function handleVoucherTypePayment(PaymentVoucher $voucher, Transaction $transaction)
-    {
-        switch ($voucher->voucher_type) {
-            case 'loan_disbursement':
-                break;
-            case 'dividend_payment':
-                break;
-        }
-    }
 
     private function notifyApprovers(PaymentVoucher $voucher)
     {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\RunDividendPaymentsRequest;
 use App\Http\Requests\RunLoanRepaymentsRequest;
 use App\Http\Requests\RunMonthlyDepositsRequest;
 use App\Models\Account;
@@ -14,11 +15,14 @@ use App\Models\MemberDepositCommitment;
 use App\Models\MemberFinanceConfig;
 use App\Models\ScheduleExecutionLog;
 use App\Models\Transaction;
+use App\Services\Dividends\DividendAccountProvider;
+use App\Services\Dividends\DividendPaymentService;
 use App\Services\Loans\LoanService;
 use App\Services\Schedule\ScheduleRunService;
 use App\Support\ErrorMessage;
 use Carbon\Carbon;
 use Closure;
+use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -65,11 +69,11 @@ class ScheduleController extends Controller
 
         $rows = MemberFinanceConfig::activeContributions()
             ->with(['member', 'contributionAccount'])
-            ->whereHas('member', fn ($query) => $query->where('membership_status', 'active'))
+            ->whereHas('member', fn($query) => $query->where('membership_status', 'active'))
             ->orderBy('member_id')
             ->get()
-            ->filter(fn ($config) => $config->member && $config->contributionAccount && $config->monthly_contribution > 0)
-            ->map(fn ($config) => [
+            ->filter(fn($config) => $config->member && $config->contributionAccount && $config->monthly_contribution > 0)
+            ->map(fn($config) => [
                 'config_id' => $config->id,
                 'member_id' => $config->member_id,
                 'account_id' => $config->contribution_account_id,
@@ -108,18 +112,18 @@ class ScheduleController extends Controller
 
         $memberIds = collect($request->validated('entries'))
             ->pluck('member_id')
-            ->map(fn ($id) => (int) $id)
+            ->map(fn($id) => (int) $id)
             ->unique()
-            ->mapWithKeys(fn ($id) => [$id => $id]);
+            ->mapWithKeys(fn($id) => [$id => $id]);
 
-        $outcome = $this->runBatch($memberIds, fn ($memberId) => $runner->postMonthlyDeposit($memberId, $month, $user));
+        $outcome = $this->runBatch($memberIds, fn($memberId) => $runner->postMonthlyDeposit($memberId, $month, $user));
 
         $this->recordRun('monthly_deposits', $month, $outcome);
 
         return $this->runResponse('schedule.monthly-deposit', $month, 'Monthly deposits posted', 'transactions', $outcome);
     }
 
-  
+
 
     // Shows unpaid instalments due by month end that have not been deducted yet this month.
     public function loanRepayment(Request $request, ScheduleRunService $runner)
@@ -130,7 +134,7 @@ class ScheduleController extends Controller
         $due = LoanRepayment::with(['loan.member.user', 'loan.loanProduct'])
             ->where('due_date', '<=', Carbon::parse($month)->endOfMonth()->toDateString())
             ->whereIn('status', ['pending', 'overdue', 'partial'])
-            ->whereHas('loan', fn ($query) => $query
+            ->whereHas('loan', fn($query) => $query
                 ->whereIn('status', Loan::RUNNING_STATUSES)
                 ->whereIn('member_id', $deductions->keys()))
             ->orderBy('due_date')
@@ -141,8 +145,8 @@ class ScheduleController extends Controller
         $runCount = $runner->repaymentRunCount($month);
 
         $rows = $due
-            ->reject(fn ($repayment) => in_array($repayment->id, $doneIds, true))
-            ->map(fn ($repayment) => $this->repaymentRow($repayment, $deductions->get($repayment->loan->member_id)))
+            ->reject(fn($repayment) => in_array($repayment->id, $doneIds, true))
+            ->map(fn($repayment) => $this->repaymentRow($repayment, $deductions->get($repayment->loan->member_id)))
             ->values();
 
         $summary = [
@@ -171,9 +175,9 @@ class ScheduleController extends Controller
         $user = Auth::user();
 
         $amounts = collect($request->validated('entries'))
-            ->mapWithKeys(fn ($entry) => [(int) $entry['repayment_id'] => (float) $entry['deduct_amount']]);
+            ->mapWithKeys(fn($entry) => [(int) $entry['repayment_id'] => (float) $entry['deduct_amount']]);
 
-        $outcome = $this->runBatch($amounts, fn ($amount, $repaymentId) => $runner->postLoanRepayment($repaymentId, $amount, $month, $user));
+        $outcome = $this->runBatch($amounts, fn($amount, $repaymentId) => $runner->postLoanRepayment($repaymentId, $amount, $month, $user));
 
         $this->recordRun('loan_repayments', $month, $outcome);
 
@@ -380,7 +384,7 @@ class ScheduleController extends Controller
     {
         $year = (int) ($request->year ?? Carbon::now()->year);
 
-        $alreadyRun = ScheduleExecutionLog::alreadyRun('dividend_payments', $year);
+        $alreadyRun = false;
 
         $dividend = Dividend::with(['calculatedBy', 'approvedBy'])
             ->where('dividend_year', $year)
@@ -397,6 +401,8 @@ class ScheduleController extends Controller
                 'message'         => "No approved dividend found for {$year}. Please calculate and approve a dividend first.",
             ]);
         }
+
+        $alreadyRun = ! MemberDividend::where('dividend_id', $dividend->id)->where('status', 'pending')->exists();
 
         $eligibleMemberIds = MemberFinanceConfig::dividendEligible()->pluck('member_id');
 
@@ -455,149 +461,73 @@ class ScheduleController extends Controller
         ]);
     }
 
-    public function runDividendPayments(Request $request)
+    // Pays the selected pending member dividends one member at a time through the dividend payment service.
+    public function runDividendPayments(RunDividendPaymentsRequest $request, DividendPaymentService $payments, DividendAccountProvider $accounts)
     {
-        $request->validate([
-            'dividend_id'                      => 'required|exists:dividends,id',
-            'year'                             => 'required|integer',
-            'distribution_mode'               => 'required|in:payout,reinvest',
-            'entries'                          => 'required|array|min:1',
-            'entries.*.member_dividend_id'     => 'required|exists:member_dividends,id',
+        $data = $request->validated();
+        $dividend = Dividend::findOrFail($data['dividend_id']);
+
+        if ($dividend->status !== 'approved') {
+            return back()->withErrors(['schedule' => 'Only approved dividends can be paid.']);
+        }
+
+        $reinvest = $data['distribution_mode'] === 'reinvest';
+        $processed = 0;
+        $failed = 0;
+        $totalAmount = 0.0;
+        $errors = [];
+
+        foreach ($data['entries'] as $entry) {
+            $record = MemberDividend::with('member.financeConfig')
+                ->where('dividend_id', $dividend->id)
+                ->find($entry['member_dividend_id']);
+
+            if (!$record) {
+                $failed++;
+                $errors[] = ['member_dividend_id' => $entry['member_dividend_id'], 'error' => 'This entry does not belong to the selected dividend.'];
+
+                continue;
+            }
+
+            if ($record->status === 'paid') {
+                continue;
+            }
+
+            try {
+                $into = $reinvest ? $accounts->forReinvestment($record->member) : null;
+                $transaction = $payments->pay($record, Auth::user(), $into);
+
+                $processed++;
+                $totalAmount += (float) $transaction->amount;
+            } catch (DomainException $e) {
+                $failed++;
+                $errors[] = ['member_dividend_id' => $record->id, 'error' => $e->getMessage()];
+            } catch (Throwable $e) {
+                report($e);
+                $failed++;
+                $errors[] = ['member_dividend_id' => $record->id, 'error' => ErrorMessage::from($e)];
+            }
+        }
+
+        if (!MemberDividend::where('dividend_id', $dividend->id)->where('status', 'pending')->exists()) {
+            $dividend->update(['status' => 'distributed', 'distribution_date' => now()->toDateString()]);
+        }
+
+        ScheduleExecutionLog::create([
+            'schedule_type' => 'dividend_payments',
+            'processing_month' => null,
+            'processing_year' => (int) $dividend->dividend_year,
+            'executed_by' => Auth::id(),
+            'execution_date' => now(),
+            'total_records_processed' => $processed,
+            'total_records_failed' => $failed,
+            'total_amount_posted' => $totalAmount,
+            'status' => $failed > 0 ? ($processed > 0 ? 'partial' : 'failed') : 'completed',
+            'error_log' => $errors ?: null,
         ]);
 
-        if (ScheduleExecutionLog::alreadyRun('dividend_payments', (int) $request->year)) {
-            return back()->withErrors(['schedule' => 'Dividends for this year have already been paid.']);
-        }
-
-        $processedBy = Auth::id();
-        $now         = now();
-        $processed   = 0;
-        $failed      = 0;
-        $totalAmount = 0;
-        $errors      = [];
-
-        DB::beginTransaction();
-        try {
-            foreach ($request->entries as $entry) {
-                try {
-                    $memberDividend = MemberDividend::findOrFail($entry['member_dividend_id']);
-
-                    if ($memberDividend->status === 'paid') continue;
-
-                    $member = Member::with(['financeConfig', 'accounts'])
-                        ->findOrFail($memberDividend->member_id);
-
-                    $commitment = MemberDepositCommitment::query()
-                        ->where('member_id', $member->id)
-                        ->where('type', 'dividend')
-                        ->where('dividend_mode', 'reinvest')
-                        ->where('is_active', true)
-                        ->where('effective_from', '<=', now()->toDateString())
-                        ->where(function ($query) {
-                            $query->whereNull('effective_to')
-                                ->orWhere('effective_to', '>=', now()->toDateString());
-                        })
-                        ->latest('id')
-                        ->first();
-
-                    $accountId = $request->distribution_mode === 'reinvest'
-                        ? $commitment?->account_id
-                        : $member->financeConfig?->dividend_account_id;
-
-                    $account = $member->accounts
-                        ->where('id', $accountId)
-                        ->where('is_active', true)
-                        ->first();
-
-                    if (! $account) {
-                        throw new \RuntimeException(
-                            $request->distribution_mode === 'reinvest'
-                                ? "Member {$member->membership_id} has no active reinvestment deposit account or agreement."
-                                : "Member {$member->membership_id} has no configured dividend payout account."
-                        );
-                    }
-
-                    $requiredAccountType = $request->distribution_mode === 'reinvest'
-                        ? 'share_deposits'
-                        : 'dividend';
-
-                    if ($account->account_type !== $requiredAccountType) {
-                        throw new \RuntimeException(
-                            "The selected account for member {$member->membership_id} is not a {$requiredAccountType} account."
-                        );
-                    }
-
-                    $amount = (float) $memberDividend->dividend_amount;
-                    $description = $request->distribution_mode === 'reinvest'
-                        ? "Schedule: Dividend reinvestment deposit – {$request->year}"
-                        : "Schedule: Dividend payout – {$request->year}";
-
-                    $tx = Transaction::create([
-                        'transaction_id'   => 'DIV-SCH-' . strtoupper(uniqid()),
-                        'account_id'       => $account->id,
-                        'member_id'        => $member->id,
-                        'transaction_type' => $request->distribution_mode === 'reinvest'
-                            ? 'deposit'
-                            : 'dividend_payment',
-                        'amount'           => $amount,
-                        'balance_before'   => $account->balance,
-                        'balance_after'    => $account->balance + $amount,
-                        'description'      => $description,
-                        'payment_method'   => 'system_transfer',
-                        'metadata'         => ['distribution_mode' => $request->distribution_mode],
-                        'status'           => 'completed',
-                        'processed_by'     => $processedBy,
-                        'processed_at'     => $now,
-                    ]);
-
-                    $account->increment('balance', $amount);
-                    $account->increment('available_balance', $amount);
-                    $account->update(['last_transaction_at' => $now]);
-
-                    $memberDividend->update([
-                        'status'         => 'paid',
-                        'payment_date'   => $now->toDateString(),
-                        'transaction_id' => $tx->id,
-                    ]);
-
-                    $processed++;
-                    $totalAmount += $amount;
-                } catch (\Throwable $e) {
-                    $failed++;
-                    $errors[] = ['member_dividend_id' => $entry['member_dividend_id'], 'error' => \App\Support\ErrorMessage::from($e)];
-                }
-            }
-
-            $dividend = Dividend::find($request->dividend_id);
-            $allPaid  = MemberDividend::where('dividend_id', $dividend->id)
-                ->where('status', '!=', 'paid')
-                ->doesntExist();
-            if ($allPaid) {
-                $dividend->update(['status' => 'distributed', 'distribution_date' => $now->toDateString()]);
-            }
-
-            ScheduleExecutionLog::create([
-                'schedule_type'           => 'dividend_payments',
-                'processing_month'        => null,
-                'processing_year'         => (int) $request->year,
-                'executed_by'             => $processedBy,
-                'execution_date'          => $now,
-                'total_records_processed' => $processed,
-                'total_records_failed'    => $failed,
-                'total_amount_posted'     => $totalAmount,
-                'status'                  => $failed > 0 ? ($processed > 0 ? 'partial' : 'failed') : 'completed',
-                'error_log'               => $errors ?: null,
-            ]);
-
-            DB::commit();
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            return back()->withErrors(['schedule' => 'Failed to run dividend payments: ' . \App\Support\ErrorMessage::from($e)]);
-        }
-
         return redirect()->route('schedule.dividend-payment')
-            ->with('success', "Dividend payments posted: {$processed} members, KES " .
-                number_format($totalAmount, 2) . '.' . ($failed ? " {$failed} failed." : ''));
+            ->with('success', "Dividend payments posted: {$processed} members, KES " . number_format($totalAmount, 2) . '.' . ($failed ? " {$failed} failed." : ''));
     }
 
     //  EXPORTS
