@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\JournalEntry;
 use App\Models\Transaction;
 use App\Models\User;
+use Carbon\Carbon;
 use DomainException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -97,7 +98,7 @@ class AccountBalanceService
                 throw new DomainException('A reversal cannot itself be reversed.');
             }
 
-            $this->assertReversalAllowed($orig,$user);
+            $this->assertReversalAllowed($orig, $user);
 
             $originalDirection = self::DIRECTION[$orig->transaction_type] ?? null;
             if (!$originalDirection) {
@@ -164,7 +165,9 @@ class AccountBalanceService
 
             [$before, $after] = $this->move($direction, $account, $cents);
 
-            return Transaction::create([
+            $postedAt = isset($attrs['posted_at']) ? Carbon::parse($attrs['posted_at']) : now();
+
+            $transaction = Transaction::create([
                 'transaction_id'    => $this->newTransactionId(),
                 'account_id'        => $account->id,
                 'member_id'         => $account->member_id,
@@ -178,7 +181,7 @@ class AccountBalanceService
                 'payment_reference' => $attrs['payment_reference'] ?? null,
                 'status'            => 'completed',
                 'processed_by'      => $attrs['processed_by'] ?? Auth::id(),
-                'processed_at'      => now(),
+                'processed_at'      => $postedAt,
                 'created_by'        => $attrs['created_by'] ?? Auth::id(),
                 'approved_by'       => $attrs['approved_by'] ?? null,
                 'approved_at'       => isset($attrs['approved_by']) ? now() : null,
@@ -186,6 +189,12 @@ class AccountBalanceService
                 'reversal_of_id'    => $attrs['reversal_of_id'] ?? null,
                 'metadata'          => $attrs['metadata'] ?? null,
             ]);
+
+            if (isset($attrs['posted_at'])) {
+                $transaction->forceFill(['created_at' => $postedAt])->saveQuietly();
+            }
+
+            return $transaction;
         });
     }
 
@@ -225,7 +234,7 @@ class AccountBalanceService
         return [$before, $after];
     }
 
-      // Stops the person who made a transaction from approving it when maker-checker is on.
+    // Stops the person who made a transaction from approving it when maker-checker is on.
     private function assertMakerChecker(Transaction $tx, User $approver): void
     {
         if (!config('sepu.maker_checker')) {
@@ -256,20 +265,20 @@ class AccountBalanceService
     //Posts the journal entry for a transaction created through credit or debit once
     public function postLedgerFor(Transaction $transaction, ?int $userId =  null): ?int
     {
-        if($transaction->journal_entry_id){
+        if ($transaction->journal_entry_id) {
             return (int) $transaction->journal_entry_id;
         }
 
         $direction = self::DIRECTION[$transaction->transaction_type] ?? null;
 
-        if(!$direction){
+        if (!$direction) {
             return null;
         }
 
         $account =  Account::findOrFail($transaction->account_id);
-        $entryId = $this->postLedger($transaction,$account,$direction,$userId);
+        $entryId = $this->postLedger($transaction, $account, $direction, $userId);
 
-        if($entryId){
+        if ($entryId) {
             $transaction->update(['journal_entry_id' => $entryId]);
         }
 
@@ -381,7 +390,7 @@ class AccountBalanceService
         }
 
         $cents = $this->toCents($amount);
-        
+
         if ($cents <= 0) {
             throw new DomainException('Amount must be greater than zero.');
         }
