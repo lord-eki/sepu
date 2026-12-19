@@ -210,6 +210,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::get('/{loan}/schedule',   [LoanController::class, 'schedule'])->name('schedule');
         Route::get('/{loan}/repayments', [LoanController::class, 'repayments'])->name('repayments');
         Route::post('/{loan}/repayment', [LoanController::class, 'recordRepayment'])->middleware(['role:admin,loan_officer,accountant', 'throttle:money'])->name('record-repayment');
+        Route::post('/{loan}/repayment/reverse', [LoanController::class, 'reverseRepayment'])->middleware(['role:admin', 'throttle:money'])->name('reverse-repayment');
         Route::get('/{loan}/statement',  [LoanController::class, 'statement'])->name('statement');
         Route::get('/{loan}/documents/{index}', [LoanController::class, 'document'])->whereNumber('index')->name('documents.show');
         Route::get('/{loan}/guarantors', [LoanController::class, 'guarantors'])->name('guarantors');

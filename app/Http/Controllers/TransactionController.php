@@ -479,8 +479,6 @@ class TransactionController extends Controller
             'loan_disbursement' => 'Loan Disbursement',
             'loan_repayment' => 'Loan Repayment',
             'dividend_payment' => 'Dividend Payment',
-            'fee' => 'Fee Payment',
-            'penalty' => 'Penalty',
         ];
     }
 

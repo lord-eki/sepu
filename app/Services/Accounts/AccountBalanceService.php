@@ -21,8 +21,6 @@ class AccountBalanceService
         'loan_disbursement'          => 'credit',
         'withdrawal'                 => 'debit',
         'loan_repayment'             => 'debit',
-        'fee'                        => 'debit',
-        'penalty'                    => 'debit',
         'share_sale'                 => 'debit'
     ];
 
@@ -89,14 +87,19 @@ class AccountBalanceService
     }
 
 
-    public function reverse(Transaction $original, string $reason, User $user): Transaction
+    public function reverse(Transaction $original, string $reason, User $user, bool $viaLoanReversal = false): Transaction
     {
-        return DB::transaction(function () use ($original, $reason, $user) {
+
+        return DB::transaction(function () use ($original, $reason, $user,$viaLoanReversal) {
             $orig = Transaction::whereKey($original->id)->lockForUpdate()->firstOrFail();
 
             if ($orig->status !== 'completed') {
                 throw new DomainException('Only completed transactions can be reversed.');
             }
+            
+            if (! $viaLoanReversal && in_array($orig->transaction_type, self::LOAN_PAYMENT_TYPES, true)) {
+            }
+
             if ($orig->reversal_of_id) {
                 throw new DomainException('A reversal cannot itself be reversed.');
             }

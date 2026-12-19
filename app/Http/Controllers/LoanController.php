@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreLoanRequest;
 use App\Models\{Account, AuditLog, Loan, LoanGuarantor, LoanProduct, LoanRepayment, Member, PaymentVoucher, Transaction};
 use App\Services\LoanEligibilityService;
 use App\Services\Loans\GuaranteeService;
@@ -12,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use App\Services\NotificationService;
 use App\Support\ErrorMessage;
 use Carbon\Carbon;
@@ -25,8 +23,10 @@ use App\Services\Loans\LoanRepaymentService;
 use App\Services\Loans\LoanStatementService;
 use DomainException;
 use App\Exceptions\LoanApplicationRejected;
+use App\Http\Requests\ReverseLoanRepaymentRequest;
 use App\Http\Requests\StoreLoanApplicationRequest;
 use App\Services\Loans\LoanApplicationService;
+use App\Services\Loans\LoanRepaymentReversalService;
 use App\Services\Loans\TopUpEligibilityService;
 use Illuminate\Http\JsonResponse;
 use Throwable;
@@ -113,6 +113,24 @@ class LoanController extends Controller
 
         $message = 'Repayment of KES ' . number_format($result['amount'], 2) . ' recorded.'
             . ($result['completed'] ? ' The loan is now fully repaid.' : '');
+
+        return back()->with('success', $message);
+    }
+
+    // Reverses the latest repayment on a loan; admin only.
+    public function reverseRepayment(ReverseLoanRepaymentRequest $request, Loan $loan, LoanRepaymentReversalService $reversals)
+    {
+        try {
+            $result = $reversals->reverseLatest($loan, $request->validated('reason'), Auth::user());
+        } catch (DomainException $e) {
+            return back()->withErrors(['reason' => $e->getMessage()]);
+        }
+
+        $message = 'Repayment of KES ' . number_format($result['amount'], 2) . ' reversed.';
+
+        if ($result['reopened']) {
+            $message .= ' The loan was re-opened and its guarantors\' deposits are locked again.';
+        }
 
         return back()->with('success', $message);
     }

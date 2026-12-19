@@ -9,6 +9,7 @@ use App\Models\Transaction;
 use App\Models\Member;
 use App\Models\Account;
 use Carbon\Carbon;
+use DomainException;
 
 class MpesaService
 {
@@ -21,11 +22,16 @@ class MpesaService
 
     public function __construct()
     {
+
+        if (! config('sepu.mpesa_enabled')) {
+            throw new DomainException('M-Pesa integration is switched off. Set SEPU_MPESA_ENABLED=true once it is wired in.');
+        }
+
         $this->environment = config('mpesa.environment', 'sandbox');
-        $this->baseUrl = $this->environment === 'production' 
-            ? 'https://api.safaricom.co.ke' 
+        $this->baseUrl = $this->environment === 'production'
+            ? 'https://api.safaricom.co.ke'
             : 'https://sandbox.safaricom.co.ke';
-        
+
         $this->consumerKey = config('mpesa.consumer_key');
         $this->consumerSecret = config('mpesa.consumer_secret');
         $this->passkey = config('mpesa.passkey');
@@ -38,13 +44,13 @@ class MpesaService
     public function generateAccessToken()
     {
         $cacheKey = 'mpesa_access_token';
-        
+
         if (Cache::has($cacheKey)) {
             return Cache::get($cacheKey);
         }
 
         $credentials = base64_encode($this->consumerKey . ':' . $this->consumerSecret);
-        
+
         $response = Http::withHeaders([
             'Authorization' => 'Basic ' . $credentials,
             'Content-Type' => 'application/json',
@@ -53,9 +59,9 @@ class MpesaService
         if ($response->successful()) {
             $token = $response->json()['access_token'];
             $expiresIn = $response->json()['expires_in'];
-            
+
             Cache::put($cacheKey, $token, now()->addSeconds($expiresIn - 60));
-            
+
             return $token;
         }
 
@@ -94,7 +100,7 @@ class MpesaService
 
         if ($response->successful()) {
             $responseData = $response->json();
-            
+
             $this->logTransaction([
                 'checkout_request_id' => $responseData['CheckoutRequestID'],
                 'merchant_request_id' => $responseData['MerchantRequestID'],
@@ -141,7 +147,7 @@ class MpesaService
 
         if ($response->successful()) {
             $responseData = $response->json();
-            
+
             $this->logTransaction([
                 'conversation_id' => $responseData['ConversationID'],
                 'originator_conversation_id' => $responseData['OriginatorConversationID'],
@@ -221,15 +227,15 @@ class MpesaService
     {
         $resultCode = $callbackData['Body']['stkCallback']['ResultCode'];
         $checkoutRequestId = $callbackData['Body']['stkCallback']['CheckoutRequestID'];
-        
+
         if ($resultCode == 0) {
             $callbackMetadata = $callbackData['Body']['stkCallback']['CallbackMetadata']['Item'];
-            
+
             $amount = 0;
             $mpesaReceiptNumber = '';
             $phoneNumber = '';
             $transactionDate = '';
-            
+
             foreach ($callbackMetadata as $item) {
                 switch ($item['Name']) {
                     case 'Amount':
@@ -246,9 +252,9 @@ class MpesaService
                         break;
                 }
             }
-            
+
             $member = Member::where('phone_number', $phoneNumber)->first();
-            
+
             if ($member) {
                 $account = Account::firstOrCreate([
                     'member_id' => $member->id,
@@ -259,7 +265,7 @@ class MpesaService
                     'available_balance' => 0,
                     'status' => 'active'
                 ]);
-                
+
                 $transaction = Transaction::create([
                     'member_id' => $member->id,
                     'account_id' => $account->id,
@@ -272,28 +278,28 @@ class MpesaService
                     'transaction_date' => Carbon::createFromFormat('YmdHis', $transactionDate),
                     'description' => 'M-Pesa Deposit',
                     'status' => 'completed',
-                    'processed_by' => 1, 
+                    'processed_by' => 1,
                     'metadata' => json_encode([
                         'checkout_request_id' => $checkoutRequestId,
                         'phone_number' => $phoneNumber,
                         'mpesa_receipt' => $mpesaReceiptNumber
                     ])
                 ]);
-                
+
                 $account->update([
                     'balance' => $account->balance + $amount,
                     'available_balance' => $account->available_balance + $amount,
                     'last_transaction_date' => now()
                 ]);
-                
+
                 $this->sendTransactionNotification($member, $transaction);
-                
+
                 return ['status' => 'success', 'transaction' => $transaction];
             }
         }
-        
+
         $this->updateTransactionStatus($checkoutRequestId, 'failed');
-        
+
         return ['status' => 'failed', 'result_code' => $resultCode];
     }
 
@@ -304,15 +310,15 @@ class MpesaService
     {
         $resultCode = $callbackData['Result']['ResultCode'];
         $conversationId = $callbackData['Result']['ConversationID'];
-        
+
         if ($resultCode == 0) {
             $resultParameters = $callbackData['Result']['ResultParameters']['ResultParameter'];
-            
+
             $transactionId = '';
             $amount = 0;
             $recipientNumber = '';
             $transactionDate = '';
-            
+
             foreach ($resultParameters as $parameter) {
                 switch ($parameter['Key']) {
                     case 'TransactionID':
@@ -329,14 +335,14 @@ class MpesaService
                         break;
                 }
             }
-            
+
             $this->updateB2cTransactionStatus($conversationId, 'completed', $transactionId);
-            
+
             return ['status' => 'success'];
         }
-        
+
         $this->updateB2cTransactionStatus($conversationId, 'failed');
-        
+
         return ['status' => 'failed', 'result_code' => $resultCode];
     }
 
@@ -347,14 +353,14 @@ class MpesaService
     {
         $publicKey = config('mpesa.certificate_path');
         $initiatorPassword = config('mpesa.initiator_password');
-        
+
         if (!file_exists($publicKey)) {
             throw new \Exception('M-Pesa certificate not found');
         }
-        
+
         $publicKeyContent = file_get_contents($publicKey);
         openssl_public_encrypt($initiatorPassword, $encrypted, $publicKeyContent, OPENSSL_PKCS1_PADDING);
-        
+
         return base64_encode($encrypted);
     }
 
@@ -364,19 +370,19 @@ class MpesaService
     private function formatPhoneNumber($phoneNumber)
     {
         $phoneNumber = preg_replace('/\D/', '', $phoneNumber);
-        
+
         if (strlen($phoneNumber) == 10 && substr($phoneNumber, 0, 1) == '0') {
             return '254' . substr($phoneNumber, 1);
         }
-        
+
         if (strlen($phoneNumber) == 9) {
             return '254' . $phoneNumber;
         }
-        
+
         if (strlen($phoneNumber) == 12 && substr($phoneNumber, 0, 3) == '254') {
             return $phoneNumber;
         }
-        
+
         throw new \Exception('Invalid phone number format');
     }
 
@@ -388,7 +394,7 @@ class MpesaService
         do {
             $accountNumber = 'SAV' . str_pad(rand(0, 9999999), 7, '0', STR_PAD_LEFT);
         } while (Account::where('account_number', $accountNumber)->exists());
-        
+
         return $accountNumber;
     }
 

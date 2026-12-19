@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\Accounts\AccountBalanceService;
+use App\Services\MpesaService;
 use Tests\Support\Scenario;
 
 beforeEach(function () {
@@ -40,4 +41,10 @@ it('does not move a balance when no ledger rule exists for it', function () {
 
     expect((float) $loanAccount->fresh()->balance)->toBe(0.0)
         ->and($pending->fresh()->status)->toBe('pending');
+})->group('ledger');
+
+it('keeps M-Pesa switched off unless it is enabled', function () {
+    config(['sepu.mpesa_enabled' => false]);
+
+    expect(fn () => app(MpesaService::class))->toThrow(DomainException::class, 'switched off');
 })->group('ledger');

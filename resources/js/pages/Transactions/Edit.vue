@@ -32,8 +32,9 @@
                 <div>
                     <label class="font-medium text-gray-700">Payment Method</label>
                     <select v-model="form.payment_method" class="mt-1 w-full rounded-lg border px-3 py-2">
-                        <option value="mpesa">M-Pesa</option>
-                        <option value="bank">Bank</option>
+                        <option value="mobile_money">Mobile money (M-Pesa)</option>
+                        <option value="bank_transfer">Bank transfer</option>
+                        <option value="cheque">Cheque</option>
                         <option value="cash">Cash</option>
                     </select>
                 </div>
