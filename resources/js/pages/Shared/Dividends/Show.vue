@@ -1,278 +1,245 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Dividends', href: '/dividends' }, { title: `Dividend ${dividend.dividend_year}` }]">
+    <AppLayout
+        :breadcrumbs="[{ title: 'Dividends', href: '/dividends' }, { title: `Dividend ${dividend.dividend_year}` }]">
+
         <Head title="View Dividend" />
-        <!-- Flash -->
         <div ref="flashBox" class="z-50 mx-auto mt-4 max-w-3xl px-4">
             <transition name="fade-slide">
-                <div
-                    v-if="flashMessage"
-                    :class="[
-                        'mb-4 flex items-center gap-3 rounded-md p-3 shadow',
-                        flashType === 'success'
-                            ? 'border border-green-200 bg-green-50 text-green-800 dark:border-green-700 dark:bg-green-900 dark:text-green-400'
-                            : 'border border-red-200 bg-red-50 text-red-800 dark:border-red-700 dark:bg-red-900 dark:text-red-400',
-                    ]"
-                >
-                    <svg v-if="flashType === 'success'" class="h-5 w-5 text-green-600 dark:text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                <div v-if="flashMessage" :class="[
+                    'mb-4 flex items-center gap-3 rounded-md p-3 shadow',
+                    flashType === 'success'
+                        ? 'border border-green-200 bg-green-50 text-green-800 dark:border-green-700 dark:bg-green-900 dark:text-green-400'
+                        : 'border border-red-200 bg-red-50 text-red-800 dark:border-red-700 dark:bg-red-900 dark:text-red-400',
+                ]">
+                    <svg v-if="flashType === 'success'" class="h-5 w-5 text-green-600 dark:text-green-400"
+                        viewBox="0 0 20 20" fill="currentColor">
                         <path
-                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                        />
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" />
                     </svg>
                     <svg v-else class="h-5 w-5 text-red-600 dark:text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                        <path
-                            fill-rule="evenodd"
-                            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                        />
+                        <path fill-rule="evenodd"
+                            d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" />
                     </svg>
                     <p class="text-sm">{{ flashMessage }}</p>
-                    <button
-                        type="button"
+                    <button type="button"
                         class="ml-auto text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white"
-                        @click="flashMessage = null"
-                    >
+                        @click="flashMessage = null">
                         ✕
                     </button>
                 </div>
             </transition>
         </div>
 
-        <!-- Header -->
         <div
-            class="mx-6 mb-4 flex max-w-7xl flex-col items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-gradient-to-r from-[#0A1A2F] via-[#F97316] to-white px-5 py-8 shadow-sm sm:px-8 md:flex-row lg:px-10 dark:border-gray-700"
-        >
-            <!-- Title + Status -->
+            class="mx-6 mb-4 flex max-w-7xl flex-col items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-gradient-to-r from-[#0A1A2F] via-[#F97316] to-white px-5 py-8 shadow-sm sm:px-8 md:flex-row lg:px-10 dark:border-gray-700">
             <div class="flex flex-col gap-1">
-                <h1 class="text-2xl font-bold text-white sm:text-3xl dark:text-white">Dividend {{ dividend.dividend_year }}</h1>
+                <h1 class="text-2xl font-bold text-white sm:text-3xl dark:text-white">Dividend {{ dividend.dividend_year
+                    }}</h1>
 
                 <p class="flex items-center gap-2 text-sm text-gray-200 dark:text-gray-400">
                     Status:
                     <span
-                        :class="['inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold shadow-sm', getStatusClass(dividend.status)]"
-                    >
+                        :class="['inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold shadow-sm', getStatusClass(dividend.status)]">
                         {{ formatStatus(dividend.status) }}
                     </span>
                 </p>
             </div>
 
-            <!-- Action Buttons -->
             <div class="mt-3 flex flex-wrap items-start gap-3 md:mt-0">
-                <!-- Back -->
-                <Link
-                    :href="route('dividends.index')"
-                    class="modern-btn flex items-center gap-1 rounded-sm bg-[#0A1A2F] p-1.5 text-white hover:bg-[#112C4F]"
-                >
+                <Link :href="route('dividends.index')"
+                    class="modern-btn flex items-center gap-1 rounded-sm bg-[#0A1A2F] p-1.5 text-white hover:bg-[#112C4F]">
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                        <path
-                            fill-rule="evenodd"
-                            d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 
+                        <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 
                 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 
-                1 0 010 1.414z"
-                        />
+                1 0 010 1.414z" />
                     </svg>
                     Back
                 </Link>
 
-                <!-- Edit -->
-                <Link
-                    v-if="dividend.status === 'calculated'"
-                    :href="route('dividends.edit', dividend.id)"
-                    class="modern-btn flex items-center gap-1 rounded-sm bg-blue-800 p-1.5 text-white hover:bg-blue-900"
-                >
+                <Link v-if="dividend.status === 'calculated'" :href="route('dividends.edit', dividend.id)"
+                    class="modern-btn flex items-center gap-1 rounded-sm bg-blue-800 p-1.5 text-white hover:bg-blue-900">
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                        <path
-                            d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 
-                5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"
-                        />
+                        <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 
+                5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                     </svg>
                     Edit
                 </Link>
 
-                <!-- Approve -->
-                <button
-                    v-if="canApprove"
-                    @click="showApproveModal = true"
-                    class="modern-btn flex items-center gap-1 rounded-sm bg-green-800 p-1.5 text-white hover:bg-green-900"
-                >
+                <button v-if="canApprove" @click="showApproveModal = true"
+                    class="modern-btn flex items-center gap-1 rounded-sm bg-green-800 p-1.5 text-white hover:bg-green-900">
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                        <path
-                            fill-rule="evenodd"
-                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 
                 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 
-                12.586l7.293-7.293a1 1 0 011.414 0z"
-                        />
+                12.586l7.293-7.293a1 1 0 011.414 0z" />
                     </svg>
                     Approve
                 </button>
 
-                <!-- Distribute -->
-                <button
-                    v-if="canDistribute"
-                    @click="showDistributeModal = true"
-                    class="modern-btn flex items-center gap-1 rounded-sm bg-[#F97316] p-1.5 text-white hover:bg-orange-600"
-                >
+                <button v-if="canDistribute" @click="showDistributeModal = true"
+                    class="modern-btn flex items-center gap-1 rounded-sm bg-[#F97316] p-1.5 text-white hover:bg-orange-600">
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                        <path
-                            d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 
+                        <path d="M8 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 
                 013 0zM15 16.5a1.5 1.5 0 11-3 0 1.5 1.5 
                 0 013 0zM3 4a1 1 0 011-1h1a1 1 0 011 1v3a1 
                 1 0 01-1 1H4a1 1 0 01-1-1V4zM8 4a1 1 0 
                 011-1h6a1 1 0 011 1v3a1 1 0 01-1 1H9a1 1 
-                0 01-1-1V4z"
-                        />
+                0 01-1-1V4z" />
                     </svg>
                     Distribute
                 </button>
 
-                <!-- Reverse -->
-                <button
-                    v-if="dividend.status === 'distributed'"
-                    @click="showReverseModal = true"
-                    class="modern-btn flex items-center gap-1 rounded-sm bg-red-600 p-1.5 text-white hover:bg-red-700"
-                >
+                <button v-if="dividend.status === 'distributed'" @click="showReverseModal = true"
+                    class="modern-btn flex items-center gap-1 rounded-sm bg-red-600 p-1.5 text-white hover:bg-red-700">
                     <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                        <path
-                            fill-rule="evenodd"
-                            d="M4.293 4.293a1 1 0 011.414 
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 
                 0L10 8.586l4.293-4.293a1 1 0 
                 111.414 1.414L11.414 10l4.293 
                 4.293a1 1 0 01-1.414 1.414L10 
                 11.414l-4.293 4.293a1 1 0 
                 01-1.414-1.414L8.586 10 4.293 
-                5.707a1 1 0 010-1.414z"
-                        />
+                5.707a1 1 0 010-1.414z" />
                     </svg>
                     Reverse
                 </button>
             </div>
         </div>
 
-        <!-- Main content -->
         <main class="mt-6 max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <!-- Overview cards -->
             <section class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-                <div class="rounded-xl border border-orange-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div
+                    class="rounded-xl border border-orange-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <p class="text-sm font-medium text-gray-900 dark:text-gray-200">Total Profit</p>
-                    <p class="mt-2 text-xl font-bold text-blue-900 dark:text-gray-100">KSh {{ formatCurrency(dividend.total_profit) }}</p>
+                    <p class="mt-2 text-xl font-bold text-blue-900 dark:text-gray-100">KSh {{
+                        formatCurrency(dividend.total_profit) }}</p>
                 </div>
 
-                <div class="rounded-xl border border-orange-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div
+                    class="rounded-xl border border-orange-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <p class="text-sm font-medium text-gray-900 dark:text-gray-200">Dividend Rate</p>
                     <p class="mt-2 text-xl font-bold text-blue-900 dark:text-gray-100">{{ dividend.dividend_rate }}%</p>
                 </div>
 
-                <div class="rounded-xl border border-orange-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div
+                    class="rounded-xl border border-orange-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <p class="text-sm font-medium text-gray-900 dark:text-gray-200">Total Dividends</p>
-                    <p class="mt-2 text-xl font-bold text-blue-900 dark:text-gray-100">KSh {{ formatCurrency(dividend.total_dividends) }}</p>
+                    <p class="mt-2 text-xl font-bold text-blue-900 dark:text-gray-100">KSh {{
+                        formatCurrency(dividend.total_dividends) }}</p>
                 </div>
 
-                <div class="rounded-xl border border-orange-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                <div
+                    class="rounded-xl border border-orange-100 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                     <p class="text-sm font-medium text-gray-900 dark:text-gray-200">Profit Utilization</p>
                     <p class="mt-2 text-xl font-bold text-blue-900 dark:text-gray-100">{{ profitUtilization }}%</p>
                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">of total profit</p>
                 </div>
             </section>
 
-            <!-- Stats rows -->
             <section class="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <!-- Member Statistics -->
-                <div class="rounded-xl border border-gray-100 bg-white p-6 shadow-md dark:border-gray-700 dark:bg-gray-900">
+                <div
+                    class="rounded-xl border border-gray-100 bg-white p-6 shadow-md dark:border-gray-700 dark:bg-gray-900">
                     <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">Member Statistics</h3>
                     <div class="space-y-3 text-sm text-gray-700 dark:text-gray-300">
                         <div class="flex justify-between">
                             <span>Total Members</span><strong>{{ stats.total_members }}</strong>
                         </div>
                         <div class="flex justify-between">
-                            <span>Members Paid</span><strong class="text-green-600 dark:text-green-400">{{ stats.members_paid }}</strong>
+                            <span>Members Paid</span><strong class="text-green-600 dark:text-green-400">{{
+                                stats.members_paid }}</strong>
                         </div>
                         <div class="flex justify-between">
-                            <span>Members Pending</span><strong class="text-orange-500 dark:text-orange-400">{{ stats.members_pending }}</strong>
+                            <span>Members Pending</span><strong class="text-orange-500 dark:text-orange-400">{{
+                                stats.members_pending }}</strong>
                         </div>
                         <div class="flex justify-between border-t pt-3">
-                            <span class="font-medium">Average Dividend</span><strong>KSh {{ formatCurrency(averageDividend) }}</strong>
+                            <span class="font-medium">Average Dividend</span><strong>KSh {{
+                                formatCurrency(averageDividend) }}</strong>
                         </div>
                     </div>
                 </div>
 
-                <!-- Payment Statistics -->
-                <div class="rounded-xl border border-gray-100 bg-white p-6 shadow-md dark:border-gray-700 dark:bg-gray-900">
+                <div
+                    class="rounded-xl border border-gray-100 bg-white p-6 shadow-md dark:border-gray-700 dark:bg-gray-900">
                     <h3 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">Payment Statistics</h3>
                     <div class="space-y-3 text-sm text-gray-700 dark:text-gray-300">
                         <div class="flex justify-between">
-                            <span>Total Distributed</span
-                            ><strong class="text-green-600 dark:text-green-400">KSh {{ formatCurrency(stats.total_paid) }}</strong>
+                            <span>Total Distributed</span><strong class="text-green-600 dark:text-green-400">KSh {{
+                                formatCurrency(stats.total_paid) }}</strong>
                         </div>
                         <div class="flex justify-between">
-                            <span>Pending Distribution</span
-                            ><strong class="text-orange-500 dark:text-orange-400">KSh {{ formatCurrency(stats.total_pending) }}</strong>
+                            <span>Pending Distribution</span><strong class="text-orange-500 dark:text-orange-400">KSh {{
+                                formatCurrency(stats.total_pending) }}</strong>
                         </div>
 
                         <div class="border-t pt-3">
                             <div class="flex items-center justify-between">
-                                <span class="font-medium">Distribution Progress</span><strong>{{ distributionProgress }}%</strong>
+                                <span class="font-medium">Distribution Progress</span><strong>{{ distributionProgress
+                                    }}%</strong>
                             </div>
                             <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-                                <div
-                                    class="h-full rounded-full bg-gray-900 transition-all duration-500 dark:bg-gray-100"
-                                    :style="{ width: distributionProgress + '%' }"
-                                ></div>
+                                <div class="h-full rounded-full bg-gray-900 transition-all duration-500 dark:bg-gray-100"
+                                    :style="{ width: distributionProgress + '%' }"></div>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Timeline -->
-            <section class="mt-6 rounded-xl border border-gray-100 bg-white p-6 shadow-md dark:border-gray-700 dark:bg-gray-900">
+            <section
+                class="mt-6 rounded-xl border border-gray-100 bg-white p-6 shadow-md dark:border-gray-700 dark:bg-gray-900">
                 <h3 class="mb-6 text-lg font-semibold text-gray-900 dark:text-gray-100">Dividend Timeline</h3>
 
                 <div class="ml-4 flex flex-col gap-6 border-l-2 border-gray-200 pl-6 dark:border-gray-700">
-                    <!-- Calculated -->
                     <div class="relative flex items-center gap-4">
                         <div
-                            class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gray-900 text-white shadow-sm dark:bg-gray-700"
-                        >
+                            class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gray-900 text-white shadow-sm dark:bg-gray-700">
                             C
                         </div>
                         <div class="flex-1">
                             <p class="text-sm text-gray-600 dark:text-gray-300">
-                                Calculated on <strong class="text-gray-900 dark:text-gray-100">{{ formatDate(dividend.calculation_date) }}</strong>
-                                <span v-if="dividend.calculated_by" class="ml-2 text-gray-700 dark:text-gray-400"
-                                    >by {{ dividend.calculated_by.name }}</span
-                                >
+                                Calculated on <strong class="text-gray-900 dark:text-gray-100">{{
+                                    formatDate(dividend.calculation_date) }}</strong>
+                                <span v-if="dividend.calculated_by" class="ml-2 text-gray-700 dark:text-gray-400">by {{
+                                    dividend.calculated_by.name }}</span>
                             </p>
                         </div>
                     </div>
 
-                    <!-- Approved -->
                     <div v-if="dividend.approval_date" class="relative flex items-center gap-4">
-                        <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-green-600 text-white shadow-sm">A</div>
+                        <div
+                            class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-green-600 text-white shadow-sm">
+                            A</div>
                         <div class="flex-1">
                             <p class="text-sm text-gray-600 dark:text-gray-300">
-                                Approved on <strong class="text-gray-900 dark:text-gray-100">{{ formatDate(dividend.approval_date) }}</strong>
-                                <span v-if="dividend.approved_by" class="ml-2 text-gray-700 dark:text-gray-400"
-                                    >by {{ dividend.approved_by.name }}</span
-                                >
+                                Approved on <strong class="text-gray-900 dark:text-gray-100">{{
+                                    formatDate(dividend.approval_date) }}</strong>
+                                <span v-if="dividend.approved_by" class="ml-2 text-gray-700 dark:text-gray-400">by {{
+                                    dividend.approved_by.name }}</span>
                             </p>
-                            <p v-if="dividend.approval_notes" class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ dividend.approval_notes }}</p>
+                            <p v-if="dividend.approval_notes" class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{
+                                dividend.approval_notes }}</p>
                         </div>
                     </div>
 
-                    <!-- Distributed -->
                     <div v-if="dividend.distribution_date" class="relative flex items-center gap-4">
-                        <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-orange-500 text-white shadow-sm">D</div>
+                        <div
+                            class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-orange-500 text-white shadow-sm">
+                            D</div>
                         <div class="flex-1">
                             <p class="text-sm text-gray-600 dark:text-gray-300">
-                                Distributed on <strong class="text-gray-900 dark:text-gray-100">{{ formatDate(dividend.distribution_date) }}</strong>
+                                Distributed on <strong class="text-gray-900 dark:text-gray-100">{{
+                                    formatDate(dividend.distribution_date) }}</strong>
                             </p>
                         </div>
                     </div>
 
-                    <!-- Reversed -->
                     <div v-if="dividend.reversed_at" class="relative flex items-center gap-4">
-                        <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-600 text-white shadow-sm">R</div>
+                        <div
+                            class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-red-600 text-white shadow-sm">
+                            R</div>
                         <div class="flex-1">
                             <p class="text-sm text-gray-600 dark:text-gray-300">
-                                Reversed on <strong class="text-gray-900 dark:text-gray-100">{{ formatDate(dividend.reversed_at) }}</strong>
+                                Reversed on <strong class="text-gray-900 dark:text-gray-100">{{
+                                    formatDate(dividend.reversed_at) }}</strong>
                             </p>
                             <p v-if="dividend.reversal_reason" class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                                 Reason: {{ dividend.reversal_reason }}
@@ -282,27 +249,22 @@
                 </div>
             </section>
 
-            <!-- Notes -->
-            <section
-                v-if="dividend.notes"
-                class="mt-6 rounded-xl border border-gray-100 bg-white p-6 shadow-md dark:border-gray-700 dark:bg-gray-900"
-            >
+            <section v-if="dividend.notes"
+                class="mt-6 rounded-xl border border-gray-100 bg-white p-6 shadow-md dark:border-gray-700 dark:bg-gray-900">
                 <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-gray-100">Notes</h3>
                 <p class="text-gray-700 dark:text-gray-300">{{ dividend.notes }}</p>
             </section>
 
-            <!-- Member Dividends Table -->
-            <section class="mt-6 overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-md dark:border-gray-700 dark:bg-gray-900">
+            <section
+                class="mt-6 overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-md dark:border-gray-700 dark:bg-gray-900">
                 <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-700">
                     <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Member Dividends</h3>
                     <div class="flex items-center gap-3 text-sm">
-                        <Link :href="route('dividends.members', dividend.id)" class="text-gray-900 hover:underline dark:text-gray-100"
-                            >View All Members</Link
-                        >
+                        <Link :href="route('dividends.members', dividend.id)"
+                            class="text-gray-900 hover:underline dark:text-gray-100">View All Members</Link>
                         <span class="text-gray-200 dark:text-gray-500">|</span>
-                        <Link :href="route('dividends.report', dividend.id)" class="text-gray-900 hover:underline dark:text-gray-100"
-                            >Generate Report</Link
-                        >
+                        <Link :href="route('dividends.report', dividend.id)"
+                            class="text-gray-900 hover:underline dark:text-gray-100">Generate Report</Link>
                     </div>
                 </div>
 
@@ -319,12 +281,14 @@
                     </thead>
 
                     <tbody class="divide-y divide-gray-100 bg-white dark:divide-gray-700 dark:bg-gray-900">
-                        <tr v-for="memberDividend in memberDividends.data" :key="memberDividend.id" class="hover:bg-gray-50 dark:hover:bg-gray-800">
+                        <tr v-for="memberDividend in memberDividends.data" :key="memberDividend.id"
+                            class="hover:bg-gray-50 dark:hover:bg-gray-800">
                             <td class="px-6 py-4">
                                 <div class="text-sm font-medium text-gray-900 dark:text-gray-100">
                                     {{ memberDividend.member.first_name }} {{ memberDividend.member.last_name }}
                                 </div>
-                                <div class="text-xs text-gray-500 dark:text-gray-400">{{ memberDividend.member.membership_id }}</div>
+                                <div class="text-xs text-gray-500 dark:text-gray-400">{{
+                                    memberDividend.member.membership_id }}</div>
                             </td>
                             <td class="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
                                 KSh {{ formatCurrency(memberDividend.shares_balance) }}
@@ -333,12 +297,10 @@
                                 KSh {{ formatCurrency(memberDividend.dividend_amount) }}
                             </td>
                             <td class="px-6 py-4">
-                                <span
-                                    :class="[
-                                        'inline-flex rounded-full px-2 py-1 text-xs font-semibold',
-                                        getPaymentStatusClass(memberDividend.status),
-                                    ]"
-                                >
+                                <span :class="[
+                                    'inline-flex rounded-full px-2 py-1 text-xs font-semibold',
+                                    getPaymentStatusClass(memberDividend.status),
+                                ]">
                                     {{ formatStatus(memberDividend.status) }}
                                 </span>
                             </td>
@@ -349,14 +311,10 @@
                                 <div class="flex items-center justify-end gap-3">
                                     <Link
                                         :href="route('dividends.member-details', [dividend.id, memberDividend.member.id])"
-                                        class="text-gray-900 hover:underline dark:text-gray-100"
-                                        >View</Link
-                                    >
-                                    <button
-                                        v-if="memberDividend.status === 'pending' && dividend.status === 'approved'"
+                                        class="text-gray-900 hover:underline dark:text-gray-100">View</Link>
+                                    <button v-if="memberDividend.status === 'pending' && dividend.status === 'approved'"
                                         @click="payMember(memberDividend)"
-                                        class="text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300"
-                                    >
+                                        class="text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300">
                                         Pay
                                     </button>
                                 </div>
@@ -370,14 +328,12 @@
             </div>
         </main>
 
-        <!-- Approve Modal -->
         <div v-if="showApproveModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-            <div class="animate-fadeIn mx-3 w-full max-w-md rounded-xl bg-white p-5 shadow-lg dark:border dark:bg-gray-900">
-                <!-- Header -->
+            <div
+                class="animate-fadeIn mx-3 w-full max-w-md rounded-xl bg-white p-5 shadow-lg dark:border dark:bg-gray-900">
                 <div class="mb-4 flex items-center gap-3">
                     <div
-                        class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-900 font-bold text-white dark:bg-gray-100 dark:text-gray-900"
-                    >
+                        class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-900 font-bold text-white dark:bg-gray-100 dark:text-gray-900">
                         A
                     </div>
                     <div>
@@ -386,32 +342,33 @@
                     </div>
                 </div>
 
-                <!-- Content -->
-                <p class="mb-4 text-sm text-gray-700 dark:text-gray-300">Are you sure you want to approve this dividend?</p>
+                <p class="mb-3 text-sm text-gray-700 dark:text-gray-300">
+                    Declared dividends: <strong>KES {{ Number(dividend.total_dividends ?? 0).toLocaleString('en-KE', {
+                        minimumFractionDigits: 2 }) }}</strong>. Enter the surplus certified for distribution. The
+                    statutory reserve is taken from it, and the dividends cannot exceed what remains.
+                </p>
 
-                <label class="mb-1 block text-sm text-gray-700 dark:text-gray-300" for="approval_notes">Approval Notes (optional)</label>
-                <TextArea
-                    id="approval_notes"
-                    v-model="approvalForm.approval_notes"
-                    rows="3"
+                <label class="mb-1 block text-sm text-gray-700 dark:text-gray-300" for="distributable_surplus">Certified
+                    distributable surplus (KES)</label>
+                <input id="distributable_surplus" v-model="approvalForm.distributable_surplus" type="number" step="0.01"
+                    min="0"
+                    class="mb-1 w-full rounded-md border border-gray-200 bg-gray-50 p-2 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" />
+                <InputError :message="approvalForm.errors.distributable_surplus" class="mb-3" />
+
+                <label class="mb-1 block text-sm text-gray-700 dark:text-gray-300" for="approval_notes">Approval Notes
+                    (optional)</label>
+                <TextArea id="approval_notes" v-model="approvalForm.approval_notes" rows="3"
                     class="w-full rounded-md border-gray-200 bg-gray-50 p-2 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-                    placeholder="Add any notes..."
-                />
+                    placeholder="Add any notes..." />
 
-                <!-- Footer -->
                 <div class="mt-5 flex justify-end gap-3">
-                    <button
-                        @click="showApproveModal = false"
-                        class="rounded-lg bg-gray-100 px-4 py-2 text-sm text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                    >
+                    <button @click="showApproveModal = false"
+                        class="rounded-lg bg-gray-100 px-4 py-2 text-sm text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
                         Cancel
                     </button>
 
-                    <button
-                        @click="submitApproval"
-                        :disabled="processing"
-                        class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-50 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-200"
-                    >
+                    <button @click="submitApproval" :disabled="processing || !approvalForm.distributable_surplus"
+                        class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-50 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-200">
                         <span v-if="processing">Approving...</span>
                         <span v-else>Approve</span>
                     </button>
@@ -419,44 +376,37 @@
             </div>
         </div>
 
-        <!-- Distribute Modal -->
         <div v-if="showDistributeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-            <div class="animate-fadeIn mx-3 w-full max-w-md rounded-xl bg-white p-5 shadow-lg dark:border dark:bg-gray-900">
-                <!-- Header -->
+            <div
+                class="animate-fadeIn mx-3 w-full max-w-md rounded-xl bg-white p-5 shadow-lg dark:border dark:bg-gray-900">
                 <div class="mb-4 flex items-center gap-3">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-orange-500 font-bold text-white">D</div>
+                    <div
+                        class="flex h-8 w-8 items-center justify-center rounded-full bg-orange-500 font-bold text-white">
+                        D</div>
                     <div>
                         <h4 class="text-md font-semibold text-gray-900 dark:text-gray-100">Distribute Dividends</h4>
                         <p class="text-xs text-gray-500 dark:text-gray-400">Dividend {{ dividend.dividend_year }}</p>
                     </div>
                 </div>
 
-                <!-- Content -->
                 <p class="mb-4 text-sm text-gray-700 dark:text-gray-300">
                     This will transfer <strong>KSh {{ formatCurrency(dividend.total_dividends) }}</strong> to
                     <strong>{{ stats.total_members }}</strong> members. This action cannot be easily undone.
                 </p>
 
                 <div
-                    class="rounded-md border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-700 dark:border-yellow-700 dark:bg-yellow-900 dark:text-yellow-300"
-                >
+                    class="rounded-md border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-700 dark:border-yellow-700 dark:bg-yellow-900 dark:text-yellow-300">
                     Please confirm you want to proceed.
                 </div>
 
-                <!-- Footer -->
                 <div class="mt-5 flex justify-end gap-3">
-                    <button
-                        @click="showDistributeModal = false"
-                        class="rounded-lg bg-gray-100 px-4 py-2 text-sm text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                    >
+                    <button @click="showDistributeModal = false"
+                        class="rounded-lg bg-gray-100 px-4 py-2 text-sm text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
                         Cancel
                     </button>
 
-                    <button
-                        @click="submitDistribution"
-                        :disabled="processing"
-                        class="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-50 dark:text-gray-900"
-                    >
+                    <button @click="submitDistribution" :disabled="processing"
+                        class="rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-50 dark:text-gray-900">
                         <span v-if="processing">Distributing...</span>
                         <span v-else>Distribute</span>
                     </button>
@@ -464,50 +414,39 @@
             </div>
         </div>
 
-        <!-- Reverse Modal -->
         <div v-if="showReverseModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-            <div class="animate-fadeIn mx-3 w-full max-w-md rounded-xl bg-white p-5 shadow-lg dark:border dark:bg-gray-900">
+            <div
+                class="animate-fadeIn mx-3 w-full max-w-md rounded-xl bg-white p-5 shadow-lg dark:border dark:bg-gray-900">
                 <!-- Header -->
                 <div class="mb-4 flex items-center gap-3">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 font-bold text-white">R</div>
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-red-600 font-bold text-white">R
+                    </div>
                     <div>
                         <h4 class="text-md font-semibold text-gray-900 dark:text-gray-100">Reverse Distribution</h4>
                         <p class="text-xs text-gray-500 dark:text-gray-400">Dividend {{ dividend.dividend_year }}</p>
                     </div>
                 </div>
 
-                <!-- Content -->
                 <p class="mb-3 text-sm text-gray-700 dark:text-gray-300">
-                    Are you sure you want to reverse the distribution? This will roll back payments and return funds to the system.
+                    Are you sure you want to reverse the distribution? This will roll back payments and return funds to
+                    the system.
                 </p>
 
-                <label class="mb-1 block text-sm text-gray-700 dark:text-gray-300" for="reversal_reason"
-                    >Reason for reversal <span class="text-red-500">*</span></label
-                >
-                <TextArea
-                    id="reversal_reason"
-                    v-model="reversalForm.reason"
-                    required
-                    rows="3"
+                <label class="mb-1 block text-sm text-gray-700 dark:text-gray-300" for="reversal_reason">Reason for
+                    reversal <span class="text-red-500">*</span></label>
+                <TextArea id="reversal_reason" v-model="reversalForm.reason" required rows="3"
                     class="w-full rounded-md border border-gray-200 bg-gray-50 p-2 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-                    placeholder="Provide reason..."
-                />
+                    placeholder="Provide reason..." />
                 <InputError :message="reversalForm.errors.reason" class="mt-2" />
 
-                <!-- Footer -->
                 <div class="mt-5 flex justify-end gap-3">
-                    <button
-                        @click="showReverseModal = false"
-                        class="rounded-lg bg-gray-100 px-4 py-2 text-sm text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-                    >
+                    <button @click="showReverseModal = false"
+                        class="rounded-lg bg-gray-100 px-4 py-2 text-sm text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600">
                         Cancel
                     </button>
 
-                    <button
-                        @click="submitReversal"
-                        :disabled="processing"
-                        class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50 dark:text-gray-900"
-                    >
+                    <button @click="submitReversal" :disabled="processing"
+                        class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50 dark:text-gray-900">
                         <span v-if="processing">Reversing...</span>
                         <span v-else>Reverse</span>
                     </button>
@@ -533,7 +472,6 @@ const props = defineProps({
     canDistribute: Boolean,
 });
 
-/* flash handling (auto-show from Inertia page props) */
 const page = usePage();
 const flashMessage = ref(null);
 const flashType = ref('success');
@@ -561,16 +499,13 @@ watch(
     { immediate: true, deep: true },
 );
 
-/* local state */
 const showApproveModal = ref(false);
 const showDistributeModal = ref(false);
 const showReverseModal = ref(false);
 const processing = ref(false);
-
-const approvalForm = useForm({ approval_notes: '' });
+const approvalForm = useForm({ distributable_surplus: '', approval_notes: '' });
 const reversalForm = useForm({ reason: '' });
 
-/* computed helpers */
 const profitUtilization = computed(() => {
     if (!props.dividend?.total_profit) return 0;
     return Math.round((props.dividend.total_dividends / props.dividend.total_profit) * 100);
@@ -586,7 +521,6 @@ const distributionProgress = computed(() => {
     return Math.round((props.stats.total_paid / props.dividend.total_dividends) * 100) || 0;
 });
 
-/* utility functions */
 const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount || 0);
 };
@@ -622,14 +556,11 @@ const getPaymentStatusClass = (status) => {
     }
 };
 
-/* actions */
 const submitApproval = () => {
     processing.value = true;
     approvalForm.post(route('dividends.approve', props.dividend.id), {
-        onFinish: () => {
-            processing.value = false;
-            showApproveModal.value = false;
-        },
+        onSuccess: () => (showApproveModal.value = false),
+        onFinish: () => (processing.value = false),
     });
 };
 
@@ -652,18 +583,14 @@ const submitReversal = () => {
 
     reversalForm.post(route('dividends.reverse', props.dividend.id), {
         onSuccess: () => {
-            // Close only when request succeeds
             showReverseModal.value = false;
             reversalForm.reset();
         },
 
         onError: () => {
-            //  Do NOT close the modal here
-            // Modal stays open and errors show
         },
 
         onFinish: () => {
-            // Stop spinner always
             processing.value = false;
         },
     });

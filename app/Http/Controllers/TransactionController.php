@@ -188,28 +188,39 @@ class TransactionController extends Controller
     }
 
     // Edits a pending transaction; the editor becomes its maker, so someone else must approve it.
-    public function update(UpdateTransactionRequest $request, $id)
+    public function update(UpdateTransactionRequest $request, int $id)
     {
         $transaction = Transaction::findOrFail($id);
 
         if ($transaction->status !== 'pending') {
-            return response()->json(['success' => false, 'message' => 'Only pending transactions can be updated'], 400);
+            return $this->updateFailed($request, 'Only pending transactions can be updated', 400);
         }
 
         try {
             $transaction->update(array_merge($request->validated(), ['created_by' => Auth::id()]));
+        } catch (Exception $e) {
+            return $this->updateFailed($request, 'Transaction update failed: ' . ErrorMessage::from($e), 400);
+        }
 
+        if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => 'Transaction updated successfully',
                 'data' => $transaction->load(['account', 'member', 'processedBy']),
             ]);
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Transaction update failed: ' . ErrorMessage::from($e),
-            ], 400);
         }
+
+        return redirect()->route('transactions.index')->with('success', 'Transaction updated. Another user must now approve it.');
+    }
+
+    // Answers a failed edit as JSON for API calls or as a flash error for the page.
+    private function updateFailed(UpdateTransactionRequest $request, string $message, int $status)
+    {
+        if ($request->wantsJson()) {
+            return response()->json(['success' => false, 'message' => $message], $status);
+        }
+
+        return back()->withErrors(['error' => $message]);
     }
 
     /**

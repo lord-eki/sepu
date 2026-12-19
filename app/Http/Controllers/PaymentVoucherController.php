@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use App\Models\Account;
+use App\Models\ChartOfAccount;
 use App\Services\Vouchers\VoucherPaymentService;
 use App\Support\ErrorMessage;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -179,6 +180,10 @@ class PaymentVoucherController extends Controller
             'canPay' => $this->canPay($voucher),
             'canEdit' => $this->canEdit($voucher),
             'canDelete' => $this->canDelete($voucher),
+            'debitAccounts' => ChartOfAccount::where('is_active', true)
+                ->whereIn('account_type', ['expense', 'liability'])
+                ->orderBy('account_code')
+                ->get(['id', 'account_code', 'account_name']),
         ]);
     }
 
