@@ -10,7 +10,6 @@ use App\Models\Account;
 use App\Models\LoanProduct;
 use App\Models\Member;
 use App\Models\MemberNextOfKin;
-use App\Models\Transaction;
 use App\Models\User;
 use App\Services\LoanEligibilityService;
 use Illuminate\Http\Request;
@@ -24,13 +23,17 @@ use Inertia\Response;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use App\Exports\MembersExport;
+use App\Http\Requests\ImportDepositsRequest;
 use App\Services\Accounts\AccountBalanceService;
+use App\Services\Members\LegacyDepositImportService;
 use App\Support\ErrorMessage;
+use DomainException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use Throwable;
 
 class MemberController extends Controller
 {
@@ -427,7 +430,7 @@ class MemberController extends Controller
         }
 
         $currentUserId = Auth::id();
-        $currentMember = Member::where('user_id', $currentUserId)->first(); 
+        $currentMember = Member::where('user_id', $currentUserId)->first();
 
         if ($currentMember && in_array($currentMember->id, $memberIds)) {
 
@@ -741,7 +744,7 @@ class MemberController extends Controller
         ]);
     }
 
-public function withdraw(Request $request, Member $member, Account $account, AccountBalanceService $balances)
+    public function withdraw(Request $request, Member $member, Account $account, AccountBalanceService $balances)
     {
         $this->authorizeAccount($member, $account);
 
@@ -765,14 +768,7 @@ public function withdraw(Request $request, Member $member, Account $account, Acc
         }
     }
 
-    private function generateTransactionId(): string
-    {
-        do {
-            $id = 'TXN' . date('Ymd') . strtoupper(Str::random(6));
-        } while (Transaction::where('transaction_id', $id)->exists());
 
-        return $id;
-    }
 
     protected function authorizeAccount(Member $member, Account $account)
     {
@@ -1604,333 +1600,37 @@ public function withdraw(Request $request, Member $member, Account $account, Acc
         return $accountNumber;
     }
 
-    /**
-     * Import deposits for existing members
-     */
-    public function importDeposits(Request $request): RedirectResponse
+    // Imports legacy opening share capital and monthly deposits through the balance service and ledger.
+    public function importDeposits(ImportDepositsRequest $request, LegacyDepositImportService $importer): RedirectResponse
     {
-        Log::info('=== DEPOSIT IMPORT STARTED ===');
-
-        $request->validate([
-            'file' => 'required|file|mimes:csv,xlsx,xls|max:5120',
-            'year' => 'required|integer|min:2020|max:2030',
-        ]);
-
         try {
             set_time_limit(300);
-            ini_set('memory_limit', '512M');
 
-            $file = $request->file('file');
-            $year = $request->year;
+            $result = $importer->import($request->file('file')->getRealPath(), (int) $request->validated('year'), Auth::user());
+        } catch (DomainException $e) {
+            return back()->withErrors(['error' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            report($e);
 
-            Log::info('Import parameters', [
-                'file_name' => $file->getClientOriginalName(),
-                'file_size' => $file->getSize(),
-                'year' => $year,
-                'user_id' => Auth::id(),
-            ]);
-
-            $spreadsheet = IOFactory::load($file->getRealPath());
-            $worksheet = $spreadsheet->getActiveSheet();
-
-            $highestRow = $worksheet->getHighestDataRow();
-            $rows = $worksheet->rangeToArray('A1:' . $worksheet->getHighestDataColumn() . $highestRow);
-
-            $headers = array_map(fn($header) => trim(strtolower(str_replace(' ', '_', $header ?? ''))), $rows[0]);
-            array_shift($rows);
-
-            $successCount = 0;
-            $errorCount = 0;
-            $skippedCount = 0;
-            $errors = [];
-            $totalDepositsProcessed = 0;
-
-            $monthColumns = ['jan', 'feb', 'mar', 'april', 'may', 'june', 'july', 'aug', 'sept', 'oct', 'nov', 'dec'];
-            $monthColumnIndices = [];
-            foreach ($headers as $index => $header) {
-                if (in_array($header, $monthColumns)) {
-                    $monthColumnIndices[$header] = $index;
-                }
-            }
-
-            $nameColumnIndex = array_search('name', $headers);
-            if ($nameColumnIndex === false) {
-                $nameColumnIndex = array_search('no._name', $headers);
-            }
-            if ($nameColumnIndex === false) {
-                $nameColumnIndex = array_search('no.name', $headers);
-            }
-            if ($nameColumnIndex === false) {
-                foreach ($headers as $index => $header) {
-                    if (strpos($header, 'name') !== false) {
-                        $nameColumnIndex = $index;
-                        break;
-                    }
-                }
-            }
-            if ($nameColumnIndex === false) {
-                return back()->withErrors(['error' => 'Name column not found in spreadsheet']);
-            }
-
-            $sharesColumnIndex = array_search('shares', $headers);
-
-            $rows = array_filter($rows, fn($row) => !empty(array_filter($row, fn($cell) => !is_null($cell) && trim($cell) !== '')));
-
-            $chunks = array_chunk($rows, 50);
-
-            foreach ($chunks as $chunkIndex => $chunk) {
-                DB::beginTransaction();
-                try {
-                    foreach ($chunk as $index => $row) {
-                        $rowNumber = ($chunkIndex * 50) + $index + 2;
-                        $memberName = trim($row[$nameColumnIndex] ?? '');
-
-                        if (empty($memberName)) {
-                            $skippedCount++;
-                            $errors[] = [
-                                'row' => $rowNumber,
-                                'name' => 'Unknown Member',
-                                'errors' => ['Name is missing'],
-                            ];
-                            continue;
-                        }
-
-                        try {
-                            $member = $this->findMemberByName($memberName);
-
-                            if (!$member) {
-                                $errorCount++;
-                                $errors[] = [
-                                    'row' => $rowNumber,
-                                    'name' => $memberName,
-                                    'errors' => ['Member not found in system'],
-                                ];
-                                continue;
-                            }
-
-                            $shareCapitalAccount = Account::firstOrCreate([
-                                'member_id' => $member->id,
-                                'account_type' => 'share_capital',
-                            ], [
-                                'account_number' => $this->generateAccountNumber('SEPU', 'S'),
-                                'balance' => 0,
-                                'available_balance' => 0,
-                                'is_active' => true,
-                            ]);
-
-                            if ($sharesColumnIndex !== false) {
-                                $initialShares = $this->parseNumeric($row[$sharesColumnIndex] ?? null);
-                                if ($initialShares && $initialShares > 0) {
-                                    $existingOpeningBalance = Transaction::where('account_id', $shareCapitalAccount->id)
-                                        ->where('transaction_type', 'deposit')
-                                        ->where('description', 'LIKE', '%Opening balance%')
-                                        ->exists();
-
-                                    if (!$existingOpeningBalance) {
-                                        $balanceBefore = $shareCapitalAccount->balance;
-                                        $balanceAfter = $balanceBefore + $initialShares;
-
-                                        Transaction::create([
-                                            'transaction_id' => $this->generateTransactionId(),
-                                            'account_id' => $shareCapitalAccount->id,
-                                            'member_id' => $member->id,
-                                            'transaction_type' => 'deposit',
-                                            'amount' => $initialShares,
-                                            'balance_before' => $balanceBefore,
-                                            'balance_after' => $balanceAfter,
-                                            'description' => "Initial share capital - Opening balance {$year}",
-                                            'status' => 'completed',
-                                            'processed_by' => Auth::id(),
-                                            'processed_at' => "{$year}-01-01",
-                                            'created_at' => "{$year}-01-01",
-                                        ]);
-
-                                        $shareCapitalAccount->update([
-                                            'balance' => $balanceAfter,
-                                            'available_balance' => $balanceAfter,
-                                        ]);
-                                    }
-                                }
-                            }
-
-                            $shareDepositsAccount = Account::firstOrCreate([
-                                'member_id' => $member->id,
-                                'account_type' => 'share_deposits',
-                            ], [
-                                'account_number' => $this->generateAccountNumber('SEPU', 'D'),
-                                'balance' => 0,
-                                'available_balance' => 0,
-                                'is_active' => true,
-                            ]);
-
-                            $memberDepositsCount = 0;
-                            $currentBalance = $shareDepositsAccount->balance;
-
-                            foreach ($monthColumnIndices as $monthName => $columnIndex) {
-                                $depositAmount = $this->parseNumeric($row[$columnIndex] ?? null);
-
-                                if ($depositAmount && $depositAmount > 0) {
-                                    $monthNumber = $this->getMonthNumber($monthName);
-                                    $depositDate = "{$year}-{$monthNumber}-01";
-
-                                    $existingTransaction = Transaction::where('account_id', $shareDepositsAccount->id)
-                                        ->where('transaction_type', 'deposit')
-                                        ->whereYear('processed_at', $year)
-                                        ->whereMonth('processed_at', $monthNumber)
-                                        ->exists();
-
-                                    if (!$existingTransaction) {
-                                        $balanceBefore = $currentBalance;
-                                        $currentBalance += $depositAmount;
-
-                                        Transaction::create([
-                                            'transaction_id' => $this->generateTransactionId(),
-                                            'account_id' => $shareDepositsAccount->id,
-                                            'member_id' => $member->id,
-                                            'transaction_type' => 'deposit',
-                                            'amount' => $depositAmount,
-                                            'balance_before' => $balanceBefore,
-                                            'balance_after' => $currentBalance,
-                                            'description' => 'Monthly deposit - ' . strtoupper($monthName) . " {$year}",
-                                            'status' => 'completed',
-                                            'processed_by' => Auth::id(),
-                                            'processed_at' => $depositDate,
-                                            'created_at' => $depositDate,
-                                        ]);
-
-                                        $memberDepositsCount++;
-                                        $totalDepositsProcessed++;
-                                    }
-                                }
-                            }
-
-                            if ($memberDepositsCount > 0) {
-                                $shareDepositsAccount->update([
-                                    'balance' => $currentBalance,
-                                    'available_balance' => $currentBalance,
-                                    'last_transaction_at' => now(),
-                                ]);
-                                $successCount++;
-                            } else {
-                                $skippedCount++;
-                                $errors[] = [
-                                    'row' => $rowNumber,
-                                    'name' => $memberName,
-                                    'errors' => ['No deposits found for any month'],
-                                ];
-                            }
-                        } catch (\Exception $e) {
-                            $errorCount++;
-                            $errors[] = [
-                                'row' => $rowNumber,
-                                'name' => $memberName ?? 'Unknown',
-                                'errors' => [ErrorMessage::from($e)],
-                            ];
-                        }
-                    }
-
-                    DB::commit();
-                } catch (\Exception $e) {
-                    DB::rollBack();
-                }
-            }
-
-            $message = "Deposit import completed: {$successCount} members processed, {$totalDepositsProcessed} deposits recorded";
-            if ($errorCount > 0) $message .= ", {$errorCount} errors";
-            if ($skippedCount > 0) $message .= ", {$skippedCount} skipped";
-
-            return redirect()->route('members.deposits.import.form')
-                ->with('success', $message)
-                ->with('import_errors', $errors);
-        } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Failed to process deposit import: ' . ErrorMessage::from($e)]);
         }
+
+        $message = "Deposit import completed: {$result['members']} members processed, {$result['deposits']} deposits and {$result['shares']} opening share balances recorded";
+
+        if ($result['failed'] > 0) {
+            $message .= ", {$result['failed']} errors";
+        }
+
+        if ($result['skipped'] > 0) {
+            $message .= ", {$result['skipped']} skipped";
+        }
+
+        return redirect()->route('members.deposits.import.form')
+            ->with('success', $message)
+            ->with('import_errors', $result['errors']);
     }
 
 
-
-    /**
-     * Improved member name matching
-     */
-    private function findMemberByName(string $searchName): ?Member
-    {
-        $cleanName = trim(preg_replace('/\s+/', ' ', $searchName));
-
-        $member = Member::whereRaw(
-            "UPPER(CONCAT(first_name, ' ', COALESCE(middle_name, ''), ' ', last_name)) = ?",
-            [strtoupper($cleanName)]
-        )
-            ->first();
-
-        if ($member) {
-            Log::debug("Found member using exact match", ['strategy' => 'exact']);
-            return $member;
-        }
-
-        $member = Member::whereRaw(
-            "UPPER(CONCAT(first_name, ' ', last_name)) = ?",
-            [strtoupper($cleanName)]
-        )
-            ->first();
-
-        if ($member) {
-            Log::debug("Found member without middle name", ['strategy' => 'no_middle']);
-            return $member;
-        }
-
-        $nameParts = explode(' ', $cleanName);
-        $firstName = $nameParts[0] ?? '';
-        $lastName = $nameParts[count($nameParts) - 1] ?? '';
-
-        if (count($nameParts) >= 2 && $firstName && $lastName) {
-            $member = Member::where(function ($query) use ($firstName, $lastName) {
-                $query->whereRaw("UPPER(first_name) = ?", [strtoupper($firstName)])
-                    ->whereRaw("UPPER(last_name) = ?", [strtoupper($lastName)]);
-            })->first();
-
-            if ($member) {
-                Log::debug("Found member using first and last name", ['strategy' => 'first_last']);
-                return $member;
-            }
-        }
-
-        if (count($nameParts) == 3 && strlen($nameParts[1]) <= 2) {
-            $middleInitial = rtrim($nameParts[1], '.');
-
-            $member = Member::where(function ($query) use ($firstName, $middleInitial, $lastName) {
-                $query->whereRaw("UPPER(first_name) = ?", [strtoupper($firstName)])
-                    ->whereRaw("UPPER(last_name) = ?", [strtoupper($lastName)])
-                    ->whereRaw("UPPER(LEFT(middle_name, 1)) = ?", [strtoupper($middleInitial)]);
-            })->first();
-
-            if ($member) {
-                Log::debug("Found member using middle initial", ['strategy' => 'middle_initial']);
-                return $member;
-            }
-        }
-
-        $member = Member::where(function ($query) use ($firstName, $lastName, $cleanName) {
-            $query->where(function ($q) use ($firstName, $lastName) {
-                $q->where('first_name', 'LIKE', "%{$firstName}%")
-                    ->where('last_name', 'LIKE', "%{$lastName}%");
-            })->orWhere(DB::raw("CONCAT(first_name, ' ', last_name)"), 'LIKE', "%{$cleanName}%")
-                ->orWhere(DB::raw("CONCAT(first_name, ' ', middle_name, ' ', last_name)"), 'LIKE', "%{$cleanName}%");
-        })->first();
-
-        if ($member) {
-            Log::debug("Found member using fuzzy match", ['strategy' => 'fuzzy']);
-            return $member;
-        }
-
-        Log::warning("No member found for name", [
-            'search_name' => $cleanName,
-            'first_name' => $firstName,
-            'last_name' => $lastName,
-            'strategies_tried' => 5
-        ]);
-
-        return null;
-    }
 
     /**
      * Show deposit import form
@@ -2103,38 +1803,4 @@ public function withdraw(Request $request, Member $member, Account $account, Acc
         return response()->download($temp_file, $fileName)->deleteFileAfterSend(true);
     }
 
-    /**
-     * Get month number from month name
-     */
-    private function getMonthNumber(string $monthName): string
-    {
-        $months = [
-            'jan' => '01',
-            'january' => '01',
-            'feb' => '02',
-            'february' => '02',
-            'mar' => '03',
-            'march' => '03',
-            'april' => '04',
-            'apr' => '04',
-            'may' => '05',
-            'june' => '06',
-            'jun' => '06',
-            'july' => '07',
-            'jul' => '07',
-            'aug' => '08',
-            'august' => '08',
-            'sept' => '09',
-            'sep' => '09',
-            'september' => '09',
-            'oct' => '10',
-            'october' => '10',
-            'nov' => '11',
-            'november' => '11',
-            'dec' => '12',
-            'december' => '12',
-        ];
-
-        return $months[strtolower($monthName)] ?? '01';
-    }
 }

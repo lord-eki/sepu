@@ -12,8 +12,6 @@ return [
         'interest_income'       => '41100',
         'processing_fee_income' => '42200',
         'penalty_income'        => '42400',
-        'withdrawal_fee_income' => '42500',
-        'entrance_fee_income'   => '42100',
         'opening_balance'       => '33000',
         'top_up_settlement'     => '21300',
         'dividend_appropriation'  => '34000',

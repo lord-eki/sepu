@@ -27,10 +27,10 @@ class DividendPaymentService
         private DividendAccountProvider $accounts,
     ) {}
 
-    // Pays one member's net dividend into their dividend account and books the tax, fee and excise deductions.
-    public function pay(MemberDividend $memberDividend, User $by): Transaction
+    // Pays one member's net dividend into their dividend account, or into a given deposits account, and books the deductions.
+    public function pay(MemberDividend $memberDividend, User $by, ?Account $into = null): Transaction
     {
-        return DB::transaction(function () use ($memberDividend, $by) {
+        return DB::transaction(function () use ($memberDividend, $by, $into) {
             $record = MemberDividend::with(['dividend', 'member.financeConfig'])->whereKey($memberDividend->id)->lockForUpdate()->firstOrFail();
 
             if ($record->dividend->status !== 'approved') {
@@ -41,19 +41,24 @@ class DividendPaymentService
                 throw new DomainException('This member dividend is not waiting for payment.');
             }
 
-            $account = $this->accounts->forMember($record->member);
+            if ($into && ((int) $into->member_id !== (int) $record->member_id || $into->account_type !== 'share_deposits')) {
+                throw new DomainException("A dividend can only be reinvested into the member's own deposits account.");
+            }
+
+            $account = $into ?? $this->accounts->forMember($record->member);
             $figures = $this->figures($record);
-            $description = "Dividend for {$record->dividend->dividend_year} - {$record->member->membership_id}";
+            $label = $into ? 'Dividend reinvested for' : 'Dividend for';
+            $description = "{$label} {$record->dividend->dividend_year} - {$record->member->membership_id}";
 
             $transaction = $this->balances->credit($account->id, $figures['net'], [
-                'transaction_type' => 'dividend_payment',
+                'transaction_type' => $into ? 'deposit' : 'dividend_payment',
                 'description' => $description,
                 'reference_number' => "DIV-{$record->dividend->dividend_year}-{$record->member->membership_id}",
                 'payment_method' => 'system_transfer',
                 'processed_by' => $by->id,
                 'created_by' => $by->id,
                 'idempotency_key' => "dividend:{$record->id}:pay",
-                'metadata' => $figures,
+                'metadata' => $figures + ['mode' => $into ? 'reinvest' : 'payout'],
             ]);
 
             $entry = $this->postPayment($record, $account, $figures, $description, $by);

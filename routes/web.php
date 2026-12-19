@@ -55,7 +55,6 @@ Route::get('/api/loan-products/{id}', [LoanCalculatorController::class, 'getLoan
 // Static pages
 Route::get('/about',               fn() => Inertia::render('AboutUs'))->name('about');
 Route::get('/terms',               fn() => Inertia::render('Terms'))->name('terms');
-Route::get('/contact',             fn() => Inertia::render('Contact'))->name('contact');
 Route::get('/awaiting-activation', fn() => Inertia::render('Profile/AwaitingActivation'))->name('awaiting-activation');
 Route::get('/awaiting-payment',    fn() => Inertia::render('Profile/AwaitingPayment'))->name('awaiting-payment');
 
@@ -178,7 +177,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
             Route::post('/{account}/deposit',        [AccountController::class, 'deposit'])->name('deposit')->middleware('throttle:money');
             Route::get('/{account}/withdrawal',      [AccountController::class, 'showWithdrawal'])->name('withdrawal.show');
             Route::post('/{account}/withdrawal',     [AccountController::class, 'withdrawal'])->name('withdrawal')->middleware('throttle:money');
-            Route::get('/{account}/share-transfer',  [AccountController::class, 'showShareTransfer'])->name('share-transfer.show');
+            Route::get('/{account}/share-transfer',  [AccountController::class, 'showShareTransfer'])->name('share-transfer.show')->middleware('throttle:money');
             Route::post('/{account}/share-transfer', [AccountController::class, 'shareTransfer'])->name('share-transfer');
         });
     });
@@ -210,6 +209,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::get('/{loan}/schedule',   [LoanController::class, 'schedule'])->name('schedule');
         Route::get('/{loan}/repayments', [LoanController::class, 'repayments'])->name('repayments');
         Route::post('/{loan}/repayment', [LoanController::class, 'recordRepayment'])->middleware(['role:admin,loan_officer,accountant', 'throttle:money'])->name('record-repayment');
+        Route::post('/{loan}/repayment/reverse', [LoanController::class, 'reverseRepayment'])->middleware(['role:admin', 'throttle:money'])->name('reverse-repayment');
         Route::get('/{loan}/statement',  [LoanController::class, 'statement'])->name('statement');
         Route::get('/{loan}/documents/{index}', [LoanController::class, 'document'])->whereNumber('index')->name('documents.show');
         Route::get('/{loan}/guarantors', [LoanController::class, 'guarantors'])->name('guarantors');
@@ -279,19 +279,6 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::post('/api/categories',   [ChartOfAccountController::class, 'storeCategory'])->name('api.categories.store');
     });
 
-    Route::prefix('finance')->name('finance.')->middleware('role:admin,management,accountant')->group(function () {
-        Route::resource('chart-of-accounts', ChartOfAccountController::class)->names([
-            'index'   => 'coa.index',
-            'create'  => 'coa.create',
-            'store'   => 'coa.store',
-            'show'    => 'coa.show',
-            'edit'    => 'coa.edit',
-            'update'  => 'coa.update',
-            'destroy' => 'coa.destroy',
-        ]);
-        Route::post('chart-of-accounts/{chartOfAccount}/toggle-active', [ChartOfAccountController::class, 'toggleActive'])->name('coa.toggle-active');
-        Route::get('api/postable-accounts', [ChartOfAccountController::class, 'postableAccounts'])->name('coa.postable-accounts');
-    });
 
     //  Payment Vouchers
     Route::prefix('vouchers')->name('vouchers.')->middleware('can:view-vouchers')->group(function () {
@@ -387,8 +374,6 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::get('/security',      [SettingsController::class, 'security'])->name('security');
         Route::post('/security',     [SettingsController::class, 'updateSecurity'])->name('update-security');
         Route::get('/backup',        [SettingsController::class, 'backup'])->name('backup');
-        Route::post('/backup/create',  [SettingsController::class, 'createBackup'])->name('create-backup');
-        Route::post('/backup/restore', [SettingsController::class, 'restoreBackup'])->name('restore-backup');
     });
 
     //  Internal API 
@@ -526,11 +511,6 @@ Route::prefix('members/{member}/finance-setup')->name('members.finance-setup.')-
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/members/{member}/reset-password', [MemberController::class, 'resetPassword'])->middleware(['auth', 'role:admin'])->name('members.reset-password');
 Route::post('/members/{member}/update-username', [MemberController::class, 'updateUsername'])->middleware(['auth', 'role:admin'])->name('members.update-username');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/change-password', [AuthenticatedSessionController::class, 'showChangePassword'])->name('password.change.form');
-    Route::post('/change-password', [AuthenticatedSessionController::class, 'updatePassword'])->name('password.change.update');
-});
 
 
 

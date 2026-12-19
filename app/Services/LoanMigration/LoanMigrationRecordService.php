@@ -32,6 +32,8 @@ class LoanMigrationRecordService
             ]));
             $record->save();
 
+            $this->syncGuarantors($record, $data['guarantors'] ?? []);
+
             $this->check($record, false);
             $record->save();
 
@@ -55,6 +57,10 @@ class LoanMigrationRecordService
             $record->forceFill($this->attributes($data));
             $record->save();
 
+            if (array_key_exists('guarantors', $data)) {
+                $this->syncGuarantors($record, $data['guarantors'] ?? []);
+            }
+
             $this->check($record, $wasInvalid);
             $record->save();
 
@@ -63,6 +69,22 @@ class LoanMigrationRecordService
 
             return $record;
         });
+    }
+
+    // Replaces the record's guarantors with the submitted members and amounts.
+    private function syncGuarantors(LoanMigrationRecord $record, array $guarantors): void
+    {
+        $record->guarantors()->delete();
+
+        foreach ($guarantors as $guarantor) {
+            $member = Member::findOrFail($guarantor['member_id']);
+
+            $record->guarantors()->create([
+                'guarantor_member_id' => $member->id,
+                'guarantor_member_number' => $member->membership_id,
+                'amount' => $guarantor['amount'],
+            ]);
+        }
     }
 
     // Removes a record from an editable batch.

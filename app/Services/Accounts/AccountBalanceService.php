@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\JournalEntry;
 use App\Models\Transaction;
 use App\Models\User;
+use Carbon\Carbon;
 use DomainException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -20,10 +21,11 @@ class AccountBalanceService
         'loan_disbursement'          => 'credit',
         'withdrawal'                 => 'debit',
         'loan_repayment'             => 'debit',
-        'fee'                        => 'debit',
-        'penalty'                    => 'debit',
         'share_sale'                 => 'debit'
     ];
+
+    private const LOAN_PAYMENT_TYPES = ['loan_repayment', 'loan_disbursement'];
+
 
     private const LEDGER_ROLE = [
         'share_deposits'   => 'member_deposits',
@@ -85,21 +87,32 @@ class AccountBalanceService
     }
 
 
-    public function reverse(Transaction $original, string $reason, User $user): Transaction
+    public function reverse(Transaction $original, string $reason, User $user, bool $viaLoanReversal = false): Transaction
     {
-        return DB::transaction(function () use ($original, $reason, $user) {
+
+        return DB::transaction(function () use ($original, $reason, $user,$viaLoanReversal) {
             $orig = Transaction::whereKey($original->id)->lockForUpdate()->firstOrFail();
 
             if ($orig->status !== 'completed') {
                 throw new DomainException('Only completed transactions can be reversed.');
             }
+            
+            if (! $viaLoanReversal && in_array($orig->transaction_type, self::LOAN_PAYMENT_TYPES, true)) {
+            }
+
             if ($orig->reversal_of_id) {
                 throw new DomainException('A reversal cannot itself be reversed.');
             }
 
+            $this->assertReversalAllowed($orig, $user);
+
             $originalDirection = self::DIRECTION[$orig->transaction_type] ?? null;
             if (!$originalDirection) {
                 throw new DomainException("Transactions of type '{$orig->transaction_type}' cannot be reversed here yet.");
+            }
+
+            if (in_array($orig->transaction_type, self::LOAN_PAYMENT_TYPES, true)) {
+                throw new DomainException('Loan payments cannot be reversed here: the loan balances, schedule and ledger would not follow. They need a loan repayment reversal.');
             }
 
             $direction = $originalDirection === 'credit' ? 'debit' : 'credit';
@@ -162,7 +175,9 @@ class AccountBalanceService
 
             [$before, $after] = $this->move($direction, $account, $cents);
 
-            return Transaction::create([
+            $postedAt = isset($attrs['posted_at']) ? Carbon::parse($attrs['posted_at']) : now();
+
+            $transaction = Transaction::create([
                 'transaction_id'    => $this->newTransactionId(),
                 'account_id'        => $account->id,
                 'member_id'         => $account->member_id,
@@ -176,7 +191,7 @@ class AccountBalanceService
                 'payment_reference' => $attrs['payment_reference'] ?? null,
                 'status'            => 'completed',
                 'processed_by'      => $attrs['processed_by'] ?? Auth::id(),
-                'processed_at'      => now(),
+                'processed_at'      => $postedAt,
                 'created_by'        => $attrs['created_by'] ?? Auth::id(),
                 'approved_by'       => $attrs['approved_by'] ?? null,
                 'approved_at'       => isset($attrs['approved_by']) ? now() : null,
@@ -184,6 +199,12 @@ class AccountBalanceService
                 'reversal_of_id'    => $attrs['reversal_of_id'] ?? null,
                 'metadata'          => $attrs['metadata'] ?? null,
             ]);
+
+            if (isset($attrs['posted_at'])) {
+                $transaction->forceFill(['created_at' => $postedAt])->saveQuietly();
+            }
+
+            return $transaction;
         });
     }
 
@@ -223,34 +244,51 @@ class AccountBalanceService
         return [$before, $after];
     }
 
+    // Stops the person who made a transaction from approving it when maker-checker is on.
     private function assertMakerChecker(Transaction $tx, User $approver): void
     {
         if (!config('sepu.maker_checker')) {
             return;
         }
 
-        if ($tx->created_by && (int) $tx->created_by === (int) $approver->id) {
+        $maker = $tx->created_by ?? $tx->processed_by;
+
+        if ($maker && (int) $maker === (int) $approver->id) {
             throw new DomainException('You cannot approve a transaction you created. Another authorised user must approve it.');
+        }
+    }
+
+    // Stops a user reversing a transaction they created, processed or approved when maker-checker is on.
+    private function assertReversalAllowed(Transaction $original, User $user): void
+    {
+        if (!config('sepu.maker_checker')) {
+            return;
+        }
+
+        $involved = array_filter([$original->created_by, $original->processed_by, $original->approved_by]);
+
+        if (in_array($user->id, array_map('intval', $involved), true)) {
+            throw new DomainException('You cannot reverse a transaction you were involved in. Another authorised user must do this.');
         }
     }
 
     //Posts the journal entry for a transaction created through credit or debit once
     public function postLedgerFor(Transaction $transaction, ?int $userId =  null): ?int
     {
-        if($transaction->journal_entry_id){
+        if ($transaction->journal_entry_id) {
             return (int) $transaction->journal_entry_id;
         }
 
         $direction = self::DIRECTION[$transaction->transaction_type] ?? null;
 
-        if(!$direction){
+        if (!$direction) {
             return null;
         }
 
         $account =  Account::findOrFail($transaction->account_id);
-        $entryId = $this->postLedger($transaction,$account,$direction,$userId);
+        $entryId = $this->postLedger($transaction, $account, $direction, $userId);
 
-        if($entryId){
+        if ($entryId) {
             $transaction->update(['journal_entry_id' => $entryId]);
         }
 
@@ -262,12 +300,7 @@ class AccountBalanceService
         $role = self::LEDGER_ROLE[$account->account_type] ?? null;
 
         if (!$role || !in_array($tx->transaction_type, ['deposit', 'share_capital_contribution', 'withdrawal', 'share_sale'], true)) {
-            Log::warning('No ledger rule for transaction; balance changed without a journal entry', [
-                'transaction_id' => $tx->transaction_id,
-                'type'           => $tx->transaction_type,
-            ]);
-
-            return null;
+            throw new DomainException("No ledger rule for a {$tx->transaction_type} on a {$account->account_type} account, so it was not posted.");
         }
 
         $method = $tx->payment_method ?: 'cash';
@@ -362,7 +395,7 @@ class AccountBalanceService
         }
 
         $cents = $this->toCents($amount);
-        
+
         if ($cents <= 0) {
             throw new DomainException('Amount must be greater than zero.');
         }

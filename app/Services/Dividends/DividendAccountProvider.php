@@ -4,6 +4,8 @@ namespace App\Services\Dividends;
 
 use App\Models\Account;
 use App\Models\Member;
+use App\Models\MemberDepositCommitment;
+use DomainException;
 
 class DividendAccountProvider
 {
@@ -44,5 +46,31 @@ class DividendAccountProvider
             'available_balance' => 0,
             'is_active' => true,
         ]);
+    }
+
+    // Returns the deposits account named in the member's active dividend reinvestment agreement.
+    public function forReinvestment(Member $member): Account
+    {
+        $today = now()->toDateString();
+
+        $commitment = MemberDepositCommitment::query()
+            ->where('member_id', $member->id)
+            ->where('type', 'dividend')
+            ->where('dividend_mode', 'reinvest')
+            ->where('is_active', true)
+            ->where('effective_from', '<=', $today)
+            ->where(fn($query) => $query->whereNull('effective_to')->orWhere('effective_to', '>=', $today))
+            ->latest('id')
+            ->first();
+
+        $account = $commitment
+            ? Account::where('id', $commitment->account_id)
+            ->where('member_id', $member->id)
+            ->where('account_type', 'share_deposits')
+            ->where('is_active', true)
+            ->first()
+            : null;
+
+        return $account ?? throw new DomainException("Member {$member->membership_id} has no active reinvestment deposit account or agreement.");
     }
 }

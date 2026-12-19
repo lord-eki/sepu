@@ -2,7 +2,10 @@
 
 namespace App\Services\LoanMigration;
 
+use App\Enums\LoanMigrationProcessingStatus;
+use App\Models\Account;
 use App\Models\Loan;
+use App\Models\LoanMigrationGuarantor;
 use App\Models\LoanMigrationRecord;
 use App\Models\LoanProduct;
 use App\Models\Member;
@@ -20,6 +23,7 @@ class LoanMigrationRecordValidator
             $this->termErrors($record),
             $this->statusErrors($record),
             $this->parentErrors($record),
+            $this->guarantorErrors($record),
         );
     }
 
@@ -47,6 +51,82 @@ class LoanMigrationRecordValidator
         }
 
         return ['loan_product_id' => ['Loan product does not exist.']];
+    }
+
+    // Checks each guarantor is an active member other than the borrower with enough free deposits, and the total fits the balance.
+    private function guarantorErrors(LoanMigrationRecord $record): array
+    {
+        $guarantors = $record->guarantors()->get();
+
+        if ($guarantors->isEmpty()) {
+            return [];
+        }
+
+        if ((float) $record->outstanding_balance <= 0) {
+            return ['guarantors' => ['A cleared loan cannot have guarantors.']];
+        }
+
+        $errors = [];
+        $seen = [];
+
+        foreach ($guarantors as $guarantor) {
+            $label = $guarantor->guarantor_member_number;
+            $member = $guarantor->guarantor_member_id ? Member::find($guarantor->guarantor_member_id) : null;
+
+            if (! $member || $member->membership_id !== $label) {
+                $errors['guarantors'][] = "Guarantor {$label} does not match a member.";
+
+                continue;
+            }
+
+            if ($member->membership_status !== 'active') {
+                $errors['guarantors'][] = "Guarantor {$label} is not an active member.";
+            }
+
+            if ((int) $member->id === (int) $record->member_id) {
+                $errors['guarantors'][] = 'A member cannot guarantee their own loan.';
+            }
+
+            if (isset($seen[$member->id])) {
+                $errors['guarantors'][] = "Guarantor {$label} is listed more than once.";
+            }
+
+            $seen[$member->id] = true;
+
+            if ((float) $guarantor->amount <= 0) {
+                $errors['guarantors'][] = "Guarantor {$label} needs an amount greater than zero.";
+            }
+
+            $available = (float) Account::where('member_id', $member->id)
+                ->where('account_type', 'share_deposits')
+                ->where('is_active', true)
+                ->value('available_balance');
+            $pledged = $this->pledgedElsewhere($record, $member->id);
+
+            if ((float) $guarantor->amount + $pledged > $available + 0.005) {
+                $errors['guarantors'][] = "Guarantor {$label} has only KES " . number_format($available, 2)
+                    . ' of free deposits (KES ' . number_format($pledged, 2) . ' is already pledged to other loans in this batch).';
+            }
+        }
+
+        $total = round((float) $guarantors->sum('amount'), 2);
+
+        if ($total > round((float) $record->outstanding_balance, 2) + 0.005) {
+            $errors['guarantors'][] = 'Guarantees total KES ' . number_format($total, 2) . ', which is more than the outstanding balance.';
+        }
+
+        return $errors;
+    }
+
+    // Sums what the member has pledged on other unprocessed records of the same batch.
+    private function pledgedElsewhere(LoanMigrationRecord $record, int $memberId): float
+    {
+        return (float) LoanMigrationGuarantor::where('guarantor_member_id', $memberId)
+            ->whereHas('record', fn($query) => $query
+                ->where('batch_id', $record->batch_id)
+                ->where('id', '!=', $record->id)
+                ->whereIn('processing_status', [LoanMigrationProcessingStatus::PENDING->value, LoanMigrationProcessingStatus::FAILED->value]))
+            ->sum('amount');
     }
 
     // Checks the loan number is present and not used by an existing loan or another migration record.

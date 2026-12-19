@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreTransactionRequest;
+use App\Http\Requests\UpdateTransactionRequest;
 use App\Models\Transaction;
 use App\Models\Account;
 use App\Models\Member;
@@ -10,12 +12,11 @@ use App\Support\ErrorMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Exception;
 use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
+use DomainException;
 
 class TransactionController extends Controller
 {
@@ -118,77 +119,38 @@ class TransactionController extends Controller
                 })
                 ->get(),
             'members' => Member::where('membership_status', 'active')->get(),
-            'transactionTypes' => $this->getTransactionTypes(),
-            'paymentMethods' => $this->getPaymentMethods(),
+            'transactionTypes' => $this->getManualTransactionTypes(),
+            'paymentMethods' => array_diff_key($this->getPaymentMethods(), ['system_transfer' => true]),
         ]);
     }
 
-    /**
-     * Store a newly created transaction in storage.
-     */
-    public function store(Request $request)
+    // Records a deposit or withdrawal request that another user must approve.
+    public function store(StoreTransactionRequest $request, AccountBalanceService $balances)
     {
-        $request->validate([
-            'account_id' => 'required|exists:accounts,id',
-            'transaction_type' => 'required|in:deposit,withdrawal',
-            'amount' => 'required|numeric|min:0.01',
-            'description' => 'required|string|max:500',
-            'payment_method' => 'required',
-            'payment_reference' => 'nullable|string|max:100',
-        ]);
+        $data = $request->validated();
+        $account = Account::with('member')->findOrFail($data['account_id']);
 
         try {
-            DB::beginTransaction();
-
-            $account = Account::with('member')->findOrFail($request->account_id);
-            $member = $account->member;
-
-            if (!$account->is_active) throw new \DomainException('Account is not active');
-            if ($member->membership_status !== 'active') throw new \DomainException('Member account is not active');
-
-            if ($request->transaction_type === 'withdrawal') {
-                if ($account->available_balance < $request->amount) {
-                    throw new \DomainException('Insufficient account balance');
-                }
+            if ($account->member->membership_status !== 'active') {
+                throw new DomainException('Member account is not active');
             }
 
-            $balanceBefore = $account->balance;
-            $balanceAfter = $request->transaction_type === 'deposit'
-                ? $account->balance + $request->amount
-                : $account->balance - $request->amount;
+            $balances->requestPending($account->id, $this->typeFor($account, $data['transaction_type']), $data['amount'], [
+                'description' => $data['description'],
+                'payment_method' => $data['payment_method'],
+                'payment_reference' => $data['payment_reference'] ?? null,
+            ], Auth::user());
 
-            $transaction = Transaction::create([
-                'transaction_id'     => $this->generateTransactionId(),
-                'account_id'         => $account->id,
-                'member_id'          => $member->id,
-                'transaction_type'   => $request->transaction_type,
-                'amount'             => $request->amount,
-                'balance_before'     => $balanceBefore,
-                'balance_after'      => $balanceAfter,
-                'description'        => $request->description,
-                'reference_number'   => $request->reference_number,
-                'payment_method'     => $request->payment_method,
-                'payment_reference'  => $request->payment_reference,
-                'status'             => 'pending',
-                'processed_by'       => Auth::id(),
-                'processed_at'       => now(),
-                'metadata'           => $request->metadata,
-            ]);
-
-
-            DB::commit();
-
-            return redirect()->route('transactions.index')->with('success', 'Transaction created successfully');
-        } catch (\Exception $e) {
-            DB::rollback();
-            return back()->withErrors(['general' => 'Transaction failed: ' . ErrorMessage::from($e)]);
+            return redirect()->route('transactions.index')->with('success', 'Transaction submitted for approval.');
+        } catch (DomainException $e) {
+            return back()->withErrors(['general' => $e->getMessage()]);
         }
     }
 
     /**
      * Display the specified transaction.
      */
-    public function show($id)
+    public function show(int $id)
     {
         $transaction = Transaction::with(['account', 'member', 'processedBy', 'loanRepayment'])
             ->findOrFail($id);
@@ -201,7 +163,7 @@ class TransactionController extends Controller
     /**
      * Show the form for editing the specified transaction.
      */
-    public function edit($id)
+    public function edit(int $id)
     {
         $transaction = Transaction::with(['account', 'member'])
             ->findOrFail($id);
@@ -213,84 +175,39 @@ class TransactionController extends Controller
             ], 400);
         }
 
-        $transactionTypes = $this->getTransactionTypes();
-        $paymentMethods = $this->getPaymentMethods();
+        ($this->getTransactionTypes());
 
         return response()->json([
             'success' => true,
             'data' => [
                 'transaction' => $transaction,
-                'transaction_types' => $transactionTypes,
-                'payment_methods' => $paymentMethods,
+                'transactionTypes' => $this->getManualTransactionTypes(),
+                'paymentMethods' => array_diff_key($this->getPaymentMethods(), ['system_transfer' => true]),
             ]
         ]);
     }
 
-    /**
-     * Update the specified transaction in storage.
-     */
-    public function update(Request $request, $id)
+    // Edits a pending transaction; the editor becomes its maker, so someone else must approve it.
+    public function update(UpdateTransactionRequest $request, $id)
     {
         $transaction = Transaction::findOrFail($id);
 
         if ($transaction->status !== 'pending') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Only pending transactions can be updated'
-            ], 400);
-        }
-
-        $validator = Validator::make($request->all(), [
-            'amount' => 'sometimes|required|numeric|min:0.01',
-            'description' => 'sometimes|required|string|max:500',
-            'payment_method' => 'sometimes|required|in:cash,mobile_money,bank_transfer,cheque,system_transfer',
-            'payment_reference' => 'nullable|string|max:255',
-            'reference_number' => 'nullable|string|max:255',
-            'metadata' => 'nullable|array',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'errors' => $validator->errors()
-            ], 422);
+            return response()->json(['success' => false, 'message' => 'Only pending transactions can be updated'], 400);
         }
 
         try {
-            DB::beginTransaction();
-
-            if ($request->has('amount')) {
-                $account = $transaction->account;
-                $transaction->balance_after = $this->calculateNewBalance(
-                    $account,
-                    $transaction->transaction_type,
-                    $request->amount
-                );
-            }
-
-            $transaction->update($request->only([
-                'amount',
-                'description',
-                'payment_method',
-                'payment_reference',
-                'reference_number',
-                'metadata',
-                'balance_after'
-            ]));
-
-            DB::commit();
+            $transaction->update(array_merge($request->validated(), ['created_by' => Auth::id()]));
 
             return response()->json([
                 'success' => true,
                 'message' => 'Transaction updated successfully',
-                'data' => $transaction->load(['account', 'member', 'processedBy'])
+                'data' => $transaction->load(['account', 'member', 'processedBy']),
             ]);
         } catch (Exception $e) {
-            DB::rollback();
-
             return response()->json([
                 'success' => false,
-                'message' => 'Transaction update failed: ' . ErrorMessage::from($e)
+                'message' => 'Transaction update failed: ' . ErrorMessage::from($e),
             ], 400);
         }
     }
@@ -298,7 +215,7 @@ class TransactionController extends Controller
     /**
      * Remove the specified transaction from storage.
      */
-    public function destroy($id)
+    public function destroy(int $id)
     {
         $transaction = Transaction::findOrFail($id);
 
@@ -330,7 +247,17 @@ class TransactionController extends Controller
         }
     }
 
-    public function approve($id, AccountBalanceService $balances)
+    // Picks the ledger-aware transaction type for a manual deposit or withdrawal on the account.
+    private function typeFor(Account $account, string $requested): string
+    {
+        if ($account->account_type !== 'share_capital') {
+            return $requested;
+        }
+
+        return $requested === 'deposit' ? 'share_capital_contribution' : 'share_sale';
+    }
+
+    public function approve(int $id, AccountBalanceService $balances)
     {
         try {
             $balances->settlePending(Transaction::findOrFail($id), Auth::user());
@@ -348,7 +275,7 @@ class TransactionController extends Controller
     /**
      * Reject a pending transaction.
      */
-    public function reject(Request $request, $id)
+    public function reject(Request $request, int $id)
     {
         $request->validate([
             'rejection_reason' => 'required|string|max:500',
@@ -382,11 +309,16 @@ class TransactionController extends Controller
         }
     }
 
+    // Lists the transaction types staff may enter by hand; every other type is created by its own process.
+    private function getManualTransactionTypes(): array
+    {
+        return ['deposit' => 'Deposit', 'withdrawal' => 'Withdrawal'];
+    }
 
     /**
      * Reverse a completed transaction.
      */
-    public function reverse(Request $request, $id, AccountBalanceService $balances)
+    public function reverse(Request $request, int $id, AccountBalanceService $balances)
     {
         $request->validate([
             'reversal_reason' => 'required|string|max:500',
@@ -482,104 +414,7 @@ class TransactionController extends Controller
         return $pdf->stream('transaction-statement.pdf');
     }
 
-    /**
-     * Get member's transaction history.
-     */
-    public function memberTransactions(Request $request, $memberId)
-    {
-        $member = Member::findOrFail($memberId);
 
-        $query = Transaction::with(['account', 'processedBy'])
-            ->where('member_id', $memberId)
-            ->orderBy('created_at', 'desc');
-
-        if ($request->filled('transaction_type')) {
-            $query->where('transaction_type', $request->transaction_type);
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled('start_date')) {
-            $query->whereDate('created_at', '>=', $request->start_date);
-        }
-
-        if ($request->filled('end_date')) {
-            $query->whereDate('created_at', '<=', $request->end_date);
-        }
-
-        $transactions = $query->paginate(20);
-
-        $accounts = Account::where('member_id', $memberId)->get();
-        $depositAccounts = $accounts->where(
-            'account_type',
-            'share_deposits'
-        );
-        $totalBalance = $depositAccounts->sum('balance');
-        $totalAvailableBalance = $depositAccounts->sum('available_balance');
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'member' => $member,
-                'transactions' => $transactions,
-                'accounts' => $accounts,
-                'summary' => [
-                    'total_balance' => $totalBalance,
-                    'total_available_balance' => $totalAvailableBalance,
-                    'total_transactions' => $query->count(),
-                    'total_deposits' => $query->where('transaction_type', 'deposit')->sum('amount'),
-                    'total_withdrawals' => $query->where('transaction_type', 'withdrawal')->sum('amount'),
-                ]
-            ]
-        ]);
-    }
-
-    /**
-     * Get account transactions.
-     */
-    public function accountTransactions(Request $request, $accountId)
-    {
-        $account = Account::with('member')->findOrFail($accountId);
-
-        $query = Transaction::with(['member', 'processedBy'])
-            ->where('account_id', $accountId)
-            ->orderBy('created_at', 'desc');
-
-        if ($request->filled('transaction_type')) {
-            $query->where('transaction_type', $request->transaction_type);
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled('start_date')) {
-            $query->whereDate('created_at', '>=', $request->start_date);
-        }
-
-        if ($request->filled('end_date')) {
-            $query->whereDate('created_at', '<=', $request->end_date);
-        }
-
-        $transactions = $query->paginate(20);
-
-        return response()->json([
-            'success' => true,
-            'data' => [
-                'account' => $account,
-                'transactions' => $transactions,
-                'summary' => [
-                    'current_balance' => $account->balance,
-                    'available_balance' => $account->available_balance,
-                    'total_transactions' => $query->count(),
-                    'total_deposits' => $query->where('transaction_type', 'deposit')->sum('amount'),
-                    'total_withdrawals' => $query->where('transaction_type', 'withdrawal')->sum('amount'),
-                ]
-            ]
-        ]);
-    }
 
     /**
      * Get transaction statistics.
@@ -632,128 +467,6 @@ class TransactionController extends Controller
     }
 
     /**
-     * Process a transaction.
-     */
-    private function processTransaction(Transaction $transaction)
-    {
-        $account = $transaction->account;
-
-        $account->update([
-            'balance' => $transaction->balance_after,
-            'available_balance' => $transaction->balance_after,
-            'last_transaction_at' => now(),
-        ]);
-
-        $transaction->update([
-            'status' => 'completed',
-            'processed_at' => now(),
-        ]);
-
-    
-    }
-
-    /**
-     * Process transfer transaction.
-     */
-    private function processTransfer(Transaction $sourceTransaction, $destinationAccountId)
-    {
-        $destinationAccount = Account::findOrFail($destinationAccountId);
-
-        $destinationTransaction = Transaction::create([
-            'transaction_id' => $this->generateTransactionId(),
-            'account_id' => $destinationAccount->id,
-            'member_id' => $destinationAccount->member_id,
-            'transaction_type' => 'deposit',
-            'amount' => $sourceTransaction->amount,
-            'balance_before' => $destinationAccount->balance,
-            'balance_after' => $destinationAccount->balance + $sourceTransaction->amount,
-            'description' => 'Transfer from account: ' . $sourceTransaction->account->account_number,
-            'reference_number' => $sourceTransaction->reference_number,
-            'payment_method' => 'system_transfer',
-            'payment_reference' => $sourceTransaction->transaction_id,
-            'status' => 'pending',
-            'processed_by' => Auth::id(),
-            'processed_at' => now(),
-            'metadata' => [
-                'source_transaction_id' => $sourceTransaction->id,
-                'transfer_type' => 'incoming',
-            ]
-        ]);
-
-        $sourceTransaction->update([
-            'metadata' => array_merge($sourceTransaction->metadata ?? [], [
-                'destination_transaction_id' => $destinationTransaction->id,
-                'destination_account_id' => $destinationAccountId,
-                'transfer_type' => 'outgoing',
-            ])
-        ]);
-    }
-
-    /**
-     * Calculate new balance after transaction.
-     */
-    private function calculateNewBalance(Account $account, string $transactionType, float $amount): float
-    {
-        $currentBalance = $account->balance;
-
-        switch ($transactionType) {
-            case 'deposit':
-            case 'loan_disbursement':
-            case 'dividend_payment':
-                return $currentBalance + $amount;
-
-            case 'withdrawal':
-            case 'transfer':
-            case 'loan_repayment':
-            case 'fee_payment':
-                return $currentBalance - $amount;
-
-            default:
-                return $currentBalance;
-        }
-    }
-
-    /**
-     * Calculate reversal balance.
-     */
-    private function calculateReversalBalance(Account $account, Transaction $originalTransaction): float
-    {
-        $currentBalance = $account->balance;
-        $originalType = $originalTransaction->transaction_type;
-        $amount = $originalTransaction->amount;
-
-        switch ($originalType) {
-            case 'deposit':
-            case 'loan_disbursement':
-            case 'dividend_payment':
-                return $currentBalance - $amount;
-
-            case 'withdrawal':
-            case 'transfer':
-            case 'loan_repayment':
-            case 'fee_payment':
-                return $currentBalance + $amount;
-
-            default:
-                return $currentBalance;
-        }
-    }
-
-  
-
-    /**
-     * Generate unique transaction ID.
-     */
-    private function generateTransactionId(): string
-    {
-        do {
-            $transactionId = 'TXN' . date('Ymd') . strtoupper(Str::random(6));
-        } while (Transaction::where('transaction_id', $transactionId)->exists());
-
-        return $transactionId;
-    }
-
-    /**
      * Get available transaction types.
      */
     private function getTransactionTypes(): array
@@ -766,8 +479,6 @@ class TransactionController extends Controller
             'loan_disbursement' => 'Loan Disbursement',
             'loan_repayment' => 'Loan Repayment',
             'dividend_payment' => 'Dividend Payment',
-            'fee' => 'Fee Payment',
-            'penalty' => 'Penalty',
         ];
     }
 

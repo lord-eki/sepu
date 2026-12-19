@@ -25,8 +25,7 @@ use Closure;
 use DomainException;
 
 use Carbon\Carbon;
-
-
+use Throwable;
 
 class AccountController extends Controller
 {
@@ -424,92 +423,51 @@ class AccountController extends Controller
         ]);
     }
 
-    /**
-     * Process share transfer for exiting members
-     */
-    public function shareTransfer(ShareTransferRequest $request, Account $account): RedirectResponse
+
+    // Moves share capital to another active member through the balance service.
+    public function shareTransfer(ShareTransferRequest $request, Account $account, AccountBalanceService $balances): RedirectResponse
     {
+        if ($account->account_type !== 'share_capital') {
+            return back()->withErrors(['error' => 'Share transfer is only available for Share Capital accounts']);
+        }
+
+        $data = $request->validated();
+        $recipient = Member::findOrFail($data['recipient_member_id']);
+        $sender = $account->member;
+
         try {
-            if ($account->account_type !== 'share_capital') {
-                return back()->withErrors(['error' => 'Share transfer is only available for Share Capital accounts']);
-            }
+            DB::transaction(function () use ($account, $recipient, $sender, $data, $balances) {
+                $recipientAccount = Account::firstOrCreate(
+                    ['member_id' => $recipient->id, 'account_type' => 'share_capital'],
+                    [
+                        'account_number' => $this->generateAccountNumber('share_capital'),
+                        'balance' => 0,
+                        'available_balance' => 0,
+                        'is_active' => true,
+                    ]
+                );
 
-            DB::beginTransaction();
+                $balances->debit($account->id, $data['amount'], [
+                    'transaction_type' => 'share_transfer_out',
+                    'description' => "Share capital transfer to {$recipient->first_name} {$recipient->last_name}",
+                    'payment_method' => 'system_transfer',
+                    'payment_reference' => "TRANSFER-{$recipient->membership_id}",
+                ]);
 
-            $data = $request->validated();
-            $amount = $data->amount;
-            $recipientMember = Member::findOrFail($data->recipient_member_id);
+                $balances->credit($recipientAccount->id, $data['amount'], [
+                    'transaction_type' => 'share_purchase',
+                    'description' => "Share capital received from {$sender->first_name} {$sender->last_name}",
+                    'payment_method' => 'system_transfer',
+                    'payment_reference' => "TRANSFER-{$sender->membership_id}",
+                ]);
+            });
 
-            if ($account->balance < $amount) {
-                return back()->withErrors(['amount' => 'Insufficient balance']);
-            }
+            return redirect()->route('accounts.show', $account)->with('success', 'Share capital transfer completed successfully');
+        } catch (DomainException $e) {
+            return back()->withErrors(['amount' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            report($e);
 
-            $recipientAccount = Account::firstOrCreate([
-                'member_id' => $recipientMember->id,
-                'account_type' => 'share_capital',
-            ], [
-                'account_number' => $this->generateAccountNumber('share_capital'),
-                'balance' => 0,
-                'available_balance' => 0,
-                'is_active' => true,
-            ]);
-
-            $senderBalanceBefore = $account->balance;
-            $senderBalanceAfter = $senderBalanceBefore - $amount;
-
-            Transaction::create([
-                'transaction_id' => $this->generateTransactionId(),
-                'account_id' => $account->id,
-                'member_id' => $account->member_id,
-                'transaction_type' => 'share_transfer_out',
-                'amount' => $amount,
-                'balance_before' => $senderBalanceBefore,
-                'balance_after' => $senderBalanceAfter,
-                'description' => "Share capital transfer to {$recipientMember->first_name} {$recipientMember->last_name} - Member exiting",
-                'payment_method' => 'system_transfer',
-                'payment_reference' => "TRANSFER-{$recipientMember->membership_id}",
-                'status' => 'completed',
-                'processed_by' => Auth::id(),
-                'processed_at' => now(),
-            ]);
-
-            $account->update([
-                'balance' => $senderBalanceAfter,
-                'available_balance' => $senderBalanceAfter,
-                'last_transaction_at' => now(),
-            ]);
-
-            $recipientBalanceBefore = $recipientAccount->balance;
-            $recipientBalanceAfter = $recipientBalanceBefore + $amount;
-
-            Transaction::create([
-                'transaction_id' => $this->generateTransactionId(),
-                'account_id' => $recipientAccount->id,
-                'member_id' => $recipientMember->id,
-                'transaction_type' => 'share_purchase',
-                'amount' => $amount,
-                'balance_before' => $recipientBalanceBefore,
-                'balance_after' => $recipientBalanceAfter,
-                'description' => "Share capital purchase from exiting member {$account->member->first_name} {$account->member->last_name}",
-                'payment_method' => 'system_transfer',
-                'payment_reference' => "TRANSFER-{$account->member->membership_id}",
-                'status' => 'completed',
-                'processed_by' => Auth::id(),
-                'processed_at' => now(),
-            ]);
-
-            $recipientAccount->update([
-                'balance' => $recipientBalanceAfter,
-                'available_balance' => $recipientBalanceAfter,
-                'last_transaction_at' => now(),
-            ]);
-
-            DB::commit();
-
-            return redirect()->route('accounts.show', $account)
-                ->with('success', 'Share capital transfer completed successfully');
-        } catch (\Exception $e) {
-            DB::rollBack();
             return back()->withErrors(['error' => 'Failed to process share transfer: ' . ErrorMessage::from($e)]);
         }
     }

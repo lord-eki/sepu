@@ -5,7 +5,9 @@ namespace App\Services\Loans;
 use App\Models\Account;
 use App\Models\JournalEntry;
 use App\Models\Loan;
+use App\Models\LoanPaymentAllocation;
 use App\Models\LoanRepayment;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Services\Accounts\AccountBalanceService;
 use App\Services\Accounts\LedgerService;
@@ -43,13 +45,17 @@ class LoanRepaymentService
             $amount = round($amount, 2);
             $this->assertWithinOwed($instalments, $amount);
 
-            $split = $this->applyToInstalments($instalments, $amount, $loan);
+            $applied = $this->applyToInstalments($instalments, $amount, $loan);
+            $split = $applied['totals'];
             $description = "Loan repayment - {$loan->loan_number}" . ($reference ? " ({$reference})" : '');
             $metadata = array_merge($split, ['loan_id' => $loan->id, 'source' => $source, 'reference' => $reference]);
 
-            $this->takePayment($loan, $amount, $source, $description, $key, $metadata, $by);
+            $deposits = $this->takePayment($loan, $amount, $source, $description, $key, $metadata, $by);
             $this->reduceLoanAccount($loan, $split['principal'], $source, $description, $key, $metadata, $by);
-            $this->postJournal($loan, $amount, $source, $split, $description, $key, $by);
+            $entry = $this->postJournal($loan, $amount, $source, $split, $description, $key, $by);
+
+            $deposits?->update(['journal_entry_id' => $entry->id]);
+            $this->recordAllocations($loan, $entry, $deposits, $applied['parts']);
             $this->reduceLoanBalances($loan, $amount, $split);
 
             return ['status' => 'posted', 'amount' => $amount, 'completed' => $this->closeIfSettled($loan), 'split' => $split];
@@ -78,10 +84,11 @@ class LoanRepaymentService
         }
     }
 
-    // Spreads the payment over the oldest instalments first and returns the penalty, interest and principal totals.
+    // Spreads the payment over the oldest instalments first and returns the totals and each instalment's share.
     private function applyToInstalments(Collection $instalments, float $amount, Loan $loan): array
     {
         $totals = ['penalty' => 0.0, 'interest' => 0.0, 'principal' => 0.0];
+        $parts = [];
         $remaining = $amount;
 
         foreach ($instalments as $instalment) {
@@ -116,17 +123,25 @@ class LoanRepaymentService
                 $totals[$component] = round($totals[$component] + $part[$component], 2);
             }
 
+            $parts[] = [
+                'repayment_id' => $instalment->id,
+                'amount' => $payment,
+                'principal' => $part['principal'],
+                'interest' => $part['interest'],
+                'penalty' => $part['penalty'],
+            ];
+
             $remaining = round($remaining - $payment, 2);
         }
 
-        return $totals;
+        return ['totals' => $totals, 'parts' => $parts];
     }
 
-    // Takes the money out of the member's deposits when the repayment is paid from savings.
-    private function takePayment(Loan $loan, float $amount, string $source, string $description, string $key, array $metadata, User $by): void
+    // Takes the money out of the member's deposits when paid from savings and returns that transaction.
+    private function takePayment(Loan $loan, float $amount, string $source, string $description, string $key, array $metadata, User $by): ?Transaction
     {
         if ($source !== 'deposits') {
-            return;
+            return null;
         }
 
         $deposits = Account::where('member_id', $loan->member_id)
@@ -144,7 +159,7 @@ class LoanRepaymentService
             throw new DomainException('Insufficient available deposits (KES ' . number_format((float) $deposits->available_balance, 2) . ').');
         }
 
-        $this->balances->debit($deposits->id, $amount, [
+        return $this->balances->debit($deposits->id, $amount, [
             'transaction_type' => 'loan_repayment',
             'description' => $description,
             'reference_number' => $loan->loan_number,
@@ -184,8 +199,8 @@ class LoanRepaymentService
         ]);
     }
 
-    // Posts Dr deposits, cash or bank against Cr loans, interest income and penalty income.
-    private function postJournal(Loan $loan, float $amount, string $source, array $split, string $description, string $key, User $by): void
+    // Posts Dr deposits, cash or bank against Cr loans, interest income and penalty income, and returns the entry.
+    private function postJournal(Loan $loan, float $amount, string $source, array $split, string $description, string $key, User $by): JournalEntry
     {
         $lines = [['account' => $this->receivingRole($source), 'type' => 'debit', 'amount' => $amount, 'description' => $description]];
 
@@ -195,7 +210,7 @@ class LoanRepaymentService
             }
         }
 
-        $this->ledger->post($lines, $description, $loan, "{$key}:ledger", $by->id);
+        return $this->ledger->post($lines, $description, $loan, "{$key}:ledger", $by->id);
     }
 
     // Maps where the money came from to the ledger account that receives it.
@@ -248,5 +263,22 @@ class LoanRepaymentService
         $this->guarantees->releaseForLoan($loan, 'loan_completed');
 
         return true;
+    }
+
+    // Stores which instalments the payment settled so it can be reversed exactly later.
+    private function recordAllocations(Loan $loan, JournalEntry $entry, ?Transaction $transaction, array $parts): void
+    {
+        foreach ($parts as $part) {
+            LoanPaymentAllocation::create([
+                'loan_id' => $loan->id,
+                'loan_repayment_id' => $part['repayment_id'],
+                'journal_entry_id' => $entry->id,
+                'transaction_id' => $transaction?->id,
+                'amount' => $part['amount'],
+                'principal_amount' => $part['principal'],
+                'interest_amount' => $part['interest'],
+                'penalty_amount' => $part['penalty'],
+            ]);
+        }
     }
 }

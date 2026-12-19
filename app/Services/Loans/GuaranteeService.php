@@ -16,9 +16,7 @@ class GuaranteeService
 {
     private const CHANGEABLE = ['pending_guarantor_approval', 'pending'];
 
-    public function __construct(private AccountBalanceService $balances)
-    {
-    }
+    public function __construct(private AccountBalanceService $balances) {}
 
     /** Guarantor accepts: lock their deposits, mark accepted, move the loan on if fully covered. */
     public function accept(Loan $loan, Member $guarantorMember): LoanGuarantor
@@ -131,7 +129,7 @@ class GuaranteeService
             if ($available + 0.005 < $amount) {
                 throw new DomainException(
                     trim($member->first_name . ' ' . $member->last_name) .
-                    ' does not have enough available deposits to guarantee KES ' . number_format($amount, 2) . '.'
+                        ' does not have enough available deposits to guarantee KES ' . number_format($amount, 2) . '.'
                 );
             }
 
@@ -193,7 +191,65 @@ class GuaranteeService
                 ->where('status', 'active')
                 ->lockForUpdate()
                 ->get()
-                ->each(fn ($lock) => $this->releaseLock($lock, $reason));
+                ->each(fn($lock) => $this->releaseLock($lock, $reason));
+        });
+    }
+
+    // Holds the guarantors' deposits again for the locks that were released when the loan completed.
+    public function reinstateForLoan(Loan $loan): void
+    {
+        DB::transaction(function () use ($loan) {
+            GuaranteeLock::where('loan_id', $loan->id)
+                ->where('status', 'released')
+                ->where('release_reason', 'loan_completed')
+                ->lockForUpdate()
+                ->get()
+                ->each(fn(GuaranteeLock $lock) => $this->reinstateLock($lock));
+        });
+    }
+
+    // Re-holds one lock's deposits, leaving out any part still covered by the parent loan's lock.
+    private function reinstateLock(GuaranteeLock $lock): void
+    {
+        $held = round((float) $lock->amount - (float) $lock->carried_amount, 2);
+
+        if ($held > 0) {
+            $this->balances->hold($lock->account_id, $held);
+        }
+
+        $lock->update(['status' => 'active', 'released_at' => null, 'release_reason' => null]);
+    }
+
+    // Records an already-accepted guarantee for a migrated loan and holds the guarantor's deposits.
+    public function lockMigrated(Loan $loan, Member $guarantorMember, float $amount): GuaranteeLock
+    {
+        return DB::transaction(function () use ($loan, $guarantorMember, $amount) {
+            $account = $this->depositsAccount($guarantorMember->id);
+
+            if (! $account) {
+                throw new DomainException("{$guarantorMember->membership_id} has no active deposits account to guarantee with.");
+            }
+
+            $this->balances->hold($account->id, $amount);
+
+            $guarantor = LoanGuarantor::create([
+                'loan_id' => $loan->id,
+                'guarantor_member_id' => $guarantorMember->id,
+                'guaranteed_amount' => $amount,
+                'status' => 'accepted',
+                'response_date' => now(),
+                'comments' => 'Migrated from legacy system',
+            ]);
+
+            return GuaranteeLock::create([
+                'loan_id' => $loan->id,
+                'loan_guarantor_id' => $guarantor->id,
+                'guarantor_member_id' => $guarantorMember->id,
+                'account_id' => $account->id,
+                'amount' => $amount,
+                'carried_amount' => 0,
+                'status' => 'active',
+            ]);
         });
     }
 

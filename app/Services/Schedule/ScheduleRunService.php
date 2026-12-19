@@ -3,7 +3,9 @@
 namespace App\Services\Schedule;
 
 use App\Models\Account;
+use App\Models\JournalEntry;
 use App\Models\Loan;
+use App\Models\LoanPaymentAllocation;
 use App\Models\LoanRepayment;
 use App\Models\MemberFinanceConfig;
 use App\Models\Transaction;
@@ -139,8 +141,9 @@ class ScheduleRunService
 
             $depositTransaction = $this->debitDeposits($deposits, $amount, $loan, $description, $key, $metadata, $by);
             $this->reduceLoanAccount($loan, $split['principal'], $description, $key, $metadata, $by);
-            $this->postRepaymentJournal($depositTransaction, $loan, $amount, $split, $description, $key, $by);
+            $entry = $this->postRepaymentJournal($depositTransaction, $loan, $amount, $split, $description, $key, $by);
             $this->applyToSchedule($repayment, $loan, $amount, $split, $depositTransaction);
+            $this->recordAllocation($loan, $repayment, $entry, $depositTransaction, $amount, $split);
 
             return ['status' => 'posted', 'amount' => $amount, 'completed' => $this->closeIfSettled($loan)];
         });
@@ -276,8 +279,8 @@ class ScheduleRunService
         ]);
     }
 
-    // Posts Dr member deposits against Cr loans, interest income and penalty income.
-    private function postRepaymentJournal(Transaction $transaction, Loan $loan, float $amount, array $split, string $description, string $key, User $by): void
+     // Posts Dr member deposits against Cr loans, interest income and penalty income, and returns the entry.
+    private function postRepaymentJournal(Transaction $transaction, Loan $loan, float $amount, array $split, string $description, string $key, User $by): JournalEntry
     {
         $lines = [['account' => 'member_deposits', 'type' => 'debit', 'amount' => $amount, 'description' => $description]];
 
@@ -290,6 +293,23 @@ class ScheduleRunService
         $entry = $this->ledger->post($lines, $description, $loan, "{$key}:ledger", $by->id);
 
         $transaction->update(['journal_entry_id' => $entry->id]);
+
+        return $entry;
+    }
+
+    // Stores which instalment the scheduled payment settled so it can be reversed exactly later.
+    private function recordAllocation(Loan $loan, LoanRepayment $repayment, JournalEntry $entry, Transaction $transaction, float $amount, array $split): void
+    {
+        LoanPaymentAllocation::create([
+            'loan_id' => $loan->id,
+            'loan_repayment_id' => $repayment->id,
+            'journal_entry_id' => $entry->id,
+            'transaction_id' => $transaction->id,
+            'amount' => $amount,
+            'principal_amount' => $split['principal'],
+            'interest_amount' => $split['interest'],
+            'penalty_amount' => $split['penalty'],
+        ]);
     }
 
     // Records the payment on the instalment and reduces the loan balances.
