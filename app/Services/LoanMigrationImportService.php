@@ -16,9 +16,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use App\Http\Requests\ImportLoanMigrationRequest;
+use Illuminate\Support\Arr;
 
 class LoanMigrationImportService
 {
+
+    private const GUARANTOR_SLOTS = 5;
 
     public function import(ImportLoanMigrationRequest $request, LoanMigrationBatch $batch, bool $canCreateBatch): RedirectResponse
     {
@@ -72,72 +75,33 @@ class LoanMigrationImportService
 
             $records[] = [
                 'batch_id' => $batch->id,
-
                 'member_id' => $validation['member']?->id,
-                'member_number' => trim(
-                    (string) ($row['member_number'] ?? '')
-                ),
-
-                'loan_number' => trim(
-                    (string) ($row['loan_number'] ?? '')
-                ),
-
+                'member_number' => trim((string) ($row['member_number'] ?? '')),
+                'loan_number' => trim((string) ($row['loan_number'] ?? '')),
                 'loan_product_id' => $validation['loan_product']?->id,
-
-                'original_loan_amount' =>
-                $row['original_loan_amount'] ?? 0,
-
-                'date_disbursed' => $this->parseSpreadsheetDate(
-                    $row['date_disbursed'] ?? null
-                ),
-
-                'interest_rate' =>
-                $row['interest_rate'] ?? 0,
-
-                'repayment_period' =>
-                $row['repayment_period'] ?? 0,
-
-                'remaining_period' =>
-                $row['remaining_period'] ?? 0,
-
-                'outstanding_balance' =>
-                $row['outstanding_balance'] ?? 0,
-
-                'total_amount_paid' =>
-                $row['total_amount_paid'] ?? 0,
-
-                'last_repayment_date' => $this->parseSpreadsheetDate(
-                    $row['last_repayment_date'] ?? null
-                ),
-
-                'next_due_date' => $this->parseSpreadsheetDate(
-                    $row['next_due_date'] ?? null
-                ),
-
-                'loan_status' => strtolower(
-                    trim((string) ($row['loan_status'] ?? ''))
-                ),
-
+                'original_loan_amount' => $row['original_loan_amount'] ?? 0,
+                'date_disbursed' => $this->parseSpreadsheetDate($row['date_disbursed'] ?? null),
+                'interest_rate' => $row['interest_rate'] ?? 0,
+                'repayment_period' => $row['repayment_period'] ?? 0,
+                'remaining_period' => $row['remaining_period'] ?? 0,
+                'outstanding_balance' => $row['outstanding_balance'] ?? 0,
+                'total_amount_paid' => $row['total_amount_paid'] ?? 0,
+                'last_repayment_date' => $this->parseSpreadsheetDate($row['last_repayment_date'] ?? null),
+                'next_due_date' => $this->parseSpreadsheetDate($row['next_due_date'] ?? null),
+                'loan_status' => strtolower(trim((string) ($row['loan_status'] ?? ''))),
                 'is_top_up' => $validation['is_top_up'],
-
                 'parent_loan_number' => !empty($row['parent_loan_number'] ?? null)
                     ? trim((string) $row['parent_loan_number'])
                     : null,
-
                 'remarks' => !empty($row['remarks'] ?? null)
                     ? trim((string) $row['remarks'])
                     : $validated['remarks'] ?? null,
-
+                'guarantors' => $this->guarantorsFromRow($row),
                 'validation_status' => empty($errors)
                     ? LoanMigrationRecordValidationStatus::VALID
                     : LoanMigrationRecordValidationStatus::INVALID,
-
-                'validation_errors' => empty($errors)
-                    ? null
-                    : $errors,
-
-                'processing_status' =>
-                LoanMigrationProcessingStatus::PENDING,
+                'validation_errors' => empty($errors) ? null : $errors,
+                'processing_status' => LoanMigrationProcessingStatus::PENDING,
             ];
         }
 
@@ -150,8 +114,10 @@ class LoanMigrationImportService
         }
 
         DB::transaction(function () use ($batch, $records) {
-            foreach ($records as $record) {
-                LoanMigrationRecord::create($record);
+            foreach ($records as $attributes) {
+                $guarantors = Arr::pull($attributes, 'guarantors');
+
+                $this->storeGuarantors(LoanMigrationRecord::create($attributes), $guarantors);
             }
 
             $this->recalculateBatchTotals($batch);
@@ -333,12 +299,83 @@ class LoanMigrationImportService
 
         $loanNumbers[$loanNumber] = true;
 
+        $errors = array_merge($errors, $this->guarantorRowErrors($this->guarantorsFromRow($row)));
+
         return [
             'errors' => $errors,
             'member' => $member,
             'loan_product' => $loanProduct,
             'is_top_up' => $isTopUp,
         ];
+    }
+
+    // Reads the guarantor member number and amount pairs of a row, skipping empty slots.
+    private function guarantorsFromRow(array $row): array
+    {
+        $guarantors = [];
+
+        foreach (range(1, self::GUARANTOR_SLOTS) as $slot) {
+            $number = trim((string) ($row["guarantor_{$slot}_member_number"] ?? ''));
+            $amount = $row["guarantor_{$slot}_amount"] ?? null;
+
+            if ($number === '' && ($amount === null || $amount === '')) {
+                continue;
+            }
+
+            $guarantors[] = [
+                'slot' => $slot,
+                'member_number' => $number,
+                'amount' => is_numeric($amount) ? round((float) $amount, 2) : null,
+            ];
+        }
+
+        return $guarantors;
+    }
+
+    // Flags guarantor slots with a missing number, a bad amount, an unknown member or a repeated member.
+    private function guarantorRowErrors(array $guarantors): array
+    {
+        $errors = [];
+        $seen = [];
+
+        foreach ($guarantors as $guarantor) {
+            $slot = $guarantor['slot'];
+            $number = $guarantor['member_number'];
+
+            if ($number === '') {
+                $errors['guarantors'][] = "Guarantor {$slot} has an amount but no member number.";
+
+                continue;
+            }
+
+            if (! Member::where('membership_id', $number)->exists()) {
+                $errors['guarantors'][] = "Guarantor {$slot} ({$number}) is not a member.";
+            }
+
+            if (! $guarantor['amount'] || $guarantor['amount'] <= 0) {
+                $errors['guarantors'][] = "Guarantor {$slot} needs an amount greater than zero.";
+            }
+
+            if (isset($seen[$number])) {
+                $errors['guarantors'][] = "Guarantor {$number} is listed more than once.";
+            }
+
+            $seen[$number] = true;
+        }
+
+        return $errors;
+    }
+
+    // Saves the guarantors read from a row, matching each member number to a member when one exists.
+    private function storeGuarantors(LoanMigrationRecord $record, array $guarantors): void
+    {
+        foreach ($guarantors as $guarantor) {
+            $record->guarantors()->create([
+                'guarantor_member_id' => Member::where('membership_id', $guarantor['member_number'])->value('id'),
+                'guarantor_member_number' => $guarantor['member_number'],
+                'amount' => $guarantor['amount'] ?? 0,
+            ]);
+        }
     }
 
 

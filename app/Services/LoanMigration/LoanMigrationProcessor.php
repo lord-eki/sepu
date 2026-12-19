@@ -7,10 +7,12 @@ use App\Enums\LoanMigrationProcessingStatus;
 use App\Models\Loan;
 use App\Models\LoanMigrationBatch;
 use App\Models\LoanMigrationRecord;
+use App\Models\Member;
 use App\Models\User;
 use App\Services\Accounts\AccountBalanceService;
 use App\Services\Accounts\LedgerService;
 use App\Services\Audit\AuditRecorder;
+use App\Services\Loans\GuaranteeService;
 use App\Services\Loans\LoanAccountProvider;
 use App\Services\Loans\LoanCalculatorService;
 use App\Support\ErrorMessage;
@@ -28,6 +30,7 @@ class LoanMigrationProcessor
         private AccountBalanceService $balances,
         private LedgerService $ledger,
         private AuditRecorder $audit,
+        private GuaranteeService $guarantees
     ) {}
 
     // Creates a loan for every unprocessed record of an approved batch and closes the batch when none are left.
@@ -89,6 +92,7 @@ class LoanMigrationProcessor
 
         $this->storeInstalments($loan, $schedule);
         $this->postOpeningBalance($loan, $record, $batch, $outstanding, $by);
+        $this->lockGuarantors($loan, $record);
 
         $record->markAsProcessed($loan->id);
         $record->save();
@@ -97,6 +101,14 @@ class LoanMigrationProcessor
             'batch' => $batch->batch_number,
             'record_id' => $record->id,
         ]);
+    }
+
+    // Locks each listed guarantor's deposits against the migrated loan, as the legacy guarantees stood.
+    private function lockGuarantors(Loan $loan, LoanMigrationRecord $record): void
+    {
+        foreach ($record->guarantors()->get() as $guarantor) {
+            $this->guarantees->lockMigrated($loan, Member::findOrFail($guarantor->guarantor_member_id), (float) $guarantor->amount);
+        }
     }
 
     // Creates the loan row from the legacy record, as active with a balance or completed without one.

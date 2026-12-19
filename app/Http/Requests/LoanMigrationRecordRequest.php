@@ -34,6 +34,9 @@ abstract class LoanMigrationRecordRequest extends FormRequest
             'is_top_up' => ['required', 'boolean'],
             'parent_loan_number' => ['nullable', 'string', 'max:50'],
             'remarks' => ['nullable', 'string', 'max:1000'],
+            'guarantors' => ['nullable', 'array', 'max:5'],
+            'guarantors.*.member_id' => ['required', 'integer', 'distinct', 'exists:members,id'],
+            'guarantors.*.amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:99999999.99'],
         ];
     }
 
