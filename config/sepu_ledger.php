@@ -19,6 +19,8 @@ return [
         'withholding_tax_payable' => '21600',
         'excise_duty_payable'     => '21600',
         'dividend_fee_income'     => '42200',
+        'insurance_payable'     => '21300'
+
     ],
 
     'cash_by_method' => [
@@ -29,5 +31,4 @@ return [
         'system_transfer' => null,
     ],
 
-    'insurance_payable'     => '21300'
 ];
