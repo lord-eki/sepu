@@ -55,7 +55,6 @@ Route::get('/api/loan-products/{id}', [LoanCalculatorController::class, 'getLoan
 // Static pages
 Route::get('/about',               fn() => Inertia::render('AboutUs'))->name('about');
 Route::get('/terms',               fn() => Inertia::render('Terms'))->name('terms');
-Route::get('/contact',             fn() => Inertia::render('Contact'))->name('contact');
 Route::get('/awaiting-activation', fn() => Inertia::render('Profile/AwaitingActivation'))->name('awaiting-activation');
 Route::get('/awaiting-payment',    fn() => Inertia::render('Profile/AwaitingPayment'))->name('awaiting-payment');
 
@@ -280,19 +279,6 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::post('/api/categories',   [ChartOfAccountController::class, 'storeCategory'])->name('api.categories.store');
     });
 
-    Route::prefix('finance')->name('finance.')->middleware('role:admin,management,accountant')->group(function () {
-        Route::resource('chart-of-accounts', ChartOfAccountController::class)->names([
-            'index'   => 'coa.index',
-            'create'  => 'coa.create',
-            'store'   => 'coa.store',
-            'show'    => 'coa.show',
-            'edit'    => 'coa.edit',
-            'update'  => 'coa.update',
-            'destroy' => 'coa.destroy',
-        ]);
-        Route::post('chart-of-accounts/{chartOfAccount}/toggle-active', [ChartOfAccountController::class, 'toggleActive'])->name('coa.toggle-active');
-        Route::get('api/postable-accounts', [ChartOfAccountController::class, 'postableAccounts'])->name('coa.postable-accounts');
-    });
 
     //  Payment Vouchers
     Route::prefix('vouchers')->name('vouchers.')->middleware('can:view-vouchers')->group(function () {
@@ -525,11 +511,6 @@ Route::prefix('members/{member}/finance-setup')->name('members.finance-setup.')-
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/members/{member}/reset-password', [MemberController::class, 'resetPassword'])->middleware(['auth', 'role:admin'])->name('members.reset-password');
 Route::post('/members/{member}/update-username', [MemberController::class, 'updateUsername'])->middleware(['auth', 'role:admin'])->name('members.update-username');
-
-Route::middleware('auth')->group(function () {
-    Route::get('/change-password', [AuthenticatedSessionController::class, 'showChangePassword'])->name('password.change.form');
-    Route::post('/change-password', [AuthenticatedSessionController::class, 'updatePassword'])->name('password.change.update');
-});
 
 
 

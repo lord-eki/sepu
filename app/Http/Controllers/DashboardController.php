@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Member;
 use App\Models\Account;
@@ -39,7 +38,7 @@ class DashboardController extends Controller
     /**
      * Admin Dashboard 
      */
-    public function adminDashboard()
+    private function adminDashboard()
     {
         $stats = [
             'members' => [
@@ -142,7 +141,7 @@ class DashboardController extends Controller
     /**
      * Management Dashboard - Strategic overview
      */
-    public function managementDashboard()
+    private function managementDashboard()
     {
         $stats = [
             'financial_summary' => [
@@ -181,7 +180,7 @@ class DashboardController extends Controller
     /**
      * Accountant Dashboard 
      */
-    public function accountantDashboard()
+    private function accountantDashboard()
     {
         $stats = [
             'accounts' => [
@@ -219,7 +218,7 @@ class DashboardController extends Controller
     /**
      * Loan Officer Dashboard 
      */
-    public function loanOfficerDashboard()
+    private function loanOfficerDashboard()
     {
         $stats = [
             'loans' => [
@@ -260,9 +259,9 @@ class DashboardController extends Controller
     }
 
     /**
-     * Member Dashboard=
+     * Member Dashboard
      */
-    public function memberDashboard()
+    private function memberDashboard()
     {
         $user = Auth::user();
         $member = $user->member;

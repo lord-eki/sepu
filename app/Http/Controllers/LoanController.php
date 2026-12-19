@@ -516,7 +516,7 @@ class LoanController extends Controller
         }
     }
     // Get loan statistics and summary
-    public function getLoansSummary(?int $memberId = null)
+    private function getLoansSummary(?int $memberId = null)
     {
         $loans = fn() => Loan::query()->when($memberId, fn($q) => $q->where('member_id', $memberId));
 
