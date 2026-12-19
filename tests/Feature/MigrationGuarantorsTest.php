@@ -65,6 +65,8 @@ it('flags a guarantor without enough free deposits', function () {
 })->group('migration');
 
 it('flags guarantees that add up to more than the balance', function () {
+    $this->deposits->forceFill(['balance' => 10000, 'available_balance' => 10000])->save();
+
     expect(guarantorErrorsOf(guaranteedBatch($this, 7000))['guarantors'][0])->toContain('more than the outstanding balance');
 })->group('migration');
 

@@ -50,7 +50,7 @@ function runDividends($test, Dividend $dividend, array $records, string $mode = 
     return $test->actingAs($test->admin)->post(route('schedule.dividend-payment.run'), [
         'dividend_id' => $dividend->id,
         'distribution_mode' => $mode,
-        'entries' => collect($records)->map(fn ($record) => ['member_dividend_id' => $record->id])->all(),
+        'entries' => collect($records)->map(fn($record) => ['member_dividend_id' => $record->id])->all(),
     ]);
 }
 
@@ -109,6 +109,7 @@ it('reinvests into the deposits account named in the agreement', function () {
         'effective_from' => now()->subDay()->toDateString(),
         'is_active' => true,
         'set_by' => $this->admin->id,
+        'account_type' => 'share_deposits',
     ])->save();
 
     runDividends($this, $dividend, [$record], 'reinvest')->assertSessionHasNoErrors();

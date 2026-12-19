@@ -87,32 +87,30 @@ class AccountBalanceService
     }
 
 
+    // Reverses a completed transaction with an opposite posting and reverses its journal entry; loan payments only through the loan reversal service.
     public function reverse(Transaction $original, string $reason, User $user, bool $viaLoanReversal = false): Transaction
     {
-
-        return DB::transaction(function () use ($original, $reason, $user,$viaLoanReversal) {
+        return DB::transaction(function () use ($original, $reason, $user, $viaLoanReversal) {
             $orig = Transaction::whereKey($original->id)->lockForUpdate()->firstOrFail();
 
             if ($orig->status !== 'completed') {
                 throw new DomainException('Only completed transactions can be reversed.');
-            }
-            
-            if (! $viaLoanReversal && in_array($orig->transaction_type, self::LOAN_PAYMENT_TYPES, true)) {
             }
 
             if ($orig->reversal_of_id) {
                 throw new DomainException('A reversal cannot itself be reversed.');
             }
 
+            if (! $viaLoanReversal && in_array($orig->transaction_type, self::LOAN_PAYMENT_TYPES, true)) {
+                throw new DomainException('Loan payments cannot be reversed here: the loan balances, schedule and ledger would not follow. They need a loan repayment reversal.');
+            }
+
             $this->assertReversalAllowed($orig, $user);
 
             $originalDirection = self::DIRECTION[$orig->transaction_type] ?? null;
-            if (!$originalDirection) {
-                throw new DomainException("Transactions of type '{$orig->transaction_type}' cannot be reversed here yet.");
-            }
 
-            if (in_array($orig->transaction_type, self::LOAN_PAYMENT_TYPES, true)) {
-                throw new DomainException('Loan payments cannot be reversed here: the loan balances, schedule and ledger would not follow. They need a loan repayment reversal.');
+            if (! $originalDirection) {
+                throw new DomainException("Transactions of type '{$orig->transaction_type}' cannot be reversed here yet.");
             }
 
             $direction = $originalDirection === 'credit' ? 'debit' : 'credit';
@@ -142,6 +140,7 @@ class AccountBalanceService
                     $user->id,
                     "tx:{$orig->id}:ledger-reverse",
                 );
+
                 $reversal->update(['journal_entry_id' => $entry->id]);
             }
 
