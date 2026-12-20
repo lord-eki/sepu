@@ -515,7 +515,7 @@ class DividendController extends Controller
             ->orderBy('dividend_amount', 'desc')
             ->paginate(50);
 
-        return Inertia::render('Dividends/Members', [
+        return Inertia::render('Shared/Dividends/Members', [
             'dividend'        => $dividend,
             'memberDividends' => $memberDividends,
         ]);
@@ -532,12 +532,13 @@ class DividendController extends Controller
 
         $depositTransactions = Transaction::with('account')
             ->where('member_id', $member->id)
-            ->whereHas('account', fn($q) => $q->where('account_type', 'share_deposits'))
-            ->whereYear('created_at', $dividend->dividend_year)
-            ->orderBy('created_at')
+            ->whereIn('status', ['completed', 'reversed'])
+            ->whereHas('account', fn($query) => $query->where('account_type', 'share_deposits'))
+            ->whereRaw('date(coalesce(processed_at, created_at)) between ? and ?', ["{$dividend->dividend_year}-01-01", "{$dividend->dividend_year}-12-31"])
+            ->orderByRaw('coalesce(processed_at, created_at)')
             ->get();
 
-        return Inertia::render('Dividends/MemberDetails', [
+        return Inertia::render('Shared/Dividends/MemberDetails', [
             'dividend'            => $dividend,
             'memberDividend'      => $memberDividend,
             'breakdown'           => $breakdown,
@@ -600,7 +601,7 @@ class DividendController extends Controller
             'pending_amount'   => $memberDividends->where('status', 'pending')->sum('dividend_amount'),
         ];
 
-        return Inertia::render('Dividends/Report', [
+        return Inertia::render('Shared/Dividends/Report', [
             'dividend'        => $dividend,
             'memberDividends' => $memberDividends,
             'stats'           => $stats,
@@ -623,7 +624,7 @@ class DividendController extends Controller
             'profit_vs_dividends'  => $this->getProfitVsDividends($dividends),
         ];
 
-        return Inertia::render('Dividends/Analytics/History', [
+        return Inertia::render('Shared/Dividends/Analytics/History', [
             'dividends'  => $dividends,
             'analytics'  => $analytics,
             'years'      => $years,
@@ -637,7 +638,7 @@ class DividendController extends Controller
         $historicalData  = Dividend::orderBy('dividend_year', 'desc')->limit(5)->get();
         $projections     = $this->calculateProjections($historicalData, $projectionYears);
 
-        return Inertia::render('Dividends/Analytics/Projections', [
+        return Inertia::render('Shared/Dividends/Analytics/Projections', [
             'projections'     => $projections,
             'historicalData'  => $historicalData,
             'currentYear'     => $currentYear,

@@ -942,7 +942,7 @@ class MemberController extends Controller
     public function guarantees(Member $member): Response
     {
         $guarantees = $member->guaranteedLoans()
-            ->with(['loan.member', 'loan.loanProduct'])
+            ->with(['loan.member', 'loan.loanProduct', 'lock'])
             ->latest()
             ->get();
 
