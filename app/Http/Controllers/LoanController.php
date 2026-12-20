@@ -227,10 +227,9 @@ class LoanController extends Controller
         return response()->json($topUps->check($loan));
     }
 
-    /**
-     * Display the specified loan
-     */
-    public function show(int $id)
+ 
+    // Shows one loan and, for admins, the repayment that could be reversed next.
+    public function show(int $id, LoanRepaymentReversalService $reversals)
     {
         $loan = Loan::with([
             'member.user',
@@ -245,6 +244,7 @@ class LoanController extends Controller
 
         return Inertia::render('Shared/Loans/Show', [
             'loan' => $loan,
+            'reversal' => Auth::user()->role === 'admin' ? $reversals->preview($loan) : null,
         ]);
     }
 

@@ -243,6 +243,13 @@ class LoanMigrationController extends Controller
 
         return Inertia::render('LoanMigration/Show', [
             'batch' => $batch,
+            'can' => [
+                'capture' => Gate::allows('capture', $batch),
+                'verify' => Gate::allows('verify', $batch),
+                'approve' => Gate::allows('approve', $batch),
+                'reject' => Gate::allows('reject', $batch),
+                'process' => Gate::allows('process', $batch),
+            ],
         ]);
     }
 
@@ -377,7 +384,7 @@ class LoanMigrationController extends Controller
     }
 
     // Runs a workflow step and returns its success message, or the domain error it raised.
-    private function runStep(Closure $step): RedirectResponse
+    private function runStep(Closure $step, ?string $redirectTo = null): RedirectResponse
     {
         try {
             $message = $step();
@@ -385,7 +392,7 @@ class LoanMigrationController extends Controller
             return back()->withErrors(['batch' => $e->getMessage()]);
         }
 
-        return back()->with('success', $message);
+        return ($redirectTo ? redirect($redirectTo) : back())->with('success', $message);
     }
 
     /**
@@ -399,21 +406,11 @@ class LoanMigrationController extends Controller
         }
 
         if (isset($user->role)) {
-            return in_array(
-                $user->role,
-                $roles,
-                true
-            );
+            return in_array($user->role, $roles, true);
         }
 
-        if (
-            method_exists($user, 'roles') &&
-            $user->relationLoaded('roles')
-        ) {
-            return $user->roles
-                ->pluck('name')
-                ->intersect($roles)
-                ->isNotEmpty();
+        if (method_exists($user, 'roles') && $user->relationLoaded('roles')) {
+            return $user->roles->pluck('name')->intersect($roles)->isNotEmpty();
         }
 
         return false;
@@ -431,57 +428,16 @@ class LoanMigrationController extends Controller
 
 
 
+    // Shows the form for adding a legacy loan to an editable batch.
     public function createRecord(LoanMigrationBatch $batch)
     {
-        $user = Auth::user();
+        Gate::authorize('capture', $batch);
 
-        abort_unless(
-            $user && $this->canCreateBatch($user),
-            403
-        );
+        abort_unless($batch->isEditable(), 403);
 
-        $members = Member::query()
-            ->select([
-                'id',
-                'membership_id',
-                'first_name',
-                'middle_name',
-                'last_name',
-                'emergency_contact_phone',
-            ])
-            ->orderBy('membership_id')
-            ->get()
-            ->map(function ($member) {
-                return [
-                    'id' => $member->id,
-
-                    'member_number' => $member->membership_id,
-
-                    'name' => trim(
-                        $member->first_name . ' ' .
-                            ($member->middle_name ?? '') . ' ' .
-                            $member->last_name
-                    ),
-
-                    'phone' => $member->emergency_contact_phone,
-                ];
-            });
-
-        $loanProducts = LoanProduct::query()
-            ->select([
-                'id',
-                'name',
-                'code',
-                'interest_rate',
-            ])
-            ->orderBy('name')
-            ->get();
-
-        return Inertia::render('LoanMigration/Records/Create', [
+        return Inertia::render('LoanMigration/Records/Create', array_merge($this->recordFormOptions(), [
             'batch' => $batch,
-            'members' => $members,
-            'loanProducts' => $loanProducts,
-        ]);
+        ]));
     }
 
     // Adds a manually entered record to an editable batch.
@@ -493,7 +449,7 @@ class LoanMigrationController extends Controller
             $record = $records->create($batch, $request->validated(), Auth::user());
 
             return "Record {$record->loan_number} was added.";
-        });
+        }, route('loan-migration.records.index', $batch));
     }
 
     // Lists a batch's records with their validation and processing results.
@@ -534,7 +490,7 @@ class LoanMigrationController extends Controller
 
         return Inertia::render('LoanMigration/Records/Edit', array_merge($this->recordFormOptions(), [
             'batch' => $batch,
-            'record' => $record,
+            'record' => $record->load('guarantors'),
         ]));
     }
 
@@ -547,7 +503,7 @@ class LoanMigrationController extends Controller
             $records->update($batch, $record, $request->validated(), Auth::user());
 
             return 'The record was updated.';
-        });
+        }, route('loan-migration.records.index', $batch));
     }
 
     // Removes a record from an editable batch.

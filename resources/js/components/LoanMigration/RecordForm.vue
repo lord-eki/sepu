@@ -1,678 +1,277 @@
-<script setup lang="ts">
-import { computed, reactive, watch } from 'vue'
-
-interface MemberOption {
-    id: number
-    member_number?: string
-    name: string
-}
-
-interface LoanProductOption {
-    id: number
-    name: string
-    code?: string
-}
-
-interface RecordData {
-    id?: number | null
-    member_id?: number | null
-    loan_product_id?: number | null
-    legacy_loan_number?: string | null
-    loan_date?: string | null
-    original_amount?: number | string | null
-    amount_paid?: number | string | null
-    outstanding_balance?: number | string | null
-    interest_rate?: number | string | null
-    repayment_period?: number | string | null
-    repayment_frequency?: string | null
-    maturity_date?: string | null
-    status?: string | null
-    remarks?: string | null
-}
-
-interface Props {
-    record?: RecordData | null
-    members?: MemberOption[]
-    loanProducts?: LoanProductOption[]
-    readonly?: boolean
-    processing?: boolean
-}
-
-const props = withDefaults(defineProps<Props>(), {
-    record: null,
-    members: () => [],
-    loanProducts: () => [],
-    readonly: false,
-    processing: false,
-})
-
-const emit = defineEmits<{
-    submit: [data: Record<string, unknown>]
-    cancel: []
-}>()
-
-const form = reactive({
-    member_id: props.record?.member_id ?? null,
-    loan_product_id: props.record?.loan_product_id ?? null,
-    legacy_loan_number: props.record?.legacy_loan_number ?? '',
-    loan_date: props.record?.loan_date ?? '',
-    original_amount: props.record?.original_amount ?? '',
-    amount_paid: props.record?.amount_paid ?? '',
-    outstanding_balance: props.record?.outstanding_balance ?? '',
-    interest_rate: props.record?.interest_rate ?? '',
-    repayment_period: props.record?.repayment_period ?? '',
-    repayment_frequency: props.record?.repayment_frequency ?? '',
-    maturity_date: props.record?.maturity_date ?? '',
-    status: props.record?.status ?? 'active',
-    remarks: props.record?.remarks ?? '',
-})
-
-const errors = reactive<Record<string, string>>({})
-
-watch(
-    () => props.record,
-    (record) => {
-        if (!record) {
-            return
-        }
-
-        form.member_id = record.member_id ?? null
-        form.loan_product_id = record.loan_product_id ?? null
-        form.legacy_loan_number = record.legacy_loan_number ?? ''
-        form.loan_date = record.loan_date ?? ''
-        form.original_amount = record.original_amount ?? ''
-        form.amount_paid = record.amount_paid ?? ''
-        form.outstanding_balance = record.outstanding_balance ?? ''
-        form.interest_rate = record.interest_rate ?? ''
-        form.repayment_period = record.repayment_period ?? ''
-        form.repayment_frequency = record.repayment_frequency ?? ''
-        form.maturity_date = record.maturity_date ?? ''
-        form.status = record.status ?? 'active'
-        form.remarks = record.remarks ?? ''
-    },
-    { deep: true },
-)
-
-const calculatedBalance = computed(() => {
-    const original = Number(form.original_amount) || 0
-    const paid = Number(form.amount_paid) || 0
-
-    return Math.max(0, original - paid)
-})
-
-const balanceMatches = computed(() => {
-    const entered = Number(form.outstanding_balance) || 0
-
-    return Math.abs(entered - calculatedBalance.value) < 0.01
-})
-
-const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-KE', {
-        style: 'currency',
-        currency: 'KES',
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    }).format(value)
-}
-
-const clearError = (field: string) => {
-    delete errors[field]
-}
-
-const validate = () => {
-    Object.keys(errors).forEach((key) => delete errors[key])
-
-    if (!form.member_id) {
-        errors.member_id = 'Please select a member.'
-    }
-
-    if (!form.loan_product_id) {
-        errors.loan_product_id = 'Please select a loan product.'
-    }
-
-    if (!form.legacy_loan_number.trim()) {
-        errors.legacy_loan_number = 'Legacy loan number is required.'
-    }
-
-    if (!form.loan_date) {
-        errors.loan_date = 'Loan date is required.'
-    }
-
-    if (
-        form.original_amount === '' ||
-        Number(form.original_amount) < 0
-    ) {
-        errors.original_amount = 'Enter a valid original loan amount.'
-    }
-
-    if (
-        form.amount_paid === '' ||
-        Number(form.amount_paid) < 0
-    ) {
-        errors.amount_paid = 'Enter a valid amount paid.'
-    }
-
-    if (
-        Number(form.amount_paid) >
-        Number(form.original_amount)
-    ) {
-        errors.amount_paid =
-            'Amount paid cannot exceed the original loan amount.'
-    }
-
-    if (
-        form.outstanding_balance === '' ||
-        Number(form.outstanding_balance) < 0
-    ) {
-        errors.outstanding_balance =
-            'Enter a valid outstanding balance.'
-    }
-
-    if (!balanceMatches.value) {
-        errors.outstanding_balance =
-            'Outstanding balance must equal original amount minus amount paid.'
-    }
-
-    if (
-        form.interest_rate !== '' &&
-        Number(form.interest_rate) < 0
-    ) {
-        errors.interest_rate = 'Interest rate cannot be negative.'
-    }
-
-    if (
-        form.repayment_period !== '' &&
-        Number(form.repayment_period) <= 0
-    ) {
-        errors.repayment_period =
-            'Repayment period must be greater than zero.'
-    }
-
-    return Object.keys(errors).length === 0
-}
-
-const submit = () => {
-    if (props.readonly || props.processing) {
-        return
-    }
-
-    if (!validate()) {
-        return
-    }
-
-    emit('submit', {
-        member_id: form.member_id,
-        loan_product_id: form.loan_product_id,
-        legacy_loan_number: form.legacy_loan_number.trim(),
-        loan_date: form.loan_date,
-        original_amount: Number(form.original_amount),
-        amount_paid: Number(form.amount_paid),
-        outstanding_balance: Number(form.outstanding_balance),
-        interest_rate:
-            form.interest_rate === ''
-                ? null
-                : Number(form.interest_rate),
-        repayment_period:
-            form.repayment_period === ''
-                ? null
-                : Number(form.repayment_period),
-        repayment_frequency:
-            form.repayment_frequency || null,
-        maturity_date:
-            form.maturity_date || null,
-        status: form.status,
-        remarks: form.remarks.trim() || null,
-    })
-}
-
-const selectedMember = computed(() =>
-    props.members.find(
-        (member) => member.id === Number(form.member_id),
-    ),
-)
-
-const selectedProduct = computed(() =>
-    props.loanProducts.find(
-        (product) => product.id === Number(form.loan_product_id),
-    ),
-)
-</script>
-
 <template>
-    <form class="space-y-6" @submit.prevent="submit">
-        <!-- Member & Loan Information -->
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-            <div class="mb-5">
-                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Loan Identification</h2>
+    <form @submit.prevent="submit" class="space-y-6">
+        <div v-if="form.errors.batch" class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+            {{ form.errors.batch }}
+        </div>
 
-                <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Identify the member and legacy loan being migrated.</p>
-            </div>
-
-            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <!-- Member -->
+        <section :class="cardClass">
+            <h2 :class="headingClass">Loan</h2>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                    <label for="member_id" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        Member
-                        <span class="text-red-500">*</span>
-                    </label>
+                    <label :class="labelClass">Borrower</label>
+                    <MemberSelect v-model="form.member_id" :members="members" placeholder="Search by member number or name" />
+                    <p v-if="form.errors.member_id" :class="errorClass">{{ form.errors.member_id }}</p>
+                </div>
 
-                    <select
-                        id="member_id"
-                        v-model="form.member_id"
-                        :disabled="readonly || processing"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:disabled:bg-slate-900"
-                        @change="clearError('member_id')"
-                    >
-                        <option :value="null">Select member</option>
+                <div>
+                    <label :class="labelClass">Loan number</label>
+                    <input v-model="form.loan_number" type="text" maxlength="50" :class="inputClass" />
+                    <p v-if="form.errors.loan_number" :class="errorClass">{{ form.errors.loan_number }}</p>
+                </div>
 
-                        <option v-for="member in members" :key="member.id" :value="member.id">
-                            {{ member.member_number ? `${member.member_number} — ` : '' }}{{ member.name }}
+                <div>
+                    <label :class="labelClass">Loan product</label>
+                    <select v-model="form.loan_product_id" :class="inputClass">
+                        <option value="" disabled>Select a product</option>
+                        <option v-for="product in loanProducts" :key="product.id" :value="String(product.id)">
+                            {{ product.name }}{{ product.code ? ` (${product.code})` : '' }}
                         </option>
                     </select>
-
-                    <p v-if="errors.member_id" class="mt-1.5 text-[10px] text-red-600 dark:text-red-400">
-                        {{ errors.member_id }}
-                    </p>
+                    <p v-if="form.errors.loan_product_id" :class="errorClass">{{ form.errors.loan_product_id }}</p>
                 </div>
 
-                <!-- Loan Product -->
                 <div>
-                    <label for="loan_product_id" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        Loan Product
-                        <span class="text-red-500">*</span>
-                    </label>
-
-                    <select
-                        id="loan_product_id"
-                        v-model="form.loan_product_id"
-                        :disabled="readonly || processing"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:disabled:bg-slate-900"
-                        @change="clearError('loan_product_id')"
-                    >
-                        <option :value="null">Select loan product</option>
-
-                        <option v-for="product in loanProducts" :key="product.id" :value="product.id">
-                            {{ product.code ? `${product.code} — ` : '' }}{{ product.name }}
-                        </option>
-                    </select>
-
-                    <p v-if="errors.loan_product_id" class="mt-1.5 text-[10px] text-red-600 dark:text-red-400">
-                        {{ errors.loan_product_id }}
-                    </p>
-                </div>
-
-                <!-- Legacy Loan Number -->
-                <div>
-                    <label for="legacy_loan_number" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        Legacy Loan Number
-                        <span class="text-red-500">*</span>
-                    </label>
-
-                    <input
-                        id="legacy_loan_number"
-                        v-model="form.legacy_loan_number"
-                        type="text"
-                        :disabled="readonly || processing"
-                        placeholder="e.g. LN/2019/00125"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 transition outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:placeholder:text-slate-500 dark:disabled:bg-slate-900"
-                        @input="clearError('legacy_loan_number')"
-                    />
-
-                    <p v-if="errors.legacy_loan_number" class="mt-1.5 text-[10px] text-red-600 dark:text-red-400">
-                        {{ errors.legacy_loan_number }}
-                    </p>
-                </div>
-
-                <!-- Loan Date -->
-                <div>
-                    <label for="loan_date" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        Original Loan Date
-                        <span class="text-red-500">*</span>
-                    </label>
-
-                    <input
-                        id="loan_date"
-                        v-model="form.loan_date"
-                        type="date"
-                        :disabled="readonly || processing"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:disabled:bg-slate-900"
-                        @change="clearError('loan_date')"
-                    />
-
-                    <p v-if="errors.loan_date" class="mt-1.5 text-[10px] text-red-600 dark:text-red-400">
-                        {{ errors.loan_date }}
-                    </p>
-                </div>
-            </div>
-
-            <!-- Selection Preview -->
-            <div v-if="selectedMember || selectedProduct" class="mt-5 grid gap-3 sm:grid-cols-2">
-                <div v-if="selectedMember" class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/50">
-                    <p class="text-[9px] font-semibold tracking-wider text-slate-400 uppercase">Selected Member</p>
-
-                    <p class="mt-1 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                        {{ selectedMember.name }}
-                    </p>
-
-                    <p v-if="selectedMember.member_number" class="mt-0.5 text-[9px] text-slate-400">
-                        {{ selectedMember.member_number }}
-                    </p>
-                </div>
-
-                <div v-if="selectedProduct" class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/50">
-                    <p class="text-[9px] font-semibold tracking-wider text-slate-400 uppercase">Loan Product</p>
-
-                    <p class="mt-1 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                        {{ selectedProduct.name }}
-                    </p>
-
-                    <p v-if="selectedProduct.code" class="mt-0.5 text-[9px] text-slate-400">
-                        {{ selectedProduct.code }}
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Financial Information -->
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-            <div class="mb-5">
-                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Financial Information</h2>
-
-                <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Enter the financial figures recorded in the legacy documents.</p>
-            </div>
-
-            <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
-                <!-- Original Amount -->
-                <div>
-                    <label for="original_amount" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        Original Loan Amount
-                        <span class="text-red-500">*</span>
-                    </label>
-
-                    <div class="relative">
-                        <span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[10px] font-medium text-slate-400"> KES </span>
-
-                        <input
-                            id="original_amount"
-                            v-model="form.original_amount"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            :disabled="readonly || processing"
-                            placeholder="0.00"
-                            class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-12 text-xs text-slate-700 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:disabled:bg-slate-900"
-                            @input="clearError('original_amount')"
-                        />
-                    </div>
-
-                    <p v-if="errors.original_amount" class="mt-1.5 text-[10px] text-red-600 dark:text-red-400">
-                        {{ errors.original_amount }}
-                    </p>
-                </div>
-
-                <!-- Amount Paid -->
-                <div>
-                    <label for="amount_paid" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        Amount Paid
-                        <span class="text-red-500">*</span>
-                    </label>
-
-                    <div class="relative">
-                        <span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[10px] font-medium text-slate-400"> KES </span>
-
-                        <input
-                            id="amount_paid"
-                            v-model="form.amount_paid"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            :disabled="readonly || processing"
-                            placeholder="0.00"
-                            class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-12 text-xs text-slate-700 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:disabled:bg-slate-900"
-                            @input="clearError('amount_paid')"
-                        />
-                    </div>
-
-                    <p v-if="errors.amount_paid" class="mt-1.5 text-[10px] text-red-600 dark:text-red-400">
-                        {{ errors.amount_paid }}
-                    </p>
-                </div>
-
-                <!-- Outstanding Balance -->
-                <div>
-                    <label for="outstanding_balance" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        Outstanding Balance
-                        <span class="text-red-500">*</span>
-                    </label>
-
-                    <div class="relative">
-                        <span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[10px] font-medium text-slate-400"> KES </span>
-
-                        <input
-                            id="outstanding_balance"
-                            v-model="form.outstanding_balance"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            :disabled="readonly || processing"
-                            placeholder="0.00"
-                            class="w-full rounded-xl border py-2.5 pr-3 pl-12 text-xs transition outline-none focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:disabled:bg-slate-900"
-                            :class="
-                                balanceMatches
-                                    ? 'border-slate-200 bg-white text-slate-700 focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                                    : 'border-red-300 bg-red-50 text-red-700 focus:border-red-500 dark:border-red-800 dark:bg-red-950/20 dark:text-red-300'
-                            "
-                            @input="clearError('outstanding_balance')"
-                        />
-                    </div>
-
-                    <p v-if="errors.outstanding_balance" class="mt-1.5 text-[10px] text-red-600 dark:text-red-400">
-                        {{ errors.outstanding_balance }}
-                    </p>
-
-                    <p v-else class="mt-1.5 text-[9px] text-slate-400">
-                        Expected:
-                        {{ formatCurrency(calculatedBalance) }}
-                    </p>
-                </div>
-            </div>
-
-            <!-- Balance Calculation -->
-            <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <p class="text-[10px] font-semibold text-slate-700 dark:text-slate-200">Balance Reconciliation</p>
-
-                        <p class="mt-1 text-[9px] text-slate-400">Original amount − amount paid = outstanding balance</p>
-                    </div>
-
-                    <div class="text-left sm:text-right">
-                        <p class="text-sm font-bold text-slate-900 dark:text-white">
-                            {{ formatCurrency(calculatedBalance) }}
-                        </p>
-
-                        <p
-                            class="mt-0.5 text-[9px]"
-                            :class="balanceMatches ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'"
-                        >
-                            {{ balanceMatches ? 'Balance reconciles' : 'Balance does not reconcile' }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Repayment Information -->
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-            <div class="mb-5">
-                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Repayment Information</h2>
-
-                <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Capture the repayment terms from the legacy loan records.</p>
-            </div>
-
-            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-                <!-- Interest Rate -->
-                <div>
-                    <label for="interest_rate" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        Interest Rate
-                    </label>
-
-                    <div class="relative">
-                        <input
-                            id="interest_rate"
-                            v-model="form.interest_rate"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            :disabled="readonly || processing"
-                            placeholder="0.00"
-                            class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 pr-8 text-xs text-slate-700 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:disabled:bg-slate-900"
-                            @input="clearError('interest_rate')"
-                        />
-
-                        <span class="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[10px] text-slate-400"> % </span>
-                    </div>
-
-                    <p v-if="errors.interest_rate" class="mt-1.5 text-[10px] text-red-600 dark:text-red-400">
-                        {{ errors.interest_rate }}
-                    </p>
-                </div>
-
-                <!-- Repayment Period -->
-                <div>
-                    <label for="repayment_period" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        Repayment Period
-                    </label>
-
-                    <input
-                        id="repayment_period"
-                        v-model="form.repayment_period"
-                        type="number"
-                        min="1"
-                        step="1"
-                        :disabled="readonly || processing"
-                        placeholder="e.g. 12"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:disabled:bg-slate-900"
-                        @input="clearError('repayment_period')"
-                    />
-
-                    <p v-if="errors.repayment_period" class="mt-1.5 text-[10px] text-red-600 dark:text-red-400">
-                        {{ errors.repayment_period }}
-                    </p>
-                </div>
-
-                <!-- Frequency -->
-                <div>
-                    <label for="repayment_frequency" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        Repayment Frequency
-                    </label>
-
-                    <select
-                        id="repayment_frequency"
-                        v-model="form.repayment_frequency"
-                        :disabled="readonly || processing"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:disabled:bg-slate-900"
-                    >
-                        <option value="">Select frequency</option>
-
-                        <option value="daily">Daily</option>
-
-                        <option value="weekly">Weekly</option>
-
-                        <option value="monthly">Monthly</option>
-
-                        <option value="quarterly">Quarterly</option>
-                    </select>
-                </div>
-
-                <!-- Maturity Date -->
-                <div>
-                    <label for="maturity_date" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        Maturity Date
-                    </label>
-
-                    <input
-                        id="maturity_date"
-                        v-model="form.maturity_date"
-                        type="date"
-                        :disabled="readonly || processing"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:disabled:bg-slate-900"
-                    />
-                </div>
-            </div>
-        </section>
-
-        <!-- Status & Remarks -->
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-            <div class="mb-5">
-                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Record Details</h2>
-
-                <p class="mt-1 text-[10px] text-slate-500 dark:text-slate-400">Set the current legacy loan status and add supporting remarks.</p>
-            </div>
-
-            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                <!-- Status -->
-                <div>
-                    <label for="status" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300"> Loan Status </label>
-
-                    <select
-                        id="status"
-                        v-model="form.status"
-                        :disabled="readonly || processing"
-                        class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:disabled:bg-slate-900"
-                    >
+                    <label :class="labelClass">Loan status</label>
+                    <select v-model="form.loan_status" :class="inputClass">
                         <option value="active">Active</option>
-
                         <option value="cleared">Cleared</option>
-
-                        <option value="defaulted">Defaulted</option>
-
-                        <option value="written_off">Written Off</option>
-
-                        <option value="restructured">Restructured</option>
                     </select>
+                    <p v-if="form.errors.loan_status" :class="errorClass">{{ form.errors.loan_status }}</p>
                 </div>
 
-                <!-- Remarks -->
-                <div>
-                    <label for="remarks" class="mb-1.5 block text-[10px] font-semibold text-slate-600 dark:text-slate-300"> Remarks </label>
+                <div class="flex items-center gap-2 md:col-span-2">
+                    <input id="is_top_up" v-model="form.is_top_up" type="checkbox" class="h-4 w-4 rounded border-slate-300" />
+                    <label for="is_top_up" class="text-sm text-slate-700 dark:text-slate-200">This loan is a top-up of an earlier loan</label>
+                </div>
 
-                    <textarea
-                        id="remarks"
-                        v-model="form.remarks"
-                        rows="4"
-                        :disabled="readonly || processing"
-                        placeholder="Enter any relevant notes from the legacy records..."
-                        class="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 transition outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:placeholder:text-slate-500 dark:disabled:bg-slate-900"
-                    />
+                <div v-if="form.is_top_up" class="md:col-span-2">
+                    <label :class="labelClass">Parent loan number</label>
+                    <input v-model="form.parent_loan_number" type="text" maxlength="50" :class="inputClass" />
+                    <p v-if="form.errors.parent_loan_number" :class="errorClass">{{ form.errors.parent_loan_number }}</p>
                 </div>
             </div>
         </section>
 
-        <!-- Actions -->
-        <div v-if="!readonly" class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <button
-                type="button"
-                :disabled="processing"
-                class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-                @click="emit('cancel')"
+        <section :class="cardClass">
+            <h2 :class="headingClass">Terms and balances</h2>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div v-for="field in fields" :key="field.key">
+                    <label :class="labelClass">{{ field.label }}</label>
+                    <input
+                        v-model="form[field.key]"
+                        :type="field.type"
+                        :step="field.step"
+                        :min="field.min"
+                        :disabled="isCleared && lockedWhenCleared.includes(field.key)"
+                        :class="[inputClass, 'disabled:opacity-60']"
+                    />
+                    <p v-if="field.hint" class="mt-1 text-xs text-slate-500">{{ field.hint }}</p>
+                    <p v-if="form.errors[field.key]" :class="errorClass">{{ form.errors[field.key] }}</p>
+                </div>
+            </div>
+        </section>
+
+        <section v-if="!isCleared" :class="cardClass">
+            <div class="mb-3 flex items-center justify-between">
+                <h2 :class="headingClass">Guarantors</h2>
+                <button
+                    v-if="form.guarantors.length < maxGuarantors"
+                    type="button"
+                    class="rounded-xl bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                    @click="addGuarantor"
+                >
+                    Add guarantor
+                </button>
+            </div>
+
+            <p class="mb-3 text-xs text-slate-500">
+                Optional. Each guarantor's deposits are locked for the amount while the loan is open. The guarantor must have enough free deposits, and the
+                total cannot exceed the outstanding balance.
+            </p>
+
+            <p v-if="!form.guarantors.length" class="text-sm text-slate-500">No guarantors listed.</p>
+
+            <div v-for="(row, index) in form.guarantors" :key="index" class="mb-3 grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr_auto]">
+                <div>
+                    <MemberSelect v-model="row.member_id" :members="members" placeholder="Search guarantor" />
+                    <p v-if="form.errors[`guarantors.${index}.member_id`]" :class="errorClass">{{ form.errors[`guarantors.${index}.member_id`] }}</p>
+                </div>
+                <div>
+                    <input v-model="row.amount" type="number" step="0.01" min="0.01" placeholder="Amount (KES)" :class="inputClass" />
+                    <p v-if="form.errors[`guarantors.${index}.amount`]" :class="errorClass">{{ form.errors[`guarantors.${index}.amount`] }}</p>
+                </div>
+                <button type="button" class="rounded-xl px-3 py-2 text-sm text-rose-600 hover:bg-rose-50" @click="removeGuarantor(index)">Remove</button>
+            </div>
+
+            <p v-if="form.errors.guarantors" :class="errorClass">{{ form.errors.guarantors }}</p>
+        </section>
+
+        <section :class="cardClass">
+            <label :class="labelClass">Remarks</label>
+            <textarea v-model="form.remarks" rows="3" maxlength="1000" :class="inputClass"></textarea>
+            <p v-if="form.errors.remarks" :class="errorClass">{{ form.errors.remarks }}</p>
+        </section>
+
+        <div class="flex justify-end gap-3">
+            <Link
+                :href="route('loan-migration.records.index', batch.id)"
+                class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
             >
                 Cancel
-            </button>
-
+            </Link>
             <button
                 type="submit"
-                :disabled="processing"
-                class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                :disabled="form.processing"
+                class="rounded-xl bg-orange-500 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-orange-600 disabled:opacity-50"
             >
-                <svg v-if="processing" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
-                </svg>
-
-                {{ processing ? 'Saving...' : 'Save Record' }}
+                {{ form.processing ? 'Saving...' : record ? 'Save changes' : 'Add record' }}
             </button>
         </div>
     </form>
 </template>
+
+<script setup lang="ts">
+import MemberSelect from '@/components/LoanMigration/MemberSelect.vue';
+import { Link, useForm } from '@inertiajs/vue3';
+import { computed, watch } from 'vue';
+
+interface Member {
+    id: number;
+    member_number: string;
+    name: string;
+}
+
+interface LoanProduct {
+    id: number;
+    name: string;
+    code?: string | null;
+    interest_rate?: number | string | null;
+}
+
+interface MigrationRecord {
+    id: number;
+    member_id: number;
+    loan_number: string;
+    loan_product_id: number;
+    original_loan_amount: number | string;
+    date_disbursed: string;
+    interest_rate: number | string;
+    repayment_period: number | string;
+    remaining_period: number | string;
+    outstanding_balance: number | string;
+    total_amount_paid: number | string;
+    last_repayment_date?: string | null;
+    next_due_date?: string | null;
+    loan_status: string;
+    is_top_up: boolean;
+    parent_loan_number?: string | null;
+    remarks?: string | null;
+    guarantors?: { guarantor_member_id: number | null; amount: number | string }[];
+}
+
+const props = defineProps<{
+    batch: { id: number; batch_number: string };
+    record?: MigrationRecord | null;
+    members: Member[];
+    loanProducts: LoanProduct[];
+}>();
+
+const maxGuarantors = 5;
+const lockedWhenCleared = ['outstanding_balance', 'remaining_period'];
+
+const cardClass = 'rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80';
+const headingClass = 'mb-3 text-base font-semibold text-slate-900 dark:text-white';
+const labelClass = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200';
+const inputClass = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950';
+const errorClass = 'mt-1 text-xs text-rose-600';
+
+const fields = [
+    { key: 'original_loan_amount', label: 'Original loan amount (KES)', type: 'number', step: '0.01', min: '0.01' },
+    { key: 'date_disbursed', label: 'Date disbursed', type: 'date' },
+    { key: 'interest_rate', label: 'Annual interest rate (%)', type: 'number', step: '0.0001', min: '0' },
+    { key: 'repayment_period', label: 'Repayment period (months)', type: 'number', step: '1', min: '1' },
+    { key: 'remaining_period', label: 'Remaining period (months)', type: 'number', step: '1', min: '0' },
+    { key: 'total_amount_paid', label: 'Total amount paid (KES)', type: 'number', step: '0.01', min: '0' },
+    {
+        key: 'outstanding_balance',
+        label: 'Outstanding principal (KES)',
+        type: 'number',
+        step: '0.01',
+        min: '0',
+        hint: 'Principal still owed. Interest on the remaining term is calculated from this.',
+    },
+    { key: 'last_repayment_date', label: 'Last repayment date', type: 'date' },
+    { key: 'next_due_date', label: 'Next due date', type: 'date' },
+] as const;
+
+const dateValue = (value?: string | null) => (value ? String(value).slice(0, 10) : '');
+const textValue = (value?: number | string | null) => (value === null || value === undefined ? '' : String(value));
+
+const form = useForm({
+    member_id: props.record ? props.record.member_id : ('' as number | string),
+    loan_number: props.record?.loan_number ?? '',
+    loan_product_id: props.record ? String(props.record.loan_product_id) : '',
+    loan_status: props.record?.loan_status ?? 'active',
+    is_top_up: props.record?.is_top_up ?? false,
+    parent_loan_number: props.record?.parent_loan_number ?? '',
+    original_loan_amount: textValue(props.record?.original_loan_amount),
+    date_disbursed: dateValue(props.record?.date_disbursed),
+    interest_rate: textValue(props.record?.interest_rate),
+    repayment_period: textValue(props.record?.repayment_period),
+    remaining_period: textValue(props.record?.remaining_period),
+    total_amount_paid: textValue(props.record?.total_amount_paid),
+    outstanding_balance: textValue(props.record?.outstanding_balance),
+    last_repayment_date: dateValue(props.record?.last_repayment_date),
+    next_due_date: dateValue(props.record?.next_due_date),
+    remarks: props.record?.remarks ?? '',
+    guarantors: (props.record?.guarantors ?? []).map((guarantor) => ({
+        member_id: (guarantor.guarantor_member_id ?? '') as number | string,
+        amount: textValue(guarantor.amount),
+    })),
+});
+
+const isCleared = computed(() => form.loan_status === 'cleared');
+
+watch(isCleared, (cleared) => {
+    if (cleared) {
+        form.outstanding_balance = '0';
+        form.remaining_period = '0';
+        form.guarantors = [];
+    }
+});
+
+watch(
+    () => form.loan_product_id,
+    (id) => {
+        const product = props.loanProducts.find((item) => String(item.id) === String(id));
+
+        if (!form.interest_rate && product?.interest_rate !== null && product?.interest_rate !== undefined) {
+            form.interest_rate = String(product.interest_rate);
+        }
+    },
+);
+
+function addGuarantor() {
+    form.guarantors.push({ member_id: '', amount: '' });
+}
+
+function removeGuarantor(index: number) {
+    form.guarantors.splice(index, 1);
+}
+
+function submit() {
+    form.transform((data) => ({
+        ...data,
+        parent_loan_number: data.is_top_up ? data.parent_loan_number : '',
+        guarantors: isCleared.value ? [] : data.guarantors.filter((row) => row.member_id && row.amount),
+    }));
+
+    if (props.record) {
+        form.put(route('loan-migration.records.update', [props.batch.id, props.record.id]));
+
+        return;
+    }
+
+    form.post(route('loan-migration.records.store', props.batch.id));
+}
+</script>

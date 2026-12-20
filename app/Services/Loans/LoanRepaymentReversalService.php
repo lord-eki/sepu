@@ -118,7 +118,7 @@ class LoanRepaymentReversalService
             ->where('status', 'completed')
             ->get();
 
-        $linked = $transactions->contains(fn (Transaction $t) => (int) $t->journal_entry_id === (int) $entry->id);
+        $linked = $transactions->contains(fn(Transaction $t) => (int) $t->journal_entry_id === (int) $entry->id);
 
         foreach ($transactions as $transaction) {
             $this->balances->reverse($transaction, $reason, $by, true);
@@ -168,5 +168,33 @@ class LoanRepaymentReversalService
         $this->guarantees->reinstateForLoan($loan);
 
         return true;
+    }
+
+    // Describes the repayment that would be reversed next, or null when nothing can be reversed.
+    public function preview(Loan $loan): ?array
+    {
+        try {
+            $this->assertReversible($loan);
+        } catch (DomainException) {
+            return null;
+        }
+
+        $latest = LoanPaymentAllocation::where('loan_id', $loan->id)->whereNull('reversed_at')->max('journal_entry_id');
+
+        if (! $latest) {
+            return null;
+        }
+
+        $allocations = LoanPaymentAllocation::where('loan_id', $loan->id)
+            ->where('journal_entry_id', $latest)
+            ->whereNull('reversed_at')
+            ->get();
+
+        return [
+            'amount' => round((float) $allocations->sum('amount'), 2),
+            'paid_on' => $allocations->first()->created_at->toDateString(),
+            'instalments' => $allocations->count(),
+            'reopens' => $loan->status === 'completed',
+        ];
     }
 }
