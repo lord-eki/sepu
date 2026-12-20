@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Member>
+ * @extends Factory<Member>
  */
 class MemberFactory extends Factory
 {
@@ -27,7 +27,7 @@ class MemberFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'membership_id' => 'MEM' . str_pad($this->faker->unique()->numberBetween(1, 999999), 6, '0', STR_PAD_LEFT),
+            'membership_id' => 'MEM'.str_pad($this->faker->unique()->numberBetween(1, 999999), 6, '0', STR_PAD_LEFT),
             'first_name' => $this->faker->firstName(),
             'last_name' => $this->faker->lastName(),
             'middle_name' => $this->faker->optional()->firstName(),
@@ -40,7 +40,7 @@ class MemberFactory extends Factory
             'employer' => $this->faker->optional()->company(),
             'monthly_income' => $this->faker->optional()->randomFloat(2, 10000, 500000),
             'physical_address' => $this->faker->address(),
-            'postal_address' => $this->faker->optional()->postcode() . ' ' . $this->faker->optional()->city(),
+            'postal_address' => $this->faker->optional()->postcode().' '.$this->faker->optional()->city(),
             'city' => $this->faker->city(),
             'county' => $this->faker->state(),
             'country' => 'Kenya',

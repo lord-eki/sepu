@@ -1,5 +1,7 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Accounts', href: route('accounts.index') }, { title: `${account.account_number}` }]">
+    <AppLayout
+        :breadcrumbs="[{ title: 'Accounts', href: route('accounts.index') }, { title: `${account.account_number}` }]"
+    >
         <!-- Flash messages -->
         <div class="mx-auto mt-4 max-w-2xl px-4 sm:mt-6">
             <transition
@@ -20,7 +22,9 @@
                     ]"
                 >
                     <span class="flex-1 font-medium">{{ flashMessage }}</span>
-                    <button type="button" class="ml-3 text-gray-500 hover:text-gray-800" @click="flashMessage = null">✕</button>
+                    <button type="button" class="ml-3 text-gray-500 hover:text-gray-800" @click="flashMessage = null">
+                        ✕
+                    </button>
                 </div>
             </transition>
         </div>
@@ -31,7 +35,10 @@
                 <div class="flex flex-col justify-between max-sm:gap-3 max-sm:pl-5 sm:flex-row sm:items-center">
                     <div>
                         <div class="flex max-sm:gap-4 sm:flex-col">
-                            <Link :href="route('accounts.index')" class="inline-flex items-center text-blue-800 hover:text-blue-800">
+                            <Link
+                                :href="route('accounts.index')"
+                                class="inline-flex items-center text-blue-800 hover:text-blue-800"
+                            >
                                 <ArrowLeft class="mr-1 h-5 w-5" />
                                 Back
                             </Link>
@@ -70,7 +77,12 @@
                         <div class="p-6">
                             <div class="flex items-center">
                                 <div class="flex-shrink-0">
-                                    <svg class="h-8 w-8 text-blue-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <svg
+                                        class="h-8 w-8 text-blue-700"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
                                         <path
                                             stroke-linecap="round"
                                             stroke-linejoin="round"
@@ -81,7 +93,9 @@
                                 </div>
                                 <div class="ml-5 flex-1">
                                     <dt class="truncate text-sm font-medium text-gray-500">Current Balance</dt>
-                                    <dd class="text-lg font-bold text-blue-900">{{ formatCurrency(account.balance) }}</dd>
+                                    <dd class="text-lg font-bold text-blue-900">
+                                        {{ formatCurrency(account.balance) }}
+                                    </dd>
                                 </div>
                             </div>
                         </div>
@@ -90,11 +104,18 @@
                     <div class="overflow-hidden rounded-xl bg-white shadow-lg">
                         <div class="flex items-center p-6">
                             <svg class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18" />
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M7 16l-4-4m0 0l4-4m-4 4h18"
+                                />
                             </svg>
                             <div class="ml-5 flex-1">
                                 <dt class="truncate text-sm font-medium text-gray-500">Total Deposits</dt>
-                                <dd class="text-lg font-bold text-gray-900">{{ formatCurrency(stats.total_deposits) }}</dd>
+                                <dd class="text-lg font-bold text-gray-900">
+                                    {{ formatCurrency(stats.total_deposits) }}
+                                </dd>
                             </div>
                         </div>
                     </div>
@@ -102,11 +123,18 @@
                     <div class="overflow-hidden rounded-xl bg-white shadow-lg">
                         <div class="flex items-center p-6">
                             <svg class="h-8 w-8 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M17 8l4 4m0 0l-4 4m4-4H3"
+                                />
                             </svg>
                             <div class="ml-5 flex-1">
                                 <dt class="truncate text-sm font-medium text-gray-500">Total Withdrawals</dt>
-                                <dd class="text-lg font-bold text-gray-900">{{ formatCurrency(stats.total_withdrawals) }}</dd>
+                                <dd class="text-lg font-bold text-gray-900">
+                                    {{ formatCurrency(stats.total_withdrawals) }}
+                                </dd>
                             </div>
                         </div>
                     </div>
@@ -173,7 +201,11 @@
                                 <dd class="col-span-2">
                                     <span
                                         class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
-                                        :class="account.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                                        :class="
+                                            account.is_active
+                                                ? 'bg-green-100 text-green-800'
+                                                : 'bg-red-100 text-red-800'
+                                        "
                                     >
                                         {{ account.is_active ? 'Active' : 'Inactive' }}
                                     </span>
@@ -181,12 +213,18 @@
                             </div>
                             <div class="grid grid-cols-3 gap-4 py-3">
                                 <dt class="text-sm font-medium text-gray-500">Available Balance</dt>
-                                <dd class="col-span-2 text-sm text-gray-900">{{ formatCurrency(account.available_balance) }}</dd>
+                                <dd class="col-span-2 text-sm text-gray-900">
+                                    {{ formatCurrency(account.available_balance) }}
+                                </dd>
                             </div>
                             <div class="grid grid-cols-3 gap-4 py-3">
                                 <dt class="text-sm font-medium text-gray-500">Last Transaction</dt>
                                 <dd class="col-span-2 text-sm text-gray-900">
-                                    {{ account.last_transaction_at ? formatDate(account.last_transaction_at) : 'No transactions yet' }}
+                                    {{
+                                        account.last_transaction_at
+                                            ? formatDate(account.last_transaction_at)
+                                            : 'No transactions yet'
+                                    }}
                                 </dd>
                             </div>
                             <div class="grid grid-cols-3 gap-4 py-3">
@@ -201,14 +239,23 @@
                 <div class="overflow-hidden rounded-xl bg-white shadow-lg">
                     <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
                         <h3 class="text-lg font-semibold text-blue-900">Recent Transactions</h3>
-                        <Link :href="route('accounts.transactions', account.id)" class="text-sm font-medium text-blue-700 hover:underline">
+                        <Link
+                            :href="route('accounts.transactions', account.id)"
+                            class="text-sm font-medium text-blue-700 hover:underline"
+                        >
                             View All
                         </Link>
                     </div>
                     <div class="divide-y divide-gray-200">
-                        <div v-if="recentTransactions.length === 0" class="p-6 text-center text-gray-500">No transactions found.</div>
+                        <div v-if="recentTransactions.length === 0" class="p-6 text-center text-gray-500">
+                            No transactions found.
+                        </div>
                         <div v-else>
-                            <div v-for="transaction in recentTransactions" :key="transaction.id" class="px-6 py-4 transition hover:bg-gray-50">
+                            <div
+                                v-for="transaction in recentTransactions"
+                                :key="transaction.id"
+                                class="px-6 py-4 transition hover:bg-gray-50"
+                            >
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center">
                                         <div
@@ -247,11 +294,18 @@
                                     <div class="text-right">
                                         <div
                                             class="text-sm font-semibold"
-                                            :class="isDebitTransaction(transaction.transaction_type) ? 'text-orange-600' : 'text-green-600'"
+                                            :class="
+                                                isDebitTransaction(transaction.transaction_type)
+                                                    ? 'text-orange-600'
+                                                    : 'text-green-600'
+                                            "
                                         >
-                                            {{ isDebitTransaction(transaction.transaction_type) ? '-' : '+' }}{{ formatCurrency(transaction.amount) }}
+                                            {{ isDebitTransaction(transaction.transaction_type) ? '-' : '+'
+                                            }}{{ formatCurrency(transaction.amount) }}
                                         </div>
-                                        <div class="text-xs text-gray-500">Balance: {{ formatCurrency(transaction.balance_after) }}</div>
+                                        <div class="text-xs text-gray-500">
+                                            Balance: {{ formatCurrency(transaction.balance_after) }}
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="mt-2 flex items-center justify-between">
@@ -269,10 +323,15 @@
                 </div>
 
                 <!-- Additional Actions (Only for Share Capital) -->
-                <div v-if="account.account_type === 'share_capital'" class="overflow-hidden rounded-xl bg-white shadow-lg">
+                <div
+                    v-if="account.account_type === 'share_capital'"
+                    class="overflow-hidden rounded-xl bg-white shadow-lg"
+                >
                     <div class="p-6">
                         <h3 class="mb-4 text-lg font-semibold text-blue-900">Share Capital Operations</h3>
-                        <p class="mb-4 text-sm text-gray-600">Share capital can be transferred to other members when exiting the SACCO.</p>
+                        <p class="mb-4 text-sm text-gray-600">
+                            Share capital can be transferred to other members when exiting the SACCO.
+                        </p>
                         <div class="flex space-x-4">
                             <Link
                                 :href="route('accounts.share-transfer.show', account.id)"

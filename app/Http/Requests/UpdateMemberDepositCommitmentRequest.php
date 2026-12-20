@@ -23,13 +23,13 @@ class UpdateMemberDepositCommitmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'monthly_amount'   => 'required|numeric|min:0',
+            'monthly_amount' => 'required|numeric|min:0',
             'principal_amount' => 'nullable|numeric|min:0',
-            'interest_amount'  => 'nullable|numeric|min:0',
-            'deduction_day'    => 'nullable|integer|min:1|max:28',
-            'effective_to'     => 'nullable|date',
-            'is_active'        => 'boolean',
-            'dividend_mode'    => 'nullable|in:reinvest,payout',
+            'interest_amount' => 'nullable|numeric|min:0',
+            'deduction_day' => 'nullable|integer|min:1|max:28',
+            'effective_to' => 'nullable|date',
+            'is_active' => 'boolean',
+            'dividend_mode' => 'nullable|in:reinvest,payout',
             'notes' => 'nullable|string|max:500',
         ];
     }

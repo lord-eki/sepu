@@ -84,11 +84,14 @@ function saveSecuritySettings() {
                             v-model="form.two_factor_enabled"
                             class="h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-400"
                         />
-                        <label for="two_factor_enabled" class="text-sm text-gray-700"> Enable Two-Factor Authentication </label>
+                        <label for="two_factor_enabled" class="text-sm text-gray-700">
+                            Enable Two-Factor Authentication
+                        </label>
                     </div>
 
                     <p class="mt-2 text-xs text-gray-500">
-                        When enabled, users must verify their identity via a code sent to their email or phone upon login.
+                        When enabled, users must verify their identity via a code sent to their email or phone upon
+                        login.
                     </p>
                 </div>
 
@@ -109,7 +112,9 @@ function saveSecuritySettings() {
                         </div>
                     </div>
 
-                    <p class="mt-2 text-xs text-gray-500">Users will be automatically logged out after inactivity for the specified time.</p>
+                    <p class="mt-2 text-xs text-gray-500">
+                        Users will be automatically logged out after inactivity for the specified time.
+                    </p>
                 </div>
 
                 <div class="flex justify-end pt-4">

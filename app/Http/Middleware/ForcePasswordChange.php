@@ -13,9 +13,9 @@ class ForcePasswordChange
         if (
             Auth::check() &&
             Auth::user()->must_change_password &&
-            !$request->routeIs('password.change.form') &&
-            !$request->routeIs('password.change.update') &&
-            !$request->routeIs('logout')
+            ! $request->routeIs('password.change.form') &&
+            ! $request->routeIs('password.change.update') &&
+            ! $request->routeIs('logout')
         ) {
             return redirect()->route('password.change.form');
         }

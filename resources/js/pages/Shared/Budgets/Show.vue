@@ -12,12 +12,16 @@
             <div
                 v-if="flashMessage"
                 :class="[
-                    flashType === 'success' ? 'border border-green-200 bg-green-50 text-green-800' : 'border border-red-200 bg-red-50 text-red-800',
+                    flashType === 'success'
+                        ? 'border border-green-200 bg-green-50 text-green-800'
+                        : 'border border-red-200 bg-red-50 text-red-800',
                     'mx-auto mb-8 flex max-w-3xl items-center rounded-xl px-6 py-3 shadow-sm backdrop-blur-sm',
                 ]"
             >
                 <span class="flex-1 font-medium">{{ flashMessage }}</span>
-                <button type="button" class="ml-3 text-gray-500 hover:text-gray-700" @click="flashMessage = null">✕</button>
+                <button type="button" class="ml-3 text-gray-500 hover:text-gray-700" @click="flashMessage = null">
+                    ✕
+                </button>
             </div>
         </transition>
 
@@ -39,7 +43,10 @@
                     <p class="text-sm text-gray-200">{{ budget.description }}</p>
                 </div>
             </div>
-            <span :class="getStatusClass(budget.status)" class="inline-flex rounded-full bg-white/70 px-4 py-1.5 text-sm font-semibold">
+            <span
+                :class="getStatusClass(budget.status)"
+                class="inline-flex rounded-full bg-white/70 px-4 py-1.5 text-sm font-semibold"
+            >
                 {{ getStatusLabel(budget.status) }}
             </span>
         </div>
@@ -47,7 +54,11 @@
         <div class="space-y-6 px-4 py-8 sm:px-6 lg:px-8">
             <!-- Budget Overview -->
             <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                <div v-for="card in overviewCards" :key="card.label" class="rounded-xl bg-white px-4 py-6 shadow-md transition hover:shadow-lg">
+                <div
+                    v-for="card in overviewCards"
+                    :key="card.label"
+                    class="rounded-xl bg-white px-4 py-6 shadow-md transition hover:shadow-lg"
+                >
                     <div class="flex items-center gap-4">
                         <div :class="`rounded-full p-3 ${card.color}`">
                             <component :is="card.icon" class="h-5 w-5 text-white" />
@@ -145,7 +156,9 @@
                         <div class="relative">
                             <div class="mb-1 flex justify-between">
                                 <span class="text-xs font-medium text-gray-600">Progress</span>
-                                <span class="text-xs font-semibold text-green-700">{{ utilization.utilization_percentage.toFixed(1) }}%</span>
+                                <span class="text-xs font-semibold text-green-700"
+                                    >{{ utilization.utilization_percentage.toFixed(1) }}%</span
+                                >
                             </div>
                             <div class="h-2 w-full rounded-full bg-gray-200">
                                 <div
@@ -153,7 +166,9 @@
                                     :style="`width:${Math.min(utilization.utilization_percentage, 100)}%`"
                                     :class="{
                                         'bg-green-600': utilization.utilization_percentage <= 75,
-                                        'bg-yellow-500': utilization.utilization_percentage > 75 && utilization.utilization_percentage <= 90,
+                                        'bg-yellow-500':
+                                            utilization.utilization_percentage > 75 &&
+                                            utilization.utilization_percentage <= 90,
                                         'bg-red-500': utilization.utilization_percentage > 90,
                                     }"
                                 ></div>
@@ -167,7 +182,11 @@
             <div class="overflow-hidden rounded-xl bg-white shadow-md">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-6 py-4">
                     <h3 class="text-lg font-semibold text-gray-900">Budget Items</h3>
-                    <Link :href="route('budgets.items', budget.id)" class="text-sm text-indigo-600 hover:text-indigo-800">View All →</Link>
+                    <Link
+                        :href="route('budgets.items', budget.id)"
+                        class="text-sm text-indigo-600 hover:text-indigo-800"
+                        >View All →</Link
+                    >
                 </div>
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
@@ -183,15 +202,24 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
-                            <tr v-for="item in budget.budget_items.slice(0, 5)" :key="item.id" class="transition hover:bg-gray-50">
+                            <tr
+                                v-for="item in budget.budget_items.slice(0, 5)"
+                                :key="item.id"
+                                class="transition hover:bg-gray-50"
+                            >
                                 <td class="px-6 py-3 text-gray-800">{{ item.category }}</td>
                                 <td class="px-6 py-3 text-gray-800">
                                     <div class="font-semibold">{{ item.item_name }}</div>
-                                    <div v-if="item.description" class="text-xs text-gray-500">{{ item.description }}</div>
+                                    <div v-if="item.description" class="text-xs text-gray-500">
+                                        {{ item.description }}
+                                    </div>
                                 </td>
                                 <td class="px-6 py-3 text-right">{{ formatCurrency(item.budgeted_amount) }}</td>
                                 <td class="px-6 py-3 text-right">{{ formatCurrency(item.spent_amount) }}</td>
-                                <td class="px-6 py-3 text-right font-semibold" :class="item.remaining_amount < 0 ? 'text-red-600' : 'text-green-600'">
+                                <td
+                                    class="px-6 py-3 text-right font-semibold"
+                                    :class="item.remaining_amount < 0 ? 'text-red-600' : 'text-green-600'"
+                                >
                                     {{ formatCurrency(item.remaining_amount) }}
                                 </td>
                             </tr>
@@ -202,9 +230,17 @@
         </div>
         <!-- GLOBAL LOADING OVERLAY -->
         <transition enter-active-class="duration-200 ease-out" leave-active-class="duration-150 ease-in">
-            <div v-if="showOverlay" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm">
+            <div
+                v-if="showOverlay"
+                class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm"
+            >
                 <div class="flex flex-col items-center gap-3 rounded-xl bg-white/90 px-6 py-4 shadow-xl">
-                    <svg class="h-8 w-8 animate-spin text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <svg
+                        class="h-8 w-8 animate-spin text-blue-600"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                    >
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
                     </svg>
@@ -223,7 +259,10 @@
         leave-from-class="opacity-100"
         leave-to-class="opacity-0"
     >
-        <div v-if="confirmDialog.visible" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+        <div
+            v-if="confirmDialog.visible"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+        >
             <div class="animate-fadeIn w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
                 <div class="flex items-start gap-4">
                     <div class="rounded-xl bg-blue-100 p-3 text-blue-600">⚠️</div>
@@ -245,7 +284,10 @@
                         Cancel
                     </button>
 
-                    <button @click="confirmDialog.confirm" class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:cursor-pointer hover:bg-blue-700">
+                    <button
+                        @click="confirmDialog.confirm"
+                        class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:cursor-pointer hover:bg-blue-700"
+                    >
                         Confirm
                     </button>
                 </div>
@@ -301,7 +343,8 @@ watch(
 
 const processing = ref(false);
 
-const formatCurrency = (amount) => new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount || 0);
+const formatCurrency = (amount) =>
+    new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount || 0);
 
 const getStatusClass = (status) =>
     ({
@@ -446,9 +489,24 @@ const closeBudget = () => {
 
 const overviewCards = [
     { label: 'Total Budget', value: formatCurrency(props.budget.total_budget), color: 'bg-blue-500', icon: DollarSign },
-    { label: 'Amount Spent', value: formatCurrency(props.utilization.total_spent), color: 'bg-red-500', icon: TrendingDown },
-    { label: 'Remaining', value: formatCurrency(props.utilization.total_remaining), color: 'bg-green-500', icon: TrendingUp },
-    { label: 'Utilization', value: `${props.utilization.utilization_percentage.toFixed(1)}%`, color: 'bg-indigo-500', icon: PieChart },
+    {
+        label: 'Amount Spent',
+        value: formatCurrency(props.utilization.total_spent),
+        color: 'bg-red-500',
+        icon: TrendingDown,
+    },
+    {
+        label: 'Remaining',
+        value: formatCurrency(props.utilization.total_remaining),
+        color: 'bg-green-500',
+        icon: TrendingUp,
+    },
+    {
+        label: 'Utilization',
+        value: `${props.utilization.utilization_percentage.toFixed(1)}%`,
+        color: 'bg-indigo-500',
+        icon: PieChart,
+    },
 ];
 
 const infoData = [
@@ -458,10 +516,23 @@ const infoData = [
         label: 'Budget Period',
         value: `${new Date(props.budget.start_date).toLocaleDateString()} - ${new Date(props.budget.end_date).toLocaleDateString()}`,
     },
-    { label: 'Total Items', value: `${props.utilization.items_count} items in ${props.utilization.categories_count} categories` },
-    { label: 'Created By', value: props.budget.creator?.name, sub: new Date(props.budget.created_at).toLocaleDateString() },
+    {
+        label: 'Total Items',
+        value: `${props.utilization.items_count} items in ${props.utilization.categories_count} categories`,
+    },
+    {
+        label: 'Created By',
+        value: props.budget.creator?.name,
+        sub: new Date(props.budget.created_at).toLocaleDateString(),
+    },
     ...(props.budget.approver
-        ? [{ label: 'Approved By', value: props.budget.approver.name, sub: new Date(props.budget.approval_date).toLocaleDateString() }]
+        ? [
+              {
+                  label: 'Approved By',
+                  value: props.budget.approver.name,
+                  sub: new Date(props.budget.approval_date).toLocaleDateString(),
+              },
+          ]
         : []),
 ];
 

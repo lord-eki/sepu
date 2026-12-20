@@ -1,5 +1,7 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Budgets', href: '/budgets' }, { title: `Budget Utilization - ${budget.title}` }]">
+    <AppLayout
+        :breadcrumbs="[{ title: 'Budgets', href: '/budgets' }, { title: `Budget Utilization - ${budget.title}` }]"
+    >
         <Head :title="`Budget Utilization - ${budget.title}`" />
 
         <!-- Header -->
@@ -24,7 +26,12 @@
                         class="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200"
                     >
                         <svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M15 19l-7-7 7-7"
+                            ></path>
                         </svg>
                         Back to Budget
                     </Link>
@@ -34,7 +41,12 @@
                     >
                         View Variance Analysis
                         <svg class="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M9 5l7 7-7 7"
+                            ></path>
                         </svg>
                     </Link>
                 </div>
@@ -54,7 +66,9 @@
                             </div>
                             <div class="ml-5 flex-1">
                                 <p class="text-sm font-medium text-gray-500">Total Budget</p>
-                                <p class="text-lg font-semibold text-gray-900">{{ formatCurrency(utilization.total_budgeted) }}</p>
+                                <p class="text-lg font-semibold text-gray-900">
+                                    {{ formatCurrency(utilization.total_budgeted) }}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -74,7 +88,9 @@
                             </div>
                             <div class="ml-5 flex-1">
                                 <p class="text-sm font-medium text-gray-500">Total Spent</p>
-                                <p class="text-lg font-semibold text-gray-900">{{ formatCurrency(utilization.total_spent) }}</p>
+                                <p class="text-lg font-semibold text-gray-900">
+                                    {{ formatCurrency(utilization.total_spent) }}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -94,7 +110,9 @@
                             </div>
                             <div class="ml-5 flex-1">
                                 <p class="text-sm font-medium text-gray-500">Remaining</p>
-                                <p class="text-lg font-semibold text-gray-900">{{ formatCurrency(utilization.total_remaining) }}</p>
+                                <p class="text-lg font-semibold text-gray-900">
+                                    {{ formatCurrency(utilization.total_remaining) }}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -114,7 +132,9 @@
                             </div>
                             <div class="ml-5 flex-1">
                                 <p class="text-sm font-medium text-gray-500">Utilization %</p>
-                                <p class="text-lg font-semibold text-gray-900">{{ utilization.utilization_percentage.toFixed(1) }}%</p>
+                                <p class="text-lg font-semibold text-gray-900">
+                                    {{ utilization.utilization_percentage.toFixed(1) }}%
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -149,7 +169,12 @@
                             placeholder="Search category..."
                             class="w-full rounded-xl border border-gray-300 py-2 pr-4 pl-10 focus:border-indigo-500 focus:ring-indigo-500"
                         />
-                        <svg class="absolute top-2.5 left-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg
+                            class="absolute top-2.5 left-3 h-5 w-5 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
                             <path
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
@@ -190,7 +215,9 @@
                                     <p class="text-sm text-gray-500">{{ category.items_count }} item(s)</p>
                                 </div>
                                 <div class="text-right">
-                                    <div class="text-sm font-semibold text-gray-900">{{ category.utilization_percentage.toFixed(1) }}%</div>
+                                    <div class="text-sm font-semibold text-gray-900">
+                                        {{ category.utilization_percentage.toFixed(1) }}%
+                                    </div>
                                     <div class="text-sm text-gray-500">
                                         {{ formatCurrency(category.spent) }} / {{ formatCurrency(category.budgeted) }}
                                     </div>
@@ -207,7 +234,10 @@
 
                             <div class="flex justify-between text-xs text-gray-500">
                                 <span>Remaining: {{ formatCurrency(category.remaining) }}</span>
-                                <span :class="getUtilizationTextColorClass(category.utilization_percentage)" class="font-medium">
+                                <span
+                                    :class="getUtilizationTextColorClass(category.utilization_percentage)"
+                                    class="font-medium"
+                                >
                                     {{ getUtilizationStatus(category.utilization_percentage) }}
                                 </span>
                             </div>
@@ -216,7 +246,10 @@
                 </div>
 
                 <!-- Spending Trends Chart -->
-                <div v-if="spending_trends && spending_trends.length > 0" class="rounded-2xl border border-gray-100 bg-white p-6 shadow-md">
+                <div
+                    v-if="spending_trends && spending_trends.length > 0"
+                    class="rounded-2xl border border-gray-100 bg-white p-6 shadow-md"
+                >
                     <h3 class="mb-6 text-lg font-semibold text-gray-900">Monthly Spending Trends</h3>
                     <div class="h-64">
                         <canvas ref="spendingChart"></canvas>

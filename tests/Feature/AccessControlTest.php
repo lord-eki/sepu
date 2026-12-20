@@ -36,10 +36,10 @@ it('denies role restricted pages to every role outside the list', function () {
                 continue;
             }
 
-            $status = $this->actingAs($users[$role])->get('/' . $route->uri())->getStatusCode();
+            $status = $this->actingAs($users[$role])->get('/'.$route->uri())->getStatusCode();
 
             if ($status === 200 || $status >= 500) {
-                $leaks[] = "{$role} received {$status} on " . RouteInventory::label($route);
+                $leaks[] = "{$role} received {$status} on ".RouteInventory::label($route);
             }
         }
     }

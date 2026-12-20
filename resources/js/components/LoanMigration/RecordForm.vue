@@ -9,7 +9,11 @@
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                     <label :class="labelClass">Borrower</label>
-                    <MemberSelect v-model="form.member_id" :members="members" placeholder="Search by member number or name" />
+                    <MemberSelect
+                        v-model="form.member_id"
+                        :members="members"
+                        placeholder="Search by member number or name"
+                    />
                     <p v-if="form.errors.member_id" :class="errorClass">{{ form.errors.member_id }}</p>
                 </div>
 
@@ -40,14 +44,23 @@
                 </div>
 
                 <div class="flex items-center gap-2 md:col-span-2">
-                    <input id="is_top_up" v-model="form.is_top_up" type="checkbox" class="h-4 w-4 rounded border-slate-300" />
-                    <label for="is_top_up" class="text-sm text-slate-700 dark:text-slate-200">This loan is a top-up of an earlier loan</label>
+                    <input
+                        id="is_top_up"
+                        v-model="form.is_top_up"
+                        type="checkbox"
+                        class="h-4 w-4 rounded border-slate-300"
+                    />
+                    <label for="is_top_up" class="text-sm text-slate-700 dark:text-slate-200"
+                        >This loan is a top-up of an earlier loan</label
+                    >
                 </div>
 
                 <div v-if="form.is_top_up" class="md:col-span-2">
                     <label :class="labelClass">Parent loan number</label>
                     <input v-model="form.parent_loan_number" type="text" maxlength="50" :class="inputClass" />
-                    <p v-if="form.errors.parent_loan_number" :class="errorClass">{{ form.errors.parent_loan_number }}</p>
+                    <p v-if="form.errors.parent_loan_number" :class="errorClass">
+                        {{ form.errors.parent_loan_number }}
+                    </p>
                 </div>
             </div>
         </section>
@@ -85,22 +98,41 @@
             </div>
 
             <p class="mb-3 text-xs text-slate-500">
-                Optional. Each guarantor's deposits are locked for the amount while the loan is open. The guarantor must have enough free deposits,
-                and the total cannot exceed the outstanding balance.
+                Optional. Each guarantor's deposits are locked for the amount while the loan is open. The guarantor must
+                have enough free deposits, and the total cannot exceed the outstanding balance.
             </p>
 
             <p v-if="!form.guarantors.length" class="text-sm text-slate-500">No guarantors listed.</p>
 
-            <div v-for="(row, index) in form.guarantors" :key="index" class="mb-3 grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr_auto]">
+            <div
+                v-for="(row, index) in form.guarantors"
+                :key="index"
+                class="mb-3 grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr_auto]"
+            >
                 <div>
                     <MemberSelect v-model="row.member_id" :members="members" placeholder="Search guarantor" />
-                    <p v-if="form.errors[`guarantors.${index}.member_id`]" :class="errorClass">{{ form.errors[`guarantors.${index}.member_id`] }}</p>
+                    <p v-if="form.errors[`guarantors.${index}.member_id`]" :class="errorClass">
+                        {{ form.errors[`guarantors.${index}.member_id`] }}
+                    </p>
                 </div>
                 <div>
-                    <input v-model="row.amount" type="number" step="0.01" min="0.01" placeholder="Amount (KES)" :class="inputClass" />
-                    <p v-if="form.errors[`guarantors.${index}.amount`]" :class="errorClass">{{ form.errors[`guarantors.${index}.amount`] }}</p>
+                    <input
+                        v-model="row.amount"
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        placeholder="Amount (KES)"
+                        :class="inputClass"
+                    />
+                    <p v-if="form.errors[`guarantors.${index}.amount`]" :class="errorClass">
+                        {{ form.errors[`guarantors.${index}.amount`] }}
+                    </p>
                 </div>
-                <button type="button" class="rounded-xl px-3 py-2 text-sm text-rose-600 hover:bg-rose-50" @click="removeGuarantor(index)">
+                <button
+                    type="button"
+                    class="rounded-xl px-3 py-2 text-sm text-rose-600 hover:bg-rose-50"
+                    @click="removeGuarantor(index)"
+                >
                     Remove
                 </button>
             </div>
@@ -181,10 +213,12 @@ const props = defineProps<{
 const maxGuarantors = 5;
 const lockedWhenCleared = ['outstanding_balance', 'remaining_period'];
 
-const cardClass = 'rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80';
+const cardClass =
+    'rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80';
 const headingClass = 'mb-3 text-base font-semibold text-slate-900 dark:text-white';
 const labelClass = 'mb-1 block text-sm font-medium text-slate-700 dark:text-slate-200';
-const inputClass = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950';
+const inputClass =
+    'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950';
 const errorClass = 'mt-1 text-xs text-rose-600';
 
 const fields = [

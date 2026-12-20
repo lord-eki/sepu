@@ -6,7 +6,10 @@ import { ref } from 'vue';
 
 const props = defineProps<{
     repayments: Array<any>;
-    daily_collections: Record<string, { count: number; total_amount: number; principal: number; interest: number; penalty: number }>;
+    daily_collections: Record<
+        string,
+        { count: number; total_amount: number; principal: number; interest: number; penalty: number }
+    >;
     summary: {
         total_repayments: number;
         total_collected: number;
@@ -23,7 +26,11 @@ const startDate = ref(props.start_date);
 const endDate = ref(props.end_date);
 
 function applyDateFilter() {
-    router.get(route('reports.loans.collection'), { start_date: startDate.value, end_date: endDate.value }, { preserveState: true, replace: true });
+    router.get(
+        route('reports.loans.collection'),
+        { start_date: startDate.value, end_date: endDate.value },
+        { preserveState: true, replace: true },
+    );
 }
 
 function money(value: number) {
@@ -43,8 +50,12 @@ const breadcrumbs = [{ title: 'Loan Reports', href: route('reports.loansReport.i
         <!-- PAGE HEADER -->
         <div class="mx-6 mt-6 mb-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
-                <h2 class="text-3xl font-extrabold tracking-tight text-[#0B1F3A] dark:text-orange-400">Loan Collection</h2>
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Monitor and analyze loan repayments for the selected period.</p>
+                <h2 class="text-3xl font-extrabold tracking-tight text-[#0B1F3A] dark:text-orange-400">
+                    Loan Collection
+                </h2>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                    Monitor and analyze loan repayments for the selected period.
+                </p>
             </div>
 
             <!-- DATE FILTER -->
@@ -95,7 +106,9 @@ const breadcrumbs = [{ title: 'Loan Reports', href: route('reports.loansReport.i
                 class="rounded-2xl border border-orange-200 bg-gradient-to-br from-white to-orange-50 p-6 text-center shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-[#1f3a63] dark:from-[#0B1F3A] dark:to-[#122C4F]"
             >
                 <div class="text-xs font-semibold tracking-wide text-orange-500 uppercase">Collection Rate</div>
-                <div class="mt-3 text-2xl font-bold text-[#0B1F3A] dark:text-orange-400">{{ summary.collection_rate.toFixed(2) }}%</div>
+                <div class="mt-3 text-2xl font-bold text-[#0B1F3A] dark:text-orange-400">
+                    {{ summary.collection_rate.toFixed(2) }}%
+                </div>
             </div>
         </div>
 
@@ -129,14 +142,22 @@ const breadcrumbs = [{ title: 'Loan Reports', href: route('reports.loansReport.i
         </div>
 
         <!-- REPAYMENTS TABLE -->
-        <div class="mx-6 mb-10 overflow-x-auto rounded-2xl border border-orange-200 bg-white shadow-sm dark:border-[#1f3a63] dark:bg-[#0B1F3A]">
+        <div
+            class="mx-6 mb-10 overflow-x-auto rounded-2xl border border-orange-200 bg-white shadow-sm dark:border-[#1f3a63] dark:bg-[#0B1F3A]"
+        >
             <table v-if="repayments.length > 0" class="min-w-full text-sm">
                 <thead class="border-b border-orange-200 bg-orange-50 dark:border-[#1f3a63] dark:bg-[#122C4F]">
                     <tr>
-                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Loan Number</th>
+                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">
+                            Loan Number
+                        </th>
                         <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Member</th>
-                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Payment Date</th>
-                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Paid Amount</th>
+                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">
+                            Payment Date
+                        </th>
+                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">
+                            Paid Amount
+                        </th>
                         <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Principal</th>
                         <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Interest</th>
                         <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Penalty</th>
@@ -144,21 +165,33 @@ const breadcrumbs = [{ title: 'Loan Reports', href: route('reports.loansReport.i
                 </thead>
 
                 <tbody class="divide-y divide-orange-100 dark:divide-[#1f3a63]">
-                    <tr v-for="repayment in repayments" :key="repayment.id" class="transition hover:bg-orange-50 dark:hover:bg-[#122C4F]">
+                    <tr
+                        v-for="repayment in repayments"
+                        :key="repayment.id"
+                        class="transition hover:bg-orange-50 dark:hover:bg-[#122C4F]"
+                    >
                         <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">{{ repayment.loan.loan_number }}</td>
                         <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">
                             {{ repayment.loan.member.first_name }} {{ repayment.loan.member.last_name }}
                         </td>
                         <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">{{ repayment.payment_date }}</td>
                         <td class="px-6 py-4 font-semibold text-green-600">{{ money(repayment.paid_amount) }}</td>
-                        <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">{{ money(repayment.principal_amount) }}</td>
-                        <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">{{ money(repayment.interest_amount) }}</td>
-                        <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">{{ money(repayment.penalty_amount) }}</td>
+                        <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">
+                            {{ money(repayment.principal_amount) }}
+                        </td>
+                        <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">
+                            {{ money(repayment.interest_amount) }}
+                        </td>
+                        <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">
+                            {{ money(repayment.penalty_amount) }}
+                        </td>
                     </tr>
                 </tbody>
             </table>
 
-            <div v-else class="p-6 text-center text-orange-500 italic">No loan repayments found for the selected period.</div>
+            <div v-else class="p-6 text-center text-orange-500 italic">
+                No loan repayments found for the selected period.
+            </div>
         </div>
     </AppLayout>
 </template>

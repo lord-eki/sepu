@@ -4,7 +4,9 @@
 
         <div class="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
             <div>
-                <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">Loans guaranteed by {{ memberName }}</h1>
+                <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">
+                    Loans guaranteed by {{ memberName }}
+                </h1>
                 <p class="mt-1 text-sm text-gray-500">{{ member.membership_id }}</p>
             </div>
 
@@ -31,15 +33,25 @@
                     </thead>
                     <tbody>
                         <tr v-if="!guarantees.length">
-                            <td colspan="8" class="px-4 py-8 text-center text-gray-500">This member has not guaranteed any loans.</td>
-                        </tr>
-                        <tr v-for="guarantee in guarantees" :key="guarantee.id" class="border-t border-gray-100 dark:border-gray-800">
-                            <td :class="cellClass">
-                                <Link :href="route('loans.show', guarantee.loan_id)" class="text-blue-700 hover:underline dark:text-blue-300">{{
-                                    guarantee.loan?.loan_number
-                                }}</Link>
+                            <td colspan="8" class="px-4 py-8 text-center text-gray-500">
+                                This member has not guaranteed any loans.
                             </td>
-                            <td :class="cellClass">{{ guarantee.loan?.member?.first_name }} {{ guarantee.loan?.member?.last_name }}</td>
+                        </tr>
+                        <tr
+                            v-for="guarantee in guarantees"
+                            :key="guarantee.id"
+                            class="border-t border-gray-100 dark:border-gray-800"
+                        >
+                            <td :class="cellClass">
+                                <Link
+                                    :href="route('loans.show', guarantee.loan_id)"
+                                    class="text-blue-700 hover:underline dark:text-blue-300"
+                                    >{{ guarantee.loan?.loan_number }}</Link
+                                >
+                            </td>
+                            <td :class="cellClass">
+                                {{ guarantee.loan?.member?.first_name }} {{ guarantee.loan?.member?.last_name }}
+                            </td>
                             <td :class="cellClass">{{ guarantee.loan?.loan_product?.name ?? '—' }}</td>
                             <td :class="numClass">{{ money(guarantee.guaranteed_amount) }}</td>
                             <td :class="numClass">{{ money(guarantee.loan?.outstanding_balance) }}</td>
@@ -49,7 +61,11 @@
                                 <span
                                     v-if="guarantee.lock"
                                     class="rounded-full px-2 py-0.5 text-xs font-medium"
-                                    :class="guarantee.lock.status === 'active' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'"
+                                    :class="
+                                        guarantee.lock.status === 'active'
+                                            ? 'bg-amber-100 text-amber-800'
+                                            : 'bg-slate-100 text-slate-700'
+                                    "
                                 >
                                     {{ guarantee.lock.status === 'active' ? 'Locked' : 'Released' }}
                                 </span>
@@ -84,6 +100,9 @@ const breadcrumbs = [
 const cards = computed(() => [
     { label: 'Guarantees given', text: String(props.guarantees.length) },
     { label: 'Currently locked', text: String(locked.value.length) },
-    { label: 'Deposits locked (KES)', text: money(locked.value.reduce((sum, guarantee) => sum + Number(guarantee.lock?.amount ?? 0), 0)) },
+    {
+        label: 'Deposits locked (KES)',
+        text: money(locked.value.reduce((sum, guarantee) => sum + Number(guarantee.lock?.amount ?? 0), 0)),
+    },
 ]);
 </script>

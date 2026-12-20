@@ -37,7 +37,9 @@ function saveNotificationSettings() {
                             v-model="form.email_notifications"
                             class="h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-400"
                         />
-                        <label for="email_notifications" class="text-sm text-gray-700">Enable Email Notifications</label>
+                        <label for="email_notifications" class="text-sm text-gray-700"
+                            >Enable Email Notifications</label
+                        >
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
@@ -98,7 +100,9 @@ function saveNotificationSettings() {
                             v-model="form.in_app_notifications"
                             class="h-4 w-4 rounded border-gray-300 text-sky-600 focus:ring-sky-400"
                         />
-                        <label for="in_app_notifications" class="text-sm text-gray-700">Enable In-App Notifications</label>
+                        <label for="in_app_notifications" class="text-sm text-gray-700"
+                            >Enable In-App Notifications</label
+                        >
                     </div>
                 </div>
 

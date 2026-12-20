@@ -183,11 +183,15 @@ function fieldError(field: string) {
 }
 
 // Filter accounts to only share deposit accounts
-const shareAccounts = computed(() => props.accounts.filter((acc) => acc.account_type === 'share_deposits' && acc.is_active));
+const shareAccounts = computed(() =>
+    props.accounts.filter((acc) => acc.account_type === 'share_deposits' && acc.is_active),
+);
 
 // Filter transaction types to only deposit and withdrawal
 const filteredTransactionTypes = computed(() =>
-    Object.fromEntries(Object.entries(props.transactionTypes).filter(([key]) => ['deposit', 'withdrawal'].includes(key))),
+    Object.fromEntries(
+        Object.entries(props.transactionTypes).filter(([key]) => ['deposit', 'withdrawal'].includes(key)),
+    ),
 );
 
 function submitTransaction() {

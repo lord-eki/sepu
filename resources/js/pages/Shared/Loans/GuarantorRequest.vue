@@ -126,7 +126,9 @@ const formatCurrency = (amount) => new Intl.NumberFormat('en-KE').format(amount 
                     <div
                         v-if="successMessage || errorMessage"
                         :class="[
-                            successMessage ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700',
+                            successMessage
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                : 'border-rose-200 bg-rose-50 text-rose-700',
                             'rounded-2xl border px-5 py-4 shadow-sm',
                         ]"
                     >
@@ -144,7 +146,9 @@ const formatCurrency = (amount) => new Intl.NumberFormat('en-KE').format(amount 
 
                     <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                         <div>
-                            <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-1.5 backdrop-blur">
+                            <div
+                                class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-1.5 backdrop-blur"
+                            >
                                 <ShieldCheck class="h-4 w-4 text-emerald-400" />
 
                                 <span class="text-xs font-medium text-white"> Loan Guarantee Request </span>
@@ -153,12 +157,18 @@ const formatCurrency = (amount) => new Intl.NumberFormat('en-KE').format(amount 
                             <h1 class="mt-4 text-2xl font-bold tracking-tight text-white">Review Guarantee</h1>
 
                             <p class="mt-2 max-w-xl text-sm text-slate-300">
-                                Carefully review the borrower information and decide whether to accept or reject this guarantee request.
+                                Carefully review the borrower information and decide whether to accept or reject this
+                                guarantee request.
                             </p>
                         </div>
 
                         <!-- STATUS -->
-                        <div :class="[statusConfig.badge, 'inline-flex items-center gap-2 rounded-2xl px-4 py-3 font-semibold backdrop-blur']">
+                        <div
+                            :class="[
+                                statusConfig.badge,
+                                'inline-flex items-center gap-2 rounded-2xl px-4 py-3 font-semibold backdrop-blur',
+                            ]"
+                        >
                             <component :is="statusConfig.icon" class="h-5 w-5" />
 
                             {{ statusConfig.text }}
@@ -169,7 +179,10 @@ const formatCurrency = (amount) => new Intl.NumberFormat('en-KE').format(amount 
                 <!-- MAIN GRID -->
                 <div class="grid gap-6 xl:grid-cols-[1fr,360px]">
                     <!-- DETAILS -->
-                    <div v-if="!pageLoading" class="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm">
+                    <div
+                        v-if="!pageLoading"
+                        class="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm"
+                    >
                         <!-- HEADER -->
                         <div class="border-b border-slate-100 px-6 py-5">
                             <h2 class="text-xl font-bold text-slate-900">Borrower Details</h2>
@@ -196,13 +209,17 @@ const formatCurrency = (amount) => new Intl.NumberFormat('en-KE').format(amount 
                                 <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
                                     <p class="text-sm text-slate-500">Loan Amount</p>
 
-                                    <h3 class="mt-2 text-2xl font-bold text-slate-900">KES {{ formatCurrency(loan.applied_amount) }}</h3>
+                                    <h3 class="mt-2 text-2xl font-bold text-slate-900">
+                                        KES {{ formatCurrency(loan.applied_amount) }}
+                                    </h3>
                                 </div>
 
                                 <div class="rounded-3xl border border-blue-100 bg-blue-50 p-5 shadow-sm">
                                     <p class="text-sm text-blue-600">Your Guarantee</p>
 
-                                    <h3 class="mt-2 text-2xl font-bold text-blue-900">KES {{ formatCurrency(guarantor.guaranteed_amount) }}</h3>
+                                    <h3 class="mt-2 text-2xl font-bold text-blue-900">
+                                        KES {{ formatCurrency(guarantor.guaranteed_amount) }}
+                                    </h3>
                                 </div>
                             </div>
 
@@ -258,7 +275,10 @@ const formatCurrency = (amount) => new Intl.NumberFormat('en-KE').format(amount 
                             </div>
 
                             <!-- STATUS TEXT -->
-                            <div v-else class="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-center text-sm text-slate-600">
+                            <div
+                                v-else
+                                class="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-center text-sm text-slate-600"
+                            >
                                 You have already
                                 <span class="font-semibold">
                                     {{ guarantor.status }}
@@ -294,18 +314,22 @@ const formatCurrency = (amount) => new Intl.NumberFormat('en-KE').format(amount 
                                 <div class="flex items-center justify-between">
                                     <span class="text-sm text-slate-500"> Guarantee </span>
 
-                                    <span class="text-sm font-semibold text-blue-900"> KES {{ formatCurrency(guarantor.guaranteed_amount) }} </span>
+                                    <span class="text-sm font-semibold text-blue-900">
+                                        KES {{ formatCurrency(guarantor.guaranteed_amount) }}
+                                    </span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- HELP -->
-                        <div class="rounded-[30px] bg-gradient-to-br from-orange-500 to-orange-600 p-6 text-white shadow-xl">
+                        <div
+                            class="rounded-[30px] bg-gradient-to-br from-orange-500 to-orange-600 p-6 text-white shadow-xl"
+                        >
                             <h3 class="text-lg font-bold">Important Notice</h3>
 
                             <p class="mt-3 text-sm leading-relaxed text-orange-50">
-                                Guaranteeing a loan creates a financial obligation. Make sure you understand the repayment responsibility before
-                                approving this request.
+                                Guaranteeing a loan creates a financial obligation. Make sure you understand the
+                                repayment responsibility before approving this request.
                             </p>
                         </div>
                     </div>
@@ -321,11 +345,16 @@ const formatCurrency = (amount) => new Intl.NumberFormat('en-KE').format(amount 
             leave-active-class="transition duration-200"
             leave-to-class="opacity-0"
         >
-            <div v-if="showConfirm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+            <div
+                v-if="showConfirm"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+            >
                 <div class="w-full max-w-md rounded-[30px] bg-white p-6 shadow-2xl">
                     <div
                         class="flex h-14 w-14 items-center justify-center rounded-2xl"
-                        :class="actionType === 'approve' ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'"
+                        :class="
+                            actionType === 'approve' ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'
+                        "
                     >
                         <component :is="actionType === 'approve' ? BadgeCheck : XCircle" class="h-7 w-7" />
                     </div>
@@ -356,7 +385,9 @@ const formatCurrency = (amount) => new Intl.NumberFormat('en-KE').format(amount 
                             @click="confirmAction"
                             :disabled="loading"
                             :class="[
-                                actionType === 'approve' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700',
+                                actionType === 'approve'
+                                    ? 'bg-emerald-600 hover:bg-emerald-700'
+                                    : 'bg-rose-600 hover:bg-rose-700',
                                 'flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3 font-semibold text-white transition',
                             ]"
                         >

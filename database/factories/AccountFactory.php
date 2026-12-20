@@ -7,7 +7,7 @@ use App\Models\Member;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Account>
+ * @extends Factory<Account>
  */
 class AccountFactory extends Factory
 {
@@ -33,12 +33,11 @@ class AccountFactory extends Factory
             default => 'ACC'
         };
 
-
         $balance = $this->faker->randomFloat(2, 0, 100000);
 
         return [
             'member_id' => Member::factory(),
-            'account_number' => $prefix . str_pad($this->faker->unique()->numberBetween(1000000, 9999999), 7, '0', STR_PAD_LEFT),
+            'account_number' => $prefix.str_pad($this->faker->unique()->numberBetween(1000000, 9999999), 7, '0', STR_PAD_LEFT),
             'account_type' => $accountType,
             'balance' => $balance,
             'available_balance' => $balance,
@@ -54,7 +53,7 @@ class AccountFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'account_type' => 'savings',
-            'account_number' => 'SAV' . str_pad($this->faker->unique()->numberBetween(1000000, 9999999), 7, '0', STR_PAD_LEFT),
+            'account_number' => 'SAV'.str_pad($this->faker->unique()->numberBetween(1000000, 9999999), 7, '0', STR_PAD_LEFT),
         ]);
     }
 
@@ -65,7 +64,7 @@ class AccountFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'account_type' => 'shares',
-            'account_number' => 'SHR' . str_pad($this->faker->unique()->numberBetween(1000000, 9999999), 7, '0', STR_PAD_LEFT),
+            'account_number' => 'SHR'.str_pad($this->faker->unique()->numberBetween(1000000, 9999999), 7, '0', STR_PAD_LEFT),
         ]);
     }
 
@@ -76,7 +75,7 @@ class AccountFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'account_type' => 'deposits',
-            'account_number' => 'DEP' . str_pad($this->faker->unique()->numberBetween(1000000, 9999999), 7, '0', STR_PAD_LEFT),
+            'account_number' => 'DEP'.str_pad($this->faker->unique()->numberBetween(1000000, 9999999), 7, '0', STR_PAD_LEFT),
         ]);
     }
 

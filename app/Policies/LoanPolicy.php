@@ -32,7 +32,7 @@ class LoanPolicy
 
     public function manageGuarantors(User $user, Loan $loan): bool
     {
-        if (!in_array($loan->status, ['pending_guarantor_approval', 'pending'], true)) {
+        if (! in_array($loan->status, ['pending_guarantor_approval', 'pending'], true)) {
             return false;
         }
 

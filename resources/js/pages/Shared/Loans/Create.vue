@@ -1,5 +1,10 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Loans', href: isMemberRole ? route('my-loans') : route('loans.index') }, { title: 'Apply' }]">
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Loans', href: isMemberRole ? route('my-loans') : route('loans.index') },
+            { title: 'Apply' },
+        ]"
+    >
         <Head title="New Loan Application" />
         <!-- Flash messages -->
         <div class="">
@@ -14,7 +19,9 @@
                 <div
                     v-if="successMessage || errorMessages"
                     :class="[
-                        successMessage ? 'border-emerald-300 bg-emerald-100 text-emerald-900' : 'border-rose-300 bg-rose-100 text-rose-900',
+                        successMessage
+                            ? 'border-emerald-300 bg-emerald-100 text-emerald-900'
+                            : 'border-rose-300 bg-rose-100 text-rose-900',
                         'relative mx-auto mb-4 flex w-fit items-start gap-4 rounded-xl px-6 py-3 shadow-md',
                     ]"
                 >
@@ -52,14 +59,22 @@
         </div>
 
         <!-- Dark modern background -->
-        <div class="min-h-screen bg-gradient-to-b from-blue-50 via-white to-orange-50 px-4 py-8 text-gray-800 sm:px-6 lg:px-8">
+        <div
+            class="min-h-screen bg-gradient-to-b from-blue-50 via-white to-orange-50 px-4 py-8 text-gray-800 sm:px-6 lg:px-8"
+        >
             <div class="mx-auto max-w-4xl">
                 <!-- Header -->
                 <div class="mb-8 flex items-center justify-between">
                     <div>
-                        <h1 class="text-xl font-extrabold tracking-tight text-[rgb(7,40,75)] sm:text-2xl">New Loan Application</h1>
-                        <p v-if="isEligible" class="mt-1 text-sm text-blue-900">Complete this form to apply for a loan.</p>
-                        <p v-else class="mt-1 text-sm text-blue-900">To apply loan you must meet all the requirements.</p>
+                        <h1 class="text-xl font-extrabold tracking-tight text-[rgb(7,40,75)] sm:text-2xl">
+                            New Loan Application
+                        </h1>
+                        <p v-if="isEligible" class="mt-1 text-sm text-blue-900">
+                            Complete this form to apply for a loan.
+                        </p>
+                        <p v-else class="mt-1 text-sm text-blue-900">
+                            To apply loan you must meet all the requirements.
+                        </p>
                     </div>
 
                     <Link
@@ -72,7 +87,10 @@
                 </div>
 
                 <!-- Eligibility Check Message -->
-                <div v-if="!isEligible" class="mb-8 rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-800 shadow">
+                <div
+                    v-if="!isEligible"
+                    class="mb-8 rounded-xl border border-rose-200 bg-rose-50 p-6 text-rose-800 shadow"
+                >
                     <h3 class="mb-2 text-lg font-semibold">
                         <template v-if="isMemberRole"> You are currently not eligible for a loan. </template>
                         <template v-else> Loan Application Not Allowed </template>
@@ -107,14 +125,18 @@
                 <!-- Loan Application Form -->
                 <form v-else @submit.prevent="submitApplication" class="space-y-8">
                     <!-- Member Information (card) -->
-                    <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl">
+                    <section
+                        class="overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl"
+                    >
                         <div class="bg-blue-900/90 px-6 py-3">
                             <h3 class="text-base font-semibold text-white sm:text-lg">Member Information</h3>
                         </div>
                         <div class="p-6">
                             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                                 <div v-if="!isMemberRole">
-                                    <label for="member_id" class="block text-sm font-medium text-gray-700">Select Member *</label>
+                                    <label for="member_id" class="block text-sm font-medium text-gray-700"
+                                        >Select Member *</label
+                                    >
                                     <select
                                         v-model="form.member_id"
                                         @change="onMemberChange"
@@ -132,7 +154,9 @@
                                 <div v-if="selectedMember || isMemberRole">
                                     <label class="block text-sm font-medium text-gray-700">Member Details</label>
                                     <div class="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-4">
-                                        <p class="text-sm font-semibold text-gray-900">{{ memberInfo.first_name }} {{ memberInfo.last_name }}</p>
+                                        <p class="text-sm font-semibold text-gray-900">
+                                            {{ memberInfo.first_name }} {{ memberInfo.last_name }}
+                                        </p>
                                         <p class="text-sm text-gray-500">{{ memberInfo.membership_id }}</p>
                                         <p class="text-sm text-gray-500">Phone: {{ auth.user.phone }}</p>
                                     </div>
@@ -142,12 +166,16 @@
                     </section>
 
                     <!-- Loan Product -->
-                    <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl">
+                    <section
+                        class="overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl"
+                    >
                         <div class="bg-blue-900/90 px-6 py-3">
                             <h3 class="text-base font-semibold text-white sm:text-lg">Loan Product</h3>
                         </div>
                         <div class="p-6">
-                            <label for="loan_product_id" class="block text-sm font-medium text-gray-700">Select Loan Product *</label>
+                            <label for="loan_product_id" class="block text-sm font-medium text-gray-700"
+                                >Select Loan Product *</label
+                            >
                             <select
                                 v-model="form.loan_product_id"
                                 @change="onProductChange"
@@ -161,7 +189,10 @@
                                 </option>
                             </select>
 
-                            <div v-if="selectedProduct" class="mt-4 rounded-lg border border-blue-100 bg-[rgba(232,240,255,0.95)] p-4">
+                            <div
+                                v-if="selectedProduct"
+                                class="mt-4 rounded-lg border border-blue-100 bg-[rgba(232,240,255,0.95)] p-4"
+                            >
                                 <h4 class="mb-2 font-semibold text-blue-900">Product Details</h4>
                                 <div class="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
                                     <div>
@@ -171,13 +202,15 @@
                                     <div>
                                         <span class="text-blue-700">Amount Range:</span>
                                         <p class="font-medium">
-                                            KES {{ formatCurrency(selectedProduct.min_amount) }} - {{ formatCurrency(selectedProduct.max_amount) }}
+                                            KES {{ formatCurrency(selectedProduct.min_amount) }} -
+                                            {{ formatCurrency(selectedProduct.max_amount) }}
                                         </p>
                                     </div>
                                     <div>
                                         <span class="text-blue-700">Term Range:</span>
                                         <p class="font-medium">
-                                            {{ selectedProduct.min_term_months }} - {{ selectedProduct.max_term_months }}
+                                            {{ selectedProduct.min_term_months }} -
+                                            {{ selectedProduct.max_term_months }}
                                             months
                                         </p>
                                     </div>
@@ -195,13 +228,17 @@
                     </section>
 
                     <!-- Loan Details -->
-                    <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl">
+                    <section
+                        class="overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl"
+                    >
                         <div class="bg-blue-900/90 px-6 py-3">
                             <h3 class="text-base font-semibold text-white sm:text-lg">Loan Details</h3>
                         </div>
                         <div class="grid grid-cols-1 gap-6 p-6 md:grid-cols-2">
                             <div>
-                                <label for="amount" class="block text-sm font-medium text-gray-700">Loan Amount *</label>
+                                <label for="amount" class="block text-sm font-medium text-gray-700"
+                                    >Loan Amount *</label
+                                >
                                 <input
                                     v-model="form.applied_amount"
                                     type="number"
@@ -211,7 +248,9 @@
                                 />
                             </div>
                             <div>
-                                <label for="term" class="block text-sm font-medium text-gray-700">Repayment Term (months) *</label>
+                                <label for="term" class="block text-sm font-medium text-gray-700"
+                                    >Repayment Term (months) *</label
+                                >
                                 <input
                                     v-model="form.term_months"
                                     type="number"
@@ -233,28 +272,51 @@
                             </div>
 
                             <!-- Repayment preview (if available) -->
-                            <div v-if="loanCalculation" class="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-4 md:col-span-2">
+                            <div
+                                v-if="loanCalculation"
+                                class="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-4 md:col-span-2"
+                            >
                                 <h4 class="text-sm font-medium text-gray-800">Repayment estimate</h4>
                                 <div class="mt-2 text-sm text-gray-700">
-                                    <div>Monthly Repayment: KES {{ formatCurrency(loanCalculation.monthlyRepayment.toFixed(2)) }}</div>
-                                    <div>Total Repayable: KES {{ formatCurrency(loanCalculation.totalRepayable.toFixed(2)) }}</div>
-                                    <div>Interest: KES {{ formatCurrency(loanCalculation.interestAmount.toFixed(2)) }}</div>
-                                    <div>Processing Fee: KES {{ formatCurrency(loanCalculation.processingFee.toFixed(2)) }}</div>
-                                    <div>Insurance Fee: KES {{ formatCurrency(loanCalculation.insuranceFee.toFixed(2)) }}</div>
-                                    <div>Net Amount (after fees): KES {{ formatCurrency(loanCalculation.netAmount.toFixed(2)) }}</div>
+                                    <div>
+                                        Monthly Repayment: KES
+                                        {{ formatCurrency(loanCalculation.monthlyRepayment.toFixed(2)) }}
+                                    </div>
+                                    <div>
+                                        Total Repayable: KES
+                                        {{ formatCurrency(loanCalculation.totalRepayable.toFixed(2)) }}
+                                    </div>
+                                    <div>
+                                        Interest: KES {{ formatCurrency(loanCalculation.interestAmount.toFixed(2)) }}
+                                    </div>
+                                    <div>
+                                        Processing Fee: KES
+                                        {{ formatCurrency(loanCalculation.processingFee.toFixed(2)) }}
+                                    </div>
+                                    <div>
+                                        Insurance Fee: KES {{ formatCurrency(loanCalculation.insuranceFee.toFixed(2)) }}
+                                    </div>
+                                    <div>
+                                        Net Amount (after fees): KES
+                                        {{ formatCurrency(loanCalculation.netAmount.toFixed(2)) }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </section>
 
                     <!-- Disbursement -->
-                    <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl">
+                    <section
+                        class="overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl"
+                    >
                         <div class="bg-blue-900/90 px-6 py-3">
                             <h3 class="text-base font-semibold text-white sm:text-lg">Disbursement Method</h3>
                         </div>
                         <div class="space-y-4 p-6">
                             <div>
-                                <label for="disbursement" class="block text-sm font-medium text-gray-700">Choose Method *</label>
+                                <label for="disbursement" class="block text-sm font-medium text-gray-700"
+                                    >Choose Method *</label
+                                >
                                 <select
                                     id="disbursement"
                                     v-model="disbursementMethod"
@@ -269,7 +331,9 @@
                             </div>
 
                             <div v-if="disbursementMethod === 'mpesa'">
-                                <label for="mpesaNumber" class="block text-sm font-medium text-gray-700">M-Pesa Number *</label>
+                                <label for="mpesaNumber" class="block text-sm font-medium text-gray-700"
+                                    >M-Pesa Number *</label
+                                >
                                 <input
                                     id="mpesaNumber"
                                     type="text"
@@ -281,7 +345,9 @@
                             </div>
 
                             <div v-if="disbursementMethod === 'bank'">
-                                <label for="bankName" class="block text-sm font-medium text-gray-700">Bank Name *</label>
+                                <label for="bankName" class="block text-sm font-medium text-gray-700"
+                                    >Bank Name *</label
+                                >
                                 <input
                                     id="bankName"
                                     type="text"
@@ -293,7 +359,9 @@
 
                                 <div class="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
                                     <div>
-                                        <label for="branch" class="block text-sm font-medium text-gray-700">Branch *</label>
+                                        <label for="branch" class="block text-sm font-medium text-gray-700"
+                                            >Branch *</label
+                                        >
                                         <input
                                             id="branch"
                                             type="text"
@@ -304,7 +372,9 @@
                                         />
                                     </div>
                                     <div>
-                                        <label for="accountNumber" class="block text-sm font-medium text-gray-700">Account Number *</label>
+                                        <label for="accountNumber" class="block text-sm font-medium text-gray-700"
+                                            >Account Number *</label
+                                        >
                                         <input
                                             id="accountNumber"
                                             type="text"
@@ -332,22 +402,31 @@
                     </section>
 
                     <!-- Guarantors -->
-                    <section class="relative overflow-hidden overflow-visible rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl">
+                    <section
+                        class="relative overflow-hidden overflow-visible rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl"
+                    >
                         <div class="bg-blue-900/90 px-6 py-3">
                             <h3 class="text-base font-semibold text-white sm:text-lg">Guarantors</h3>
                         </div>
                         <div class="space-y-4 p-6">
                             <p class="mb-2 text-sm text-gray-600">
-                                Select guarantors from members. <span class="font-medium text-blue-900">Selected guarantors will be notified.</span>
+                                Select guarantors from members.
+                                <span class="font-medium text-blue-900">Selected guarantors will be notified.</span>
                             </p>
 
-                            <div v-for="(guarantor, index) in form.guarantors" :key="index" class="space-y-4 rounded-lg border p-4">
+                            <div
+                                v-for="(guarantor, index) in form.guarantors"
+                                :key="index"
+                                class="space-y-4 rounded-lg border p-4"
+                            >
                                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                                     <div>
                                         <!-- Select -->
                                         <!-- SEARCH INPUT -->
                                         <div class="relative">
-                                            <label class="block text-sm font-medium text-gray-700"> Select Member * </label>
+                                            <label class="block text-sm font-medium text-gray-700">
+                                                Select Member *
+                                            </label>
 
                                             <!-- Input (styled like your other fields) -->
                                             <input
@@ -369,12 +448,15 @@
                                                     :key="member.id"
                                                     @mousedown.prevent="
                                                         guarantor.member_id = member.id;
-                                                        guarantorSearch[index] = member.first_name + ' ' + member.last_name;
+                                                        guarantorSearch[index] =
+                                                            member.first_name + ' ' + member.last_name;
                                                         openSearchIndex = null;
                                                     "
                                                     class="cursor-pointer px-4 py-2 text-sm transition hover:bg-blue-50"
                                                 >
-                                                    <div class="font-medium text-gray-900">{{ member.first_name }} {{ member.last_name }}</div>
+                                                    <div class="font-medium text-gray-900">
+                                                        {{ member.first_name }} {{ member.last_name }}
+                                                    </div>
                                                     <div class="text-xs text-gray-500">
                                                         {{ member.membership_id }}
                                                     </div>
@@ -384,14 +466,18 @@
                                             <!-- SELECTED DISPLAY -->
                                             <div v-if="guarantor.member_id" class="mt-2 text-sm text-emerald-700">
                                                 Selected:
-                                                {{ props.members.find((m) => m.id === guarantor.member_id)?.first_name }}
+                                                {{
+                                                    props.members.find((m) => m.id === guarantor.member_id)?.first_name
+                                                }}
                                                 {{ props.members.find((m) => m.id === guarantor.member_id)?.last_name }}
                                             </div>
                                         </div>
                                     </div>
 
                                     <div>
-                                        <label class="block text-sm font-medium text-gray-700">Guaranteed Amount (KES) *</label>
+                                        <label class="block text-sm font-medium text-gray-700"
+                                            >Guaranteed Amount (KES) *</label
+                                        >
                                         <input
                                             v-model="guarantor.guaranteed_amount"
                                             type="number"
@@ -428,7 +514,9 @@
                     </section>
 
                     <!-- Support Documents -->
-                    <section class="overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl">
+                    <section
+                        class="overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl"
+                    >
                         <div class="bg-blue-900/90 px-6 py-3">
                             <h3 class="text-base font-semibold text-white sm:text-lg">Support Documents</h3>
                         </div>
@@ -437,7 +525,9 @@
                             <div class="rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">
                                 <strong>Important: document(s) with asterisk(*) are mandatory</strong>
                                 <ul class="mt-1 list-disc space-y-1 pl-6">
-                                    <li>Current Payslip&nbsp;<span class="text-lg font-semibold text-red-600">*</span></li>
+                                    <li>
+                                        Current Payslip&nbsp;<span class="text-lg font-semibold text-red-600">*</span>
+                                    </li>
                                     <li>ID Copy</li>
                                     <li>Bank Statement</li>
                                     <li>Evidence of Business</li>
@@ -452,7 +542,12 @@
                                     class="inline-flex w-fit items-center gap-2 rounded-lg bg-blue-900/90 px-4 py-2 text-white shadow hover:bg-[rgba(7,40,75,0.85)]"
                                 >
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M12 4v16m8-8H4"
+                                        />
                                     </svg>
                                     Choose Document
                                 </button>
@@ -462,11 +557,17 @@
                                     <template v-if="uploadedFiles.multiple.length">
                                         <strong class="mb-1 block text-sm">Uploaded Documents:</strong>
                                         <ul class="list-disc space-y-1 pl-5 text-sm">
-                                            <li v-for="file in uploadedFiles.multiple" :key="file.type" class="flex items-center justify-between">
+                                            <li
+                                                v-for="file in uploadedFiles.multiple"
+                                                :key="file.type"
+                                                class="flex items-center justify-between"
+                                            >
                                                 <div>
                                                     <span class="font-medium">{{ file.type }}</span> —
                                                     {{ file.file.name }}
-                                                    <span class="text-xs text-gray-500">({{ humanFileSize(file.file.size) }})</span>
+                                                    <span class="text-xs text-gray-500"
+                                                        >({{ humanFileSize(file.file.size) }})</span
+                                                    >
                                                 </div>
                                                 <button
                                                     type="button"
@@ -479,23 +580,33 @@
                                         </ul>
                                     </template>
                                     <div v-else class="text-sm text-gray-400 italic">
-                                        No files uploaded yet — upload one or more required documents (PDF only, max 10MB each).
+                                        No files uploaded yet — upload one or more required documents (PDF only, max
+                                        10MB each).
                                     </div>
                                 </div>
 
                                 <!-- Remove All -->
                                 <div v-if="uploadedFiles.multiple.length" class="flex flex-col gap-2">
-                                    <p v-if="!hasMandatoryPayslip" class="text-sm text-red-600">Current Payslip is required.</p>
+                                    <p v-if="!hasMandatoryPayslip" class="text-sm text-red-600">
+                                        Current Payslip is required.
+                                    </p>
 
                                     <p v-else class="text-sm text-green-600">✅ Mandatory document uploaded.</p>
-                                    <button type="button" @click="removeSupportFiles" class="text-sm text-rose-600 hover:text-rose-800">
+                                    <button
+                                        type="button"
+                                        @click="removeSupportFiles"
+                                        class="text-sm text-rose-600 hover:text-rose-800"
+                                    >
                                         Remove All
                                     </button>
                                 </div>
                             </div>
 
                             <!-- Modal: Choose Document Type -->
-                            <div v-if="showDocTypeSelector" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+                            <div
+                                v-if="showDocTypeSelector"
+                                class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+                            >
                                 <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
                                     <h4 class="mb-4 text-lg font-semibold">Select Document Type</h4>
                                     <div class="space-y-3">
@@ -521,7 +632,13 @@
                             </div>
 
                             <!-- Hidden File Input -->
-                            <input ref="supportFileInput" type="file" accept="application/pdf" class="hidden" @change="handleSupportFiles" />
+                            <input
+                                ref="supportFileInput"
+                                type="file"
+                                accept="application/pdf"
+                                class="hidden"
+                                @change="handleSupportFiles"
+                            />
 
                             <p class="mt-2 text-xs text-gray-400">Only PDF files allowed. Maximum 10MB each.</p>
                         </div>
@@ -547,7 +664,14 @@
                                 fill="none"
                                 viewBox="0 0 24 24"
                             >
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <circle
+                                    class="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    stroke-width="4"
+                                ></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
                             </svg>
                             <span v-if="processing">Loading...</span>
@@ -557,21 +681,30 @@
                 </form>
 
                 <!-- Confirmation modal -->
-                <div v-if="showConfirm" class="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.7)] p-4">
+                <div
+                    v-if="showConfirm"
+                    class="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.7)] p-4"
+                >
                     <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
                         <h3 class="mb-4 text-lg font-semibold text-gray-900">Review Your Loan Application</h3>
 
                         <div class="space-y-3 text-sm text-gray-700">
                             <div>
-                                <span class="font-medium text-gray-900">Member:</span> {{ memberInfo.first_name }} {{ memberInfo.last_name }}
+                                <span class="font-medium text-gray-900">Member:</span> {{ memberInfo.first_name }}
+                                {{ memberInfo.last_name }}
                                 <span class="text-xs text-gray-500">({{ memberInfo.membership_id }})</span>
                             </div>
                             <div>
                                 <span class="font-medium text-gray-900">Loan Product:</span>
                                 {{ loanProducts.find((p) => p.id === form.loan_product_id)?.name }}
                             </div>
-                            <div><span class="font-medium text-gray-900">Applied Amount:</span> KES {{ form.applied_amount }}</div>
-                            <div><span class="font-medium text-gray-900">Term:</span> {{ form.term_months }} months</div>
+                            <div>
+                                <span class="font-medium text-gray-900">Applied Amount:</span> KES
+                                {{ form.applied_amount }}
+                            </div>
+                            <div>
+                                <span class="font-medium text-gray-900">Term:</span> {{ form.term_months }} months
+                            </div>
                             <div><span class="font-medium text-gray-900">Purpose:</span> {{ form.purpose }}</div>
 
                             <div v-if="form.guarantors.length">
@@ -579,20 +712,27 @@
                                 <ul class="mt-1 ml-6 list-disc">
                                     <li v-for="(g, index) in form.guarantors" :key="index">
                                         {{ members.find((m) => m.id === g.member_id)?.first_name }}
-                                        {{ members.find((m) => m.id === g.member_id)?.last_name }} — Guaranteed: KES {{ g.guaranteed_amount }}
+                                        {{ members.find((m) => m.id === g.member_id)?.last_name }} — Guaranteed: KES
+                                        {{ g.guaranteed_amount }}
                                     </li>
                                 </ul>
                             </div>
 
                             <div>
-                                <span class="font-medium text-gray-900">Disbursement Method:</span> {{ disbursementMethod }}
+                                <span class="font-medium text-gray-900">Disbursement Method:</span>
+                                {{ disbursementMethod }}
                                 <div class="mt-1 ml-4 text-sm">
-                                    <div v-if="disbursementMethod === 'mpesa'">M-Pesa Number: {{ disbursementDetails.mpesaNumber }}</div>
+                                    <div v-if="disbursementMethod === 'mpesa'">
+                                        M-Pesa Number: {{ disbursementDetails.mpesaNumber }}
+                                    </div>
                                     <div v-if="disbursementMethod === 'bank'">
-                                        Bank: {{ disbursementDetails.bankName }}, Branch: {{ disbursementDetails.branch }}, Account:
+                                        Bank: {{ disbursementDetails.bankName }}, Branch:
+                                        {{ disbursementDetails.branch }}, Account:
                                         {{ disbursementDetails.accountNumber }}
                                     </div>
-                                    <div v-if="disbursementMethod === 'cheque'">Payee: {{ disbursementDetails.payee }}</div>
+                                    <div v-if="disbursementMethod === 'cheque'">
+                                        Payee: {{ disbursementDetails.payee }}
+                                    </div>
                                 </div>
                             </div>
 
@@ -613,7 +753,9 @@
                                         </svg>
                                         <span class="text-gray-800">
                                             {{ uploadedFiles.combined.name || 'Combined Documents.pdf' }}
-                                            <span class="text-xs text-gray-500"> ({{ humanFileSize(uploadedFiles.combined.size || 0) }}) </span>
+                                            <span class="text-xs text-gray-500">
+                                                ({{ humanFileSize(uploadedFiles.combined.size || 0) }})
+                                            </span>
                                         </span>
                                     </div>
 
@@ -627,7 +769,9 @@
                                             >
                                                 <span>
                                                     {{ fileObj.type || fileObj.file?.name }}
-                                                    <span class="text-xs text-gray-500"> ({{ humanFileSize(fileObj.file?.size || 0) }}) </span>
+                                                    <span class="text-xs text-gray-500">
+                                                        ({{ humanFileSize(fileObj.file?.size || 0) }})
+                                                    </span>
                                                 </span>
                                             </li>
                                         </ul>
@@ -661,8 +805,20 @@
                 <!-- Fullscreen loader (subtle) -->
                 <div v-if="processing" class="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.6)]">
                     <div class="flex items-center gap-3 rounded-lg bg-white px-6 py-4 shadow-lg">
-                        <svg class="h-6 w-6 animate-spin text-blue-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <svg
+                            class="h-6 w-6 animate-spin text-blue-700"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                        >
+                            <circle
+                                class="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                stroke-width="4"
+                            ></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
                         </svg>
                         <span class="font-medium text-gray-900">Processing your loan application...</span>
@@ -865,7 +1021,9 @@ const docTypes = [
     { name: 'Evidence of Business', required: false },
 ];
 
-const remainingDocTypes = computed(() => docTypes.filter((doc) => !uploadedFiles.multiple.some((f) => f.type === doc.name)));
+const remainingDocTypes = computed(() =>
+    docTypes.filter((doc) => !uploadedFiles.multiple.some((f) => f.type === doc.name)),
+);
 
 function chooseDocType(type) {
     selectedDocType.value = type;
@@ -892,7 +1050,11 @@ function handleSupportFiles(event) {
 }
 
 function removeSingleFile(type) {
-    uploadedFiles.multiple.splice(0, uploadedFiles.multiple.length, ...uploadedFiles.multiple.filter((f) => f.type !== type));
+    uploadedFiles.multiple.splice(
+        0,
+        uploadedFiles.multiple.length,
+        ...uploadedFiles.multiple.filter((f) => f.type !== type),
+    );
 }
 
 function removeSupportFiles() {
@@ -1012,7 +1174,8 @@ const hasMandatoryPayslip = computed(() => uploadedFiles.multiple.some((f) => f.
 const hasGuarantor = computed(() => form.guarantors.some((g) => g.member_id));
 
 const canSubmit = computed(() => {
-    const hasBasicInfo = !!form.member_id && !!form.loan_product_id && !!form.applied_amount && !!form.term_months && !!form.purpose;
+    const hasBasicInfo =
+        !!form.member_id && !!form.loan_product_id && !!form.applied_amount && !!form.term_months && !!form.purpose;
 
     const hasDisbursement =
         !!disbursementMethod.value &&
@@ -1023,12 +1186,19 @@ const canSubmit = computed(() => {
                 !!disbursementDetails.accountNumber) ||
             (disbursementMethod.value === 'cheque' && !!disbursementDetails.payee));
 
-    const hasDocuments = uploadedFiles.combined !== null || (Array.isArray(uploadedFiles.multiple) && uploadedFiles.multiple.length > 0);
+    const hasDocuments =
+        uploadedFiles.combined !== null || (Array.isArray(uploadedFiles.multiple) && uploadedFiles.multiple.length > 0);
 
     const eligibilityOk = eligibility.eligible === true && !eligibility.checking;
 
     return (
-        hasBasicInfo && hasDisbursement && hasDocuments && eligibilityOk && hasGuarantor.value && hasMandatoryPayslip.value && !hasSelfGuarantor.value
+        hasBasicInfo &&
+        hasDisbursement &&
+        hasDocuments &&
+        eligibilityOk &&
+        hasGuarantor.value &&
+        hasMandatoryPayslip.value &&
+        !hasSelfGuarantor.value
     );
 });
 

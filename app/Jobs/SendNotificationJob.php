@@ -19,7 +19,6 @@ class SendNotificationJob implements ShouldQueue
 
     public int $tries = 3;
 
-
     public function __construct(public int $notificationId) {}
 
     public function backoff(): array

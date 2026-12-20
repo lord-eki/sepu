@@ -33,7 +33,7 @@ afterEach(fn () => Carbon::setTestNow());
 // Creates a calculated dividend for 2026.
 function makeDividend($calculatedBy): Dividend
 {
-    $dividend = (new Dividend())->forceFill([
+    $dividend = (new Dividend)->forceFill([
         'dividend_year' => 2026,
         'total_profit' => 0,
         'dividend_rate' => 17,

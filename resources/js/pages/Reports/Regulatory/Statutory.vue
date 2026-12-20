@@ -10,7 +10,10 @@ const props = defineProps<{
     periods: any;
 }>();
 
-const breadcrumbs = [{ title: 'Regulatory Reports', href: route('reports.regulatoryReport.index') }, { title: 'Statutory Reports' }];
+const breadcrumbs = [
+    { title: 'Regulatory Reports', href: route('reports.regulatoryReport.index') },
+    { title: 'Statutory Reports' },
+];
 
 const sections = [
     {
@@ -128,8 +131,15 @@ function hasData(sectionKey: string) {
                     <!-- DATA EXISTS -->
                     <div v-if="hasData(section.key)">
                         <!-- OBJECT VIEW -->
-                        <div v-if="!Array.isArray(reports[section.key])" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            <div v-for="(value, key) in reports[section.key]" :key="key" class="rounded-xl bg-gray-50 p-4 dark:bg-gray-800">
+                        <div
+                            v-if="!Array.isArray(reports[section.key])"
+                            class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+                        >
+                            <div
+                                v-for="(value, key) in reports[section.key]"
+                                :key="key"
+                                class="rounded-xl bg-gray-50 p-4 dark:bg-gray-800"
+                            >
                                 <div class="text-xs text-gray-500 capitalize dark:text-gray-400">
                                     {{ key.replaceAll('_', ' ') }}
                                 </div>
@@ -161,7 +171,11 @@ function hasData(sectionKey: string) {
                                         :key="index"
                                         class="border-b border-gray-100 transition hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800"
                                     >
-                                        <td v-for="(val, key) in row" :key="key" class="px-4 py-3 text-gray-800 dark:text-gray-200">
+                                        <td
+                                            v-for="(val, key) in row"
+                                            :key="key"
+                                            class="px-4 py-3 text-gray-800 dark:text-gray-200"
+                                        >
                                             {{ formatValue(val) }}
                                         </td>
                                     </tr>
@@ -176,16 +190,21 @@ function hasData(sectionKey: string) {
                             <Shield class="mx-auto h-10 w-10 opacity-50" />
                         </div>
 
-                        <div class="text-sm text-gray-500 dark:text-gray-400">No data available for this reporting period</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">
+                            No data available for this reporting period
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Footer -->
-        <div class="mx-5 mt-8 mb-6 rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-800 dark:bg-blue-900/20">
+        <div
+            class="mx-5 mt-8 mb-6 rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-800 dark:bg-blue-900/20"
+        >
             <p class="text-sm text-blue-800 dark:text-blue-200">
-                These statutory reports are generated automatically based on SACCO system data and comply with regulatory reporting standards.
+                These statutory reports are generated automatically based on SACCO system data and comply with
+                regulatory reporting standards.
             </p>
         </div>
     </AppLayout>

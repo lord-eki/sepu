@@ -26,7 +26,7 @@ return new class extends Migration
             $table->date('payment_date')->nullable();
             $table->integer('days_late')->default(0);
             $table->timestamps();
-            
+
             $table->index(['loan_id', 'due_date']);
             $table->index(['status', 'due_date']);
         });

@@ -64,13 +64,18 @@ const timeAgo = (dateStr: string) => {
                 </div>
                 <div class="rounded-xl border border-green-100 bg-green-50 p-4">
                     <h3 class="text-sm font-medium text-gray-700">Types</h3>
-                    <p class="text-2xl font-semibold text-green-700">{{ Object.keys(props.stats.by_type || {}).length }}</p>
+                    <p class="text-2xl font-semibold text-green-700">
+                        {{ Object.keys(props.stats.by_type || {}).length }}
+                    </p>
                 </div>
             </div>
 
             <!-- Filters -->
             <div class="mb-6 flex flex-col gap-3 sm:flex-row">
-                <select v-model="filterType" class="rounded-lg border-gray-300 focus:border-orange-500 focus:ring-orange-500">
+                <select
+                    v-model="filterType"
+                    class="rounded-lg border-gray-300 focus:border-orange-500 focus:ring-orange-500"
+                >
                     <option value="all">All Types</option>
                     <option value="transaction">Transaction</option>
                     <option value="loan">Loan</option>
@@ -79,13 +84,19 @@ const timeAgo = (dateStr: string) => {
                     <option value="system">System</option>
                 </select>
 
-                <select v-model="filterStatus" class="rounded-lg border-gray-300 focus:border-orange-500 focus:ring-orange-500">
+                <select
+                    v-model="filterStatus"
+                    class="rounded-lg border-gray-300 focus:border-orange-500 focus:ring-orange-500"
+                >
                     <option value="all">All Status</option>
                     <option value="unread">Unread</option>
                     <option value="read">Read</option>
                 </select>
 
-                <select v-model="filterChannel" class="rounded-lg border-gray-300 focus:border-orange-500 focus:ring-orange-500">
+                <select
+                    v-model="filterChannel"
+                    class="rounded-lg border-gray-300 focus:border-orange-500 focus:ring-orange-500"
+                >
                     <option value="all">All Channels</option>
                     <option value="sms">SMS</option>
                     <option value="email">Email</option>
@@ -121,7 +132,10 @@ const timeAgo = (dateStr: string) => {
                             class="border-b border-gray-100 transition hover:bg-gray-50"
                         >
                             <td class="px-6 py-3">
-                                <Link :href="`/notifications/${item.id}`" class="font-medium text-blue-700 hover:underline">
+                                <Link
+                                    :href="`/notifications/${item.id}`"
+                                    class="font-medium text-blue-700 hover:underline"
+                                >
                                     {{ item.title }}
                                 </Link>
                                 <p class="text-xs text-gray-500">{{ item.message.slice(0, 60) }}...</p>
@@ -135,7 +149,12 @@ const timeAgo = (dateStr: string) => {
                             </td>
                             <td class="px-6 py-3 text-gray-600">{{ timeAgo(item.created_at) }}</td>
                             <td class="px-6 py-3 text-right">
-                                <Link :href="`/notifications/${item.id}`" class="text-sm font-medium text-blue-600 hover:underline"> View </Link>
+                                <Link
+                                    :href="`/notifications/${item.id}`"
+                                    class="text-sm font-medium text-blue-600 hover:underline"
+                                >
+                                    View
+                                </Link>
                             </td>
                         </tr>
 

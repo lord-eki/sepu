@@ -2,9 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-
+use Illuminate\Database\Eloquent\Model;
 
 class MemberDepositCommitment extends Model
 {
@@ -29,12 +28,11 @@ class MemberDepositCommitment extends Model
 
     protected $casts = [
         'monthly_amount' => 'decimal:2',
-        'deduction_day'  => 'integer',
+        'deduction_day' => 'integer',
         'effective_from' => 'date',
-        'effective_to'   => 'date',
-        'is_active'      => 'boolean',
+        'effective_to' => 'date',
+        'is_active' => 'boolean',
     ];
-
 
     public function member()
     {
@@ -60,7 +58,7 @@ class MemberDepositCommitment extends Model
             ->where('effective_from', '<=', $today)
             ->where(function ($q) use ($today) {
                 $q->whereNull('effective_to')
-                  ->orWhere('effective_to', '>=', $today);
+                    ->orWhere('effective_to', '>=', $today);
             });
     }
 
@@ -74,10 +72,9 @@ class MemberDepositCommitment extends Model
         return $query->where('account_type', $type);
     }
 
-
     public function isCurrentlyActive(): bool
     {
-        if (!$this->is_active) {
+        if (! $this->is_active) {
             return false;
         }
 

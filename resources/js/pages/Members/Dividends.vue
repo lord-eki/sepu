@@ -25,14 +25,18 @@ const formattedTotalAmount = computed(() => Number(totalAmount.value).toLocaleSt
         >
             <!-- ================= HEADER ================= -->
 
-            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-orange-600 shadow-2xl">
+            <section
+                class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-orange-600 shadow-2xl"
+            >
                 <div class="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-orange-400/20 blur-3xl"></div>
 
                 <div class="absolute bottom-0 -left-20 h-56 w-56 rounded-full bg-cyan-500/20 blur-3xl"></div>
 
                 <div class="relative flex flex-col gap-8 p-8 lg:flex-row lg:items-center lg:justify-between">
                     <div class="flex gap-5">
-                        <div class="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/10 backdrop-blur">
+                        <div
+                            class="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/10 backdrop-blur"
+                        >
                             <DollarSign class="h-8 w-8 text-orange-300" />
                         </div>
 
@@ -45,7 +49,9 @@ const formattedTotalAmount = computed(() => Number(totalAmount.value).toLocaleSt
                         </div>
                     </div>
 
-                    <div class="inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur">
+                    <div
+                        class="inline-flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur"
+                    >
                         <div class="h-3 w-3 animate-pulse rounded-full bg-emerald-400"></div>
 
                         <div>
@@ -62,7 +68,9 @@ const formattedTotalAmount = computed(() => Number(totalAmount.value).toLocaleSt
             <section class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                 <!-- Card -->
 
-                <Card class="rounded-3xl border-0 bg-white/80 shadow-lg backdrop-blur transition hover:shadow-xl dark:bg-slate-900/70">
+                <Card
+                    class="rounded-3xl border-0 bg-white/80 shadow-lg backdrop-blur transition hover:shadow-xl dark:bg-slate-900/70"
+                >
                     <CardContent class="p-6">
                         <div class="flex items-start justify-between">
                             <div>
@@ -82,7 +90,9 @@ const formattedTotalAmount = computed(() => Number(totalAmount.value).toLocaleSt
 
                 <!-- Card -->
 
-                <Card class="rounded-3xl border-0 bg-white/80 shadow-lg backdrop-blur transition hover:shadow-xl dark:bg-slate-900/70">
+                <Card
+                    class="rounded-3xl border-0 bg-white/80 shadow-lg backdrop-blur transition hover:shadow-xl dark:bg-slate-900/70"
+                >
                     <CardContent class="p-6">
                         <div class="flex items-start justify-between">
                             <div>
@@ -100,13 +110,18 @@ const formattedTotalAmount = computed(() => Number(totalAmount.value).toLocaleSt
 
                 <!-- Card -->
 
-                <Card class="rounded-3xl border-0 bg-white/80 shadow-lg backdrop-blur transition hover:shadow-xl dark:bg-slate-900/70">
+                <Card
+                    class="rounded-3xl border-0 bg-white/80 shadow-lg backdrop-blur transition hover:shadow-xl dark:bg-slate-900/70"
+                >
                     <CardContent class="p-6">
                         <div class="flex items-start justify-between">
                             <div>
                                 <p class="text-sm text-slate-500 dark:text-slate-400">Status</p>
 
-                                <h2 class="mt-2 text-xl font-bold" :class="props.dividends.length ? 'text-emerald-600' : 'text-slate-500'">
+                                <h2
+                                    class="mt-2 text-xl font-bold"
+                                    :class="props.dividends.length ? 'text-emerald-600' : 'text-slate-500'"
+                                >
                                     {{ props.dividends.length ? 'Paid Dividends' : 'No Records' }}
                                 </h2>
                             </div>
@@ -142,25 +157,39 @@ const formattedTotalAmount = computed(() => Number(totalAmount.value).toLocaleSt
                             </thead>
 
                             <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
-                                <tr v-for="d in props.dividends" :key="d.id" class="transition hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                                <tr
+                                    v-for="d in props.dividends"
+                                    :key="d.id"
+                                    class="transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                                >
                                     <td class="px-6 py-4 font-semibold text-slate-800 dark:text-white">
                                         {{ d.dividend?.dividend_year || '-' }}
                                     </td>
 
                                     <td class="px-6 py-4 text-slate-600 dark:text-slate-300">
-                                        {{ d.dividend?.approval_date ? new Date(d.dividend.approval_date).toLocaleDateString() : '-' }}
+                                        {{
+                                            d.dividend?.approval_date
+                                                ? new Date(d.dividend.approval_date).toLocaleDateString()
+                                                : '-'
+                                        }}
                                     </td>
 
-                                    <td class="px-6 py-4 font-semibold text-orange-600">KES {{ Number(d.dividend_amount || 0).toLocaleString() }}</td>
+                                    <td class="px-6 py-4 font-semibold text-orange-600">
+                                        KES {{ Number(d.dividend_amount || 0).toLocaleString() }}
+                                    </td>
 
                                     <td class="px-6 py-4">
                                         <span
                                             class="rounded-full px-3 py-1 text-xs font-semibold"
                                             :class="{
-                                                'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400': d.status === 'paid',
-                                                'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-300': d.status === 'pending',
-                                                'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400': d.status === 'rejected',
-                                                'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300': !d.status,
+                                                'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400':
+                                                    d.status === 'paid',
+                                                'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/20 dark:text-yellow-300':
+                                                    d.status === 'pending',
+                                                'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400':
+                                                    d.status === 'rejected',
+                                                'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300':
+                                                    !d.status,
                                             }"
                                         >
                                             {{ d.status || 'Unknown' }}
@@ -173,13 +202,19 @@ const formattedTotalAmount = computed(() => Number(totalAmount.value).toLocaleSt
                                 <tr v-if="!props.dividends.length">
                                     <td colspan="4">
                                         <div class="flex flex-col items-center py-20">
-                                            <div class="flex h-24 w-24 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+                                            <div
+                                                class="flex h-24 w-24 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800"
+                                            >
                                                 <DollarSign class="h-10 w-10 text-slate-400" />
                                             </div>
 
-                                            <h3 class="mt-5 text-lg font-semibold text-slate-700 dark:text-slate-200">No Dividends Found</h3>
+                                            <h3 class="mt-5 text-lg font-semibold text-slate-700 dark:text-slate-200">
+                                                No Dividends Found
+                                            </h3>
 
-                                            <p class="mt-2 text-slate-500 dark:text-slate-400">Dividend records will appear here once declared.</p>
+                                            <p class="mt-2 text-slate-500 dark:text-slate-400">
+                                                Dividend records will appear here once declared.
+                                            </p>
                                         </div>
                                     </td>
                                 </tr>

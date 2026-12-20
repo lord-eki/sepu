@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('charts_of_accounts', function (Blueprint $table) {
-            $table->string('account_category',60)->change();
+            $table->string('account_category', 60)->change();
         });
     }
 

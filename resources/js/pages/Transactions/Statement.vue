@@ -39,7 +39,9 @@ const amountColor = (tx: any) => {
 
         <div class="min-h-screen space-y-6 bg-gray-50 p-6">
             <!-- HEADER -->
-            <div class="flex justify-between rounded-2xl bg-gradient-to-r from-[#0a2342] via-blue-900 to-orange-500 p-6 text-white shadow-lg">
+            <div
+                class="flex justify-between rounded-2xl bg-gradient-to-r from-[#0a2342] via-blue-900 to-orange-500 p-6 text-white shadow-lg"
+            >
                 <div>
                     <h1 class="text-xl font-bold">TRANSACTION STATEMENT</h1>
                     <p>{{ member.first_name }} {{ member.last_name }}</p>
@@ -85,7 +87,9 @@ const amountColor = (tx: any) => {
                                 {{ tx.transaction_type }}
                             </td>
 
-                            <td class="p-3 text-right font-semibold" :class="amountColor(tx)">KES {{ formatCurrency(tx.amount) }}</td>
+                            <td class="p-3 text-right font-semibold" :class="amountColor(tx)">
+                                KES {{ formatCurrency(tx.amount) }}
+                            </td>
 
                             <td class="p-3 text-right">KES {{ formatCurrency(tx.balance_after) }}</td>
 

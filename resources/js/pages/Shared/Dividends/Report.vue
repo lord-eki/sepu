@@ -5,14 +5,26 @@
         <div class="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 print:max-w-none print:p-0">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">{{ dividend.dividend_year }} dividend report</h1>
-                    <p class="mt-1 text-sm text-gray-500">Rate {{ dividend.dividend_rate }}% · status {{ dividend.status }}</p>
+                    <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">
+                        {{ dividend.dividend_year }} dividend report
+                    </h1>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Rate {{ dividend.dividend_rate }}% · status {{ dividend.status }}
+                    </p>
                 </div>
                 <div class="flex gap-3 print:hidden">
-                    <button type="button" class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700" @click="exportCsv">
+                    <button
+                        type="button"
+                        class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700"
+                        @click="exportCsv"
+                    >
                         Download CSV
                     </button>
-                    <button type="button" class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800" @click="printPage">
+                    <button
+                        type="button"
+                        class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800"
+                        @click="printPage"
+                    >
                         Print
                     </button>
                 </div>
@@ -47,8 +59,16 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="row in memberDividends" :key="row.id" class="border-t border-gray-100 dark:border-gray-800">
-                            <td :class="cellClass">{{ row.member?.first_name }} {{ row.member?.last_name }} ({{ row.member?.membership_id }})</td>
+                        <tr
+                            v-for="row in memberDividends"
+                            :key="row.id"
+                            class="border-t border-gray-100 dark:border-gray-800"
+                        >
+                            <td :class="cellClass">
+                                {{ row.member?.first_name }} {{ row.member?.last_name }} ({{
+                                    row.member?.membership_id
+                                }})
+                            </td>
                             <td :class="numClass">{{ money(row.shares_balance) }}</td>
                             <td :class="numClass">{{ money(row.metadata?.gross) }}</td>
                             <td :class="numClass">{{ money(row.dividend_amount) }}</td>
@@ -79,7 +99,10 @@ const cards = computed(() => [
     { label: 'Members', text: String(props.stats.total_members) },
     { label: 'Total net dividends', text: money(props.stats.total_dividends) },
     { label: 'Average per member', text: money(props.stats.average_dividend) },
-    { label: 'Highest / lowest', text: `${money(props.stats.highest_dividend)} / ${money(props.stats.lowest_dividend)}` },
+    {
+        label: 'Highest / lowest',
+        text: `${money(props.stats.highest_dividend)} / ${money(props.stats.lowest_dividend)}`,
+    },
 ]);
 
 const paidPercent = computed(() => {
@@ -96,7 +119,17 @@ function printPage() {
 // Downloads the member dividends as a CSV file.
 function exportCsv() {
     downloadCsv(`dividend-${props.dividend.dividend_year}.csv`, [
-        ['Membership ID', 'Member', 'Share capital', 'Gross', 'Tax', 'Processing fee', 'Excise duty', 'Net payable', 'Status'],
+        [
+            'Membership ID',
+            'Member',
+            'Share capital',
+            'Gross',
+            'Tax',
+            'Processing fee',
+            'Excise duty',
+            'Net payable',
+            'Status',
+        ],
         ...props.memberDividends.map((row) => [
             row.member?.membership_id,
             `${row.member?.first_name} ${row.member?.last_name}`,

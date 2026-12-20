@@ -11,19 +11,18 @@ use App\Models\BudgetItem;
 use App\Models\ChartOfAccount;
 use App\Models\PaymentVoucher;
 use App\Support\ErrorMessage;
+use Carbon\Carbon;
+use DomainException;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
-use Carbon\Carbon;
-use DomainException;
-use Exception;
 
 class BudgetController extends Controller
 {
-
-    //Index page
+    // Index page
     public function index(Request $request)
     {
         $query = Budget::query()->with(['creator', 'approver']);
@@ -47,37 +46,36 @@ class BudgetController extends Controller
         $budgets = $query->paginate(15);
 
         $stats = [
-            'total_budgets'       => Budget::count(),
-            'active_budgets'      => Budget::where('status', 'active')->count(),
-            'draft_budgets'       => Budget::where('status', 'draft')->count(),
+            'total_budgets' => Budget::count(),
+            'active_budgets' => Budget::where('status', 'active')->count(),
+            'draft_budgets' => Budget::where('status', 'draft')->count(),
             'total_budget_amount' => Budget::where('status', 'active')->sum('total_budget'),
-            'available_years'     => Budget::distinct()->pluck('budget_year')->sort()->values(),
+            'available_years' => Budget::distinct()->pluck('budget_year')->sort()->values(),
         ];
 
         return Inertia::render('Shared/Budgets/Index', [
             'budgets' => $budgets,
-            'stats'   => $stats,
+            'stats' => $stats,
             'filters' => $request->only(['status', 'year', 'search']),
         ]);
     }
 
-
-    //Show the create budget form
+    // Show the create budget form
     public function create()
     {
         $currentYear = Carbon::now()->year;
-        $nextYear    = $currentYear + 1;
+        $nextYear = $currentYear + 1;
 
         $existingBudget = Budget::where('budget_year', $nextYear)->first();
 
         return Inertia::render('Shared/Budgets/Create', [
-            'suggested_year'   => $nextYear,
-            'existing_budget'  => $existingBudget ? true : false,
-            'budget_accounts'  => $this->getBudgetLineAccounts(),
+            'suggested_year' => $nextYear,
+            'existing_budget' => $existingBudget ? true : false,
+            'budget_accounts' => $this->getBudgetLineAccounts(),
         ]);
     }
 
-    //Store the new budget
+    // Store the new budget
     public function store(StoreBudgetRequest $request)
     {
         $data = $request->validated();
@@ -105,15 +103,13 @@ class BudgetController extends Controller
             return redirect()->route('budgets.show', $budget)->with('success', 'Budget created successfully.');
         } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget creation failed: ' . ErrorMessage::from($e));
+            Log::error('Budget creation failed: '.ErrorMessage::from($e));
 
-            return back()->withErrors(['error' => 'Failed to create budget: ' . ErrorMessage::from($e)])->withInput();
+            return back()->withErrors(['error' => 'Failed to create budget: '.ErrorMessage::from($e)])->withInput();
         }
     }
 
-
-
-    //Show a budget
+    // Show a budget
     public function show(Budget $budget)
     {
         $budget->load(['creator', 'approver', 'budgetItems.chartOfAccount']);
@@ -127,19 +123,18 @@ class BudgetController extends Controller
             ->get();
 
         return Inertia::render('Shared/Budgets/Show', [
-            'budget'          => $this->formatBudget($budget),
-            'utilization'     => $utilization,
+            'budget' => $this->formatBudget($budget),
+            'utilization' => $utilization,
             'recent_vouchers' => $recentVouchers,
-            'can_approve'     => $this->canApproveBudget($budget),
-            'can_close'       => $this->canCloseBudget($budget),
-            'can_activate'    => $this->canActivateBudget($budget),
-            'can_edit'        => $this->canEditBudget($budget),
-            'can_submit'      => $this->canSubmitBudget($budget),
+            'can_approve' => $this->canApproveBudget($budget),
+            'can_close' => $this->canCloseBudget($budget),
+            'can_activate' => $this->canActivateBudget($budget),
+            'can_edit' => $this->canEditBudget($budget),
+            'can_submit' => $this->canSubmitBudget($budget),
         ]);
     }
 
-
-    //Edit a budget page
+    // Edit a budget page
     public function edit(Budget $budget)
     {
         if ($budget->status !== 'draft') {
@@ -150,12 +145,12 @@ class BudgetController extends Controller
         $budget->load('budgetItems.chartOfAccount');
 
         return Inertia::render('Shared/Budgets/Edit', [
-            'budget'          => $this->formatBudget($budget),
+            'budget' => $this->formatBudget($budget),
             'budget_accounts' => $this->getBudgetLineAccounts(),
         ]);
     }
 
-    //Persist a budget update
+    // Persist a budget update
     public function update(UpdateBudgetRequest $request, Budget $budget)
     {
         if ($budget->status !== 'draft') {
@@ -186,13 +181,13 @@ class BudgetController extends Controller
             return redirect()->route('budgets.show', $budget)->with('success', 'Budget updated successfully.');
         } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget update failed: ' . ErrorMessage::from($e));
+            Log::error('Budget update failed: '.ErrorMessage::from($e));
 
-            return back()->withErrors(['error' => 'Failed to update budget: ' . ErrorMessage::from($e)])->withInput();
+            return back()->withErrors(['error' => 'Failed to update budget: '.ErrorMessage::from($e)])->withInput();
         }
     }
 
-    //Delete a budget
+    // Delete a budget
     public function destroy(Budget $budget)
     {
         if ($budget->status !== 'draft') {
@@ -208,14 +203,15 @@ class BudgetController extends Controller
 
             return redirect()->route('budgets.index')
                 ->with('success', 'Budget deleted successfully.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget deletion failed: ' . ErrorMessage::from($e));
-            return back()->with('error', 'Failed to delete budget: ' . ErrorMessage::from($e));
+            Log::error('Budget deletion failed: '.ErrorMessage::from($e));
+
+            return back()->with('error', 'Failed to delete budget: '.ErrorMessage::from($e));
         }
     }
 
-    //submitting  a budget
+    // submitting  a budget
     public function submit(Budget $budget)
     {
         if ($budget->status !== 'draft') {
@@ -223,27 +219,28 @@ class BudgetController extends Controller
                 ->with('error', 'Only draft budgets can be submitted.');
         }
 
-        if (!$this->canSubmitBudget($budget)) {
+        if (! $this->canSubmitBudget($budget)) {
             return redirect()->route('budgets.show', $budget)
                 ->with('error', 'You do not have permission to submit this budget.');
         }
 
         try {
             $budget->update([
-                'status'         => 'pending',
-                'submitted_by'   => Auth::id(),
+                'status' => 'pending',
+                'submitted_by' => Auth::id(),
                 'submitted_date' => Carbon::now(),
             ]);
 
             return redirect()->route('budgets.show', $budget)
                 ->with('success', 'Budget submitted for approval successfully.');
-        } catch (\Exception $e) {
-            Log::error('Budget submission failed: ' . ErrorMessage::from($e));
-            return back()->with('error', 'Failed to submit budget: ' . ErrorMessage::from($e));
+        } catch (Exception $e) {
+            Log::error('Budget submission failed: '.ErrorMessage::from($e));
+
+            return back()->with('error', 'Failed to submit budget: '.ErrorMessage::from($e));
         }
     }
 
-    //Budget Approval
+    // Budget Approval
     public function approve(Budget $budget)
     {
         if ($budget->status !== 'pending') {
@@ -251,28 +248,28 @@ class BudgetController extends Controller
                 ->with('error', 'Only pending budgets can be approved.');
         }
 
-        if (!$this->canApproveBudget($budget)) {
+        if (! $this->canApproveBudget($budget)) {
             return redirect()->route('budgets.show', $budget)
                 ->with('error', 'You do not have permission to approve this budget.');
         }
 
         try {
             $budget->update([
-                'status'        => 'approved',
-                'approved_by'   => Auth::id(),
+                'status' => 'approved',
+                'approved_by' => Auth::id(),
                 'approval_date' => Carbon::now(),
             ]);
 
             return redirect()->route('budgets.show', $budget)
                 ->with('success', 'Budget approved successfully.');
-        } catch (\Exception $e) {
-            Log::error('Budget approval failed: ' . ErrorMessage::from($e));
-            return back()->with('error', 'Failed to approve budget: ' . ErrorMessage::from($e));
+        } catch (Exception $e) {
+            Log::error('Budget approval failed: '.ErrorMessage::from($e));
+
+            return back()->with('error', 'Failed to approve budget: '.ErrorMessage::from($e));
         }
     }
 
-
-    //Activate a budget
+    // Activate a budget
     public function activate(Budget $budget)
     {
         if ($budget->status !== 'approved') {
@@ -280,7 +277,7 @@ class BudgetController extends Controller
                 ->with('error', 'Only approved budgets can be activated.');
         }
 
-        if (!$this->canActivateBudget($budget)) {
+        if (! $this->canActivateBudget($budget)) {
             return redirect()->route('budgets.show', $budget)
                 ->with('error', 'You do not have permission to activate this budget.');
         }
@@ -298,15 +295,15 @@ class BudgetController extends Controller
 
             return redirect()->route('budgets.show', $budget)
                 ->with('success', 'Budget activated successfully.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget activation failed: ' . ErrorMessage::from($e));
-            return back()->with('error', 'Failed to activate budget: ' . ErrorMessage::from($e));
+            Log::error('Budget activation failed: '.ErrorMessage::from($e));
+
+            return back()->with('error', 'Failed to activate budget: '.ErrorMessage::from($e));
         }
     }
 
-
-    //Close a budget
+    // Close a budget
     public function close(Budget $budget)
     {
         if ($budget->status !== 'active') {
@@ -314,7 +311,7 @@ class BudgetController extends Controller
                 ->with('error', 'Only active budgets can be closed.');
         }
 
-        if (!$this->canCloseBudget($budget)) {
+        if (! $this->canCloseBudget($budget)) {
             return redirect()->route('budgets.show', $budget)
                 ->with('error', 'You do not have permission to close this budget.');
         }
@@ -324,31 +321,31 @@ class BudgetController extends Controller
 
             return redirect()->route('budgets.show', $budget)
                 ->with('success', 'Budget closed successfully.');
-        } catch (\Exception $e) {
-            Log::error('Budget closure failed: ' . ErrorMessage::from($e));
-            return back()->with('error', 'Failed to close budget: ' . ErrorMessage::from($e));
+        } catch (Exception $e) {
+            Log::error('Budget closure failed: '.ErrorMessage::from($e));
+
+            return back()->with('error', 'Failed to close budget: '.ErrorMessage::from($e));
         }
     }
 
-
-    //Budget items
+    // Budget items
     public function items(Budget $budget)
     {
         $budget->load(['budgetItems.chartOfAccount']);
         $itemsByCategory = $budget->budgetItems
-            ->groupBy(fn($item) => $item->chartOfAccount?->account_type ?? $item->category);
+            ->groupBy(fn ($item) => $item->chartOfAccount?->account_type ?? $item->category);
 
         return Inertia::render('Shared/Budgets/Items', [
-            'budget'             => $budget,
-            'items_by_category'  => $itemsByCategory,
-            'can_edit'           => $this->canEditBudget($budget),
+            'budget' => $budget,
+            'items_by_category' => $itemsByCategory,
+            'can_edit' => $this->canEditBudget($budget),
         ]);
     }
 
-    //Store budget Item
+    // Store budget Item
     public function storeItem(StoreBudgetItemRequest $request, Budget $budget)
     {
-        if (!$this->canEditBudget($budget)) {
+        if (! $this->canEditBudget($budget)) {
             return response()->json(['error' => 'You do not have permission to add items to this budget.'], 403);
         }
 
@@ -380,20 +377,20 @@ class BudgetController extends Controller
             ]);
         } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget item creation failed: ' . ErrorMessage::from($e));
+            Log::error('Budget item creation failed: '.ErrorMessage::from($e));
 
-            return response()->json(['error' => 'Failed to add budget item: ' . ErrorMessage::from($e)], 500);
+            return response()->json(['error' => 'Failed to add budget item: '.ErrorMessage::from($e)], 500);
         }
     }
 
-    //Update budget item
+    // Update budget item
     public function updateItem(UpdateBudgetItemRequest $request, Budget $budget, BudgetItem $item)
     {
         if ($item->budget_id !== $budget->id) {
             return response()->json(['error' => 'Budget item does not belong to this budget.'], 404);
         }
 
-        if (!$this->canEditBudget($budget)) {
+        if (! $this->canEditBudget($budget)) {
             return response()->json(['error' => 'You do not have permission to edit this budget item.'], 403);
         }
 
@@ -425,21 +422,20 @@ class BudgetController extends Controller
             ]);
         } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget item update failed: ' . ErrorMessage::from($e));
+            Log::error('Budget item update failed: '.ErrorMessage::from($e));
 
-            return response()->json(['error' => 'Failed to update budget item: ' . ErrorMessage::from($e)], 500);
+            return response()->json(['error' => 'Failed to update budget item: '.ErrorMessage::from($e)], 500);
         }
     }
 
-
-    //Delete a budget item
+    // Delete a budget item
     public function destroyItem(Budget $budget, BudgetItem $item)
     {
         if ($item->budget_id !== $budget->id) {
             return response()->json(['error' => 'Budget item does not belong to this budget.'], 404);
         }
 
-        if (!$this->canEditBudget($budget)) {
+        if (! $this->canEditBudget($budget)) {
             return response()->json(['error' => 'You do not have permission to delete this budget item.'], 403);
         }
 
@@ -454,82 +450,81 @@ class BudgetController extends Controller
             DB::commit();
 
             return response()->json(['message' => 'Budget item deleted successfully.']);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget item deletion failed: ' . ErrorMessage::from($e));
-            return response()->json(['error' => 'Failed to delete budget item: ' . ErrorMessage::from($e)], 500);
+            Log::error('Budget item deletion failed: '.ErrorMessage::from($e));
+
+            return response()->json(['error' => 'Failed to delete budget item: '.ErrorMessage::from($e)], 500);
         }
     }
 
-
-
-    // Variance report  
+    // Variance report
     public function variance(Budget $budget)
     {
         $budget->load(['budgetItems.chartOfAccount']);
 
         $varianceData = [];
         $totalBudgeted = 0;
-        $totalSpent    = 0;
+        $totalSpent = 0;
 
         foreach ($budget->budgetItems as $item) {
-            $variance           = (float) $item->budgeted_amount - (float) $item->spent_amount;
+            $variance = (float) $item->budgeted_amount - (float) $item->spent_amount;
             $variancePercentage = $item->budgeted_amount > 0
                 ? (($variance / $item->budgeted_amount) * 100)
                 : 0;
 
             $varianceData[] = [
-                'chart_of_account_id'   => $item->chart_of_account_id,
-                'account_code'          => $item->chartOfAccount?->account_code,
-                'account_name'          => $item->chartOfAccount?->account_name ?? $item->item_name,
-                'account_type'          => $item->chartOfAccount?->account_type,
-                'category'              => $item->chartOfAccount?->account_category ?? $item->category,
-                'budgeted_amount'       => (float) $item->budgeted_amount,
-                'spent_amount'          => (float) $item->spent_amount,
-                'variance'              => $variance,
-                'variance_percentage'   => round($variancePercentage, 2),
-                'status'                => $this->getVarianceStatus($variancePercentage),
+                'chart_of_account_id' => $item->chart_of_account_id,
+                'account_code' => $item->chartOfAccount?->account_code,
+                'account_name' => $item->chartOfAccount?->account_name ?? $item->item_name,
+                'account_type' => $item->chartOfAccount?->account_type,
+                'category' => $item->chartOfAccount?->account_category ?? $item->category,
+                'budgeted_amount' => (float) $item->budgeted_amount,
+                'spent_amount' => (float) $item->spent_amount,
+                'variance' => $variance,
+                'variance_percentage' => round($variancePercentage, 2),
+                'status' => $this->getVarianceStatus($variancePercentage),
             ];
 
             $totalBudgeted += $item->budgeted_amount;
-            $totalSpent    += $item->spent_amount;
+            $totalSpent += $item->spent_amount;
         }
 
-        $totalVariance           = $totalBudgeted - $totalSpent;
+        $totalVariance = $totalBudgeted - $totalSpent;
         $totalVariancePercentage = $totalBudgeted > 0
             ? (($totalVariance / $totalBudgeted) * 100)
             : 0;
 
         return Inertia::render('Shared/Budgets/Variance', [
-            'budget'        => $budget,
+            'budget' => $budget,
             'variance_data' => $varianceData,
-            'totals'        => [
-                'budgeted'           => $totalBudgeted,
-                'spent'              => $totalSpent,
-                'variance'           => $totalVariance,
+            'totals' => [
+                'budgeted' => $totalBudgeted,
+                'spent' => $totalSpent,
+                'variance' => $totalVariance,
                 'variance_percentage' => round($totalVariancePercentage, 2),
             ],
         ]);
     }
 
-    //Utilization report
+    // Utilization report
     public function utilization(Budget $budget)
     {
         $budget->load('budgetItems.chartOfAccount');
 
-        $utilization        = $this->calculateBudgetUtilization($budget);
-        $spendingTrends     = $this->getSpendingTrends($budget);
+        $utilization = $this->calculateBudgetUtilization($budget);
+        $spendingTrends = $this->getSpendingTrends($budget);
         $categoryUtilization = $this->getCategoryUtilization($budget);
 
         return Inertia::render('Shared/Budgets/Utilization', [
-            'budget'               => $budget,
-            'utilization'          => $utilization,
-            'spending_trends'      => $spendingTrends,
+            'budget' => $budget,
+            'utilization' => $utilization,
+            'spending_trends' => $spendingTrends,
             'category_utilization' => $categoryUtilization,
         ]);
     }
 
-    //Helper functions 
+    // Helper functions
 
     private function getBudgetLineAccounts(): array
     {
@@ -539,14 +534,14 @@ class BudgetController extends Controller
             ->with('parentAccount')
             ->orderBy('account_code')
             ->get()
-            ->map(fn($a) => [
-                'id'            => $a->id,
-                'account_code'  => $a->account_code,
-                'account_name'  => $a->account_name,
-                'account_type'  => $a->account_type,
-                'full_path'     => $a->full_path_name,
-                'label'         => str_repeat('　', max(0, ($a->level ?? 1) - 1))
-                    . $a->account_code . ' – ' . $a->account_name,
+            ->map(fn ($a) => [
+                'id' => $a->id,
+                'account_code' => $a->account_code,
+                'account_name' => $a->account_name,
+                'account_type' => $a->account_type,
+                'full_path' => $a->full_path_name,
+                'label' => str_repeat('　', max(0, ($a->level ?? 1) - 1))
+                    .$a->account_code.' – '.$a->account_name,
             ])
             ->toArray();
     }
@@ -554,43 +549,43 @@ class BudgetController extends Controller
     private function formatBudget(Budget $budget): array
     {
         return array_merge($budget->toArray(), [
-            'budget_items' => $budget->budgetItems->map(fn($i) => $this->formatBudgetItem($i))->values(),
+            'budget_items' => $budget->budgetItems->map(fn ($i) => $this->formatBudgetItem($i))->values(),
         ]);
     }
 
     private function formatBudgetItem(BudgetItem $item): array
     {
         return [
-            'id'                  => $item->id,
-            'budget_id'           => $item->budget_id,
+            'id' => $item->id,
+            'budget_id' => $item->budget_id,
             'chart_of_account_id' => $item->chart_of_account_id,
-            'account_code'        => $item->chartOfAccount?->account_code,
-            'account_name'        => $item->chartOfAccount?->account_name ?? $item->item_name,
-            'account_type'        => $item->chartOfAccount?->account_type,
-            'category'            => $item->chartOfAccount?->account_category ?? $item->category,
-            'description'         => $item->description,
-            'budgeted_amount'     => (float) $item->budgeted_amount,
-            'spent_amount'        => (float) $item->spent_amount,
-            'remaining_amount'    => (float) $item->remaining_amount,
+            'account_code' => $item->chartOfAccount?->account_code,
+            'account_name' => $item->chartOfAccount?->account_name ?? $item->item_name,
+            'account_type' => $item->chartOfAccount?->account_type,
+            'category' => $item->chartOfAccount?->account_category ?? $item->category,
+            'description' => $item->description,
+            'budgeted_amount' => (float) $item->budgeted_amount,
+            'spent_amount' => (float) $item->spent_amount,
+            'remaining_amount' => (float) $item->remaining_amount,
         ];
     }
 
     private function calculateBudgetUtilization(Budget $budget): array
     {
-        $totalBudgeted       = (float) $budget->total_budget;
-        $totalSpent          = (float) $budget->budgetItems->sum('spent_amount');
-        $totalRemaining      = $totalBudgeted - $totalSpent;
-        $utilizationPercent  = $totalBudgeted > 0
+        $totalBudgeted = (float) $budget->total_budget;
+        $totalSpent = (float) $budget->budgetItems->sum('spent_amount');
+        $totalRemaining = $totalBudgeted - $totalSpent;
+        $utilizationPercent = $totalBudgeted > 0
             ? round(($totalSpent / $totalBudgeted) * 100, 2)
             : 0;
 
         return [
-            'total_budgeted'         => $totalBudgeted,
-            'total_spent'            => $totalSpent,
-            'total_remaining'        => $totalRemaining,
+            'total_budgeted' => $totalBudgeted,
+            'total_spent' => $totalSpent,
+            'total_remaining' => $totalRemaining,
             'utilization_percentage' => $utilizationPercent,
-            'items_count'            => $budget->budgetItems->count(),
-            'categories_count'       => $budget->budgetItems
+            'items_count' => $budget->budgetItems->count(),
+            'categories_count' => $budget->budgetItems
                 ->pluck('chartOfAccount.account_type')
                 ->filter()
                 ->unique()
@@ -612,25 +607,25 @@ class BudgetController extends Controller
     private function getCategoryUtilization(Budget $budget)
     {
         return $budget->budgetItems
-            ->groupBy(fn($item) => $item->chartOfAccount?->account_type ?? $item->category)
+            ->groupBy(fn ($item) => $item->chartOfAccount?->account_type ?? $item->category)
             ->map(function ($items, $type) {
-                $budgeted    = $items->sum('budgeted_amount');
-                $spent       = $items->sum('spent_amount');
-                $remaining   = $budgeted - $spent;
+                $budgeted = $items->sum('budgeted_amount');
+                $spent = $items->sum('spent_amount');
+                $remaining = $budgeted - $spent;
                 $utilization = $budgeted > 0 ? round(($spent / $budgeted) * 100, 2) : 0;
 
                 return [
-                    'category'             => $type,
-                    'budgeted'             => $budgeted,
-                    'spent'                => $spent,
-                    'remaining'            => $remaining,
+                    'category' => $type,
+                    'budgeted' => $budgeted,
+                    'spent' => $spent,
+                    'remaining' => $remaining,
                     'utilization_percentage' => $utilization,
-                    'items_count'          => $items->count(),
-                    'accounts'             => $items->map(fn($i) => [
+                    'items_count' => $items->count(),
+                    'accounts' => $items->map(fn ($i) => [
                         'account_code' => $i->chartOfAccount?->account_code,
                         'account_name' => $i->chartOfAccount?->account_name ?? $i->item_name,
-                        'budgeted'     => (float) $i->budgeted_amount,
-                        'spent'        => (float) $i->spent_amount,
+                        'budgeted' => (float) $i->budgeted_amount,
+                        'spent' => (float) $i->spent_amount,
                     ])->values(),
                 ];
             })
@@ -639,23 +634,36 @@ class BudgetController extends Controller
 
     private function getVarianceStatus(float $variancePercentage): string
     {
-        if ($variancePercentage > 10)  return 'under_budget';
-        if ($variancePercentage < -10) return 'over_budget';
+        if ($variancePercentage > 10) {
+            return 'under_budget';
+        }
+        if ($variancePercentage < -10) {
+            return 'over_budget';
+        }
+
         return 'on_track';
     }
 
     private function canApproveBudget(Budget $budget): bool
     {
         $user = Auth::user();
-        if ($budget->created_by === $user->id) return false;
+        if ($budget->created_by === $user->id) {
+            return false;
+        }
+
         return in_array($user->role, ['management', 'admin']);
     }
 
     private function canSubmitBudget(Budget $budget): bool
     {
         $user = Auth::user();
-        if ($budget->created_by !== $user->id) return false;
-        if ($budget->status !== 'draft') return false;
+        if ($budget->created_by !== $user->id) {
+            return false;
+        }
+        if ($budget->status !== 'draft') {
+            return false;
+        }
+
         return true;
     }
 
@@ -672,7 +680,10 @@ class BudgetController extends Controller
     private function canEditBudget(Budget $budget): bool
     {
         $user = Auth::user();
-        if ($budget->status !== 'draft') return false;
+        if ($budget->status !== 'draft') {
+            return false;
+        }
+
         return $budget->created_by === $user->id || in_array($user->role, ['management', 'admin']);
     }
 

@@ -1,5 +1,10 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Dividends', href: '/dividends' }, { title: `Edit Dividend ${dividend.dividend_year}` }]">
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Dividends', href: '/dividends' },
+            { title: `Edit Dividend ${dividend.dividend_year}` },
+        ]"
+    >
         <Head title="Edit Dividend" />
         <!-- HEADER -->
         <div class="mx-6 mt-4 flex items-center justify-between">
@@ -24,7 +29,9 @@
 
         <div class="m-4 mt-6 space-y-6 sm:m-8">
             <!-- WARNING -->
-            <div class="flex items-start gap-3 rounded-lg border-l-4 border-[#F97316] bg-orange-50 p-3 shadow-sm sm:p-6 dark:bg-orange-900/20">
+            <div
+                class="flex items-start gap-3 rounded-lg border-l-4 border-[#F97316] bg-orange-50 p-3 shadow-sm sm:p-6 dark:bg-orange-900/20"
+            >
                 <svg class="h-1/8 w-1/8 text-[#F97316] sm:h-5 sm:w-5" fill="currentColor" viewBox="0 0 20 20">
                     <path
                         fill-rule="evenodd"
@@ -38,7 +45,9 @@
 
             <!-- FINANCIAL OVERVIEW -->
             <div class="rounded-xl border border-gray-100 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-900">
-                <h3 class="mb-4 text-lg font-semibold text-[#0A1A2F] dark:text-gray-100">Financial Overview (Year {{ dividend.dividend_year }})</h3>
+                <h3 class="mb-4 text-lg font-semibold text-[#0A1A2F] dark:text-gray-100">
+                    Financial Overview (Year {{ dividend.dividend_year }})
+                </h3>
 
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
                     <div class="rounded-lg bg-[#0A1A2F] p-5 text-white shadow dark:bg-gray-800">
@@ -47,18 +56,26 @@
                         <div class="mt-1 text-sm opacity-80">Active member shares</div>
                     </div>
 
-                    <div class="rounded-lg border border-orange-200 bg-orange-100 p-5 dark:border-orange-700 dark:bg-orange-900/30">
+                    <div
+                        class="rounded-lg border border-orange-200 bg-orange-100 p-5 dark:border-orange-700 dark:bg-orange-900/30"
+                    >
                         <div class="text-sm font-medium text-[#0A1A2F] dark:text-gray-100">Net Income</div>
-                        <div class="mt-1 text-xl font-bold text-[#F97316] sm:text-2xl">KSh {{ formatCurrency(financialData.net_profit) }}</div>
+                        <div class="mt-1 text-xl font-bold text-[#F97316] sm:text-2xl">
+                            KSh {{ formatCurrency(financialData.net_profit) }}
+                        </div>
                         <div class="mt-1 text-sm text-gray-600 dark:text-gray-400">From financial records</div>
                     </div>
 
-                    <div class="rounded-lg border border-blue-100 bg-blue-50 p-5 dark:border-blue-700 dark:bg-blue-900/30">
+                    <div
+                        class="rounded-lg border border-blue-100 bg-blue-50 p-5 dark:border-blue-700 dark:bg-blue-900/30"
+                    >
                         <div class="text-sm font-medium text-[#0A1A2F] dark:text-gray-100">Current Total Dividends</div>
                         <div class="mt-1 text-xl font-bold text-[#0A1A2F] sm:text-2xl dark:text-gray-100">
                             KSh {{ formatCurrency(dividend.total_dividends) }}
                         </div>
-                        <div class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ dividend.dividend_rate }}% of shares</div>
+                        <div class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                            {{ dividend.dividend_rate }}% of shares
+                        </div>
                     </div>
                 </div>
             </div>
@@ -72,7 +89,9 @@
                     <div>
                         <InputLabel for="total_profit" value="Total Profit" class="text-[#0A1A2F] dark:text-gray-100" />
                         <div class="relative mt-1">
-                            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500 dark:text-gray-400">
+                            <div
+                                class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500 dark:text-gray-400"
+                            >
                                 KSh
                             </div>
 
@@ -89,12 +108,18 @@
                             />
                         </div>
                         <InputError :message="form.errors.total_profit" class="mt-2" />
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Total profit for year {{ dividend.dividend_year }}</p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                            Total profit for year {{ dividend.dividend_year }}
+                        </p>
                     </div>
 
                     <!-- DIVIDEND RATE -->
                     <div>
-                        <InputLabel for="dividend_rate" value="Dividend Rate (%)" class="text-[#0A1A2F] dark:text-gray-100" />
+                        <InputLabel
+                            for="dividend_rate"
+                            value="Dividend Rate (%)"
+                            class="text-[#0A1A2F] dark:text-gray-100"
+                        />
                         <div class="relative mt-1">
                             <TextInput
                                 id="dividend_rate"
@@ -109,13 +134,17 @@
                                 @input="calculateDividends"
                             />
 
-                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 dark:text-gray-400">
+                            <div
+                                class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 dark:text-gray-400"
+                            >
                                 %
                             </div>
                         </div>
 
                         <InputError :message="form.errors.dividend_rate" class="mt-2" />
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Percentage of shares to be paid as dividends (max 9%)</p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                            Percentage of shares to be paid as dividends (max 9%)
+                        </p>
                     </div>
 
                     <!-- NOTES -->
@@ -132,13 +161,20 @@
                     </div>
 
                     <!-- CALCULATION PREVIEW -->
-                    <div v-if="calculationPreview" class="rounded-lg border border-blue-100 bg-blue-50 p-4 dark:border-blue-700 dark:bg-blue-900/30">
-                        <h4 class="mb-3 text-sm font-medium text-[#0A1A2F] dark:text-gray-100">Updated Calculation Preview</h4>
+                    <div
+                        v-if="calculationPreview"
+                        class="rounded-lg border border-blue-100 bg-blue-50 p-4 dark:border-blue-700 dark:bg-blue-900/30"
+                    >
+                        <h4 class="mb-3 text-sm font-medium text-[#0A1A2F] dark:text-gray-100">
+                            Updated Calculation Preview
+                        </h4>
 
                         <div class="grid grid-cols-2 gap-4 text-[#0A1A2F] md:grid-cols-4 dark:text-gray-100">
                             <div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">Total Dividends</div>
-                                <div class="text-sm font-semibold">KSh {{ formatCurrency(calculationPreview.total_dividends) }}</div>
+                                <div class="text-sm font-semibold">
+                                    KSh {{ formatCurrency(calculationPreview.total_dividends) }}
+                                </div>
                             </div>
                             <div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">Members</div>
@@ -146,7 +182,9 @@
                             </div>
                             <div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">Average Dividend</div>
-                                <div class="text-sm font-semibold">KSh {{ formatCurrency(calculationPreview.average_dividend) }}</div>
+                                <div class="text-sm font-semibold">
+                                    KSh {{ formatCurrency(calculationPreview.average_dividend) }}
+                                </div>
                             </div>
                             <div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">Payout Ratio</div>
@@ -172,8 +210,19 @@
                         >
                             <span v-if="previewLoading" class="flex items-center gap-2">
                                 <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                                    <circle
+                                        class="opacity-25"
+                                        cx="12"
+                                        cy="12"
+                                        r="10"
+                                        stroke="currentColor"
+                                        stroke-width="4"
+                                    />
+                                    <path
+                                        class="opacity-75"
+                                        fill="currentColor"
+                                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                                    />
                                 </svg>
                                 Loading...
                             </span>
@@ -199,7 +248,9 @@
             >
                 <div class="mb-4 flex flex-col items-start justify-between gap-2 md:flex-row md:items-center md:gap-0">
                     <h3 class="text-lg font-semibold text-[#0A1A2F] dark:text-gray-100">Member Impact Preview</h3>
-                    <span class="text-sm text-gray-500 dark:text-gray-400">Showing top 10 members by dividend amount</span>
+                    <span class="text-sm text-gray-500 dark:text-gray-400"
+                        >Showing top 10 members by dividend amount</span
+                    >
                 </div>
 
                 <div class="overflow-x-auto">
@@ -208,8 +259,12 @@
                             <tr>
                                 <th class="px-4 py-3 text-left text-xs font-medium tracking-wider uppercase">Member</th>
                                 <th class="px-4 py-3 text-left text-xs font-medium tracking-wider uppercase">Shares</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium tracking-wider uppercase">Current Dividend</th>
-                                <th class="px-4 py-3 text-left text-xs font-medium tracking-wider uppercase">New Dividend</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium tracking-wider uppercase">
+                                    Current Dividend
+                                </th>
+                                <th class="px-4 py-3 text-left text-xs font-medium tracking-wider uppercase">
+                                    New Dividend
+                                </th>
                                 <th class="px-4 py-3 text-left text-xs font-medium tracking-wider uppercase">Change</th>
                             </tr>
                         </thead>
@@ -221,8 +276,12 @@
                                 class="transition hover:bg-gray-50 dark:hover:bg-gray-800"
                             >
                                 <td class="px-4 py-2 whitespace-nowrap">
-                                    <div class="text-sm font-medium text-[#0A1A2F] dark:text-gray-100">{{ member.member_name }}</div>
-                                    <div class="text-sm text-gray-500 dark:text-gray-400">{{ member.membership_id }}</div>
+                                    <div class="text-sm font-medium text-[#0A1A2F] dark:text-gray-100">
+                                        {{ member.member_name }}
+                                    </div>
+                                    <div class="text-sm text-gray-500 dark:text-gray-400">
+                                        {{ member.membership_id }}
+                                    </div>
                                 </td>
 
                                 <td class="px-4 py-2 text-sm whitespace-nowrap text-[#0A1A2F] dark:text-gray-100">
@@ -239,7 +298,8 @@
 
                                 <td class="px-4 py-2 whitespace-nowrap">
                                     <span :class="getDifferenceClass(member.difference) + ' text-sm font-medium'">
-                                        {{ member.difference >= 0 ? '+' : '' }}KSh {{ formatCurrency(Math.abs(member.difference)) }}
+                                        {{ member.difference >= 0 ? '+' : '' }}KSh
+                                        {{ formatCurrency(Math.abs(member.difference)) }}
                                     </span>
                                 </td>
                             </tr>
@@ -251,7 +311,9 @@
             <!-- CONFIRMATION MODAL -->
             <div v-if="showConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
                 <div class="animate-fadeIn w-full max-w-lg rounded-xl bg-white p-6 shadow-lg dark:bg-gray-900">
-                    <h3 class="mb-4 text-lg font-semibold text-[#0A1A2F] dark:text-gray-100">Confirm Dividend Update</h3>
+                    <h3 class="mb-4 text-lg font-semibold text-[#0A1A2F] dark:text-gray-100">
+                        Confirm Dividend Update
+                    </h3>
 
                     <div class="space-y-4 text-sm text-[#0A1A2F] dark:text-gray-200">
                         <p>
@@ -260,7 +322,9 @@
                             >?
                         </p>
 
-                        <div class="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-700 dark:bg-blue-900/30">
+                        <div
+                            class="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-700 dark:bg-blue-900/30"
+                        >
                             <h4 class="mb-2 text-sm font-medium text-[#0A1A2F] dark:text-gray-100">Changes Summary:</h4>
 
                             <div class="space-y-1 text-sm">
@@ -284,14 +348,18 @@
                             </div>
                         </div>
 
-                        <div class="flex gap-3 rounded-lg border-l-4 border-[#F97316] bg-orange-50 p-4 dark:bg-orange-900/20">
+                        <div
+                            class="flex gap-3 rounded-lg border-l-4 border-[#F97316] bg-orange-50 p-4 dark:bg-orange-900/20"
+                        >
                             <svg class="h-5 w-5 text-[#F97316]" fill="currentColor" viewBox="0 0 20 20">
                                 <path
                                     fill-rule="evenodd"
                                     d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
                                 />
                             </svg>
-                            <p class="dark:text-gray-200">This will recalculate all member dividends based on the new parameters.</p>
+                            <p class="dark:text-gray-200">
+                                This will recalculate all member dividends based on the new parameters.
+                            </p>
                         </div>
                     </div>
 

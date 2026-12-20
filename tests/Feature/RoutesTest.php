@@ -16,7 +16,7 @@ it('has a controller method behind every application route', function () {
         [$class, $method] = array_pad(explode('@', $action, 2), 2, '__invoke');
 
         if (! class_exists($class) || ! method_exists($class, $method)) {
-            $missing[] = RouteInventory::label($route) . " -> {$class}@{$method}";
+            $missing[] = RouteInventory::label($route)." -> {$class}@{$method}";
         }
     }
 

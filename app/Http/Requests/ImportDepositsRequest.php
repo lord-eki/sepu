@@ -16,7 +16,7 @@ class ImportDepositsRequest extends FormRequest
     {
         return [
             'file' => ['required', 'file', 'mimes:csv,xlsx,xls', 'max:5120'],
-            'year' => ['required', 'integer', 'min:2020', 'max:' . now()->year],
+            'year' => ['required', 'integer', 'min:2020', 'max:'.now()->year],
         ];
     }
 }

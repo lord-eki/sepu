@@ -4,15 +4,14 @@ namespace App\Providers;
 
 use App\Models\Loan;
 use App\Policies\LoanPolicy;
+use App\Services\Sms\AfricasTalkingGateway;
+use App\Services\Sms\LogSmsGateway;
+use App\Services\Sms\SmsGateway;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use App\Services\Sms\AfricasTalkingGateway;
-use App\Services\Sms\LogSmsGateway;
-use App\Services\Sms\SmsGateway;
-
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,8 +21,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(SmsGateway::class, fn () => match (config('sms.driver')) {
-            'africastalking' => new AfricasTalkingGateway(),
-            default => new LogSmsGateway(),
+            'africastalking' => new AfricasTalkingGateway,
+            default => new LogSmsGateway,
         });
     }
 
@@ -77,8 +76,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Management gates
-        Gate::define('approve-loans', fn($user) => in_array($user->role, ['admin', 'loan_officer'], true));
-
+        Gate::define('approve-loans', fn ($user) => in_array($user->role, ['admin', 'loan_officer'], true));
 
         Gate::define('approve-budgets', function ($user) {
             return in_array($user->role, ['admin', 'management']);
@@ -98,6 +96,6 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // Loan Officer gates
-        Gate::define('process-loan-applications', fn($user) => in_array($user->role, ['admin', 'loan_officer'], true));
+        Gate::define('process-loan-applications', fn ($user) => in_array($user->role, ['admin', 'loan_officer'], true));
     }
 }

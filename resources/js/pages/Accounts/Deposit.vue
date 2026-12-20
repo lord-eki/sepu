@@ -11,10 +11,14 @@
         ]"
     >
         <!-- Hero -->
-        <section class="relative overflow-hidden rounded-b-3xl bg-gradient-to-r from-slate-900 via-blue-900 to-orange-700 text-white">
+        <section
+            class="relative overflow-hidden rounded-b-3xl bg-gradient-to-r from-slate-900 via-blue-900 to-orange-700 text-white"
+        >
             <div class="absolute inset-0 bg-black/10"></div>
 
-            <div class="relative mx-auto flex max-w-7xl flex-col gap-6 px-6 py-10 md:flex-row md:items-center md:justify-between">
+            <div
+                class="relative mx-auto flex max-w-7xl flex-col gap-6 px-6 py-10 md:flex-row md:items-center md:justify-between"
+            >
                 <div>
                     <p class="text-sm tracking-widest text-blue-200 uppercase">Account Details</p>
 
@@ -68,7 +72,9 @@
                 <div
                     class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900"
                 >
-                    <p class="text-xs tracking-widest text-slate-500 uppercase dark:text-slate-400">Available Balance</p>
+                    <p class="text-xs tracking-widest text-slate-500 uppercase dark:text-slate-400">
+                        Available Balance
+                    </p>
 
                     <h3 class="mt-3 text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                         {{ formatCurrency(account.available_balance) }}
@@ -95,7 +101,10 @@
 
             <!-- MEMBER -->
 
-            <div v-if="isMemberRole" class="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+            <div
+                v-if="isMemberRole"
+                class="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg dark:border-slate-800 dark:bg-slate-900"
+            >
                 <div class="rounded-2xl border border-blue-200 bg-blue-50 p-8 dark:border-blue-800 dark:bg-blue-950/30">
                     <h2 class="text-2xl font-bold text-blue-900 dark:text-blue-300">Deposit Information</h2>
 
@@ -119,15 +128,18 @@
                     >
                         <strong>Important:</strong>
 
-                        Members cannot directly credit their accounts from the portal. Deposits are posted after payment confirmation by authorized
-                        staff.
+                        Members cannot directly credit their accounts from the portal. Deposits are posted after payment
+                        confirmation by authorized staff.
                     </div>
                 </div>
             </div>
 
             <!-- ADMIN -->
 
-            <div v-else class="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+            <div
+                v-else
+                class="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg dark:border-slate-800 dark:bg-slate-900"
+            >
                 <h2 class="mb-8 text-2xl font-bold text-slate-900 dark:text-white">Process Deposit</h2>
 
                 <form class="space-y-6" @submit.prevent="submit">
@@ -144,7 +156,9 @@
                     </div>
 
                     <div>
-                        <label class="mb-2 block font-medium text-slate-700 dark:text-slate-300"> Payment Method </label>
+                        <label class="mb-2 block font-medium text-slate-700 dark:text-slate-300">
+                            Payment Method
+                        </label>
 
                         <select
                             v-model="form.payment_method"
@@ -160,7 +174,9 @@
                     </div>
 
                     <div v-if="form.payment_method">
-                        <label class="mb-2 block font-medium text-slate-700 dark:text-slate-300"> Payment Reference </label>
+                        <label class="mb-2 block font-medium text-slate-700 dark:text-slate-300">
+                            Payment Reference
+                        </label>
 
                         <input
                             v-model="form.payment_reference"

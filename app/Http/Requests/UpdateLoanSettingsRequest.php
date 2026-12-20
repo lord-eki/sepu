@@ -43,7 +43,7 @@ class UpdateLoanSettingsRequest extends FormRequest
             'loan_writeoff_days' => ['nullable', 'integer', 'min:1'],
             'compound_interest' => ['boolean'],
             'interest_calculation_method' => ['required', 'in:reducing_balance,flat_rate,compound'],
-            'repayment_frequency' => ['required', 'in:weekly,bi_weekly,monthly,quarterly']
+            'repayment_frequency' => ['required', 'in:weekly,bi_weekly,monthly,quarterly'],
         ];
     }
 }

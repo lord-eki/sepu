@@ -44,7 +44,7 @@ return new class extends Migration
             $table->dropColumn([
                 'type',
                 'loan_id',
-                'dividend_mode'
+                'dividend_mode',
             ]);
 
         });

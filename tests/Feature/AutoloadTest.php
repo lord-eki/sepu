@@ -16,10 +16,10 @@ it('autoloads every class declared under app', function () {
             continue;
         }
 
-        $name = $namespace[1] . '\\' . $declared[1];
+        $name = $namespace[1].'\\'.$declared[1];
 
         if (! class_exists($name) && ! interface_exists($name) && ! trait_exists($name) && ! enum_exists($name)) {
-            $broken[] = $file->getRelativePathname() . ' declares ' . $name;
+            $broken[] = $file->getRelativePathname().' declares '.$name;
         }
     }
 

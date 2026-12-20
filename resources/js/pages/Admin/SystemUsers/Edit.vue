@@ -62,7 +62,10 @@ const submit = () => {
             leave-to-class="opacity-0 scale-95"
         >
             <div v-if="toast.visible" class="fixed top-6 left-1/2 z-50 w-full max-w-md -translate-x-1/2">
-                <div :class="toast.type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'" class="rounded-2xl px-5 py-4 text-white shadow-xl">
+                <div
+                    :class="toast.type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'"
+                    class="rounded-2xl px-5 py-4 text-white shadow-xl"
+                >
                     {{ toast.message }}
                 </div>
             </div>
@@ -88,7 +91,9 @@ const submit = () => {
             <!-- Card -->
             <Card class="rounded-3xl border border-gray-100 bg-white shadow-lg dark:border-gray-800 dark:bg-[#0B1F3A]">
                 <CardHeader>
-                    <CardTitle class="flex items-center gap-2 text-[#0B1F3A] dark:text-orange-400"> <User class="h-5 w-5" /> User Details </CardTitle>
+                    <CardTitle class="flex items-center gap-2 text-[#0B1F3A] dark:text-orange-400">
+                        <User class="h-5 w-5" /> User Details
+                    </CardTitle>
                 </CardHeader>
 
                 <CardContent>
@@ -96,7 +101,9 @@ const submit = () => {
                         <!-- Readonly Info -->
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                             <div>
-                                <label class="mb-1 block text-xs tracking-wide text-gray-500 uppercase">Full Name</label>
+                                <label class="mb-1 block text-xs tracking-wide text-gray-500 uppercase"
+                                    >Full Name</label
+                                >
                                 <input
                                     :value="user.name"
                                     readonly

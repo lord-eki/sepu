@@ -35,7 +35,7 @@ class DividendAccountProvider
     private function create(Member $member): Account
     {
         do {
-            $number = '02' . str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT);
+            $number = '02'.str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT);
         } while (Account::where('account_number', $number)->exists());
 
         return Account::create([
@@ -59,16 +59,16 @@ class DividendAccountProvider
             ->where('dividend_mode', 'reinvest')
             ->where('is_active', true)
             ->where('effective_from', '<=', $today)
-            ->where(fn($query) => $query->whereNull('effective_to')->orWhere('effective_to', '>=', $today))
+            ->where(fn ($query) => $query->whereNull('effective_to')->orWhere('effective_to', '>=', $today))
             ->latest('id')
             ->first();
 
         $account = $commitment
             ? Account::where('id', $commitment->account_id)
-            ->where('member_id', $member->id)
-            ->where('account_type', 'share_deposits')
-            ->where('is_active', true)
-            ->first()
+                ->where('member_id', $member->id)
+                ->where('account_type', 'share_deposits')
+                ->where('is_active', true)
+                ->first()
             : null;
 
         return $account ?? throw new DomainException("Member {$member->membership_id} has no active reinvestment deposit account or agreement.");

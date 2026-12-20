@@ -12,7 +12,8 @@
                         <h2 class="text-xl font-bold tracking-tight">Account Transactions</h2>
 
                         <p class="mt-1 text-sm text-blue-200">
-                            {{ account.account_number }} — {{ account.member.first_name }} {{ account.member.last_name }}
+                            {{ account.account_number }} — {{ account.member.first_name }}
+                            {{ account.member.last_name }}
                         </p>
                     </div>
 
@@ -138,7 +139,11 @@
                                     <td colspan="7" class="py-8 text-center text-slate-400">No transactions found</td>
                                 </tr>
 
-                                <tr v-for="transaction in transactions.data" :key="transaction.id" class="transition hover:bg-slate-50">
+                                <tr
+                                    v-for="transaction in transactions.data"
+                                    :key="transaction.id"
+                                    class="transition hover:bg-slate-50"
+                                >
                                     <!-- Transaction -->
 
                                     <td class="px-6 py-4">
@@ -147,7 +152,12 @@
                                                 class="flex h-9 w-9 items-center justify-center rounded-full"
                                                 :class="getTransactionIconClass(transaction.transaction_type)"
                                             >
-                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg
+                                                    class="h-4 w-4"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    viewBox="0 0 24 24"
+                                                >
                                                     <path
                                                         v-if="isDebitTransaction(transaction.transaction_type)"
                                                         stroke-linecap="round"
@@ -193,7 +203,11 @@
 
                                     <td
                                         class="px-6 py-4 font-semibold"
-                                        :class="isDebitTransaction(transaction.transaction_type) ? 'text-red-600' : 'text-emerald-600'"
+                                        :class="
+                                            isDebitTransaction(transaction.transaction_type)
+                                                ? 'text-red-600'
+                                                : 'text-emerald-600'
+                                        "
                                     >
                                         {{ isDebitTransaction(transaction.transaction_type) ? '-' : '+' }}
                                         {{ formatCurrency(transaction.amount) }}
@@ -302,7 +316,8 @@ const isDebitTransaction = (type) => {
     return ['withdrawal', 'share_sale', 'share_transfer_out', 'loan_repayment'].includes(type);
 };
 
-const getTransactionIconClass = (type) => (isDebitTransaction(type) ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600');
+const getTransactionIconClass = (type) =>
+    isDebitTransaction(type) ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600';
 
 const getTransactionTypeBadgeClass = (type) => {
     const classes = {

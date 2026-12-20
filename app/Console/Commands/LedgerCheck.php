@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class LedgerCheck extends Command
 {
     protected $signature = 'sepu:ledger-check';
+
     protected $description = 'Verify config/sepu_ledger.php maps every role to an existing, active, postable account';
 
     public function handle(): int
@@ -19,10 +20,10 @@ class LedgerCheck extends Command
             $acct = ChartOfAccount::where('account_code', $code)->first();
 
             $status = match (true) {
-                !$acct                             => 'MISSING',
-                !$acct->is_active                  => 'INACTIVE',
-                $acct->account_type === 'header'   => 'HEADER (not postable)',
-                default                            => 'ok',
+                ! $acct => 'MISSING',
+                ! $acct->is_active => 'INACTIVE',
+                $acct->account_type === 'header' => 'HEADER (not postable)',
+                default => 'ok',
             };
 
             $failed = $failed || $status !== 'ok';

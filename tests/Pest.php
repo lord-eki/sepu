@@ -1,7 +1,8 @@
 <?php
 
 use App\Models\User;
-use function Pest\Laravel\actingAs;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,8 +15,8 @@ use function Pest\Laravel\actingAs;
 |
 */
 
-pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
 
 /*
@@ -44,7 +45,7 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function login($user=null)
+function login($user = null)
 {
     return test()->actingAs($user ?? User::factory()->create());
 }

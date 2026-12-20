@@ -2,24 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
-use App\Models\{
-    Member,
-    Account,
-    Transaction,
-    Loan,
-    LoanRepayment,
-    MemberDividend,
-    PaymentVoucher,
-    ChartOfAccount
-};
+use App\Http\Requests\FinancialReportRequest;
+use App\Models\Account;
+use App\Models\ChartOfAccount;
+use App\Models\Loan;
+use App\Models\LoanRepayment;
+use App\Models\Member;
+use App\Models\MemberDividend;
+use App\Models\PaymentVoucher;
+use App\Models\Transaction;
+use App\Services\Reports\LedgerReportService;
 use App\Support\ErrorMessage;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
-use App\Http\Requests\FinancialReportRequest;
-use App\Services\Reports\LedgerReportService;
+use Inertia\Inertia;
 
 class ReportController extends Controller
 {
@@ -27,7 +24,6 @@ class ReportController extends Controller
     {
         return Inertia::render('Reports/Index');
     }
-
 
     /**
      * Financial Reports
@@ -64,7 +60,6 @@ class ReportController extends Controller
         ]);
     }
 
-
     // Shows the cash and bank movement for a period and where it came from.
     public function cashFlow(FinancialReportRequest $request, LedgerReportService $reports)
     {
@@ -75,7 +70,6 @@ class ReportController extends Controller
         ]);
     }
 
-
     // Shows the trial balance built from the ledger as at a date.
     public function trialBalance(FinancialReportRequest $request, LedgerReportService $reports)
     {
@@ -84,10 +78,10 @@ class ReportController extends Controller
             'date' => $request->asOf()->toDateString(),
         ]);
     }
+
     /**
      * Member Reports
      */
-
     public function memberIndex()
     {
         return Inertia::render('Reports/Members/Index');
@@ -102,7 +96,7 @@ class ReportController extends Controller
 
         $query = Member::with([
             'user:id,phone,email',
-            'accounts'
+            'accounts',
         ])
             ->select([
                 'id',
@@ -168,10 +162,11 @@ class ReportController extends Controller
             ->get()
             ->map(function ($member) {
                 $shareAccount = $member->accounts->first();
+
                 return [
                     'member_id' => $member->id,
                     'membership_id' => $member->membership_id,
-                    'name' => $member->first_name . ' ' . $member->last_name,
+                    'name' => $member->first_name.' '.$member->last_name,
                     'shares_balance' => $shareAccount ? $shareAccount->balance : 0,
                     'account_number' => $shareAccount ? $shareAccount->account_number : null,
                     'membership_date' => $member->membership_date,
@@ -203,10 +198,11 @@ class ReportController extends Controller
             ->get()
             ->map(function ($member) {
                 $savingsAccount = $member->accounts->first();
+
                 return [
                     'member_id' => $member->id,
                     'membership_id' => $member->membership_id,
-                    'name' => $member->first_name . ' ' . $member->last_name,
+                    'name' => $member->first_name.' '.$member->last_name,
                     'savings_balance' => $savingsAccount ? $savingsAccount->balance : 0,
                     'account_number' => $savingsAccount ? $savingsAccount->account_number : null,
                     'last_transaction' => $savingsAccount ? $savingsAccount->last_transaction_at : null,
@@ -251,7 +247,7 @@ class ReportController extends Controller
                 return [
                     'member_id' => $member->id,
                     'membership_id' => $member->membership_id,
-                    'name' => $member->first_name . ' ' . $member->last_name,
+                    'name' => $member->first_name.' '.$member->last_name,
                     'total_loans' => $loans->count(),
                     'total_disbursed' => $loans->sum('disbursed_amount'),
                     'total_outstanding' => $loans->sum('outstanding_balance'),
@@ -285,11 +281,11 @@ class ReportController extends Controller
     /**
      * Loan Reports
      */
-
     public function loanIndex()
     {
         return Inertia::render('Reports/Loans/Index');
     }
+
     public function loanPortfolio(Request $request)
     {
         $startDate = $request->input('start_date', Carbon::now()->startOfYear()->format('Y-m-d'));
@@ -308,7 +304,7 @@ class ReportController extends Controller
                 'status',
                 'disbursement_date',
                 'maturity_date',
-                'days_in_arrears'
+                'days_in_arrears',
             ])
             ->get();
 
@@ -361,7 +357,7 @@ class ReportController extends Controller
                 'outstanding_balance',
                 'days_in_arrears',
                 'disbursement_date',
-                'maturity_date'
+                'maturity_date',
             ])
             ->orderBy('days_in_arrears', 'desc')
             ->get();
@@ -394,7 +390,6 @@ class ReportController extends Controller
         ]);
     }
 
-
     public function loanDisbursement(Request $request)
     {
         $startDate = $request->input('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
@@ -410,7 +405,7 @@ class ReportController extends Controller
                 'loan_product_id',
                 'disbursed_amount',
                 'disbursement_date',
-                'disbursed_by'
+                'disbursed_by',
             ])
             ->orderBy('disbursement_date', 'desc')
             ->get();
@@ -458,7 +453,7 @@ class ReportController extends Controller
                 'paid_amount',
                 'principal_amount',
                 'interest_amount',
-                'penalty_amount'
+                'penalty_amount',
             ])
             ->orderBy('payment_date', 'desc')
             ->get();
@@ -519,7 +514,7 @@ class ReportController extends Controller
                 'payment_method',
                 'status',
                 'processed_by',
-                'created_at'
+                'created_at',
             ])
             ->orderBy('created_at', 'desc')
             ->get();
@@ -562,7 +557,7 @@ class ReportController extends Controller
                 'transaction_type',
                 'amount',
                 'created_at',
-                'status'
+                'status',
             ])
             ->get();
 
@@ -610,7 +605,7 @@ class ReportController extends Controller
                 'transaction_type',
                 'amount',
                 'created_at',
-                'status'
+                'status',
             ])
             ->get();
 
@@ -627,6 +622,7 @@ class ReportController extends Controller
 
         $quarterlyBreakdown = $transactions->groupBy(function ($transaction) {
             $quarter = Carbon::parse($transaction->created_at)->quarter;
+
             return "Q{$quarter}";
         })->map(function ($quarterTransactions) {
             return [
@@ -699,6 +695,7 @@ class ReportController extends Controller
     {
         return Inertia::render('Reports/Regulatory/Index');
     }
+
     public function statutoryReports(Request $request)
     {
         $year = $request->input('year', Carbon::now()->year);
@@ -770,7 +767,7 @@ class ReportController extends Controller
                     'membership_status',
                     'membership_date',
                     'created_at',
-                    'updated_at'
+                    'updated_at',
                 ],
             ],
             'accounts' => [
@@ -782,7 +779,7 @@ class ReportController extends Controller
                     'available_balance',
                     'status',
                     'last_transaction_at',
-                    'created_at'
+                    'created_at',
                 ],
             ],
             'transactions' => [
@@ -796,7 +793,7 @@ class ReportController extends Controller
                     'description',
                     'payment_method',
                     'status',
-                    'created_at'
+                    'created_at',
                 ],
             ],
             'loans' => [
@@ -810,7 +807,7 @@ class ReportController extends Controller
                     'disbursement_date',
                     'maturity_date',
                     'days_in_arrears',
-                    'created_at'
+                    'created_at',
                 ],
             ],
             'loan_repayments' => [
@@ -824,7 +821,7 @@ class ReportController extends Controller
                     'interest_amount',
                     'penalty_amount',
                     'status',
-                    'created_at'
+                    'created_at',
                 ],
             ],
             'dividends' => [
@@ -836,7 +833,7 @@ class ReportController extends Controller
                     'total_shares',
                     'status',
                     'approved_at',
-                    'created_at'
+                    'created_at',
                 ],
             ],
         ];
@@ -889,19 +886,19 @@ class ReportController extends Controller
         try {
             $query = $this->buildCustomQuery($validated);
 
-            if (!empty($validated['filters'])) {
+            if (! empty($validated['filters'])) {
                 $query = $this->applyCustomFilters($query, $validated['filters']);
             }
 
-            if (!empty($validated['date_range'])) {
+            if (! empty($validated['date_range'])) {
                 $query = $this->applyDateRange($query, $validated['date_range']);
             }
 
-            if (!empty($validated['group_by'])) {
+            if (! empty($validated['group_by'])) {
                 $query = $this->applyGrouping($query, $validated['group_by']);
             }
 
-            if (!empty($validated['sort_by'])) {
+            if (! empty($validated['sort_by'])) {
                 $direction = $validated['sort_direction'] ?? 'asc';
                 $query = $query->orderBy($validated['sort_by'], $direction);
             }
@@ -923,7 +920,7 @@ class ReportController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'error' => 'Error generating custom report: ' . ErrorMessage::from($e),
+                'error' => 'Error generating custom report: '.ErrorMessage::from($e),
             ], 500);
         }
     }
@@ -948,15 +945,12 @@ class ReportController extends Controller
         }
     }
 
-
-
     private function getLoansReceivable($asOf)
     {
         return Loan::where('status', 'active')
             ->where('disbursement_date', '<=', $asOf)
             ->sum('outstanding_balance');
     }
-
 
     private function getInvestments($asOf)
     {
@@ -971,7 +965,6 @@ class ReportController extends Controller
             ->where('created_at', '<=', $asOf)
             ->sum('balance');
     }
-
 
     private function getShareCapital($asOf)
     {
@@ -990,8 +983,6 @@ class ReportController extends Controller
 
         return $netIncome;
     }
-
- 
 
     /**
      * Helper Methods for Income Statement
@@ -1029,7 +1020,6 @@ class ReportController extends Controller
             ->whereBetween('created_at', [$start, $end])
             ->sum('amount');
     }
-
 
     private function getStaffCosts($start, $end)
     {
@@ -1106,14 +1096,11 @@ class ReportController extends Controller
             ->sum('amount') * -1;
     }
 
-
     private function getDividendPayments($start, $end)
     {
         return MemberDividend::whereBetween('paid_at', [$start, $end])
             ->sum('amount') * -1;
     }
-
- 
 
     /**
      *  Helper Methods
@@ -1261,7 +1248,7 @@ class ReportController extends Controller
     {
         return Response::make('', 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="report.pdf"'
+            'Content-Disposition' => 'attachment; filename="report.pdf"',
         ]);
     }
 
@@ -1269,7 +1256,7 @@ class ReportController extends Controller
     {
         return Response::make('', 200, [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="report.csv"'
+            'Content-Disposition' => 'attachment; filename="report.csv"',
         ]);
     }
 
@@ -1277,7 +1264,7 @@ class ReportController extends Controller
     {
         return Response::make('', 200, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-            'Content-Disposition' => 'attachment; filename="report.xlsx"'
+            'Content-Disposition' => 'attachment; filename="report.xlsx"',
         ]);
     }
 
@@ -1294,5 +1281,4 @@ class ReportController extends Controller
             })
             ->values();
     }
-
 }

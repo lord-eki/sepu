@@ -6,18 +6,28 @@
             <div
                 v-if="banner"
                 class="rounded-2xl border px-5 py-3 text-sm"
-                :class="banner.error ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700'"
+                :class="
+                    banner.error
+                        ? 'border-rose-200 bg-rose-50 text-rose-700'
+                        : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                "
             >
                 {{ banner.text }}
             </div>
 
-            <section class="rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-6 shadow-xl sm:p-8">
+            <section
+                class="rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-6 shadow-xl sm:p-8"
+            >
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">{{ batch.batch_number }}</h1>
+                        <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                            {{ batch.batch_number }}
+                        </h1>
                         <p v-if="batch.description" class="mt-1 text-sm text-slate-300">{{ batch.description }}</p>
                     </div>
-                    <span class="w-fit rounded-full px-4 py-1.5 text-sm font-semibold" :class="statusClass">{{ statusLabel }}</span>
+                    <span class="w-fit rounded-full px-4 py-1.5 text-sm font-semibold" :class="statusClass">{{
+                        statusLabel
+                    }}</span>
                 </div>
 
                 <ol class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-6">
@@ -60,27 +70,54 @@
                     <h2 class="mb-3 text-base font-semibold text-slate-900 dark:text-white">Actions</h2>
 
                     <div class="flex flex-wrap gap-3">
-                        <Link :href="route('loan-migration.records.index', batch.id)" :class="secondaryButton">View records</Link>
+                        <Link :href="route('loan-migration.records.index', batch.id)" :class="secondaryButton"
+                            >View records</Link
+                        >
                         <a :href="route('loan-migration.export', batch.id)" :class="secondaryButton">Export</a>
-                        <a :href="route('loan-migration.template.download')" :class="secondaryButton">Download template</a>
-                        <Link v-if="batch.invalid_records > 0" :href="route('loan-migration.validation-errors', batch.id)" :class="warnButton">
+                        <a :href="route('loan-migration.template.download')" :class="secondaryButton"
+                            >Download template</a
+                        >
+                        <Link
+                            v-if="batch.invalid_records > 0"
+                            :href="route('loan-migration.validation-errors', batch.id)"
+                            :class="warnButton"
+                        >
                             View errors ({{ batch.invalid_records }})
                         </Link>
                     </div>
 
                     <div v-if="isEditable && can.capture" class="mt-4 flex flex-wrap gap-3">
-                        <Link :href="route('loan-migration.records.create', batch.id)" :class="secondaryButton">Add record</Link>
-                        <Link :href="route('loan-migration.import', batch.id)" :class="secondaryButton">Import spreadsheet</Link>
-                        <button type="button" :disabled="working || batch.total_records === 0" :class="primaryButton" @click="validateBatch">
+                        <Link :href="route('loan-migration.records.create', batch.id)" :class="secondaryButton"
+                            >Add record</Link
+                        >
+                        <Link :href="route('loan-migration.import', batch.id)" :class="secondaryButton"
+                            >Import spreadsheet</Link
+                        >
+                        <button
+                            type="button"
+                            :disabled="working || batch.total_records === 0"
+                            :class="primaryButton"
+                            @click="validateBatch"
+                        >
                             {{ working ? 'Validating...' : 'Validate batch' }}
                         </button>
                     </div>
 
                     <div class="mt-4 flex flex-wrap gap-3">
-                        <button v-if="batch.status === 'validated' && can.capture" type="button" :class="primaryButton" @click="openDialog('submit')">
+                        <button
+                            v-if="batch.status === 'validated' && can.capture"
+                            type="button"
+                            :class="primaryButton"
+                            @click="openDialog('submit')"
+                        >
                             Submit for verification
                         </button>
-                        <button v-if="batch.status === 'submitted' && can.verify" type="button" :class="primaryButton" @click="openDialog('verify')">
+                        <button
+                            v-if="batch.status === 'submitted' && can.verify"
+                            type="button"
+                            :class="primaryButton"
+                            @click="openDialog('verify')"
+                        >
                             Verify accounts
                         </button>
                         <button
@@ -91,7 +128,12 @@
                         >
                             Approve
                         </button>
-                        <button v-if="batch.status === 'approved' && can.process" type="button" :class="primaryButton" @click="openDialog('process')">
+                        <button
+                            v-if="batch.status === 'approved' && can.process"
+                            type="button"
+                            :class="primaryButton"
+                            @click="openDialog('process')"
+                        >
                             Process batch
                         </button>
                         <button
@@ -106,7 +148,8 @@
 
                     <p v-if="waitingNote" class="mt-4 text-sm text-slate-500 dark:text-slate-400">{{ waitingNote }}</p>
                     <p v-if="batch.status === 'processed'" class="mt-4 text-sm text-emerald-700 dark:text-emerald-300">
-                        All approved records have been turned into loans with their schedules, ledger entries and guarantor locks.
+                        All approved records have been turned into loans with their schedules, ledger entries and
+                        guarantor locks.
                     </p>
                 </section>
 
@@ -137,12 +180,16 @@
                 <p v-if="dialogError" class="mt-1 text-sm text-rose-600">{{ dialogError }}</p>
 
                 <div class="mt-5 flex justify-end gap-3">
-                    <button type="button" class="rounded-xl border px-4 py-2 text-sm" @click="closeDialog">Cancel</button>
+                    <button type="button" class="rounded-xl border px-4 py-2 text-sm" @click="closeDialog">
+                        Cancel
+                    </button>
                     <button
                         type="button"
                         :disabled="working || (dialog === 'reject' && note.trim().length < 5)"
                         class="rounded-xl px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
-                        :class="dialog === 'reject' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-orange-500 hover:bg-orange-600'"
+                        :class="
+                            dialog === 'reject' ? 'bg-rose-600 hover:bg-rose-700' : 'bg-orange-500 hover:bg-orange-600'
+                        "
                         @click="runStep"
                     >
                         {{ working ? 'Working...' : dialogs[dialog].button }}
@@ -167,8 +214,10 @@ const props = defineProps<{
 
 const page = usePage<any>();
 
-const cardClass = 'rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80';
-const primaryButton = 'rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-orange-600 disabled:opacity-50';
+const cardClass =
+    'rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80';
+const primaryButton =
+    'rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-orange-600 disabled:opacity-50';
 const secondaryButton =
     'rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200';
 const warnButton = 'rounded-xl bg-amber-100 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-200';
@@ -208,7 +257,14 @@ const labelByStatus: Record<string, string> = {
 
 const dialogs: Record<
     Step,
-    { title: string; text: string; button: string; route: string; field: 'remarks' | 'reason' | null; placeholder?: string }
+    {
+        title: string;
+        text: string;
+        button: string;
+        route: string;
+        field: 'remarks' | 'reason' | null;
+        placeholder?: string;
+    }
 > = {
     submit: {
         title: 'Submit for verification',
@@ -261,7 +317,8 @@ const statusLabel = computed(() => labelByStatus[props.batch.status] ?? props.ba
 const isEditable = computed(() => ['draft', 'validation_failed'].includes(props.batch.status));
 
 const statusClass = computed(() => {
-    if (props.batch.status === 'rejected' || props.batch.status === 'validation_failed') return 'bg-rose-100 text-rose-800';
+    if (props.batch.status === 'rejected' || props.batch.status === 'validation_failed')
+        return 'bg-rose-100 text-rose-800';
     if (props.batch.status === 'processed') return 'bg-emerald-100 text-emerald-800';
 
     return 'bg-blue-100 text-blue-800';
@@ -316,14 +373,25 @@ const history = computed(() => [
     { label: 'Processed', value: props.batch.processed_at ? formatDate(props.batch.processed_at) : '—' },
 ]);
 
-const breadcrumbs = [{ title: 'Loan Migration', href: route('loan-migration.index') }, { title: props.batch.batch_number }];
+const breadcrumbs = [
+    { title: 'Loan Migration', href: route('loan-migration.index') },
+    { title: props.batch.batch_number },
+];
 
 function money(value: number | string | null | undefined) {
-    return new Intl.NumberFormat('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value ?? 0));
+    return new Intl.NumberFormat('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+        Number(value ?? 0),
+    );
 }
 
 function formatDate(value: string) {
-    return new Date(value).toLocaleString('en-KE', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return new Date(value).toLocaleString('en-KE', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
 }
 
 function stamp(name?: string, at?: string | null) {
@@ -332,7 +400,11 @@ function stamp(name?: string, at?: string | null) {
 
 function validateBatch() {
     working.value = true;
-    router.post(route('loan-migration.validate', props.batch.id), {}, { preserveScroll: true, onFinish: () => (working.value = false) });
+    router.post(
+        route('loan-migration.validate', props.batch.id),
+        {},
+        { preserveScroll: true, onFinish: () => (working.value = false) },
+    );
 }
 
 function openDialog(step: Step) {

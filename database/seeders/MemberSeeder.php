@@ -2,14 +2,12 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Account;
+use App\Models\Member;
+use App\Models\MemberNextOfKin;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
-use App\Models\Member;
-use App\Models\Account;
-use App\Models\MemberNextOfKin;
-
 
 class MemberSeeder extends Seeder
 {
@@ -18,7 +16,7 @@ class MemberSeeder extends Seeder
      */
     public function run(): void
     {
-         $members = [
+        $members = [
             [
                 'user_data' => [
                     'name' => 'System Administrator',
@@ -62,9 +60,9 @@ class MemberSeeder extends Seeder
                     'address' => 'Machakos Town, Machakos County',
                     'allocation_percentage' => 100.00,
                     'is_primary' => true,
-                ]
+                ],
             ],
-       
+
         ];
 
         foreach ($members as $memberInfo) {
@@ -78,7 +76,6 @@ class MemberSeeder extends Seeder
             $memberData = $memberInfo['member_data'];
             $memberData['user_id'] = $user->id;
 
-            
             $member = Member::updateOrCreate(
                 ['membership_id' => $memberData['membership_id']],
                 $memberData
@@ -87,11 +84,11 @@ class MemberSeeder extends Seeder
             // Create accounts for the member
             $accountTypes = ['share_capital', 'share_deposits'];
             foreach ($accountTypes as $accountType) {
-                $accountNumber = 'SEPU' . str_pad($member->id, 4, '0', STR_PAD_LEFT) . strtoupper(substr($accountType, 0, 1));
-                
+                $accountNumber = 'SEPU'.str_pad($member->id, 4, '0', STR_PAD_LEFT).strtoupper(substr($accountType, 0, 1));
+
                 Account::updateOrCreate(
                     [
-                        'account_number' => $accountNumber
+                        'account_number' => $accountNumber,
                     ],
                     [
                         'member_id' => $member->id,
@@ -107,15 +104,14 @@ class MemberSeeder extends Seeder
             // Create next of kin
             $nextOfKinData = $memberInfo['next_of_kin'];
             $nextOfKinData['member_id'] = $member->id;
-            
+
             MemberNextOfKin::updateOrCreate(
                 [
                     'member_id' => $member->id,
-                    'name' => $nextOfKinData['name']
+                    'name' => $nextOfKinData['name'],
                 ],
                 $nextOfKinData
             );
         }
     }
-    
 }

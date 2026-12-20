@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class MemberNextOfKin extends Model
 {
@@ -13,7 +13,7 @@ class MemberNextOfKin extends Model
 
     protected $fillable = [
         'member_id', 'name', 'relationship', 'phone', 'email',
-        'address', 'allocation_percentage', 'is_primary'
+        'address', 'allocation_percentage', 'is_primary',
     ];
 
     protected $casts = [

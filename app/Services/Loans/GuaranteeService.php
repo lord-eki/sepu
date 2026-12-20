@@ -33,7 +33,7 @@ class GuaranteeService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$g) {
+            if (! $g) {
                 throw new DomainException('You are not a guarantor for this loan.');
             }
             if ($g->status !== 'pending') {
@@ -41,25 +41,25 @@ class GuaranteeService
             }
 
             $account = $this->depositsAccount($guarantorMember->id);
-            if (!$account) {
+            if (! $account) {
                 throw new DomainException('You have no active deposits account to guarantee with.');
             }
 
             $carried = $this->carryableFrom($loan->parent_loan_id, $loan->loanProduct, $guarantorMember->id, (float) $g->guaranteed_amount);
-            $held    = round((float) $g->guaranteed_amount - $carried, 2);
+            $held = round((float) $g->guaranteed_amount - $carried, 2);
 
             if ($held > 0) {
                 $this->balances->hold($account->id, $held);
             }
 
             GuaranteeLock::create([
-                'loan_id'             => $loan->id,
-                'loan_guarantor_id'   => $g->id,
+                'loan_id' => $loan->id,
+                'loan_guarantor_id' => $g->id,
                 'guarantor_member_id' => $guarantorMember->id,
-                'account_id'          => $account->id,
-                'amount'              => $g->guaranteed_amount,
-                'carried_amount'      => $carried,
-                'status'              => 'active',
+                'account_id' => $account->id,
+                'amount' => $g->guaranteed_amount,
+                'carried_amount' => $carried,
+                'status' => 'active',
             ]);
 
             $g->update(['status' => 'accepted', 'response_date' => now()]);
@@ -85,7 +85,7 @@ class GuaranteeService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$g) {
+            if (! $g) {
                 throw new DomainException('You are not a guarantor for this loan.');
             }
             if ($g->status !== 'pending') {
@@ -104,7 +104,7 @@ class GuaranteeService
         return DB::transaction(function () use ($loan, $memberId, $amount) {
             $loan = Loan::whereKey($loan->id)->lockForUpdate()->firstOrFail();
 
-            if (!in_array($loan->status, self::CHANGEABLE, true)) {
+            if (! in_array($loan->status, self::CHANGEABLE, true)) {
                 throw new DomainException('Guarantors can only be changed before the loan is approved.');
             }
             if ($memberId === (int) $loan->member_id) {
@@ -115,7 +115,7 @@ class GuaranteeService
             }
 
             $member = Member::where('membership_status', 'active')->find($memberId);
-            if (!$member) {
+            if (! $member) {
                 throw new DomainException('The guarantor must be an active member.');
             }
 
@@ -128,25 +128,25 @@ class GuaranteeService
             $available += $this->carryableFrom($loan->parent_loan_id, $loan->loanProduct, $memberId, $amount);
             if ($available + 0.005 < $amount) {
                 throw new DomainException(
-                    trim($member->first_name . ' ' . $member->last_name) .
-                        ' does not have enough available deposits to guarantee KES ' . number_format($amount, 2) . '.'
+                    trim($member->first_name.' '.$member->last_name).
+                        ' does not have enough available deposits to guarantee KES '.number_format($amount, 2).'.'
                 );
             }
 
             if ($existing) {
                 $existing->update([
                     'guaranteed_amount' => $amount,
-                    'status'            => 'pending',
-                    'response_date'     => null,
-                    'comments'          => null,
+                    'status' => 'pending',
+                    'response_date' => null,
+                    'comments' => null,
                 ]);
                 $g = $existing;
             } else {
                 $g = LoanGuarantor::create([
-                    'loan_id'             => $loan->id,
+                    'loan_id' => $loan->id,
                     'guarantor_member_id' => $memberId,
-                    'guaranteed_amount'   => $amount,
-                    'status'              => 'pending',
+                    'guaranteed_amount' => $amount,
+                    'status' => 'pending',
                 ]);
             }
 
@@ -162,7 +162,7 @@ class GuaranteeService
         DB::transaction(function () use ($loan, $guarantor) {
             $loan = Loan::whereKey($loan->id)->lockForUpdate()->firstOrFail();
 
-            if (!in_array($loan->status, self::CHANGEABLE, true)) {
+            if (! in_array($loan->status, self::CHANGEABLE, true)) {
                 throw new DomainException('Guarantors can only be changed before the loan is approved.');
             }
 
@@ -191,7 +191,7 @@ class GuaranteeService
                 ->where('status', 'active')
                 ->lockForUpdate()
                 ->get()
-                ->each(fn($lock) => $this->releaseLock($lock, $reason));
+                ->each(fn ($lock) => $this->releaseLock($lock, $reason));
         });
     }
 
@@ -204,7 +204,7 @@ class GuaranteeService
                 ->where('release_reason', 'loan_completed')
                 ->lockForUpdate()
                 ->get()
-                ->each(fn(GuaranteeLock $lock) => $this->reinstateLock($lock));
+                ->each(fn (GuaranteeLock $lock) => $this->reinstateLock($lock));
         });
     }
 
@@ -256,13 +256,13 @@ class GuaranteeService
     /** Keep the loan's status consistent with its guarantors. */
     public function syncLoanStatus(Loan $loan): void
     {
-        $pending  = $loan->guarantors()->where('status', 'pending')->count();
+        $pending = $loan->guarantors()->where('status', 'pending')->count();
         $accepted = (float) $loan->guarantors()->where('status', 'accepted')->sum('guaranteed_amount');
-        $covered  = $accepted + 0.005 >= (float) $loan->applied_amount;
+        $covered = $accepted + 0.005 >= (float) $loan->applied_amount;
 
         if ($loan->status === 'pending_guarantor_approval' && $pending === 0 && $covered) {
             $loan->transitionTo('pending');
-        } elseif ($loan->status === 'pending' && !$covered) {
+        } elseif ($loan->status === 'pending' && ! $covered) {
             $loan->transitionTo('pending_guarantor_approval');
         }
     }
@@ -277,8 +277,8 @@ class GuaranteeService
         }
 
         $lock->update([
-            'status'         => 'released',
-            'released_at'    => now(),
+            'status' => 'released',
+            'released_at' => now(),
             'release_reason' => $reason,
         ]);
     }

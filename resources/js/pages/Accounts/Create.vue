@@ -1,7 +1,10 @@
 <template>
     <AppLayout
         :breadcrumbs="[
-            { title: isMemberRole ? 'My Accounts' : 'Accounts', href: isMemberRole ? route('my-accounts') : route('accounts.index') },
+            {
+                title: isMemberRole ? 'My Accounts' : 'Accounts',
+                href: isMemberRole ? route('my-accounts') : route('accounts.index'),
+            },
             { title: 'Create' },
         ]"
     >
@@ -14,7 +17,9 @@
                         <form @submit.prevent="submit" class="space-y-6">
                             <!-- Member Selection -->
                             <div>
-                                <label for="member_id" class="block text-sm font-medium text-gray-700"> Member * </label>
+                                <label for="member_id" class="block text-sm font-medium text-gray-700">
+                                    Member *
+                                </label>
                                 <select
                                     id="member_id"
                                     v-model="form.member_id"
@@ -33,7 +38,9 @@
 
                             <!-- Account Type -->
                             <div>
-                                <label for="account_type" class="block text-sm font-medium text-gray-700"> Account Type * </label>
+                                <label for="account_type" class="block text-sm font-medium text-gray-700">
+                                    Account Type *
+                                </label>
                                 <select
                                     id="account_type"
                                     v-model="form.account_type"
@@ -55,7 +62,10 @@
                                 <h3 class="mb-2 text-lg font-medium text-gray-900">Member Information</h3>
                                 <div class="grid grid-cols-2 gap-4 text-sm">
                                     <div><span class="font-medium">Name:</span> {{ selectedMember.name }}</div>
-                                    <div><span class="font-medium">Membership ID:</span> {{ selectedMember.membership_id }}</div>
+                                    <div>
+                                        <span class="font-medium">Membership ID:</span>
+                                        {{ selectedMember.membership_id }}
+                                    </div>
                                     <div><span class="font-medium">Email:</span> {{ selectedMember.email }}</div>
                                 </div>
                             </div>
@@ -100,7 +110,14 @@
                                         fill="none"
                                         viewBox="0 0 24 24"
                                     >
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <circle
+                                            class="opacity-25"
+                                            cx="12"
+                                            cy="12"
+                                            r="10"
+                                            stroke="currentColor"
+                                            stroke-width="4"
+                                        ></circle>
                                         <path
                                             class="opacity-75"
                                             fill="currentColor"
@@ -144,7 +161,8 @@ const getAccountTypeDescription = (type) => {
             'Share Capital account - Paid once on registration and when purchasing shares from exiting members. Represents your ownership stake in the SACCO.',
         share_deposits:
             'Share Deposits account - For monthly share deposits. SEPU staff contributions are automatically deducted from payroll. Non-staff members can make deposits manually using the deposit button.',
-        dividend: 'Dividend Payout account - A separate account used only for dividend payouts. It must not be used for share capital or deposits.',
+        dividend:
+            'Dividend Payout account - A separate account used only for dividend payouts. It must not be used for share capital or deposits.',
     };
     return descriptions[type] || '';
 };

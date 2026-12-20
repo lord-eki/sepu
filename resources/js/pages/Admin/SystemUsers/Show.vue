@@ -55,7 +55,9 @@ const doDelete = () => {
 
 const fmtDateTime = (d: string) => (d ? new Date(d).toLocaleString() : '—');
 const fmtCurrency = (v: number) =>
-    new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(Number(v || 0));
+    new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(
+        Number(v || 0),
+    );
 </script>
 
 <template>
@@ -72,7 +74,10 @@ const fmtCurrency = (v: number) =>
             leave-to-class="opacity-0 scale-95"
         >
             <div v-if="toast.visible" class="fixed top-6 left-1/2 z-9999 w-full max-w-md -translate-x-1/2">
-                <div :class="toast.type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'" class="rounded-2xl px-5 py-4 text-white shadow-xl">
+                <div
+                    :class="toast.type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'"
+                    class="rounded-2xl px-5 py-4 text-white shadow-xl"
+                >
                     {{ toast.message }}
                 </div>
             </div>
@@ -85,8 +90,14 @@ const fmtCurrency = (v: number) =>
                     <h1 class="text-3xl font-bold text-[#0B1F3A] dark:text-white">{{ user.name }}</h1>
                     <p class="text-sm text-gray-500 dark:text-gray-300">{{ user.email }} • {{ user.phone }}</p>
                     <div class="mt-3 flex items-center gap-2">
-                        <span class="rounded-full bg-blue-100 px-3 py-1 text-xs text-blue-700 capitalize">{{ user.role.replace('_', ' ') }}</span>
-                        <span v-if="user.is_active" class="rounded-full bg-emerald-100 px-3 py-1 text-xs text-emerald-700">Active</span>
+                        <span class="rounded-full bg-blue-100 px-3 py-1 text-xs text-blue-700 capitalize">{{
+                            user.role.replace('_', ' ')
+                        }}</span>
+                        <span
+                            v-if="user.is_active"
+                            class="rounded-full bg-emerald-100 px-3 py-1 text-xs text-emerald-700"
+                            >Active</span
+                        >
                         <span v-else class="rounded-full bg-rose-100 px-3 py-1 text-xs text-rose-700">Inactive</span>
                     </div>
                 </div>
@@ -104,10 +115,16 @@ const fmtCurrency = (v: number) =>
                     >
                         <Edit2 class="h-4 w-4" /> Edit
                     </Link>
-                    <button @click="toggleConfirm = true" class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2 text-white">
+                    <button
+                        @click="toggleConfirm = true"
+                        class="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2 text-white"
+                    >
                         <ToggleLeft class="h-4 w-4" /> {{ user.is_active ? 'Deactivate' : 'Activate' }}
                     </button>
-                    <button @click="deleteConfirm = true" class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-white">
+                    <button
+                        @click="deleteConfirm = true"
+                        class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-white"
+                    >
                         <Trash2 class="h-4 w-4" /> Remove Role
                     </button>
                 </div>
@@ -116,7 +133,9 @@ const fmtCurrency = (v: number) =>
             <!-- Content Grid -->
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <!-- Profile -->
-                <div class="space-y-4 rounded-3xl border border-gray-100 bg-white p-6 shadow dark:border-gray-800 dark:bg-[#0B1F3A]">
+                <div
+                    class="space-y-4 rounded-3xl border border-gray-100 bg-white p-6 shadow dark:border-gray-800 dark:bg-[#0B1F3A]"
+                >
                     <div>
                         <p class="text-xs tracking-wide text-gray-500 uppercase">Account Created</p>
                         <p class="font-medium">{{ fmtDateTime(user.created_at) }}</p>
@@ -133,7 +152,9 @@ const fmtCurrency = (v: number) =>
                 </div>
 
                 <!-- Loans -->
-                <div class="rounded-3xl border border-gray-100 bg-white p-6 shadow lg:col-span-2 dark:border-gray-800 dark:bg-[#0B1F3A]">
+                <div
+                    class="rounded-3xl border border-gray-100 bg-white p-6 shadow lg:col-span-2 dark:border-gray-800 dark:bg-[#0B1F3A]"
+                >
                     <h3 class="mb-4 text-lg font-semibold">Recent Loans</h3>
                     <div class="overflow-x-auto">
                         <table class="min-w-full text-sm">
@@ -146,14 +167,22 @@ const fmtCurrency = (v: number) =>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="loan in user.loans || []" :key="loan.id" class="border-b hover:bg-orange-50 dark:hover:bg-gray-800">
+                                <tr
+                                    v-for="loan in user.loans || []"
+                                    :key="loan.id"
+                                    class="border-b hover:bg-orange-50 dark:hover:bg-gray-800"
+                                >
                                     <td class="px-4 py-2">#{{ loan.id }}</td>
                                     <td class="px-4 py-2">{{ loan.loan_product?.name || '—' }}</td>
                                     <td class="px-4 py-2">{{ fmtCurrency(loan.amount) }}</td>
                                     <td class="px-4 py-2">
                                         <span
                                             class="rounded-full px-2 py-1 text-xs"
-                                            :class="loan.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-yellow-100 text-yellow-700'"
+                                            :class="
+                                                loan.status === 'active'
+                                                    ? 'bg-emerald-100 text-emerald-700'
+                                                    : 'bg-yellow-100 text-yellow-700'
+                                            "
                                             >{{ loan.status }}</span
                                         >
                                     </td>
@@ -205,10 +234,16 @@ const fmtCurrency = (v: number) =>
             <div v-if="deleteConfirm" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
                 <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-900">
                     <h3 class="text-lg font-semibold">Confirm Action</h3>
-                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">This removes system access only. Records remain intact.</p>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                        This removes system access only. Records remain intact.
+                    </p>
                     <div class="mt-6 flex justify-end gap-3">
                         <button @click="deleteConfirm = false" class="rounded-xl border px-4 py-2">Cancel</button>
-                        <button @click="doDelete" :disabled="processingDelete" class="rounded-xl bg-rose-600 px-4 py-2 text-white">
+                        <button
+                            @click="doDelete"
+                            :disabled="processingDelete"
+                            class="rounded-xl bg-rose-600 px-4 py-2 text-white"
+                        >
                             {{ processingDelete ? 'Processing...' : 'Confirm' }}
                         </button>
                     </div>

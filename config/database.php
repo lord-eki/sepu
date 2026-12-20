@@ -5,10 +5,7 @@ use Pdo\Mysql;
 
 return [
 
-
-
     'default' => env('DB_CONNECTION', 'sqlite'),
-
 
     'connections' => [
 
@@ -94,7 +91,6 @@ return [
         ],
 
     ],
-
 
     'migrations' => [
         'table' => 'migrations',

@@ -20,6 +20,4 @@ return new class extends Migration
             $table->index('guarantor_member_id');
         });
     }
-
-  
 };

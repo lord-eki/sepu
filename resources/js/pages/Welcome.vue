@@ -38,11 +38,17 @@ onMounted(() => {
         <main class="relative min-h-screen overflow-hidden bg-slate-50 dark:bg-slate-950">
             <!-- Background Effects -->
             <div class="pointer-events-none absolute inset-0 overflow-hidden">
-                <div class="absolute top-0 left-1/2 h-[900px] w-[900px] -translate-x-1/2 rounded-full bg-blue-500/10 blur-[180px]"></div>
+                <div
+                    class="absolute top-0 left-1/2 h-[900px] w-[900px] -translate-x-1/2 rounded-full bg-blue-500/10 blur-[180px]"
+                ></div>
 
-                <div class="absolute right-0 bottom-0 h-[700px] w-[700px] rounded-full bg-orange-500/10 blur-[180px]"></div>
+                <div
+                    class="absolute right-0 bottom-0 h-[700px] w-[700px] rounded-full bg-orange-500/10 blur-[180px]"
+                ></div>
 
-                <div class="absolute top-1/3 left-0 h-[500px] w-[500px] rounded-full bg-indigo-500/10 blur-[180px]"></div>
+                <div
+                    class="absolute top-1/3 left-0 h-[500px] w-[500px] rounded-full bg-indigo-500/10 blur-[180px]"
+                ></div>
             </div>
 
             <!-- Hero -->
@@ -63,15 +69,19 @@ onMounted(() => {
                             class="mt-6 text-4xl leading-tight font-black tracking-tight text-slate-900 sm:text-5xl md:text-6xl xl:text-7xl dark:text-white"
                         >
                             Building Strong
-                            <span class="block bg-gradient-to-r from-blue-600 via-indigo-500 to-orange-500 bg-clip-text text-transparent">
+                            <span
+                                class="block bg-gradient-to-r from-blue-600 via-indigo-500 to-orange-500 bg-clip-text text-transparent"
+                            >
                                 Financial Futures
                             </span>
                         </h1>
 
                         <!-- Description -->
-                        <p class="mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:text-xl dark:text-slate-300">
-                            Experience smarter savings, faster loan processing, secure transactions, and seamless financial management from anywhere
-                            with SEPU SACCO.
+                        <p
+                            class="mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg lg:text-xl dark:text-slate-300"
+                        >
+                            Experience smarter savings, faster loan processing, secure transactions, and seamless
+                            financial management from anywhere with SEPU SACCO.
                         </p>
 
                         <!-- CTA -->
@@ -96,7 +106,9 @@ onMounted(() => {
                             <div
                                 class="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80"
                             >
-                                <h3 class="text-xl font-black text-slate-900 sm:text-2xl dark:text-white">{{ members }}+</h3>
+                                <h3 class="text-xl font-black text-slate-900 sm:text-2xl dark:text-white">
+                                    {{ members }}+
+                                </h3>
 
                                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Active Members</p>
                             </div>
@@ -104,7 +116,9 @@ onMounted(() => {
                             <div
                                 class="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80"
                             >
-                                <h3 class="text-xl font-black text-slate-900 sm:text-2xl dark:text-white">KES {{ loans }}M+</h3>
+                                <h3 class="text-xl font-black text-slate-900 sm:text-2xl dark:text-white">
+                                    KES {{ loans }}M+
+                                </h3>
 
                                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Loans Issued</p>
                             </div>
@@ -112,7 +126,9 @@ onMounted(() => {
                             <div
                                 class="rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/80"
                             >
-                                <h3 class="text-lg font-black text-slate-900 sm:text-2xl dark:text-white">{{ years }}+</h3>
+                                <h3 class="text-lg font-black text-slate-900 sm:text-2xl dark:text-white">
+                                    {{ years }}+
+                                </h3>
 
                                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Years Trusted</p>
                             </div>
@@ -127,11 +143,15 @@ onMounted(() => {
                         >
                             <img src="/sacco.png" alt="SEPU SACCO" class="h-[300px] w-full object-cover sm:h-[500px]" />
 
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
+                            <div
+                                class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"
+                            ></div>
 
                             <!-- Bottom Label -->
                             <div class="absolute bottom-5 left-5">
-                                <div class="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-xl">
+                                <div
+                                    class="rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-xl"
+                                >
                                     #EmpoweringMembers
                                 </div>
                             </div>

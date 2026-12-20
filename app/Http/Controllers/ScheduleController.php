@@ -5,16 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RunDividendPaymentsRequest;
 use App\Http\Requests\RunLoanRepaymentsRequest;
 use App\Http\Requests\RunMonthlyDepositsRequest;
-use App\Models\Account;
 use App\Models\Dividend;
 use App\Models\Loan;
 use App\Models\LoanRepayment;
 use App\Models\Member;
 use App\Models\MemberDividend;
-use App\Models\MemberDepositCommitment;
 use App\Models\MemberFinanceConfig;
 use App\Models\ScheduleExecutionLog;
-use App\Models\Transaction;
 use App\Services\Dividends\DividendAccountProvider;
 use App\Services\Dividends\DividendPaymentService;
 use App\Services\Loans\LoanService;
@@ -26,40 +23,36 @@ use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Throwable;
 
 class ScheduleController extends Controller
 {
-
-
     public function index()
     {
         $recentLogs = ScheduleExecutionLog::with('executedBy')
             ->orderByDesc('execution_date')
             ->limit(20)
             ->get()
-            ->map(fn($log) => [
-                'id'                      => $log->id,
-                'schedule_type'           => $log->schedule_type,
-                'schedule_type_label'     => $log->schedule_type_label,
-                'period_label'            => $log->period_label,
-                'execution_date'          => $log->execution_date->format('Y-m-d H:i'),
-                'executed_by'             => $log->executedBy?->name,
+            ->map(fn ($log) => [
+                'id' => $log->id,
+                'schedule_type' => $log->schedule_type,
+                'schedule_type_label' => $log->schedule_type_label,
+                'period_label' => $log->period_label,
+                'execution_date' => $log->execution_date->format('Y-m-d H:i'),
+                'executed_by' => $log->executedBy?->name,
                 'total_records_processed' => $log->total_records_processed,
-                'total_records_failed'    => $log->total_records_failed,
-                'total_amount_posted'     => (float) $log->total_amount_posted,
-                'status'                  => $log->status,
+                'total_records_failed' => $log->total_records_failed,
+                'total_amount_posted' => (float) $log->total_amount_posted,
+                'status' => $log->status,
             ]);
 
         return Inertia::render('Admin/Schedule/Index', [
-            'recentLogs'   => $recentLogs,
+            'recentLogs' => $recentLogs,
             'currentMonth' => Carbon::now()->format('Y-m'),
-            'currentYear'  => Carbon::now()->year,
+            'currentYear' => Carbon::now()->year,
         ]);
     }
-
 
     // Shows the monthly deposit run with the members still pending for the chosen month.
     public function monthlyDeposit(Request $request, ScheduleRunService $runner)
@@ -69,16 +62,16 @@ class ScheduleController extends Controller
 
         $rows = MemberFinanceConfig::activeContributions()
             ->with(['member', 'contributionAccount'])
-            ->whereHas('member', fn($query) => $query->where('membership_status', 'active'))
+            ->whereHas('member', fn ($query) => $query->where('membership_status', 'active'))
             ->orderBy('member_id')
             ->get()
-            ->filter(fn($config) => $config->member && $config->contributionAccount && $config->monthly_contribution > 0)
-            ->map(fn($config) => [
+            ->filter(fn ($config) => $config->member && $config->contributionAccount && $config->monthly_contribution > 0)
+            ->map(fn ($config) => [
                 'config_id' => $config->id,
                 'member_id' => $config->member_id,
                 'account_id' => $config->contribution_account_id,
                 'membership_id' => $config->member->membership_id,
-                'member_name' => $config->member->first_name . ' ' . $config->member->last_name,
+                'member_name' => $config->member->first_name.' '.$config->member->last_name,
                 'account_number' => $config->contributionAccount->account_number,
                 'account_type' => $config->contributionAccount->account_type,
                 'account_balance' => (float) $config->contributionAccount->balance,
@@ -112,18 +105,16 @@ class ScheduleController extends Controller
 
         $memberIds = collect($request->validated('entries'))
             ->pluck('member_id')
-            ->map(fn($id) => (int) $id)
+            ->map(fn ($id) => (int) $id)
             ->unique()
-            ->mapWithKeys(fn($id) => [$id => $id]);
+            ->mapWithKeys(fn ($id) => [$id => $id]);
 
-        $outcome = $this->runBatch($memberIds, fn($memberId) => $runner->postMonthlyDeposit($memberId, $month, $user));
+        $outcome = $this->runBatch($memberIds, fn ($memberId) => $runner->postMonthlyDeposit($memberId, $month, $user));
 
         $this->recordRun('monthly_deposits', $month, $outcome);
 
         return $this->runResponse('schedule.monthly-deposit', $month, 'Monthly deposits posted', 'transactions', $outcome);
     }
-
-
 
     // Shows unpaid instalments due by month end that have not been deducted yet this month.
     public function loanRepayment(Request $request, ScheduleRunService $runner)
@@ -134,7 +125,7 @@ class ScheduleController extends Controller
         $due = LoanRepayment::with(['loan.member.user', 'loan.loanProduct'])
             ->where('due_date', '<=', Carbon::parse($month)->endOfMonth()->toDateString())
             ->whereIn('status', ['pending', 'overdue', 'partial'])
-            ->whereHas('loan', fn($query) => $query
+            ->whereHas('loan', fn ($query) => $query
                 ->whereIn('status', Loan::RUNNING_STATUSES)
                 ->whereIn('member_id', $deductions->keys()))
             ->orderBy('due_date')
@@ -145,8 +136,8 @@ class ScheduleController extends Controller
         $runCount = $runner->repaymentRunCount($month);
 
         $rows = $due
-            ->reject(fn($repayment) => in_array($repayment->id, $doneIds, true))
-            ->map(fn($repayment) => $this->repaymentRow($repayment, $deductions->get($repayment->loan->member_id)))
+            ->reject(fn ($repayment) => in_array($repayment->id, $doneIds, true))
+            ->map(fn ($repayment) => $this->repaymentRow($repayment, $deductions->get($repayment->loan->member_id)))
             ->values();
 
         $summary = [
@@ -175,9 +166,9 @@ class ScheduleController extends Controller
         $user = Auth::user();
 
         $amounts = collect($request->validated('entries'))
-            ->mapWithKeys(fn($entry) => [(int) $entry['repayment_id'] => (float) $entry['deduct_amount']]);
+            ->mapWithKeys(fn ($entry) => [(int) $entry['repayment_id'] => (float) $entry['deduct_amount']]);
 
-        $outcome = $this->runBatch($amounts, fn($amount, $repaymentId) => $runner->postLoanRepayment($repaymentId, $amount, $month, $user));
+        $outcome = $this->runBatch($amounts, fn ($amount, $repaymentId) => $runner->postLoanRepayment($repaymentId, $amount, $month, $user));
 
         $this->recordRun('loan_repayments', $month, $outcome);
 
@@ -196,7 +187,7 @@ class ScheduleController extends Controller
             'loan_number' => $repayment->loan->loan_number,
             'member_id' => $repayment->loan->member_id,
             'membership_id' => $repayment->loan->member->membership_id,
-            'member_name' => $repayment->loan->member->first_name . ' ' . $repayment->loan->member->last_name,
+            'member_name' => $repayment->loan->member->first_name.' '.$repayment->loan->member->last_name,
             'loan_product' => $repayment->loan->loanProduct->name ?? 'N/A',
             'principal_amount' => (float) $repayment->principal_amount,
             'interest_amount' => (float) $repayment->interest_amount,
@@ -222,7 +213,7 @@ class ScheduleController extends Controller
                 $result = $action($item, $key);
             } catch (Throwable $e) {
                 $outcome['failed']++;
-                $outcome['errors'][] = "#{$key}: " . ErrorMessage::from($e);
+                $outcome['errors'][] = "#{$key}: ".ErrorMessage::from($e);
 
                 continue;
             }
@@ -267,10 +258,10 @@ class ScheduleController extends Controller
     // Redirects back to the run page with a summary and any per-item errors.
     private function runResponse(string $route, string $month, string $title, string $noun, array $outcome)
     {
-        $message = "{$title}: {$outcome['processed']} {$noun}, KES " . number_format($outcome['amount'], 2) . '.'
-            . ($outcome['completed'] ? " {$outcome['completed']} loan(s) fully repaid." : '')
-            . ($outcome['skipped'] ? " {$outcome['skipped']} already done for this month." : '')
-            . ($outcome['failed'] ? " {$outcome['failed']} failed." : '');
+        $message = "{$title}: {$outcome['processed']} {$noun}, KES ".number_format($outcome['amount'], 2).'.'
+            .($outcome['completed'] ? " {$outcome['completed']} loan(s) fully repaid." : '')
+            .($outcome['skipped'] ? " {$outcome['skipped']} already done for this month." : '')
+            .($outcome['failed'] ? " {$outcome['failed']} failed." : '');
 
         $redirect = redirect()->route($route, ['month' => $month]);
 
@@ -283,7 +274,7 @@ class ScheduleController extends Controller
             ->withErrors(['schedule' => implode(' | ', array_slice($outcome['errors'], 0, 5))]);
     }
 
-    //  Loan disbursements  
+    //  Loan disbursements
 
     public function loanDisbursement(Request $request)
     {
@@ -301,32 +292,32 @@ class ScheduleController extends Controller
             $query->where('member_id', $request->member_id);
         }
 
-        $loans = $query->get()->map(fn($loan) => [
-            'id'               => $loan->id,
-            'loan_number'      => $loan->loan_number,
-            'member_id'        => $loan->member_id,
-            'membership_id'    => $loan->member->membership_id,
-            'member_name'      => $loan->member->first_name . ' ' . $loan->member->last_name,
-            'loan_product'     => $loan->loanProduct->name ?? 'N/A',
-            'approved_amount'  => (float) $loan->approved_amount,
+        $loans = $query->get()->map(fn ($loan) => [
+            'id' => $loan->id,
+            'loan_number' => $loan->loan_number,
+            'member_id' => $loan->member_id,
+            'membership_id' => $loan->member->membership_id,
+            'member_name' => $loan->member->first_name.' '.$loan->member->last_name,
+            'loan_product' => $loan->loanProduct->name ?? 'N/A',
+            'approved_amount' => (float) $loan->approved_amount,
             'disbursed_amount' => (float) ($loan->disbursed_amount ?? 0),
             'net_disbursement' => (float) ($loan->approved_amount - $loan->processing_fee - $loan->insurance_fee),
-            'processing_fee'   => (float) $loan->processing_fee,
-            'insurance_fee'    => (float) $loan->insurance_fee,
-            'approval_date'    => $loan->approval_date?->format('Y-m-d'),
-            'approved_by'      => $loan->approvedBy?->name,
-            'term_months'      => $loan->term_months,
+            'processing_fee' => (float) $loan->processing_fee,
+            'insurance_fee' => (float) $loan->insurance_fee,
+            'approval_date' => $loan->approval_date?->format('Y-m-d'),
+            'approved_by' => $loan->approvedBy?->name,
+            'term_months' => $loan->term_months,
         ]);
 
         $summary = [
-            'total_loans'    => $loans->count(),
+            'total_loans' => $loans->count(),
             'total_approved' => round($loans->sum('approved_amount'), 2),
-            'total_net'      => round($loans->sum('net_disbursement'), 2),
-            'total_fees'     => round($loans->sum('processing_fee') + $loans->sum('insurance_fee'), 2),
+            'total_net' => round($loans->sum('net_disbursement'), 2),
+            'total_fees' => round($loans->sum('processing_fee') + $loans->sum('insurance_fee'), 2),
         ];
 
         return Inertia::render('Admin/Schedule/LoanDisbursement', [
-            'loans'   => $loans,
+            'loans' => $loans,
             'summary' => $summary,
             'filters' => $request->only(['date_from', 'date_to', 'member_id']),
         ]);
@@ -335,18 +326,18 @@ class ScheduleController extends Controller
     public function runLoanDisbursements(Request $request, LoanService $loans)
     {
         $request->validate([
-            'loan_ids'   => 'required|array|min:1',
+            'loan_ids' => 'required|array|min:1',
             'loan_ids.*' => 'required|exists:loans,id',
-            'year'       => 'required|integer',
+            'year' => 'required|integer',
         ]);
 
-        $loanIds     = array_values(array_unique($request->input('loan_ids')));
-        $by          = Auth::user();
-        $now         = now();
-        $processed   = 0;
-        $failed      = 0;
+        $loanIds = array_values(array_unique($request->input('loan_ids')));
+        $by = Auth::user();
+        $now = now();
+        $processed = 0;
+        $failed = 0;
         $totalAmount = 0;
-        $errors      = [];
+        $errors = [];
 
         foreach ($loanIds as $loanId) {
             try {
@@ -354,28 +345,28 @@ class ScheduleController extends Controller
 
                 $processed++;
                 $totalAmount += $result['net_disbursement'];
-            } catch (\Throwable $e) {
+            } catch (Throwable $e) {
                 $failed++;
                 $errors[] = ['loan_id' => $loanId, 'error' => ErrorMessage::from($e)];
             }
         }
 
         ScheduleExecutionLog::create([
-            'schedule_type'           => 'loan_disbursements',
-            'processing_month'        => null,
-            'processing_year'         => (int) $request->year,
-            'executed_by'             => $by->id,
-            'execution_date'          => $now,
+            'schedule_type' => 'loan_disbursements',
+            'processing_month' => null,
+            'processing_year' => (int) $request->year,
+            'executed_by' => $by->id,
+            'execution_date' => $now,
             'total_records_processed' => $processed,
-            'total_records_failed'    => $failed,
-            'total_amount_posted'     => $totalAmount,
-            'status'                  => $failed > 0 ? ($processed > 0 ? 'partial' : 'failed') : 'completed',
-            'error_log'               => $errors ?: null,
+            'total_records_failed' => $failed,
+            'total_amount_posted' => $totalAmount,
+            'status' => $failed > 0 ? ($processed > 0 ? 'partial' : 'failed') : 'completed',
+            'error_log' => $errors ?: null,
         ]);
 
         return redirect()->route('schedule.loan-disbursement')
-            ->with('success', "Disbursements posted: {$processed} loans, KES " .
-                number_format($totalAmount, 2) . '.' . ($failed ? " {$failed} failed." : ''));
+            ->with('success', "Disbursements posted: {$processed} loans, KES ".
+                number_format($totalAmount, 2).'.'.($failed ? " {$failed} failed." : ''));
     }
 
     //  DIVIDEND PAYMENTS
@@ -393,12 +384,12 @@ class ScheduleController extends Controller
 
         if (! $dividend) {
             return Inertia::render('Admin/Schedule/DividendPayment', [
-                'dividend'        => null,
+                'dividend' => null,
                 'memberDividends' => [],
-                'summary'         => null,
-                'year'            => $year,
-                'alreadyRun'      => $alreadyRun,
-                'message'         => "No approved dividend found for {$year}. Please calculate and approve a dividend first.",
+                'summary' => null,
+                'year' => $year,
+                'alreadyRun' => $alreadyRun,
+                'message' => "No approved dividend found for {$year}. Please calculate and approve a dividend first.",
             ]);
         }
 
@@ -408,7 +399,7 @@ class ScheduleController extends Controller
 
         $memberDividends = MemberDividend::with(['member.user', 'member.accounts'])
             ->where('dividend_id', $dividend->id)
-            ->when($request->filled('status'), fn($q) => $q->where('status', $request->status))
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->status))
             ->get()
             ->map(function ($md) use ($eligibleMemberIds) {
                 $config = $md->member->financeConfig;
@@ -417,15 +408,15 @@ class ScheduleController extends Controller
                     ?? null;
 
                 return [
-                    'id'                  => $md->id,
-                    'member_id'           => $md->member_id,
-                    'membership_id'       => $md->member->membership_id,
-                    'member_name'         => $md->member->first_name . ' ' . $md->member->last_name,
-                    'shares_balance'      => (float) $md->shares_balance,
-                    'dividend_amount'     => (float) $md->dividend_amount,
-                    'status'              => $md->status,
-                    'payment_date'        => $md->payment_date,
-                    'eligible'            => $eligibleMemberIds->contains($md->member_id),
+                    'id' => $md->id,
+                    'member_id' => $md->member_id,
+                    'membership_id' => $md->member->membership_id,
+                    'member_name' => $md->member->first_name.' '.$md->member->last_name,
+                    'shares_balance' => (float) $md->shares_balance,
+                    'dividend_amount' => (float) $md->dividend_amount,
+                    'status' => $md->status,
+                    'payment_date' => $md->payment_date,
+                    'eligible' => $eligibleMemberIds->contains($md->member_id),
                     'dividend_account_id' => $dividendAccountId,
                 ];
             })
@@ -435,29 +426,29 @@ class ScheduleController extends Controller
         $pending = $memberDividends->where('status', 'pending')->where('eligible', true);
 
         $summary = [
-            'total_members'  => $memberDividends->count(),
-            'pending_count'  => $pending->count(),
+            'total_members' => $memberDividends->count(),
+            'pending_count' => $pending->count(),
             'pending_amount' => round($pending->sum('dividend_amount'), 2),
-            'paid_count'     => $memberDividends->where('status', 'paid')->count(),
-            'paid_amount'    => round($memberDividends->where('status', 'paid')->sum('dividend_amount'), 2),
-            'ineligible'     => $memberDividends->where('eligible', false)->count(),
-            'dividend_rate'  => (float) $dividend->dividend_rate,
+            'paid_count' => $memberDividends->where('status', 'paid')->count(),
+            'paid_amount' => round($memberDividends->where('status', 'paid')->sum('dividend_amount'), 2),
+            'ineligible' => $memberDividends->where('eligible', false)->count(),
+            'dividend_rate' => (float) $dividend->dividend_rate,
         ];
 
         return Inertia::render('Admin/Schedule/DividendPayment', [
             'dividend' => [
-                'id'              => $dividend->id,
-                'dividend_year'   => $dividend->dividend_year,
-                'dividend_rate'   => (float) $dividend->dividend_rate,
+                'id' => $dividend->id,
+                'dividend_year' => $dividend->dividend_year,
+                'dividend_rate' => (float) $dividend->dividend_rate,
                 'total_dividends' => (float) $dividend->total_dividends,
-                'status'          => $dividend->status,
-                'approval_date'   => $dividend->approval_date?->format('Y-m-d'),
+                'status' => $dividend->status,
+                'approval_date' => $dividend->approval_date?->format('Y-m-d'),
             ],
             'memberDividends' => $memberDividends,
-            'summary'         => $summary,
-            'year'            => $year,
-            'alreadyRun'      => $alreadyRun,
-            'filters'         => $request->only(['status']),
+            'summary' => $summary,
+            'year' => $year,
+            'alreadyRun' => $alreadyRun,
+            'filters' => $request->only(['status']),
         ]);
     }
 
@@ -482,7 +473,7 @@ class ScheduleController extends Controller
                 ->where('dividend_id', $dividend->id)
                 ->find($entry['member_dividend_id']);
 
-            if (!$record) {
+            if (! $record) {
                 $failed++;
                 $errors[] = ['member_dividend_id' => $entry['member_dividend_id'], 'error' => 'This entry does not belong to the selected dividend.'];
 
@@ -509,7 +500,7 @@ class ScheduleController extends Controller
             }
         }
 
-        if (!MemberDividend::where('dividend_id', $dividend->id)->where('status', 'pending')->exists()) {
+        if (! MemberDividend::where('dividend_id', $dividend->id)->where('status', 'pending')->exists()) {
             $dividend->update(['status' => 'distributed', 'distribution_date' => now()->toDateString()]);
         }
 
@@ -527,18 +518,18 @@ class ScheduleController extends Controller
         ]);
 
         return redirect()->route('schedule.dividend-payment')
-            ->with('success', "Dividend payments posted: {$processed} members, KES " . number_format($totalAmount, 2) . '.' . ($failed ? " {$failed} failed." : ''));
+            ->with('success', "Dividend payments posted: {$processed} members, KES ".number_format($totalAmount, 2).'.'.($failed ? " {$failed} failed." : ''));
     }
 
     //  EXPORTS
 
     public function exportLoanDisbursement(Request $request)
     {
-        $loans    = Loan::with(['member.user', 'loanProduct'])
+        $loans = Loan::with(['member.user', 'loanProduct'])
             ->where('status', 'approved')
             ->orderBy('approval_date')
             ->get();
-        $filename = 'loan_disbursement_schedule_' . now()->format('Y_m_d') . '.csv';
+        $filename = 'loan_disbursement_schedule_'.now()->format('Y_m_d').'.csv';
 
         return response()->stream(function () use ($loans) {
             $file = fopen('php://output', 'w');
@@ -557,7 +548,7 @@ class ScheduleController extends Controller
             foreach ($loans as $loan) {
                 fputcsv($file, [
                     $loan->loan_number,
-                    $loan->member->first_name . ' ' . $loan->member->last_name,
+                    $loan->member->first_name.' '.$loan->member->last_name,
                     $loan->member->membership_id,
                     $loan->loanProduct->name,
                     $loan->approved_amount,
@@ -570,7 +561,7 @@ class ScheduleController extends Controller
             }
             fclose($file);
         }, 200, [
-            'Content-Type'        => 'text/csv',
+            'Content-Type' => 'text/csv',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
         ]);
     }

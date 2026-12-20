@@ -29,7 +29,7 @@ it('requires a reason to deactivate', function () {
 })->group('accounts');
 
 it('refuses to deactivate an account with pending transactions', function () {
-    (new Transaction())->forceFill([
+    (new Transaction)->forceFill([
         'transaction_id' => 'TXN-PENDING-1',
         'account_id' => $this->account->id,
         'member_id' => $this->member->id,

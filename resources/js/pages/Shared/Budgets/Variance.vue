@@ -27,7 +27,12 @@
                             <div class="flex items-center">
                                 <div class="flex-shrink-0">
                                     <div class="rounded-full bg-blue-500 p-3">
-                                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg
+                                            class="h-6 w-6 text-white"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
                                             <path
                                                 stroke-linecap="round"
                                                 stroke-linejoin="round"
@@ -39,7 +44,9 @@
                                 </div>
                                 <div class="ml-4">
                                     <p class="text-sm font-medium text-gray-600">Total Budgeted</p>
-                                    <p class="text-2xl font-semibold text-gray-900">{{ formatCurrency(totals.budgeted) }}</p>
+                                    <p class="text-2xl font-semibold text-gray-900">
+                                        {{ formatCurrency(totals.budgeted) }}
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -50,7 +57,12 @@
                             <div class="flex items-center">
                                 <div class="flex-shrink-0">
                                     <div class="rounded-full bg-red-500 p-3">
-                                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg
+                                            class="h-6 w-6 text-white"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
                                             <path
                                                 stroke-linecap="round"
                                                 stroke-linejoin="round"
@@ -62,7 +74,9 @@
                                 </div>
                                 <div class="ml-4">
                                     <p class="text-sm font-medium text-gray-600">Total Spent</p>
-                                    <p class="text-2xl font-semibold text-gray-900">{{ formatCurrency(totals.spent) }}</p>
+                                    <p class="text-2xl font-semibold text-gray-900">
+                                        {{ formatCurrency(totals.spent) }}
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -72,8 +86,16 @@
                         <div class="p-6">
                             <div class="flex items-center">
                                 <div class="flex-shrink-0">
-                                    <div class="rounded-full p-3" :class="totals.variance >= 0 ? 'bg-green-500' : 'bg-red-500'">
-                                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <div
+                                        class="rounded-full p-3"
+                                        :class="totals.variance >= 0 ? 'bg-green-500' : 'bg-red-500'"
+                                    >
+                                        <svg
+                                            class="h-6 w-6 text-white"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
                                             <path
                                                 stroke-linecap="round"
                                                 stroke-linejoin="round"
@@ -85,7 +107,10 @@
                                 </div>
                                 <div class="ml-4">
                                     <p class="text-sm font-medium text-gray-600">Total Variance</p>
-                                    <p class="text-2xl font-semibold" :class="totals.variance >= 0 ? 'text-green-600' : 'text-red-600'">
+                                    <p
+                                        class="text-2xl font-semibold"
+                                        :class="totals.variance >= 0 ? 'text-green-600' : 'text-red-600'"
+                                    >
                                         {{ formatCurrency(totals.variance) }}
                                     </p>
                                 </div>
@@ -97,8 +122,16 @@
                         <div class="p-6">
                             <div class="flex items-center">
                                 <div class="flex-shrink-0">
-                                    <div class="rounded-full p-3" :class="totals.variance_percentage >= 0 ? 'bg-green-500' : 'bg-red-500'">
-                                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <div
+                                        class="rounded-full p-3"
+                                        :class="totals.variance_percentage >= 0 ? 'bg-green-500' : 'bg-red-500'"
+                                    >
+                                        <svg
+                                            class="h-6 w-6 text-white"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
                                             <path
                                                 stroke-linecap="round"
                                                 stroke-linejoin="round"
@@ -110,7 +143,10 @@
                                 </div>
                                 <div class="ml-4">
                                     <p class="text-sm font-medium text-gray-600">Variance %</p>
-                                    <p class="text-2xl font-semibold" :class="totals.variance_percentage >= 0 ? 'text-green-600' : 'text-red-600'">
+                                    <p
+                                        class="text-2xl font-semibold"
+                                        :class="totals.variance_percentage >= 0 ? 'text-green-600' : 'text-red-600'"
+                                    >
                                         {{ totals.variance_percentage.toFixed(1) }}%
                                     </p>
                                 </div>
@@ -131,7 +167,12 @@
                             placeholder="Search item or category..."
                             class="w-full rounded-xl border border-gray-300 py-2 pr-4 pl-10 focus:border-indigo-500 focus:ring-indigo-500"
                         />
-                        <svg class="absolute top-2.5 left-3 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg
+                            class="absolute top-2.5 left-3 h-5 w-5 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
                             <path
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
@@ -164,19 +205,53 @@
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Category</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">Item</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase">Budgeted</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase">Spent</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase">Variance</th>
-                                    <th class="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase">Variance %</th>
-                                    <th class="px-6 py-3 text-center text-xs font-medium tracking-wider text-gray-500 uppercase">Status</th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    >
+                                        Category
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    >
+                                        Item
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    >
+                                        Budgeted
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    >
+                                        Spent
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    >
+                                        Variance
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    >
+                                        Variance %
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-center text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    >
+                                        Status
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 bg-white">
-                                <tr v-for="item in filteredData" :key="`${item.category}-${item.item_name}`" class="hover:bg-gray-50">
+                                <tr
+                                    v-for="item in filteredData"
+                                    :key="`${item.category}-${item.item_name}`"
+                                    class="hover:bg-gray-50"
+                                >
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <span class="inline-flex rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-800">
+                                        <span
+                                            class="inline-flex rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-800"
+                                        >
                                             {{ item.category }}
                                         </span>
                                     </td>
@@ -222,16 +297,33 @@
                             <div class="flex items-center">
                                 <div class="flex-shrink-0">
                                     <div class="rounded-full bg-green-500 p-3">
-                                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                        <svg
+                                            class="h-6 w-6 text-white"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="2"
+                                                d="M5 13l4 4L19 7"
+                                            ></path>
                                         </svg>
                                     </div>
                                 </div>
                                 <div class="ml-4">
                                     <p class="text-sm font-medium text-gray-600">Under Budget</p>
-                                    <p class="text-2xl font-semibold text-green-600">{{ getItemsByStatus('under_budget').length }}</p>
+                                    <p class="text-2xl font-semibold text-green-600">
+                                        {{ getItemsByStatus('under_budget').length }}
+                                    </p>
                                     <p class="text-xs text-gray-500">
-                                        {{ ((getItemsByStatus('under_budget').length / variance_data.length) * 100).toFixed(0) }}% of items
+                                        {{
+                                            (
+                                                (getItemsByStatus('under_budget').length / variance_data.length) *
+                                                100
+                                            ).toFixed(0)
+                                        }}% of items
                                     </p>
                                 </div>
                             </div>
@@ -243,7 +335,12 @@
                             <div class="flex items-center">
                                 <div class="flex-shrink-0">
                                     <div class="rounded-full bg-yellow-500 p-3">
-                                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg
+                                            class="h-6 w-6 text-white"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
                                             <path
                                                 stroke-linecap="round"
                                                 stroke-linejoin="round"
@@ -255,9 +352,16 @@
                                 </div>
                                 <div class="ml-4">
                                     <p class="text-sm font-medium text-gray-600">On Track</p>
-                                    <p class="text-2xl font-semibold text-yellow-600">{{ getItemsByStatus('on_track').length }}</p>
+                                    <p class="text-2xl font-semibold text-yellow-600">
+                                        {{ getItemsByStatus('on_track').length }}
+                                    </p>
                                     <p class="text-xs text-gray-500">
-                                        {{ ((getItemsByStatus('on_track').length / variance_data.length) * 100).toFixed(0) }}% of items
+                                        {{
+                                            (
+                                                (getItemsByStatus('on_track').length / variance_data.length) *
+                                                100
+                                            ).toFixed(0)
+                                        }}% of items
                                     </p>
                                 </div>
                             </div>
@@ -269,7 +373,12 @@
                             <div class="flex items-center">
                                 <div class="flex-shrink-0">
                                     <div class="rounded-full bg-red-500 p-3">
-                                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg
+                                            class="h-6 w-6 text-white"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                        >
                                             <path
                                                 stroke-linecap="round"
                                                 stroke-linejoin="round"
@@ -281,9 +390,16 @@
                                 </div>
                                 <div class="ml-4">
                                     <p class="text-sm font-medium text-gray-600">Over Budget</p>
-                                    <p class="text-2xl font-semibold text-red-600">{{ getItemsByStatus('over_budget').length }}</p>
+                                    <p class="text-2xl font-semibold text-red-600">
+                                        {{ getItemsByStatus('over_budget').length }}
+                                    </p>
                                     <p class="text-xs text-gray-500">
-                                        {{ ((getItemsByStatus('over_budget').length / variance_data.length) * 100).toFixed(0) }}% of items
+                                        {{
+                                            (
+                                                (getItemsByStatus('over_budget').length / variance_data.length) *
+                                                100
+                                            ).toFixed(0)
+                                        }}% of items
                                     </p>
                                 </div>
                             </div>

@@ -1,6 +1,9 @@
 <template>
     <AppLayout
-        :breadcrumbs="[{ title: 'Members', href: route('members.index') }, { title: `${member.first_name} ${member.last_name} - Next of Kin` }]"
+        :breadcrumbs="[
+            { title: 'Members', href: route('members.index') },
+            { title: `${member.first_name} ${member.last_name} - Next of Kin` },
+        ]"
     >
         <!-- Flash Messages -->
         <div ref="flashBox" class="mx-auto mt-4 max-w-3xl px-4">
@@ -28,7 +31,9 @@
                     />
                     <div class="flex items-center gap-2">
                         <p class="ml-3 text-sm">{{ flashMessage }}</p>
-                        <button @click="flashMessage = null" class="ml-auto text-gray-500 hover:text-gray-700">x</button>
+                        <button @click="flashMessage = null" class="ml-auto text-gray-500 hover:text-gray-700">
+                            x
+                        </button>
                     </div>
                 </div>
             </transition>
@@ -39,7 +44,9 @@
                     <ArrowLeftIcon class="h-5 w-5" />
                 </Link>
                 <div>
-                    <h2 class="text-xl leading-tight font-semibold text-gray-800">{{ member.first_name }} {{ member.last_name }} - Next of Kin</h2>
+                    <h2 class="text-xl leading-tight font-semibold text-gray-800">
+                        {{ member.first_name }} {{ member.last_name }} - Next of Kin
+                    </h2>
                     <p class="text-sm text-gray-600">Member ID: {{ member.membership_id }}</p>
                 </div>
             </div>
@@ -72,7 +79,9 @@
                                 </div>
                             </div>
                             <div class="ml-4">
-                                <h3 class="text-lg font-medium text-gray-900">{{ member.first_name }} {{ member.last_name }}</h3>
+                                <h3 class="text-lg font-medium text-gray-900">
+                                    {{ member.first_name }} {{ member.last_name }}
+                                </h3>
                                 <p class="text-sm text-gray-500">{{ member.membership_id }}</p>
                             </div>
                             <div class="ml-auto">
@@ -98,7 +107,9 @@
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center">
                                     <div class="flex-shrink-0">
-                                        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100">
+                                        <div
+                                            class="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100"
+                                        >
                                             <UsersIcon class="h-6 w-6 text-indigo-600" />
                                         </div>
                                     </div>
@@ -172,7 +183,11 @@
             aria-modal="true"
         >
             <div class="flex min-h-screen items-end justify-center px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-                <div class="bg-opacity-75 fixed inset-0 bg-gray-500 transition-opacity" aria-hidden="true" @click="closeModals"></div>
+                <div
+                    class="bg-opacity-75 fixed inset-0 bg-gray-500 transition-opacity"
+                    aria-hidden="true"
+                    @click="closeModals"
+                ></div>
                 <span class="hidden sm:inline-block sm:h-screen sm:align-middle" aria-hidden="true">&#8203;</span>
 
                 <div
@@ -216,7 +231,9 @@
                                             <option value="friend">Friend</option>
                                             <option value="other">Other</option>
                                         </select>
-                                        <p v-if="errors.relationship" class="mt-1 text-sm text-red-600">{{ errors.relationship }}</p>
+                                        <p v-if="errors.relationship" class="mt-1 text-sm text-red-600">
+                                            {{ errors.relationship }}
+                                        </p>
                                     </div>
 
                                     <!-- Phone -->
@@ -252,7 +269,9 @@
                                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                                             :class="{ 'border-red-300': errors.id_number }"
                                         />
-                                        <p v-if="errors.id_number" class="mt-1 text-sm text-red-600">{{ errors.id_number }}</p>
+                                        <p v-if="errors.id_number" class="mt-1 text-sm text-red-600">
+                                            {{ errors.id_number }}
+                                        </p>
                                     </div>
 
                                     <!-- Date of Birth -->
@@ -264,7 +283,9 @@
                                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                                             :class="{ 'border-red-300': errors.date_of_birth }"
                                         />
-                                        <p v-if="errors.date_of_birth" class="mt-1 text-sm text-red-600">{{ errors.date_of_birth }}</p>
+                                        <p v-if="errors.date_of_birth" class="mt-1 text-sm text-red-600">
+                                            {{ errors.date_of_birth }}
+                                        </p>
                                     </div>
 
                                     <!-- Address -->
@@ -276,7 +297,9 @@
                                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
                                             :class="{ 'border-red-300': errors.address }"
                                         ></textarea>
-                                        <p v-if="errors.address" class="mt-1 text-sm text-red-600">{{ errors.address }}</p>
+                                        <p v-if="errors.address" class="mt-1 text-sm text-red-600">
+                                            {{ errors.address }}
+                                        </p>
                                     </div>
                                 </div>
                             </div>

@@ -55,6 +55,6 @@ final class RouteInventory
     // Formats a route as METHOD /uri for failure messages.
     public static function label(LaravelRoute $route): string
     {
-        return $route->methods()[0] . ' /' . ltrim($route->uri(), '/');
+        return $route->methods()[0].' /'.ltrim($route->uri(), '/');
     }
 }

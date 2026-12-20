@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-
 class MemberFinanceConfig extends Model
 {
     protected $fillable = [
@@ -22,13 +21,12 @@ class MemberFinanceConfig extends Model
     protected $table = 'member_finance_configs';
 
     protected $casts = [
-        'contribution_active'    => 'boolean',
-        'monthly_contribution'   => 'float',
-        'loan_auto_deduct'       => 'boolean',
-        'loan_deduction_amount'  => 'float',
-        'dividend_eligible'      => 'boolean',
+        'contribution_active' => 'boolean',
+        'monthly_contribution' => 'float',
+        'loan_auto_deduct' => 'boolean',
+        'loan_deduction_amount' => 'float',
+        'dividend_eligible' => 'boolean',
     ];
-
 
     public function member(): BelongsTo
     {
@@ -45,12 +43,11 @@ class MemberFinanceConfig extends Model
         return $this->belongsTo(Account::class, 'dividend_account_id');
     }
 
-
     public function scopeActiveContributions($query)
     {
         return $query->where('contribution_active', true)
-                     ->where('monthly_contribution', '>', 0)
-                     ->whereNotNull('contribution_account_id');
+            ->where('monthly_contribution', '>', 0)
+            ->whereNotNull('contribution_account_id');
     }
 
     public function scopeAutoLoanDeduct($query)

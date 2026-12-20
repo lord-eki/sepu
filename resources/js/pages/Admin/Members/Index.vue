@@ -21,7 +21,10 @@
                             : 'border-red-200 bg-red-50/90 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300'
                     "
                 >
-                    <component :is="flashType === 'success' ? CheckCircle : AlertCircle" class="mt-0.5 h-5 w-5 shrink-0" />
+                    <component
+                        :is="flashType === 'success' ? CheckCircle : AlertCircle"
+                        class="mt-0.5 h-5 w-5 shrink-0"
+                    />
                     <p class="text-sm font-medium">{{ flashMessage }}</p>
                     <button
                         type="button"
@@ -58,7 +61,9 @@
 
                                 <div class="min-w-0">
                                     <div>
-                                        <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Members Management</h1>
+                                        <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                                            Members Management
+                                        </h1>
                                     </div>
 
                                     <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -167,7 +172,9 @@
                         <div class="flex items-start justify-between">
                             <div>
                                 <p class="text-sm font-medium text-slate-500 dark:text-slate-400">{{ card.label }}</p>
-                                <p class="mt-2 text-center text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                                <p
+                                    class="mt-2 text-center text-2xl font-semibold tracking-tight text-slate-900 dark:text-white"
+                                >
                                     {{ card.value }}
                                 </p>
                             </div>
@@ -181,11 +188,15 @@
 
             <!-- Filters -->
             <section class="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <div class="mb-4 flex items-center justify-between">
                         <div>
                             <h3 class="font-semibold text-slate-900 dark:text-white">Filter & Sort</h3>
-                            <p class="text-sm text-slate-500 dark:text-slate-400">Refine members by status, date and keywords.</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">
+                                Refine members by status, date and keywords.
+                            </p>
                         </div>
 
                         <button
@@ -196,7 +207,12 @@
                         </button>
                     </div>
 
-                    <div :class="['grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4', filtersOpen ? '' : 'hidden sm:grid']">
+                    <div
+                        :class="[
+                            'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4',
+                            filtersOpen ? '' : 'hidden sm:grid',
+                        ]"
+                    >
                         <div>
                             <label class="text-sm font-medium text-slate-700 dark:text-slate-300">Search</label>
                             <input
@@ -258,18 +274,30 @@
                 >
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-center gap-3">
-                            <img v-if="member.profile_photo" :src="`/storage/${member.profile_photo}`" class="h-12 w-12 rounded-2xl object-cover" />
-                            <div v-else class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+                            <img
+                                v-if="member.profile_photo"
+                                :src="`/storage/${member.profile_photo}`"
+                                class="h-12 w-12 rounded-2xl object-cover"
+                            />
+                            <div
+                                v-else
+                                class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800"
+                            >
                                 <User2Icon class="h-5 w-5 text-slate-500" />
                             </div>
 
                             <div>
-                                <p class="font-semibold text-slate-900 dark:text-white">{{ member.first_name }} {{ member.last_name }}</p>
+                                <p class="font-semibold text-slate-900 dark:text-white">
+                                    {{ member.first_name }} {{ member.last_name }}
+                                </p>
                                 <p class="text-xs text-slate-500">{{ member.membership_id }}</p>
                             </div>
                         </div>
 
-                        <span class="rounded-full px-2.5 py-1 text-xs font-semibold" :class="statusColors[member.membership_status]">
+                        <span
+                            class="rounded-full px-2.5 py-1 text-xs font-semibold"
+                            :class="statusColors[member.membership_status]"
+                        >
                             {{ member.membership_status }}
                         </span>
                     </div>
@@ -282,7 +310,9 @@
                     </div>
 
                     <div class="mt-4 flex gap-4 text-sm font-medium">
-                        <Link :href="route('members.show', member.id)" class="text-blue-600 dark:text-blue-400">View</Link>
+                        <Link :href="route('members.show', member.id)" class="text-blue-600 dark:text-blue-400"
+                            >View</Link
+                        >
                         <Link
                             v-if="$page.props.auth.user.role !== 'member'"
                             :href="route('members.edit', member.id)"
@@ -296,7 +326,9 @@
 
             <!-- Desktop Table -->
             <section class="mx-auto mt-8 hidden max-w-7xl px-4 pb-10 sm:block sm:px-6 lg:px-8">
-                <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
                             <thead class="bg-blue-950 text-left text-white">
@@ -315,7 +347,11 @@
                             </thead>
 
                             <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                                <tr v-for="member in members.data" :key="member.id" class="transition hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                                <tr
+                                    v-for="member in members.data"
+                                    :key="member.id"
+                                    class="transition hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                                >
                                     <td class="px-4 py-4">
                                         <input type="checkbox" v-model="selectedMembers" :value="member.id" />
                                     </td>
@@ -327,7 +363,10 @@
                                                 :src="`/storage/${member.profile_photo}`"
                                                 class="h-11 w-11 rounded-2xl object-cover"
                                             />
-                                            <div v-else class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+                                            <div
+                                                v-else
+                                                class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800"
+                                            >
                                                 <User2Icon class="h-5 w-5 text-slate-500" />
                                             </div>
 
@@ -350,12 +389,17 @@
                                     </td>
 
                                     <td class="px-6 py-4">
-                                        <span class="rounded-full px-2.5 py-1 text-xs font-semibold" :class="statusColors[member.membership_status]">
+                                        <span
+                                            class="rounded-full px-2.5 py-1 text-xs font-semibold"
+                                            :class="statusColors[member.membership_status]"
+                                        >
                                             {{ member.membership_status }}
                                         </span>
                                     </td>
 
-                                    <td class="px-6 py-4 text-slate-700 dark:text-slate-300">{{ member.accounts.length }} accounts</td>
+                                    <td class="px-6 py-4 text-slate-700 dark:text-slate-300">
+                                        {{ member.accounts.length }} accounts
+                                    </td>
 
                                     <td class="px-6 py-4 text-slate-700 dark:text-slate-300">
                                         {{ formatDate(member.membership_date) }}
@@ -363,7 +407,10 @@
 
                                     <td class="px-6 py-4 text-right">
                                         <div class="flex justify-end gap-4 text-sm font-medium">
-                                            <Link :href="route('members.show', member.id)" class="text-blue-600 hover:underline dark:text-blue-400">
+                                            <Link
+                                                :href="route('members.show', member.id)"
+                                                class="text-blue-600 hover:underline dark:text-blue-400"
+                                            >
                                                 View
                                             </Link>
                                             <Link
@@ -395,8 +442,13 @@
         </div>
 
         <!-- Delete Modal -->
-        <div v-if="showDeleteConfirm" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
-            <div class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+        <div
+            v-if="showDeleteConfirm"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+        >
+            <div
+                class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            >
                 <h2 class="text-xl font-bold text-slate-900 dark:text-white">Confirm Delete</h2>
                 <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
                     Are you sure you want to delete the selected members? This action cannot be undone.

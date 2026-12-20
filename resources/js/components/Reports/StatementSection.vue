@@ -10,9 +10,15 @@
 
                 <template v-for="group in section.groups" :key="group.category">
                     <tr class="bg-gray-50 dark:bg-gray-950">
-                        <td colspan="2" class="px-4 py-2 text-xs font-semibold tracking-wide text-gray-500 uppercase">{{ label(group.category) }}</td>
+                        <td colspan="2" class="px-4 py-2 text-xs font-semibold tracking-wide text-gray-500 uppercase">
+                            {{ label(group.category) }}
+                        </td>
                     </tr>
-                    <tr v-for="account in group.accounts" :key="account.account_id" class="border-t border-gray-100 dark:border-gray-800">
+                    <tr
+                        v-for="account in group.accounts"
+                        :key="account.account_id"
+                        class="border-t border-gray-100 dark:border-gray-800"
+                    >
                         <td :class="cellClass">
                             <Link
                                 :href="route('reports.financial.general-ledger', account.account_id)"
@@ -47,7 +53,11 @@ import { Link } from '@inertiajs/vue3';
 defineProps<{
     title: string;
     section: {
-        groups: { category: string; total: number; accounts: { account_id: number; account_code: string; account_name: string; amount: number }[] }[];
+        groups: {
+            category: string;
+            total: number;
+            accounts: { account_id: number; account_code: string; account_name: string; amount: number }[];
+        }[];
         total: number;
     };
     totalLabel: string;

@@ -25,7 +25,7 @@ class VoucherPaymentService
                 throw new DomainException('Only approved vouchers can be paid.');
             }
 
-            if (!in_array($locked->voucher_type, self::PAYABLE_TYPES, true)) {
+            if (! in_array($locked->voucher_type, self::PAYABLE_TYPES, true)) {
                 throw new DomainException('This voucher type is paid by its own process (loan disbursement or the dividend run).');
             }
 
@@ -33,18 +33,18 @@ class VoucherPaymentService
             $item = $locked->budget_item_id ? BudgetItem::whereKey($locked->budget_item_id)->lockForUpdate()->firstOrFail() : null;
 
             if ($item && (float) $item->remaining_amount + 0.005 < $amount) {
-                throw new DomainException('The budget line has only KES ' . number_format((float) $item->remaining_amount, 2) . ' left.');
+                throw new DomainException('The budget line has only KES '.number_format((float) $item->remaining_amount, 2).' left.');
             }
 
             $debitAccountId = $item?->chart_of_account_id ?? ($data['debit_account_id'] ?? null);
 
-            if (!$debitAccountId) {
+            if (! $debitAccountId) {
                 throw new DomainException('Choose the expense account this payment should be charged to.');
             }
 
             $cashRole = config('sepu_ledger.cash_by_method')[$data['payment_method']] ?? null;
 
-            if (!$cashRole) {
+            if (! $cashRole) {
                 throw new DomainException('This payment method has no cash or bank account configured.');
             }
 
@@ -70,7 +70,7 @@ class VoucherPaymentService
     // Builds the journal description with the payee and the payment method and reference.
     private function description(PaymentVoucher $voucher, array $data): string
     {
-        $reference = trim(($data['payment_method'] ?? '') . ' ' . ($data['payment_reference'] ?? ''));
+        $reference = trim(($data['payment_method'] ?? '').' '.($data['payment_reference'] ?? ''));
 
         return "Payment voucher {$voucher->voucher_number} - {$voucher->payee_name} [{$reference}]";
     }

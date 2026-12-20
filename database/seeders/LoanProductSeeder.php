@@ -2,10 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\LoanProduct;
 use Illuminate\Database\Seeder;
-use App\Models\LoanProduct; 
-
 
 class LoanProductSeeder extends Seeder
 {
@@ -14,7 +12,7 @@ class LoanProductSeeder extends Seeder
      */
     public function run(): void
     {
-         $loanProducts = [
+        $loanProducts = [
             [
                 'name' => 'Normal Loan',
                 'code' => 'NL001',
@@ -32,13 +30,13 @@ class LoanProductSeeder extends Seeder
                     'minimum_membership_months' => 6,
                     'minimum_shares_balance' => 2000,
                     'maximum_loan_to_shares_ratio' => 3,
-                    'clean_credit_history' => true
+                    'clean_credit_history' => true,
                 ],
                 'required_documents' => [
                     'national_id_copy',
                     'passport_photo',
                     'payslip_3_months',
-                    'bank_statement_3_months'
+                    'bank_statement_3_months',
                 ],
                 'requires_guarantor' => true,
                 'min_guarantors' => 2,
@@ -61,11 +59,11 @@ class LoanProductSeeder extends Seeder
                     'minimum_membership_months' => 3,
                     'minimum_shares_balance' => 1000,
                     'maximum_loan_to_shares_ratio' => 2,
-                    'clean_credit_history' => true
+                    'clean_credit_history' => true,
                 ],
                 'required_documents' => [
                     'national_id_copy',
-                    'passport_photo'
+                    'passport_photo',
                 ],
                 'requires_guarantor' => false,
                 'min_guarantors' => 0,
@@ -89,7 +87,7 @@ class LoanProductSeeder extends Seeder
                     'minimum_shares_balance' => 10000,
                     'maximum_loan_to_shares_ratio' => 4,
                     'clean_credit_history' => true,
-                    'proof_of_income' => true
+                    'proof_of_income' => true,
                 ],
                 'required_documents' => [
                     'national_id_copy',
@@ -97,7 +95,7 @@ class LoanProductSeeder extends Seeder
                     'payslip_6_months',
                     'bank_statement_6_months',
                     'project_proposal',
-                    'quotations'
+                    'quotations',
                 ],
                 'requires_guarantor' => true,
                 'min_guarantors' => 3,
@@ -120,14 +118,14 @@ class LoanProductSeeder extends Seeder
                     'minimum_membership_months' => 6,
                     'minimum_shares_balance' => 3000,
                     'maximum_loan_to_shares_ratio' => 3,
-                    'clean_credit_history' => true
+                    'clean_credit_history' => true,
                 ],
                 'required_documents' => [
                     'national_id_copy',
                     'passport_photo',
                     'school_fees_structure',
                     'admission_letter',
-                    'payslip_3_months'
+                    'payslip_3_months',
                 ],
                 'requires_guarantor' => true,
                 'min_guarantors' => 1,
@@ -142,5 +140,4 @@ class LoanProductSeeder extends Seeder
             );
         }
     }
-    }
-
+}

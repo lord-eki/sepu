@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -21,44 +21,44 @@ return new class extends Migration
         // Seed the default rates that DividendController already expects
         DB::table('dividend_settings')->insert([
             [
-                'key'         => 'share_dividend_rate',
-                'value'       => 17.00,
-                'label'       => 'Share Dividend Rate (%)',
+                'key' => 'share_dividend_rate',
+                'value' => 17.00,
+                'label' => 'Share Dividend Rate (%)',
                 'description' => 'Annual dividend rate applied to share capital balance as at 31 Dec.',
-                'created_at'  => now(),
-                'updated_at'  => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ],
             [
-                'key'         => 'deposit_interest_rate',
-                'value'       => 11.00,
-                'label'       => 'Deposit Interest Rate (%)',
+                'key' => 'deposit_interest_rate',
+                'value' => 11.00,
+                'label' => 'Deposit Interest Rate (%)',
                 'description' => 'Annual interest rate applied to monthly qualifying deposits.',
-                'created_at'  => now(),
-                'updated_at'  => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ],
             [
-                'key'         => 'tax_rate',
-                'value'       => 5.00,
-                'label'       => 'Tax Rate (%)',
+                'key' => 'tax_rate',
+                'value' => 5.00,
+                'label' => 'Tax Rate (%)',
                 'description' => 'Withholding tax rate applied on gross dividend.',
-                'created_at'  => now(),
-                'updated_at'  => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ],
             [
-                'key'         => 'processing_fee',
-                'value'       => 300.00,
-                'label'       => 'Processing Fee (KES)',
+                'key' => 'processing_fee',
+                'value' => 300.00,
+                'label' => 'Processing Fee (KES)',
                 'description' => 'Fixed processing fee deducted from each member\'s dividend.',
-                'created_at'  => now(),
-                'updated_at'  => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ],
             [
-                'key'         => 'exercise_duty',
-                'value'       => 60.00,
-                'label'       => 'Excise Duty (KES)',
+                'key' => 'exercise_duty',
+                'value' => 60.00,
+                'label' => 'Excise Duty (KES)',
                 'description' => 'Fixed excise duty deducted from each member\'s dividend.',
-                'created_at'  => now(),
-                'updated_at'  => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ],
         ]);
     }

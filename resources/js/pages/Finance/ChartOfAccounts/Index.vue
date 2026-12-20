@@ -126,14 +126,22 @@ function confirmDelete(id: number) {
                     />
                 </div>
 
-                <select v-model="type" @change="filter" class="rounded-xl border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-slate-900">
+                <select
+                    v-model="type"
+                    @change="filter"
+                    class="rounded-xl border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-slate-900"
+                >
                     <option value="">All Types</option>
                     <option v-for="(label, key) in accountTypes" :key="key" :value="key">
                         {{ label }}
                     </option>
                 </select>
 
-                <select v-model="status" @change="filter" class="rounded-xl border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-slate-900">
+                <select
+                    v-model="status"
+                    @change="filter"
+                    class="rounded-xl border border-slate-200 px-3 py-2 focus:ring-2 focus:ring-slate-900"
+                >
                     <option value="">All Status</option>
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
@@ -157,14 +165,24 @@ function confirmDelete(id: number) {
                         </thead>
 
                         <tbody class="divide-y divide-slate-100">
-                            <tr v-for="account in accounts" :key="account.id" class="group transition hover:bg-slate-50">
+                            <tr
+                                v-for="account in accounts"
+                                :key="account.id"
+                                class="group transition hover:bg-slate-50"
+                            >
                                 <td class="p-4 font-mono text-xs text-slate-600">
                                     {{ account.account_code }}
                                 </td>
 
                                 <td class="p-4">
-                                    <div class="flex items-center gap-2" :style="{ marginLeft: (account.level - 1) * 18 + 'px' }">
-                                        <span class="h-2.5 w-2.5 rounded-full" :class="account.level === 1 ? 'bg-slate-900' : 'bg-slate-400'"></span>
+                                    <div
+                                        class="flex items-center gap-2"
+                                        :style="{ marginLeft: (account.level - 1) * 18 + 'px' }"
+                                    >
+                                        <span
+                                            class="h-2.5 w-2.5 rounded-full"
+                                            :class="account.level === 1 ? 'bg-slate-900' : 'bg-slate-400'"
+                                        ></span>
 
                                         <div class="flex flex-col">
                                             <span class="font-medium text-slate-900">
@@ -192,7 +210,11 @@ function confirmDelete(id: number) {
                                 <td class="p-4">
                                     <span
                                         class="rounded-full px-2.5 py-1 text-xs"
-                                        :class="account.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'"
+                                        :class="
+                                            account.is_active
+                                                ? 'bg-emerald-50 text-emerald-700'
+                                                : 'bg-red-50 text-red-600'
+                                        "
                                     >
                                         {{ account.is_active ? 'Active' : 'Inactive' }}
                                     </span>
@@ -200,19 +222,31 @@ function confirmDelete(id: number) {
 
                                 <td class="p-4">
                                     <div class="flex justify-end gap-2 opacity-60 transition group-hover:opacity-100">
-                                        <Link :href="route('chart-of-accounts.show', account.id)" class="rounded-lg p-2 hover:bg-slate-100">
+                                        <Link
+                                            :href="route('chart-of-accounts.show', account.id)"
+                                            class="rounded-lg p-2 hover:bg-slate-100"
+                                        >
                                             <Eye class="h-4 w-4 text-slate-600" />
                                         </Link>
 
-                                        <Link :href="route('chart-of-accounts.edit', account.id)" class="rounded-lg p-2 hover:bg-slate-100">
+                                        <Link
+                                            :href="route('chart-of-accounts.edit', account.id)"
+                                            class="rounded-lg p-2 hover:bg-slate-100"
+                                        >
                                             <Pencil class="h-4 w-4 text-slate-600" />
                                         </Link>
 
-                                        <button @click="toggleActive(account.id)" class="rounded-lg p-2 hover:bg-slate-100">
+                                        <button
+                                            @click="toggleActive(account.id)"
+                                            class="rounded-lg p-2 hover:bg-slate-100"
+                                        >
                                             <Power class="h-4 w-4 text-slate-600" />
                                         </button>
 
-                                        <button @click="confirmDelete(account.id)" class="rounded-lg p-2 hover:bg-red-50">
+                                        <button
+                                            @click="confirmDelete(account.id)"
+                                            class="rounded-lg p-2 hover:bg-red-50"
+                                        >
                                             <Trash2 class="h-4 w-4 text-red-500" />
                                         </button>
                                     </div>

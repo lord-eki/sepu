@@ -4,14 +4,15 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
         Schema::table('accounts', function (Blueprint $table) {
             $table->enum('account_type', [
                 'share_capital',
                 'share_deposits',
-                'loan_outstanding'
+                'loan_outstanding',
             ])->change();
         });
     }
@@ -21,7 +22,7 @@ return new class extends Migration {
         Schema::table('accounts', function (Blueprint $table) {
             $table->enum('account_type', [
                 'share_capital',
-                'share_deposits'
+                'share_deposits',
             ])->change();
         });
     }

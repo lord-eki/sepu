@@ -21,7 +21,10 @@ const props = defineProps<{
     };
 }>();
 
-const breadcrumbs = [{ title: 'Member Reports', href: route('reports.membersReport.index') }, { title: 'Member Savings' }];
+const breadcrumbs = [
+    { title: 'Member Reports', href: route('reports.membersReport.index') },
+    { title: 'Member Savings' },
+];
 
 const search = ref('');
 
@@ -30,7 +33,8 @@ const filteredMembers = computed(() => {
 
     return props.members.filter(
         (member) =>
-            member.name.toLowerCase().includes(search.value.toLowerCase()) || member.membership_id.toLowerCase().includes(search.value.toLowerCase()),
+            member.name.toLowerCase().includes(search.value.toLowerCase()) ||
+            member.membership_id.toLowerCase().includes(search.value.toLowerCase()),
     );
 });
 
@@ -63,28 +67,36 @@ function formatDate(date: string | undefined) {
 
         <!-- Summary Cards -->
         <div class="mx-6 mt-6 mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md dark:border-slate-700 dark:bg-slate-900">
+            <div
+                class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md dark:border-slate-700 dark:bg-slate-900"
+            >
                 <p class="text-xs tracking-wide text-slate-500 uppercase">Total Members</p>
                 <p class="text-darkblue-700 mt-1 text-2xl font-bold dark:text-white">
                     {{ summary.total_members }}
                 </p>
             </div>
 
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md dark:border-slate-700 dark:bg-slate-900">
+            <div
+                class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md dark:border-slate-700 dark:bg-slate-900"
+            >
                 <p class="text-xs tracking-wide text-slate-500 uppercase">Total Savings</p>
                 <p class="mt-1 text-2xl font-bold text-orange-600">
                     {{ formatCurrency(summary.total_savings) }}
                 </p>
             </div>
 
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md dark:border-slate-700 dark:bg-slate-900">
+            <div
+                class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md dark:border-slate-700 dark:bg-slate-900"
+            >
                 <p class="text-xs tracking-wide text-slate-500 uppercase">Average Savings</p>
                 <p class="text-darkblue-700 mt-1 text-2xl font-bold dark:text-white">
                     {{ formatCurrency(summary.average_savings) }}
                 </p>
             </div>
 
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md dark:border-slate-700 dark:bg-slate-900">
+            <div
+                class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md dark:border-slate-700 dark:bg-slate-900"
+            >
                 <p class="text-xs tracking-wide text-slate-500 uppercase">Highest Savings</p>
                 <p class="mt-1 text-2xl font-bold text-orange-600">
                     {{ formatCurrency(summary.highest_savings) }}
@@ -105,7 +117,9 @@ function formatDate(date: string | undefined) {
         </div>
 
         <!-- Members Table -->
-        <div class="mx-6 mb-10 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md dark:border-slate-700 dark:bg-slate-900">
+        <div
+            class="mx-6 mb-10 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md dark:border-slate-700 dark:bg-slate-900"
+        >
             <div class="overflow-x-auto">
                 <table class="w-full table-auto text-sm">
                     <thead class="bg-darkblue-700 text-white">
@@ -123,7 +137,11 @@ function formatDate(date: string | undefined) {
                             <td colspan="5" class="px-4 py-6 text-center text-slate-500">No member savings found.</td>
                         </tr>
 
-                        <tr v-for="member in filteredMembers" :key="member.member_id" class="transition hover:bg-orange-50 dark:hover:bg-slate-800">
+                        <tr
+                            v-for="member in filteredMembers"
+                            :key="member.member_id"
+                            class="transition hover:bg-orange-50 dark:hover:bg-slate-800"
+                        >
                             <td class="text-darkblue-700 px-4 py-3 font-medium dark:text-white">
                                 {{ member.name }}
                             </td>

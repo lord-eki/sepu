@@ -34,7 +34,11 @@
                     <tr v-if="!report.accounts.length">
                         <td colspan="5" class="px-4 py-8 text-center text-gray-500">No postings up to this date.</td>
                     </tr>
-                    <tr v-for="row in report.accounts" :key="row.account_id" class="border-t border-gray-100 dark:border-gray-800">
+                    <tr
+                        v-for="row in report.accounts"
+                        :key="row.account_id"
+                        class="border-t border-gray-100 dark:border-gray-800"
+                    >
                         <td :class="cellClass">{{ row.account_code }}</td>
                         <td :class="cellClass">
                             <Link
@@ -63,7 +67,16 @@
 
 <script setup lang="ts">
 import FinancialReportLayout from '@/components/Reports/FinancialReportLayout.vue';
-import { cellClass, downloadCsv, headClass, label, money, numClass, totalRowClass, wrapClass } from '@/lib/reportFormat';
+import {
+    cellClass,
+    downloadCsv,
+    headClass,
+    label,
+    money,
+    numClass,
+    totalRowClass,
+    wrapClass,
+} from '@/lib/reportFormat';
 import { Link, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
@@ -71,7 +84,10 @@ const props = defineProps<{ report: any; date: string }>();
 
 const date = ref(props.date);
 const includeZero = ref(new URLSearchParams(window.location.search).has('include_zero'));
-const breadcrumbs = [{ title: 'Financial Reports', href: route('reports.financial.index') }, { title: 'Trial Balance' }];
+const breadcrumbs = [
+    { title: 'Financial Reports', href: route('reports.financial.index') },
+    { title: 'Trial Balance' },
+];
 
 function apply() {
     router.get(
@@ -84,7 +100,13 @@ function apply() {
 function exportCsv() {
     downloadCsv(`trial-balance-${props.report.as_of}.csv`, [
         ['Code', 'Account', 'Type', 'Debit', 'Credit'],
-        ...props.report.accounts.map((row: any) => [row.account_code, row.account_name, label(row.account_type), row.debit, row.credit]),
+        ...props.report.accounts.map((row: any) => [
+            row.account_code,
+            row.account_name,
+            label(row.account_type),
+            row.debit,
+            row.credit,
+        ]),
         ['', 'Total', '', props.report.totals.debits, props.report.totals.credits],
     ]);
 }

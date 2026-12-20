@@ -131,7 +131,7 @@ class LoanApplicationService
         $topUp = $this->topUps->check($parent, $product);
 
         if (! $topUp['eligible']) {
-            throw new LoanApplicationRejected('This loan cannot be topped up: ' . implode(' ', $topUp['reasons']), ['top_up' => $topUp]);
+            throw new LoanApplicationRejected('This loan cannot be topped up: '.implode(' ', $topUp['reasons']), ['top_up' => $topUp]);
         }
     }
 
@@ -175,7 +175,7 @@ class LoanApplicationService
     private function assertTopUpAmount(LoanProduct $product, Loan $parent, float $amount, array $summary): void
     {
         if ($product->max_top_up_amount !== null && $amount > (float) $product->max_top_up_amount) {
-            throw new LoanApplicationRejected('The top-up amount cannot exceed KES ' . number_format((float) $product->max_top_up_amount, 2) . '.');
+            throw new LoanApplicationRejected('The top-up amount cannot exceed KES '.number_format((float) $product->max_top_up_amount, 2).'.');
         }
 
         if (! $product->settle_existing_balance) {
@@ -186,7 +186,7 @@ class LoanApplicationService
         $net = round($amount - $summary['processing_fee'] - $summary['insurance_fee'] - $settlement, 2);
 
         if ($net <= 0) {
-            throw new LoanApplicationRejected('The requested amount must exceed the KES ' . number_format($settlement, 2) . ' needed to settle the existing loan, plus fees.');
+            throw new LoanApplicationRejected('The requested amount must exceed the KES '.number_format($settlement, 2).' needed to settle the existing loan, plus fees.');
         }
     }
 
@@ -214,7 +214,7 @@ class LoanApplicationService
                 + $this->guarantees->carryableFrom($parent?->id, $product, $guarantor->id, $guaranteed);
 
             if ($available + 0.005 < $guaranteed) {
-                throw new LoanApplicationRejected($guarantor->first_name . ' has insufficient deposits to guarantee requested amount.');
+                throw new LoanApplicationRejected($guarantor->first_name.' has insufficient deposits to guarantee requested amount.');
             }
         }
     }
@@ -239,7 +239,7 @@ class LoanApplicationService
             $this->notifications->create(
                 $guarantor->user->id,
                 'Guarantor Request',
-                'You have been requested to guarantee a loan of KES ' . number_format((float) $row['guaranteed_amount']),
+                'You have been requested to guarantee a loan of KES '.number_format((float) $row['guaranteed_amount']),
                 'guarantor_request',
                 'system'
             )->update([
@@ -247,7 +247,7 @@ class LoanApplicationService
                     'loan_id' => $loan->id,
                     'loan_number' => $loan->loan_number,
                     'guaranteed_amount' => $row['guaranteed_amount'],
-                    'borrower' => $borrower->first_name . ' ' . $borrower->last_name,
+                    'borrower' => $borrower->first_name.' '.$borrower->last_name,
                 ],
             ]);
         }
@@ -256,7 +256,7 @@ class LoanApplicationService
     // Builds the next loan number for the month, locking the latest one so two applications cannot share it.
     private function nextLoanNumber(): string
     {
-        $prefix = 'LN' . date('Ym');
+        $prefix = 'LN'.date('Ym');
 
         $last = Loan::where('loan_number', 'like', "{$prefix}%")
             ->orderBy('loan_number', 'desc')
@@ -265,7 +265,7 @@ class LoanApplicationService
 
         $next = $last ? intval(substr($last->loan_number, -4)) + 1 : 1;
 
-        return $prefix . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
 
     // Saves the uploaded files on the private disk and returns their details for the loan.
@@ -274,7 +274,7 @@ class LoanApplicationService
         $documents = [];
 
         foreach ($files as $index => $file) {
-            $path = $file->storeAs('loan-documents', Str::uuid() . '.' . $file->extension(), 'local');
+            $path = $file->storeAs('loan-documents', Str::uuid().'.'.$file->extension(), 'local');
 
             $documents[] = [
                 'type' => $types[$index] ?? 'Document',

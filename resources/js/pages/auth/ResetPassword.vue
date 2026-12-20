@@ -34,7 +34,10 @@ const submit = () => {
     <AuthLayout title="Reset password" description="Please enter your new password below">
         <Head title="Reset password" />
 
-        <form @submit.prevent="submit" class="rounded-2xl bg-white p-6 shadow-lg transition-colors dark:bg-gray-900 dark:shadow-gray-800">
+        <form
+            @submit.prevent="submit"
+            class="rounded-2xl bg-white p-6 shadow-lg transition-colors dark:bg-gray-900 dark:shadow-gray-800"
+        >
             <div class="grid gap-6">
                 <!-- Email -->
                 <div class="grid gap-2">

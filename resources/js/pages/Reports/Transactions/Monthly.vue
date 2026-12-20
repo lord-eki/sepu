@@ -32,7 +32,10 @@ function changeMonth(e: Event) {
     router.get(route('reports.transactions.monthly'), { month: value }, { preserveState: true });
 }
 
-const breadcrumbs = [{ title: 'Transaction Reports', href: route('reports.transactionsReport.index') }, { title: 'Monthly Transactions' }];
+const breadcrumbs = [
+    { title: 'Transaction Reports', href: route('reports.transactionsReport.index') },
+    { title: 'Monthly Transactions' },
+];
 </script>
 
 <template>
@@ -43,7 +46,9 @@ const breadcrumbs = [{ title: 'Transaction Reports', href: route('reports.transa
         <div class="mx-5 mt-5 mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Monthly Transactions</h2>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Transaction performance for the selected month</p>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    Transaction performance for the selected month
+                </p>
             </div>
 
             <div class="flex items-center gap-2">
@@ -59,22 +64,30 @@ const breadcrumbs = [{ title: 'Transaction Reports', href: route('reports.transa
 
         <!-- Summary Cards -->
         <div class="mx-5 mb-10 grid grid-cols-1 gap-6 sm:grid-cols-4">
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900">
+            <div
+                class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
+            >
                 <p class="text-sm text-gray-500">Total Transactions</p>
                 <p class="text-xl font-bold text-gray-900 dark:text-gray-100">{{ summary.total_transactions }}</p>
             </div>
 
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900">
+            <div
+                class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
+            >
                 <p class="text-sm text-gray-500">Total Amount</p>
                 <p class="text-xl font-bold text-gray-900 dark:text-gray-100">{{ money(summary.total_amount) }}</p>
             </div>
 
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900">
+            <div
+                class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
+            >
                 <p class="text-sm text-gray-500">Successful</p>
                 <p class="text-xl font-bold text-green-600">{{ summary.successful_transactions }}</p>
             </div>
 
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900">
+            <div
+                class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
+            >
                 <p class="text-sm text-gray-500">Failed</p>
                 <p class="text-xl font-bold text-red-600">{{ summary.failed_transactions }}</p>
             </div>
@@ -132,7 +145,9 @@ const breadcrumbs = [{ title: 'Transaction Reports', href: route('reports.transa
                         </tr>
 
                         <tr v-if="Object.keys(daily_breakdown).length === 0">
-                            <td colspan="5" class="px-4 py-6 text-center text-gray-500 dark:text-gray-400">No transactions for this month</td>
+                            <td colspan="5" class="px-4 py-6 text-center text-gray-500 dark:text-gray-400">
+                                No transactions for this month
+                            </td>
                         </tr>
                     </tbody>
                 </table>

@@ -13,5 +13,4 @@ return new class extends Migration
             $table->index(['schedule_type', 'processing_year', 'processing_month'], 'schedule_logs_period_index');
         });
     }
-
 };

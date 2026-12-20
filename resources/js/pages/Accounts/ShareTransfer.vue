@@ -1,14 +1,22 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Accounts', href: route('accounts.index') }, { title: 'Share Transfer ' + `${account.account_number}` }]">
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Accounts', href: route('accounts.index') },
+            { title: 'Share Transfer ' + `${account.account_number}` },
+        ]"
+    >
         <div class="py-2 sm:py-5">
             <div class="mx-auto max-w-4xl sm:px-6 lg:px-8">
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
                     <div class="p-6">
                         <div class="flex items-center justify-between pb-6">
                             <div>
-                                <h2 class="text-lg leading-tight font-semibold text-gray-800 sm:text-xl">Transfer Shares</h2>
+                                <h2 class="text-lg leading-tight font-semibold text-gray-800 sm:text-xl">
+                                    Transfer Shares
+                                </h2>
                                 <p class="mt-1 text-sm text-gray-600">
-                                    {{ account.account_number }} - {{ account.member.first_name }} {{ account.member.last_name }}
+                                    {{ account.account_number }} - {{ account.member.first_name }}
+                                    {{ account.member.last_name }}
                                 </p>
                             </div>
                             <Link
@@ -63,7 +71,10 @@
                                 <div class="ml-3">
                                     <h3 class="text-sm font-medium text-red-800">No Shares Available</h3>
                                     <div class="mt-2 text-sm text-red-700">
-                                        <p>This account has no shares available for transfer. Please purchase shares first.</p>
+                                        <p>
+                                            This account has no shares available for transfer. Please purchase shares
+                                            first.
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -82,15 +93,19 @@
                                     </svg>
                                 </div>
                                 <div class="ml-3">
-                                    <h3 class="text-sm font-medium text-blue-800">Share Capital Transfer Information</h3>
+                                    <h3 class="text-sm font-medium text-blue-800">
+                                        Share Capital Transfer Information
+                                    </h3>
                                     <div class="mt-2 text-sm text-blue-700">
                                         <p>
-                                            Share capital transfers allow exiting members to transfer their ownership stake to other active members.
-                                            This is typically done when a member is leaving the SACCO. The receiving member will pay for these shares
-                                            and gain the associated ownership rights, voting power, and dividend entitlements.
+                                            Share capital transfers allow exiting members to transfer their ownership
+                                            stake to other active members. This is typically done when a member is
+                                            leaving the SACCO. The receiving member will pay for these shares and gain
+                                            the associated ownership rights, voting power, and dividend entitlements.
                                         </p>
                                         <p class="mt-2 font-medium">
-                                            Note: This is for Share Capital accounts only. Share Deposits cannot be transferred.
+                                            Note: This is for Share Capital accounts only. Share Deposits cannot be
+                                            transferred.
                                         </p>
                                     </div>
                                 </div>
@@ -100,7 +115,9 @@
                         <form @submit.prevent="submit" class="space-y-6">
                             <!-- Recipient Selection -->
                             <div>
-                                <label for="recipient_member_id" class="block text-sm font-medium text-gray-700"> Transfer To (Member) * </label>
+                                <label for="recipient_member_id" class="block text-sm font-medium text-gray-700">
+                                    Transfer To (Member) *
+                                </label>
                                 <select
                                     id="recipient_member_id"
                                     v-model="form.recipient_member_id"
@@ -123,13 +140,18 @@
                                 <h3 class="mb-2 text-lg font-medium text-gray-900">Transfer Recipient</h3>
                                 <div class="grid grid-cols-2 gap-4 text-sm">
                                     <div><span class="font-medium">Name:</span> {{ selectedMember.name }}</div>
-                                    <div><span class="font-medium">Membership ID:</span> {{ selectedMember.membership_id }}</div>
+                                    <div>
+                                        <span class="font-medium">Membership ID:</span>
+                                        {{ selectedMember.membership_id }}
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- Amount -->
                             <div>
-                                <label for="amount" class="block text-sm font-medium text-gray-700"> Share Value to Transfer (KES) * </label>
+                                <label for="amount" class="block text-sm font-medium text-gray-700">
+                                    Share Value to Transfer (KES) *
+                                </label>
                                 <div class="relative mt-1 rounded-md shadow-sm">
                                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                                         <span class="text-gray-500 sm:text-sm">KES</span>
@@ -142,7 +164,10 @@
                                         min="100"
                                         :max="account.available_balance"
                                         class="block w-full rounded-md border-gray-300 p-2 pr-12 pl-12 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                                        :class="{ 'border-red-300': form.amount > account.available_balance || form.amount % 100 !== 0 }"
+                                        :class="{
+                                            'border-red-300':
+                                                form.amount > account.available_balance || form.amount % 100 !== 0,
+                                        }"
                                         placeholder="0.00"
                                         required
                                         :disabled="account.balance <= 0"
@@ -152,16 +177,25 @@
                                     {{ form.errors.amount }}
                                 </div>
                                 <div v-if="form.amount > account.available_balance" class="mt-2 text-sm text-red-600">
-                                    Insufficient balance. Maximum transfer: {{ formatCurrency(account.available_balance) }}
+                                    Insufficient balance. Maximum transfer:
+                                    {{ formatCurrency(account.available_balance) }}
                                 </div>
-                                <div v-if="form.amount > 0 && form.amount % 100 !== 0" class="mt-2 text-sm text-red-600">
+                                <div
+                                    v-if="form.amount > 0 && form.amount % 100 !== 0"
+                                    class="mt-2 text-sm text-red-600"
+                                >
                                     Share transfers must be in multiples of KES 100 (one share = KES 100)
                                 </div>
                                 <div
-                                    v-if="form.amount > 0 && form.amount <= account.available_balance && form.amount % 100 === 0"
+                                    v-if="
+                                        form.amount > 0 &&
+                                        form.amount <= account.available_balance &&
+                                        form.amount % 100 === 0
+                                    "
                                     class="mt-2 text-sm text-gray-600"
                                 >
-                                    Transferring {{ form.amount / 100 }} share(s) worth {{ formatCurrency(form.amount) }}
+                                    Transferring {{ form.amount / 100 }} share(s) worth
+                                    {{ formatCurrency(form.amount) }}
                                 </div>
                                 <div class="mt-2 text-xs text-gray-500">
                                     Maximum transfer: {{ formatCurrency(account.available_balance) }} ({{
@@ -173,7 +207,9 @@
 
                             <!-- Transfer Reason -->
                             <div>
-                                <label for="transfer_reason" class="block text-sm font-medium text-gray-700"> Transfer Reason * </label>
+                                <label for="transfer_reason" class="block text-sm font-medium text-gray-700">
+                                    Transfer Reason *
+                                </label>
                                 <select
                                     id="transfer_reason"
                                     v-model="form.transfer_reason"
@@ -223,7 +259,9 @@
                                     </div>
                                     <div class="flex justify-between">
                                         <span>To Member:</span>
-                                        <span class="font-medium">{{ selectedMember?.name }} ({{ selectedMember?.membership_id }})</span>
+                                        <span class="font-medium"
+                                            >{{ selectedMember?.name }} ({{ selectedMember?.membership_id }})</span
+                                        >
                                     </div>
                                     <div class="flex justify-between">
                                         <span>Current Balance:</span>
@@ -237,13 +275,17 @@
                                         <span>Shares to Transfer:</span>
                                         <span class="font-medium">{{ form.amount / 100 }} share(s)</span>
                                     </div>
-                                    <div class="flex justify-between border-t pt-2 text-base font-semibold text-purple-900">
+                                    <div
+                                        class="flex justify-between border-t pt-2 text-base font-semibold text-purple-900"
+                                    >
                                         <span>Remaining Balance:</span>
                                         <span>{{ formatCurrency(account.balance - form.amount) }}</span>
                                     </div>
                                     <div class="flex justify-between">
                                         <span>Transfer Reason:</span>
-                                        <span class="font-medium">{{ getTransferReasonLabel(form.transfer_reason) }}</span>
+                                        <span class="font-medium">{{
+                                            getTransferReasonLabel(form.transfer_reason)
+                                        }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -264,9 +306,10 @@
                                         <h3 class="text-sm font-medium text-yellow-800">Important Notice</h3>
                                         <div class="mt-2 text-sm text-yellow-700">
                                             <p>
-                                                This share transfer is irreversible once completed. The recipient will gain all rights associated with
-                                                these shares, including voting rights and dividend entitlements. Please ensure all details are correct
-                                                before proceeding.
+                                                This share transfer is irreversible once completed. The recipient will
+                                                gain all rights associated with these shares, including voting rights
+                                                and dividend entitlements. Please ensure all details are correct before
+                                                proceeding.
                                             </p>
                                         </div>
                                     </div>
@@ -293,7 +336,14 @@
                                         fill="none"
                                         viewBox="0 0 24 24"
                                     >
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <circle
+                                            class="opacity-25"
+                                            cx="12"
+                                            cy="12"
+                                            r="10"
+                                            stroke="currentColor"
+                                            stroke-width="4"
+                                        ></circle>
                                         <path
                                             class="opacity-75"
                                             fill="currentColor"

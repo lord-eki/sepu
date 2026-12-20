@@ -5,7 +5,9 @@
         <div class="min-h-screen bg-slate-50 transition-colors duration-300 dark:bg-slate-950">
             <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
                 <!-- ================= HEADER ================= -->
-                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-900 via-slate-800 to-orange-500 p-6 shadow-2xl">
+                <div
+                    class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-900 via-slate-800 to-orange-500 p-6 shadow-2xl"
+                >
                     <div class="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white/10 blur-3xl"></div>
 
                     <div class="absolute -bottom-20 left-10 h-56 w-56 rounded-full bg-orange-300/20 blur-3xl"></div>
@@ -14,7 +16,9 @@
                         <!-- Left -->
                         <div class="space-y-2 text-white">
                             <div class="flex items-center gap-3">
-                                <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
+                                <div
+                                    class="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 backdrop-blur"
+                                >
                                     <Wallet class="h-7 w-7" />
                                 </div>
 
@@ -47,10 +51,14 @@
 
                         <!-- Right -->
                         <div class="flex flex-wrap items-center gap-4">
-                            <div class="rounded-2xl border border-white/20 bg-white/10 px-6 py-4 text-center backdrop-blur">
+                            <div
+                                class="rounded-2xl border border-white/20 bg-white/10 px-6 py-4 text-center backdrop-blur"
+                            >
                                 <p class="text-xs tracking-widest text-blue-100 uppercase">Current Balance</p>
 
-                                <p class="mt-1 text-2xl font-bold text-white">KES {{ formatCurrency(account.balance) }}</p>
+                                <p class="mt-1 text-2xl font-bold text-white">
+                                    KES {{ formatCurrency(account.balance) }}
+                                </p>
                             </div>
 
                             <a
@@ -73,10 +81,16 @@
 
                 <!-- ================= FILTER ================= -->
 
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-5">
                         <div>
-                            <label class="mb-2 block text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400"> From </label>
+                            <label
+                                class="mb-2 block text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400"
+                            >
+                                From
+                            </label>
 
                             <input
                                 type="date"
@@ -86,7 +100,11 @@
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400"> To </label>
+                            <label
+                                class="mb-2 block text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400"
+                            >
+                                To
+                            </label>
 
                             <input
                                 type="date"
@@ -111,7 +129,9 @@
 
                 <!-- ================= TRANSACTIONS ================= -->
 
-                <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <div
                         class="flex flex-col gap-3 border-b border-slate-200 bg-slate-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900/60"
                     >
@@ -126,7 +146,9 @@
 
                     <div class="overflow-x-auto">
                         <table class="min-w-full">
-                            <thead class="bg-slate-50 text-xs tracking-wider text-slate-600 uppercase dark:bg-slate-800 dark:text-slate-300">
+                            <thead
+                                class="bg-slate-50 text-xs tracking-wider text-slate-600 uppercase dark:bg-slate-800 dark:text-slate-300"
+                            >
                                 <tr>
                                     <th class="px-6 py-4 text-left">Date</th>
                                     <th class="px-6 py-4 text-left">Type</th>
@@ -138,7 +160,11 @@
                             </thead>
 
                             <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-                                <tr v-for="tx in transactions" :key="tx.id" class="transition hover:bg-blue-50 dark:hover:bg-slate-800/60">
+                                <tr
+                                    v-for="tx in transactions"
+                                    :key="tx.id"
+                                    class="transition hover:bg-blue-50 dark:hover:bg-slate-800/60"
+                                >
                                     <td class="px-6 py-5 text-slate-600 dark:text-slate-300">
                                         {{ formatDateTime(tx.created_at) }}
                                     </td>
@@ -147,7 +173,9 @@
                                         {{ tx.transaction_type.replace('_', ' ') }}
                                     </td>
 
-                                    <td class="px-6 py-5 text-right font-bold" :class="amountColor(tx)">KES {{ formatCurrency(tx.amount) }}</td>
+                                    <td class="px-6 py-5 text-right font-bold" :class="amountColor(tx)">
+                                        KES {{ formatCurrency(tx.amount) }}
+                                    </td>
 
                                     <td class="px-6 py-5 text-right font-semibold text-slate-700 dark:text-slate-200">
                                         KES {{ formatCurrency(tx.balance_after) }}

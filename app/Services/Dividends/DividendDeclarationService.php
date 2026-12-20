@@ -31,8 +31,8 @@ class DividendDeclarationService
 
             if ($gross > round($surplus - $reserve, 2)) {
                 throw new DomainException(
-                    'Declared dividends of KES ' . number_format($gross, 2) . ' exceed the distributable surplus of KES ' .
-                    number_format($surplus - $reserve, 2) . ' after a statutory reserve of KES ' . number_format($reserve, 2) . '.'
+                    'Declared dividends of KES '.number_format($gross, 2).' exceed the distributable surplus of KES '.
+                    number_format($surplus - $reserve, 2).' after a statutory reserve of KES '.number_format($reserve, 2).'.'
                 );
             }
 

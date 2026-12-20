@@ -47,7 +47,7 @@ class LoanRepaymentService
 
             $applied = $this->applyToInstalments($instalments, $amount, $loan);
             $split = $applied['totals'];
-            $description = "Loan repayment - {$loan->loan_number}" . ($reference ? " ({$reference})" : '');
+            $description = "Loan repayment - {$loan->loan_number}".($reference ? " ({$reference})" : '');
             $metadata = array_merge($split, ['loan_id' => $loan->id, 'source' => $source, 'reference' => $reference]);
 
             $deposits = $this->takePayment($loan, $amount, $source, $description, $key, $metadata, $by);
@@ -80,7 +80,7 @@ class LoanRepaymentService
         }
 
         if ($amount > $owed + 0.005) {
-            throw new DomainException('The amount exceeds the KES ' . number_format($owed, 2) . ' still owed on this loan.');
+            throw new DomainException('The amount exceeds the KES '.number_format($owed, 2).' still owed on this loan.');
         }
     }
 
@@ -156,7 +156,7 @@ class LoanRepaymentService
         }
 
         if ((float) $deposits->available_balance + 0.005 < $amount) {
-            throw new DomainException('Insufficient available deposits (KES ' . number_format((float) $deposits->available_balance, 2) . ').');
+            throw new DomainException('Insufficient available deposits (KES '.number_format((float) $deposits->available_balance, 2).').');
         }
 
         return $this->balances->debit($deposits->id, $amount, [

@@ -3,11 +3,10 @@
 namespace Tests\Support;
 
 use App\Models\Account;
-use App\Models\GuaranteeLock;
-use App\Models\LoanGuarantor;
-use App\Services\Accounts\AccountBalanceService;
 use App\Models\ChartOfAccount;
+use App\Models\GuaranteeLock;
 use App\Models\Loan;
+use App\Models\LoanGuarantor;
 use App\Models\LoanMigrationBatch;
 use App\Models\LoanMigrationRecord;
 use App\Models\LoanProduct;
@@ -15,6 +14,7 @@ use App\Models\LoanRepayment;
 use App\Models\Member;
 use App\Models\MemberFinanceConfig;
 use App\Models\User;
+use App\Services\Accounts\AccountBalanceService;
 use Illuminate\Support\Facades\Hash;
 
 final class Scenario
@@ -26,11 +26,11 @@ final class Scenario
     {
         $n = ++self::$sequence;
 
-        $user = (new User())->forceFill(array_merge([
-            'name' => ucfirst($role) . " {$n}",
+        $user = (new User)->forceFill(array_merge([
+            'name' => ucfirst($role)." {$n}",
             'email' => "{$role}{$n}@example.test",
             'username' => "{$role}{$n}",
-            'phone' => '+2547' . str_pad((string) (10000000 + $n), 8, '0', STR_PAD_LEFT),
+            'phone' => '+2547'.str_pad((string) (10000000 + $n), 8, '0', STR_PAD_LEFT),
             'password' => Hash::make('password'),
             'role' => $role,
             'is_active' => true,
@@ -49,9 +49,9 @@ final class Scenario
         $user = self::user('member', $userAttributes);
         $n = ++self::$sequence;
 
-        $member = (new Member())->forceFill(array_merge([
+        $member = (new Member)->forceFill(array_merge([
             'user_id' => $user->id,
-            'membership_id' => 'MEM' . str_pad((string) $n, 6, '0', STR_PAD_LEFT),
+            'membership_id' => 'MEM'.str_pad((string) $n, 6, '0', STR_PAD_LEFT),
             'first_name' => 'Test',
             'last_name' => "Member{$n}",
             'id_number' => (string) (30000000 + $n),
@@ -80,10 +80,10 @@ final class Scenario
     {
         $n = ++self::$sequence;
 
-        $account = (new Account())->forceFill([
+        $account = (new Account)->forceFill([
             'member_id' => $member->id,
             'account_type' => $type,
-            'account_number' => strtoupper(substr($type, 0, 3)) . str_pad((string) $n, 8, '0', STR_PAD_LEFT),
+            'account_number' => strtoupper(substr($type, 0, 3)).str_pad((string) $n, 8, '0', STR_PAD_LEFT),
             'balance' => $balance,
             'available_balance' => $balance,
             'is_active' => true,
@@ -114,11 +114,11 @@ final class Scenario
             '42500' => ['Withdrawal Fees', 'revenue', 'operating_revenue', 'credit'],
             '21600' => ['Tax Payable', 'liability', 'current_liability', 'credit'],
             '32000' => ['Statutory Reserves', 'equity', 'member_equity', 'credit'],
-            '34000' => ['Current Year Surplus', 'equity', 'member_equity', 'credit']
+            '34000' => ['Current Year Surplus', 'equity', 'member_equity', 'credit'],
         ];
 
         foreach ($rows as $code => [$name, $type, $category, $normal]) {
-            (new ChartOfAccount())->forceFill([
+            (new ChartOfAccount)->forceFill([
                 'account_code' => $code,
                 'account_name' => $name,
                 'account_type' => $type,
@@ -131,7 +131,7 @@ final class Scenario
     // Creates a member's finance configuration with contribution and loan deduction switched on.
     public static function financeConfig(Member $member, array $attributes = []): MemberFinanceConfig
     {
-        $config = (new MemberFinanceConfig())->forceFill(array_merge([
+        $config = (new MemberFinanceConfig)->forceFill(array_merge([
             'member_id' => $member->id,
             'contribution_active' => true,
             'monthly_contribution' => 0,
@@ -150,8 +150,8 @@ final class Scenario
 
         $product = self::loanProduct($productAttributes);
 
-        $loan = (new Loan())->forceFill([
-            'loan_number' => 'LN' . str_pad((string) $n, 6, '0', STR_PAD_LEFT),
+        $loan = (new Loan)->forceFill([
+            'loan_number' => 'LN'.str_pad((string) $n, 6, '0', STR_PAD_LEFT),
             'member_id' => $member->id,
             'loan_product_id' => $product->id,
             'applied_amount' => 1000 * $instalments,
@@ -170,7 +170,7 @@ final class Scenario
         $loan->save();
 
         for ($i = 0; $i < $instalments; $i++) {
-            (new LoanRepayment())->forceFill([
+            (new LoanRepayment)->forceFill([
                 'loan_id' => $loan->id,
                 'due_date' => now()->setDate(2026, 11 + $i, 1)->toDateString(),
                 'expected_amount' => 1100,
@@ -191,7 +191,7 @@ final class Scenario
     {
         $n = ++self::$sequence;
 
-        $product = (new LoanProduct())->forceFill(array_merge([
+        $product = (new LoanProduct)->forceFill(array_merge([
             'name' => "Product {$n}",
             'code' => "PRD{$n}",
             'min_amount' => 1000,
@@ -211,7 +211,7 @@ final class Scenario
         $n = ++self::$sequence;
         $product = self::loanProduct();
 
-        $batch = (new LoanMigrationBatch())->forceFill([
+        $batch = (new LoanMigrationBatch)->forceFill([
             'batch_number' => "MIG-TEST-{$n}",
             'status' => 'draft',
             'created_by' => $creator->id,
@@ -221,11 +221,11 @@ final class Scenario
         for ($i = 0; $i < $records; $i++) {
             $member = self::member();
 
-            (new LoanMigrationRecord())->forceFill([
+            (new LoanMigrationRecord)->forceFill([
                 'batch_id' => $batch->id,
                 'member_id' => $member->id,
                 'member_number' => $member->membership_id,
-                'loan_number' => 'MLN' . ++self::$sequence,
+                'loan_number' => 'MLN'.++self::$sequence,
                 'loan_product_id' => $product->id,
                 'original_loan_amount' => 10000,
                 'date_disbursed' => '2026-01-01',
@@ -256,8 +256,8 @@ final class Scenario
     {
         $n = ++self::$sequence;
 
-        $loan = (new Loan())->forceFill(array_merge([
-            'loan_number' => 'LNT' . str_pad((string) $n, 6, '0', STR_PAD_LEFT),
+        $loan = (new Loan)->forceFill(array_merge([
+            'loan_number' => 'LNT'.str_pad((string) $n, 6, '0', STR_PAD_LEFT),
             'member_id' => $parent->member_id,
             'loan_product_id' => $parent->loan_product_id,
             'applied_amount' => 5000,

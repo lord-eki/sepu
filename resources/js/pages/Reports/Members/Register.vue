@@ -28,7 +28,10 @@ const startDate = ref(props.filters.start_date || '');
 const endDate = ref(props.filters.end_date || '');
 const search = ref(props.filters.search || '');
 
-const breadcrumbs = [{ title: 'Member Reports', href: route('reports.membersReport.index') }, { title: 'Member Register' }];
+const breadcrumbs = [
+    { title: 'Member Reports', href: route('reports.membersReport.index') },
+    { title: 'Member Register' },
+];
 
 function applyFilters() {
     router.get(
@@ -88,14 +91,18 @@ function formatDate(date: string | null) {
                 </p>
             </div>
 
-            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:shadow-md dark:border-blue-900 dark:bg-[#0a2342]">
+            <div
+                class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:shadow-md dark:border-blue-900 dark:bg-[#0a2342]"
+            >
                 <p class="text-sm text-gray-500 dark:text-gray-400">Inactive</p>
                 <p class="mt-3 text-2xl font-bold text-gray-600 dark:text-gray-300">
                     {{ summary.inactive_members }}
                 </p>
             </div>
 
-            <div class="rounded-xl border border-red-200 bg-white p-6 shadow-sm transition hover:shadow-md dark:border-red-500/30 dark:bg-[#0a2342]">
+            <div
+                class="rounded-xl border border-red-200 bg-white p-6 shadow-sm transition hover:shadow-md dark:border-red-500/30 dark:bg-[#0a2342]"
+            >
                 <p class="text-sm text-red-500">Suspended</p>
                 <p class="mt-3 text-2xl font-bold text-red-500">
                     {{ summary.suspended_members }}
@@ -113,7 +120,9 @@ function formatDate(date: string | null) {
         </div>
 
         <!-- SEARCH + FILTERS -->
-        <div class="mx-8 mb-8 rounded-xl border border-blue-100 bg-white p-6 shadow-sm dark:border-blue-900 dark:bg-[#0a2342]">
+        <div
+            class="mx-8 mb-8 rounded-xl border border-blue-100 bg-white p-6 shadow-sm dark:border-blue-900 dark:bg-[#0a2342]"
+        >
             <!-- SEARCH -->
             <div class="mb-5">
                 <input
@@ -166,7 +175,9 @@ function formatDate(date: string | null) {
         </div>
 
         <!-- TABLE -->
-        <div class="mx-8 mb-12 overflow-hidden rounded-xl border border-blue-100 bg-white shadow-sm dark:border-blue-900 dark:bg-[#0a2342]">
+        <div
+            class="mx-8 mb-12 overflow-hidden rounded-xl border border-blue-100 bg-white shadow-sm dark:border-blue-900 dark:bg-[#0a2342]"
+        >
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <thead class="bg-[#0a2342] text-white">
@@ -181,8 +192,14 @@ function formatDate(date: string | null) {
                     </thead>
 
                     <tbody class="divide-y divide-gray-100 dark:divide-blue-900">
-                        <tr v-for="member in members.data" :key="member.id" class="transition hover:bg-orange-50 dark:hover:bg-blue-950">
-                            <td class="px-6 py-4 font-medium text-[#0a2342] dark:text-white">{{ member.first_name }} {{ member.last_name }}</td>
+                        <tr
+                            v-for="member in members.data"
+                            :key="member.id"
+                            class="transition hover:bg-orange-50 dark:hover:bg-blue-950"
+                        >
+                            <td class="px-6 py-4 font-medium text-[#0a2342] dark:text-white">
+                                {{ member.first_name }} {{ member.last_name }}
+                            </td>
 
                             <td class="px-6 py-4">
                                 <span class="rounded-md bg-orange-100 px-3 py-1 font-mono text-xs text-orange-600">

@@ -23,7 +23,7 @@ return new class extends Migration
 
             // Period the schedule was run for
             $table->tinyInteger('processing_month')->unsigned()->nullable()
-                  ->comment('1–12; null for disbursements (not month-bound)');
+                ->comment('1–12; null for disbursements (not month-bound)');
             $table->smallInteger('processing_year')->unsigned();
 
             // Execution metadata

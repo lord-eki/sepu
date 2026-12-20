@@ -84,7 +84,11 @@ function saveSettings() {
                     <component
                         :is="flashType === 'success' ? CheckCircle : AlertCircle"
                         class="h-5 w-5"
-                        :class="flashType === 'success' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
+                        :class="
+                            flashType === 'success'
+                                ? 'text-green-600 dark:text-green-400'
+                                : 'text-red-600 dark:text-red-400'
+                        "
                     />
                     <div class="flex items-center gap-2">
                         <p class="ml-3 text-sm">{{ flashMessage }}</p>

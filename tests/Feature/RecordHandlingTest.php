@@ -24,7 +24,7 @@ function recordPayload($member, $product, array $override = []): array
     return array_merge([
         'member_id' => $member->id,
         'loan_product_id' => $product->id,
-        'loan_number' => 'MAN-' . Str::upper(Str::random(6)),
+        'loan_number' => 'MAN-'.Str::upper(Str::random(6)),
         'original_loan_amount' => 10000,
         'date_disbursed' => '2026-01-01',
         'interest_rate' => 12,
@@ -167,7 +167,7 @@ it('lists records and filters them by validation status', function () {
 
     $this->actingAs($this->officer)
         ->get(route('loan-migration.records.index', [$this->batch, 'validation' => 'invalid']))
-        ->assertInertia(fn($page) => $page->has('records.data', 1));
+        ->assertInertia(fn ($page) => $page->has('records.data', 1));
 
     $this->actingAs($this->officer)
         ->get(route('loan-migration.records.index', [$this->batch, 'validation' => 'nonsense']))
@@ -177,7 +177,7 @@ it('lists records and filters them by validation status', function () {
 it('opens the edit form with the record and the choices', function () {
     $this->actingAs($this->officer)
         ->get(route('loan-migration.records.edit', [$this->batch, $this->first]))
-        ->assertInertia(fn($page) => $page->where('record.id', $this->first->id)->has('loanProducts')->has('members'));
+        ->assertInertia(fn ($page) => $page->where('record.id', $this->first->id)->has('loanProducts')->has('members'));
 })->group('migration');
 
 it('downloads the import template for staff only', function () {
@@ -196,7 +196,7 @@ it('exports the batch with text stored as text', function () {
     $response = $this->actingAs($this->officer)->get(route('loan-migration.export', $this->batch));
     $response->assertDownload();
 
-    $path = tempnam(sys_get_temp_dir(), 'exp') . '.xlsx';
+    $path = tempnam(sys_get_temp_dir(), 'exp').'.xlsx';
     file_put_contents($path, $response->streamedContent());
     $sheet = IOFactory::load($path)->getActiveSheet();
 

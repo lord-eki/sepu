@@ -27,15 +27,24 @@
                         :class="flashType === 'success' ? 'text-green-600' : 'text-red-600'"
                     />
                     <p class="ml-3 text-sm">{{ flashMessage }}</p>
-                    <button type="button" class="ml-auto text-gray-500 hover:text-gray-700" @click="flashMessage = null">✕</button>
+                    <button
+                        type="button"
+                        class="ml-auto text-gray-500 hover:text-gray-700"
+                        @click="flashMessage = null"
+                    >
+                        ✕
+                    </button>
                 </div>
             </transition>
         </div>
-        <div class="mx-4 mb-8 flex flex-col gap-4 rounded-xl bg-[#0A2342] px-5 py-5 text-white shadow md:flex-row md:items-center md:justify-between">
+        <div
+            class="mx-4 mb-8 flex flex-col gap-4 rounded-xl bg-[#0A2342] px-5 py-5 text-white shadow md:flex-row md:items-center md:justify-between"
+        >
             <div>
                 <h1 class="text-2xl font-semibold">Payment Voucher • {{ voucher.voucher_number }}</h1>
                 <p class="mt-1 text-sm opacity-80">
-                    Created on {{ formatDate(voucher.created_at) }} by <span class="font-medium">{{ voucher.creator?.name || '—' }}</span>
+                    Created on {{ formatDate(voucher.created_at) }} by
+                    <span class="font-medium">{{ voucher.creator?.name || '—' }}</span>
                 </p>
             </div>
 
@@ -58,7 +67,10 @@
                     </button>
 
                     <transition name="fade">
-                        <div v-if="showActionsMenu" class="absolute right-0 z-40 mt-2 w-56 rounded-lg border bg-white shadow-lg">
+                        <div
+                            v-if="showActionsMenu"
+                            class="absolute right-0 z-40 mt-2 w-56 rounded-lg border bg-white shadow-lg"
+                        >
                             <div class="py-2">
                                 <Link
                                     v-if="canEdit"
@@ -122,7 +134,9 @@
                     <CircleX class="h-5 w-5 text-gray-600" />
                     <div>
                         <p class="font-medium text-slate-800">Voucher Cancelled</p>
-                        <p class="mt-1 text-sm text-slate-700">{{ voucher.rejection_reason || 'No reason provided' }}</p>
+                        <p class="mt-1 text-sm text-slate-700">
+                            {{ voucher.rejection_reason || 'No reason provided' }}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -137,7 +151,10 @@
                             </div>
 
                             <div>
-                                <span :class="statusBadgeClass" class="inline-flex items-center rounded-full px-3 py-1 text-sm font-medium">
+                                <span
+                                    :class="statusBadgeClass"
+                                    class="inline-flex items-center rounded-full px-3 py-1 text-sm font-medium"
+                                >
                                     {{ formatStatus(voucher.status) }}
                                 </span>
                             </div>
@@ -160,7 +177,9 @@
 
                             <div>
                                 <dt class="text-xs text-slate-500">Amount</dt>
-                                <dd class="mt-1 text-lg font-semibold text-[#0A2342]">{{ formatCurrency(voucher.amount) }}</dd>
+                                <dd class="mt-1 text-lg font-semibold text-[#0A2342]">
+                                    {{ formatCurrency(voucher.amount) }}
+                                </dd>
                             </div>
 
                             <div>
@@ -229,7 +248,10 @@
                         </div>
                     </section>
 
-                    <section v-if="voucher.status === 'paid'" class="rounded-xl border-l-4 border-blue-500 bg-blue-50 p-5">
+                    <section
+                        v-if="voucher.status === 'paid'"
+                        class="rounded-xl border-l-4 border-blue-500 bg-blue-50 p-5"
+                    >
                         <h3 class="font-semibold text-[#0A2342]">Payment Details</h3>
 
                         <div class="mt-3 grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
@@ -257,7 +279,9 @@
                                 <dt class="text-xs text-slate-500">Budget Item</dt>
                                 <dd class="mt-1 text-slate-800">
                                     {{ voucher.budget_item.item_name }}
-                                    <div class="text-xs text-slate-500">Budget: {{ voucher.budget_item.budget?.title || '—' }}</div>
+                                    <div class="text-xs text-slate-500">
+                                        Budget: {{ voucher.budget_item.budget?.title || '—' }}
+                                    </div>
                                 </dd>
                             </div>
 
@@ -266,15 +290,21 @@
                                 <dd class="mt-1 text-slate-800">
                                     {{ voucher.loan.loan_number }}
                                     <div class="text-xs text-slate-500">
-                                        Member: {{ voucher.loan.member?.first_name }} {{ voucher.loan.member?.last_name }}
-                                        <span v-if="voucher.loan.member?.membership_id">• ID: {{ voucher.loan.member.membership_id }}</span>
+                                        Member: {{ voucher.loan.member?.first_name }}
+                                        {{ voucher.loan.member?.last_name }}
+                                        <span v-if="voucher.loan.member?.membership_id"
+                                            >• ID: {{ voucher.loan.member.membership_id }}</span
+                                        >
                                     </div>
                                 </dd>
                             </div>
                         </div>
                     </section>
 
-                    <section v-if="voucher.supporting_documents && voucher.supporting_documents.length" class="rounded-xl border bg-white p-5 shadow">
+                    <section
+                        v-if="voucher.supporting_documents && voucher.supporting_documents.length"
+                        class="rounded-xl border bg-white p-5 shadow"
+                    >
                         <div class="flex items-center justify-between">
                             <h3 class="text-md font-semibold text-[#0A2342]">Supporting Documents</h3>
 
@@ -312,7 +342,11 @@
                                 </div>
 
                                 <div class="flex items-center gap-3">
-                                    <button @click="downloadDocument(doc)" class="text-[#0A2342] hover:underline" title="Download">
+                                    <button
+                                        @click="downloadDocument(doc)"
+                                        class="text-[#0A2342] hover:underline"
+                                        title="Download"
+                                    >
                                         <WindArrowDown class="h-4 w-4" />
                                     </button>
 
@@ -399,15 +433,22 @@
 
                             <div v-if="voucher.approved_by" class="flex items-start gap-3">
                                 <div class="flex-shrink-0">
-                                    <CheckCircle2 v-if="voucher.status === 'approved' || voucher.status === 'paid'" class="h-5 w-5 text-green-500" />
+                                    <CheckCircle2
+                                        v-if="voucher.status === 'approved' || voucher.status === 'paid'"
+                                        class="h-5 w-5 text-green-500"
+                                    />
                                     <CircleX v-else class="h-5 w-5 text-red-500" />
                                 </div>
                                 <div>
-                                    <div class="font-medium">{{ voucher.status === 'rejected' ? 'Rejected' : 'Approved' }}</div>
+                                    <div class="font-medium">
+                                        {{ voucher.status === 'rejected' ? 'Rejected' : 'Approved' }}
+                                    </div>
                                     <div class="text-xs text-slate-500">
                                         {{ formatDate(voucher.approval_date) }} • {{ voucher.approver?.name || '—' }}
                                     </div>
-                                    <div v-if="voucher.approval_notes" class="mt-1 text-xs text-slate-600">{{ voucher.approval_notes }}</div>
+                                    <div v-if="voucher.approval_notes" class="mt-1 text-xs text-slate-600">
+                                        {{ voucher.approval_notes }}
+                                    </div>
                                 </div>
                             </div>
 
@@ -435,14 +476,18 @@
                         <h4 class="font-semibold text-[#0A2342]">Quick Info</h4>
                         <div class="mt-3 space-y-2 text-sm text-slate-700">
                             <div class="flex justify-between">
-                                <span class="text-slate-500">Created</span><span class="font-medium">{{ formatDate(voucher.created_at) }}</span>
+                                <span class="text-slate-500">Created</span
+                                ><span class="font-medium">{{ formatDate(voucher.created_at) }}</span>
                             </div>
                             <div v-if="voucher.approval_date" class="flex justify-between">
-                                <span class="text-slate-500">{{ voucher.status === 'rejected' ? 'Rejected' : 'Approved' }}</span
+                                <span class="text-slate-500">{{
+                                    voucher.status === 'rejected' ? 'Rejected' : 'Approved'
+                                }}</span
                                 ><span class="font-medium">{{ formatDate(voucher.approval_date) }}</span>
                             </div>
                             <div v-if="voucher.payment_date" class="flex justify-between">
-                                <span class="text-slate-500">Paid</span><span class="font-medium">{{ formatDate(voucher.payment_date) }}</span>
+                                <span class="text-slate-500">Paid</span
+                                ><span class="font-medium">{{ formatDate(voucher.payment_date) }}</span>
                             </div>
                         </div>
                     </div>
@@ -457,7 +502,8 @@
                     <h3 class="text-lg font-semibold">Approve Voucher</h3>
                 </div>
                 <p class="mt-2 text-sm text-slate-600">
-                    Approve payment of <strong>{{ formatCurrency(voucher.amount) }}</strong> to <strong>{{ voucher.payee_name }}</strong
+                    Approve payment of <strong>{{ formatCurrency(voucher.amount) }}</strong> to
+                    <strong>{{ voucher.payee_name }}</strong
                     >?
                 </p>
 
@@ -470,8 +516,14 @@
                     ></textarea>
 
                     <div class="flex justify-end gap-3">
-                        <button type="button" @click="showApproveModal = false" class="rounded bg-slate-200 px-3 py-2">Cancel</button>
-                        <button type="submit" :disabled="approvalForm.processing" class="rounded bg-green-600 px-3 py-2 text-white">
+                        <button type="button" @click="showApproveModal = false" class="rounded bg-slate-200 px-3 py-2">
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="approvalForm.processing"
+                            class="rounded bg-green-600 px-3 py-2 text-white"
+                        >
                             <span v-if="approvalForm.processing">Approving...</span><span v-else>Approve</span>
                         </button>
                     </div>
@@ -495,11 +547,19 @@
                         class="w-full rounded border p-2"
                         required
                     ></textarea>
-                    <p v-if="rejectionForm.errors.rejection_reason" class="text-xs text-red-600">{{ rejectionForm.errors.rejection_reason }}</p>
+                    <p v-if="rejectionForm.errors.rejection_reason" class="text-xs text-red-600">
+                        {{ rejectionForm.errors.rejection_reason }}
+                    </p>
 
                     <div class="flex justify-end gap-3">
-                        <button type="button" @click="showRejectModal = false" class="rounded bg-slate-200 px-3 py-2">Cancel</button>
-                        <button type="submit" :disabled="rejectionForm.processing" class="rounded bg-red-600 px-3 py-2 text-white">
+                        <button type="button" @click="showRejectModal = false" class="rounded bg-slate-200 px-3 py-2">
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="rejectionForm.processing"
+                            class="rounded bg-red-600 px-3 py-2 text-white"
+                        >
                             <span v-if="rejectionForm.processing">Rejecting...</span><span v-else>Reject</span>
                         </button>
                     </div>
@@ -514,7 +574,8 @@
                     <h3 class="text-lg font-semibold">Process Payment</h3>
                 </div>
                 <p class="mt-2 text-sm text-slate-600">
-                    Process payment to <strong>{{ voucher.payee_name }}</strong> for <strong>{{ formatCurrency(voucher.amount) }}</strong
+                    Process payment to <strong>{{ voucher.payee_name }}</strong> for
+                    <strong>{{ formatCurrency(voucher.amount) }}</strong
                     >.
                 </p>
 
@@ -522,18 +583,30 @@
                     <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                         <div>
                             <label class="text-sm text-slate-600" for="payment_method">Payment method</label>
-                            <select id="payment_method" v-model="paymentForm.payment_method" class="w-full rounded border p-2">
+                            <select
+                                id="payment_method"
+                                v-model="paymentForm.payment_method"
+                                class="w-full rounded border p-2"
+                            >
                                 <option value="cash">Cash</option>
                                 <option value="mobile_money">Mobile money (M-Pesa)</option>
                                 <option value="bank_transfer">Bank transfer</option>
                                 <option value="cheque">Cheque</option>
                             </select>
-                            <p v-if="paymentForm.errors.payment_method" class="mt-1 text-xs text-rose-600">{{ paymentForm.errors.payment_method }}</p>
+                            <p v-if="paymentForm.errors.payment_method" class="mt-1 text-xs text-rose-600">
+                                {{ paymentForm.errors.payment_method }}
+                            </p>
                         </div>
 
                         <div>
-                            <label class="text-sm text-slate-600" for="payment_reference">Payment reference (optional)</label>
-                            <input id="payment_reference" v-model="paymentForm.payment_reference" class="w-full rounded border p-2" />
+                            <label class="text-sm text-slate-600" for="payment_reference"
+                                >Payment reference (optional)</label
+                            >
+                            <input
+                                id="payment_reference"
+                                v-model="paymentForm.payment_reference"
+                                class="w-full rounded border p-2"
+                            />
                             <p v-if="paymentForm.errors.payment_reference" class="mt-1 text-xs text-rose-600">
                                 {{ paymentForm.errors.payment_reference }}
                             </p>
@@ -542,16 +615,24 @@
 
                     <div v-if="needsDebitAccount">
                         <label class="text-sm text-slate-600" for="debit_account_id">Charge to account</label>
-                        <select id="debit_account_id" v-model="paymentForm.debit_account_id" class="w-full rounded border p-2" required>
+                        <select
+                            id="debit_account_id"
+                            v-model="paymentForm.debit_account_id"
+                            class="w-full rounded border p-2"
+                            required
+                        >
                             <option value="" disabled>Select the expense or liability account</option>
                             <option v-for="account in debitAccounts" :key="account.id" :value="account.id">
                                 {{ account.account_code }} · {{ account.account_name }}
                             </option>
                         </select>
                         <p class="mt-1 text-xs text-slate-500">
-                            This voucher has no budget line. To pay a liability such as insurance or tax, choose that liability account.
+                            This voucher has no budget line. To pay a liability such as insurance or tax, choose that
+                            liability account.
                         </p>
-                        <p v-if="paymentForm.errors.debit_account_id" class="mt-1 text-xs text-rose-600">{{ paymentForm.errors.debit_account_id }}</p>
+                        <p v-if="paymentForm.errors.debit_account_id" class="mt-1 text-xs text-rose-600">
+                            {{ paymentForm.errors.debit_account_id }}
+                        </p>
                     </div>
 
                     <div class="mt-3 rounded bg-slate-50 p-3">
@@ -566,8 +647,14 @@
                     </div>
 
                     <div class="mt-3 flex justify-end gap-3">
-                        <button type="button" @click="showPaymentModal = false" class="rounded bg-slate-200 px-3 py-2">Cancel</button>
-                        <button type="submit" :disabled="paymentForm.processing" class="rounded bg-[#0A2342] px-3 py-2 text-white">
+                        <button type="button" @click="showPaymentModal = false" class="rounded bg-slate-200 px-3 py-2">
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="paymentForm.processing"
+                            class="rounded bg-[#0A2342] px-3 py-2 text-white"
+                        >
                             <span v-if="paymentForm.processing">Processing...</span><span v-else>Process Payment</span>
                         </button>
                     </div>
@@ -591,9 +678,16 @@
                         required
                     ></textarea>
                     <div class="flex justify-end gap-3">
-                        <button type="button" @click="showCancelConfirm = false" class="rounded bg-slate-200 px-3 py-2">Close</button>
-                        <button type="submit" :disabled="cancellationForm.processing" class="rounded bg-gray-700 px-3 py-2 text-white">
-                            <span v-if="cancellationForm.processing">Cancelling...</span><span v-else>Cancel Voucher</span>
+                        <button type="button" @click="showCancelConfirm = false" class="rounded bg-slate-200 px-3 py-2">
+                            Close
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="cancellationForm.processing"
+                            class="rounded bg-gray-700 px-3 py-2 text-white"
+                        >
+                            <span v-if="cancellationForm.processing">Cancelling...</span
+                            ><span v-else>Cancel Voucher</span>
                         </button>
                     </div>
                 </form>
@@ -610,7 +704,11 @@
 
                 <div class="mt-4 flex justify-end gap-3">
                     <button @click="showDeleteDocConfirm = false" class="rounded bg-slate-200 px-3 py-2">Cancel</button>
-                    <button @click="deleteDocumentConfirmed" :disabled="docDeleteProcessing" class="rounded bg-red-600 px-3 py-2 text-white">
+                    <button
+                        @click="deleteDocumentConfirmed"
+                        :disabled="docDeleteProcessing"
+                        class="rounded bg-red-600 px-3 py-2 text-white"
+                    >
                         <span v-if="docDeleteProcessing">Deleting...</span><span v-else>Delete</span>
                     </button>
                 </div>
@@ -625,14 +723,19 @@
                 </div>
 
                 <p class="mt-2 text-sm text-slate-600">
-                    This will create a <strong>NEW voucher</strong> using the same details as <strong>{{ voucher.voucher_number }}</strong
+                    This will create a <strong>NEW voucher</strong> using the same details as
+                    <strong>{{ voucher.voucher_number }}</strong
                     >. Do you want to continue?
                 </p>
 
                 <div class="mt-4 flex justify-end gap-3">
                     <button @click="showDuplicateConfirm = false" class="rounded bg-slate-200 px-3 py-2">Cancel</button>
 
-                    <button @click="duplicateVoucherConfirmed" :disabled="isDuplicating" class="rounded bg-slate-600 px-3 py-2 text-white">
+                    <button
+                        @click="duplicateVoucherConfirmed"
+                        :disabled="isDuplicating"
+                        class="rounded bg-slate-600 px-3 py-2 text-white"
+                    >
                         <span v-if="isDuplicating">Duplicating...</span>
                         <span v-else>Duplicate</span>
                     </button>
@@ -649,8 +752,14 @@
                 </p>
 
                 <div class="mt-4 flex justify-end gap-3">
-                    <button @click="showDeleteVoucherConfirm = false" class="rounded bg-slate-200 px-3 py-2">Cancel</button>
-                    <button @click="deleteVoucherConfirmed" :disabled="voucherDeleteProcessing" class="rounded bg-red-600 px-3 py-2 text-white">
+                    <button @click="showDeleteVoucherConfirm = false" class="rounded bg-slate-200 px-3 py-2">
+                        Cancel
+                    </button>
+                    <button
+                        @click="deleteVoucherConfirmed"
+                        :disabled="voucherDeleteProcessing"
+                        class="rounded bg-red-600 px-3 py-2 text-white"
+                    >
                         <span v-if="voucherDeleteProcessing">Deleting...</span><span v-else>Delete Voucher</span>
                     </button>
                 </div>
@@ -774,7 +883,13 @@ watch(showPaymentModal, (open) => {
 function formatDate(date) {
     if (!date) return '—';
     const d = new Date(date);
-    return d.toLocaleString('en-KE', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleString('en-KE', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
 }
 
 function formatCurrency(amount) {
@@ -791,7 +906,13 @@ function formatFileSize(bytes) {
 }
 
 function formatStatus(s) {
-    const map = { pending: 'Pending', approved: 'Approved', paid: 'Paid', rejected: 'Rejected', cancelled: 'Cancelled' };
+    const map = {
+        pending: 'Pending',
+        approved: 'Approved',
+        paid: 'Paid',
+        rejected: 'Rejected',
+        cancelled: 'Cancelled',
+    };
     return map[s] || s || '—';
 }
 

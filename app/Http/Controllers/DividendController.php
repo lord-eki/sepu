@@ -2,32 +2,31 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ApproveDividendRequest;
+use App\Http\Requests\ReverseDividendRequest;
 use App\Models\Account;
 use App\Models\Dividend;
 use App\Models\Member;
 use App\Models\MemberDividend;
 use App\Models\Transaction;
+use App\Services\Accounts\BalanceHistoryService;
+use App\Services\Dividends\DividendDeclarationService;
+use App\Services\Dividends\DividendDeductions;
+use App\Services\Dividends\DividendPaymentService;
+use App\Services\Dividends\DividendSettings;
 use App\Support\ErrorMessage;
+use Carbon\Carbon;
+use DomainException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
-use App\Http\Requests\ApproveDividendRequest;
-use App\Http\Requests\ReverseDividendRequest;
-use App\Services\Dividends\DividendDeductions;
-use App\Services\Dividends\DividendDeclarationService;
-use App\Services\Dividends\DividendPaymentService;
-use App\Services\Dividends\DividendSettings;
-use DomainException;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Arr;
-use App\Services\Accounts\BalanceHistoryService;
-use Carbon\Carbon;
 
 class DividendController extends Controller
 {
-
     public function __construct(private BalanceHistoryService $history) {}
 
     /**
@@ -37,8 +36,6 @@ class DividendController extends Controller
     {
         return app(DividendSettings::class)->load();
     }
-
-
 
     // Returns a member's Share Capital balance as at 31 Dec of the year, from completed transactions only.
     private function getShareCapitalAsAtDec31(int $memberId, int $year): float
@@ -71,7 +68,7 @@ class DividendController extends Controller
             ->where('is_active', true)
             ->first();
 
-        if (!$account) {
+        if (! $account) {
             return ['total_qualifying_deposits' => 0, 'total_interest' => 0, 'monthly_breakdown' => []];
         }
 
@@ -118,8 +115,6 @@ class DividendController extends Controller
         ], DividendDeductions::calculate($gross, $taxRate, $processingFee, $exciseDuty));
     }
 
-
-
     /**
      * Display a listing of dividends.
      */
@@ -136,15 +131,15 @@ class DividendController extends Controller
             $query->where('dividend_year', $request->year);
         }
 
-        $dividends      = $query->paginate(15);
+        $dividends = $query->paginate(15);
         $availableYears = Dividend::distinct()->orderBy('dividend_year', 'desc')->pluck('dividend_year');
 
         return Inertia::render('Shared/Dividends/Index', [
-            'dividends'      => $dividends,
+            'dividends' => $dividends,
             'availableYears' => $availableYears,
-            'filters'        => $request->only(['status', 'year']),
-            'stats'          => $this->getDividendStats(),
-            'settings'       => $this->getSettings(),
+            'filters' => $request->only(['status', 'year']),
+            'stats' => $this->getDividendStats(),
+            'settings' => $this->getSettings(),
         ]);
     }
 
@@ -153,7 +148,7 @@ class DividendController extends Controller
      */
     public function create()
     {
-        $currentYear  = now()->year;
+        $currentYear = now()->year;
         $previousYear = $currentYear - 1;
 
         $existingDividend = Dividend::where('dividend_year', $currentYear)
@@ -161,24 +156,24 @@ class DividendController extends Controller
             ->first();
 
         $financialData = $this->getFinancialDataForYear($previousYear);
-        $settings      = $this->getSettings();
+        $settings = $this->getSettings();
 
         $totalShareCapital = Account::where('account_type', 'share_capital')
             ->where('is_active', true)
-            ->whereHas('member', fn($q) => $q->where('membership_status', 'active'))
+            ->whereHas('member', fn ($q) => $q->where('membership_status', 'active'))
             ->sum('balance');
 
         return Inertia::render('Shared/Dividends/Create', [
-            'suggestedYear'    => $currentYear,
-            'previousYear'     => $previousYear,
+            'suggestedYear' => $currentYear,
+            'previousYear' => $previousYear,
             'existingDividend' => $existingDividend,
-            'financialData'    => $financialData,
+            'financialData' => $financialData,
             'totalShareCapital' => $totalShareCapital,
-            'activeMembers'    => Member::where('membership_status', 'active')->count(),
+            'activeMembers' => Member::where('membership_status', 'active')->count(),
             'settings' => [
-                'share_dividend_rate'   => $settings['share_dividend_rate'],
+                'share_dividend_rate' => $settings['share_dividend_rate'],
                 'deposit_interest_rate' => $settings['deposit_interest_rate'],
-                'tax_rate'              => $settings['tax_rate'],
+                'tax_rate' => $settings['tax_rate'],
             ],
         ]);
     }
@@ -190,39 +185,38 @@ class DividendController extends Controller
     {
         $validated = $request->validate([
             'dividend_year' => 'required|integer|min:2000|unique:dividends,dividend_year',
-            'notes'         => 'nullable|string|max:2000',
+            'notes' => 'nullable|string|max:2000',
         ]);
 
-        $year     = (int) $validated['dividend_year'];
+        $year = (int) $validated['dividend_year'];
         $settings = $this->getSettings();
 
         try {
             DB::beginTransaction();
 
-
-            $memberResults        = $this->computeAllMemberDividends($year, $settings);
-            $totalShareDividends  = collect($memberResults)->sum('share_dividend');
+            $memberResults = $this->computeAllMemberDividends($year, $settings);
+            $totalShareDividends = collect($memberResults)->sum('share_dividend');
             $totalDepositInterest = collect($memberResults)->sum('deposit_interest');
-            $totalGross           = collect($memberResults)->sum('gross');
-            $totalTax             = collect($memberResults)->sum('tax');
-            $totalNet             = collect($memberResults)->sum('net_payable');
+            $totalGross = collect($memberResults)->sum('gross');
+            $totalTax = collect($memberResults)->sum('tax');
+            $totalNet = collect($memberResults)->sum('net_payable');
 
             $dividend = Dividend::create([
-                'dividend_year'    => $year,
-                'total_profit'     => 0,
-                'dividend_rate'    => $settings['share_dividend_rate'],
-                'total_dividends'  => round($totalNet, 2),
-                'status'           => 'calculated',
+                'dividend_year' => $year,
+                'total_profit' => 0,
+                'dividend_rate' => $settings['share_dividend_rate'],
+                'total_dividends' => round($totalNet, 2),
+                'status' => 'calculated',
                 'calculation_date' => now(),
-                'calculated_by'    => Auth::id(),
-                'notes'            => json_encode([
-                    'user_notes'              => $validated['notes'] ?? null,
-                    'settings_snapshot'       => $settings,
-                    'total_share_dividends'   => round($totalShareDividends, 2),
-                    'total_deposit_interest'  => round($totalDepositInterest, 2),
-                    'total_gross'             => round($totalGross, 2),
-                    'total_tax'               => round($totalTax, 2),
-                    'total_net'               => round($totalNet, 2),
+                'calculated_by' => Auth::id(),
+                'notes' => json_encode([
+                    'user_notes' => $validated['notes'] ?? null,
+                    'settings_snapshot' => $settings,
+                    'total_share_dividends' => round($totalShareDividends, 2),
+                    'total_deposit_interest' => round($totalDepositInterest, 2),
+                    'total_gross' => round($totalGross, 2),
+                    'total_tax' => round($totalTax, 2),
+                    'total_net' => round($totalNet, 2),
                 ]),
             ]);
 
@@ -234,9 +228,9 @@ class DividendController extends Controller
                 ->with('success', "Dividend calculated successfully for year {$year}.");
         } catch (\Exception $e) {
             DB::rollback();
-            Log::error('Dividend creation failed: ' . ErrorMessage::from($e));
+            Log::error('Dividend creation failed: '.ErrorMessage::from($e));
 
-            return back()->withErrors(['error' => 'Failed: ' . ErrorMessage::from($e)])->withInput();
+            return back()->withErrors(['error' => 'Failed: '.ErrorMessage::from($e)])->withInput();
         }
     }
 
@@ -255,32 +249,33 @@ class DividendController extends Controller
 
         $memberDividends->getCollection()->transform(function ($md) {
             $md->breakdown = $md->metadata ?? [];
+
             return $md;
         });
 
         $stats = [
-            'total_members'   => MemberDividend::where('dividend_id', $dividend->id)->count(),
-            'total_paid'      => MemberDividend::where('dividend_id', $dividend->id)->where('status', 'paid')->sum('dividend_amount'),
-            'total_pending'   => MemberDividend::where('dividend_id', $dividend->id)->where('status', 'pending')->sum('dividend_amount'),
-            'members_paid'    => MemberDividend::where('dividend_id', $dividend->id)->where('status', 'paid')->count(),
+            'total_members' => MemberDividend::where('dividend_id', $dividend->id)->count(),
+            'total_paid' => MemberDividend::where('dividend_id', $dividend->id)->where('status', 'paid')->sum('dividend_amount'),
+            'total_pending' => MemberDividend::where('dividend_id', $dividend->id)->where('status', 'pending')->sum('dividend_amount'),
+            'members_paid' => MemberDividend::where('dividend_id', $dividend->id)->where('status', 'paid')->count(),
             'members_pending' => MemberDividend::where('dividend_id', $dividend->id)->where('status', 'pending')->count(),
-            'settings'        => $metadata['settings_snapshot'] ?? [],
+            'settings' => $metadata['settings_snapshot'] ?? [],
             'totals' => [
-                'share_dividends'  => $metadata['total_share_dividends']  ?? 0,
+                'share_dividends' => $metadata['total_share_dividends'] ?? 0,
                 'deposit_interest' => $metadata['total_deposit_interest'] ?? 0,
-                'gross'            => $metadata['total_gross']             ?? 0,
-                'tax'              => $metadata['total_tax']               ?? 0,
-                'net'              => $metadata['total_net']               ?? 0,
+                'gross' => $metadata['total_gross'] ?? 0,
+                'tax' => $metadata['total_tax'] ?? 0,
+                'net' => $metadata['total_net'] ?? 0,
             ],
         ];
 
         return Inertia::render('Shared/Dividends/Show', [
-            'dividend'        => $dividend,
-            'metadata'        => $metadata,
+            'dividend' => $dividend,
+            'metadata' => $metadata,
             'memberDividends' => $memberDividends,
-            'stats'           => $stats,
-            'canApprove'      => $this->canApprove($dividend),
-            'canDistribute'   => $this->canDistribute($dividend),
+            'stats' => $stats,
+            'canApprove' => $this->canApprove($dividend),
+            'canDistribute' => $this->canDistribute($dividend),
         ]);
     }
 
@@ -295,9 +290,9 @@ class DividendController extends Controller
         }
 
         return Inertia::render('Shared/Dividends/Edit', [
-            'dividend'      => $dividend,
+            'dividend' => $dividend,
             'financialData' => $this->getFinancialDataForYear($dividend->dividend_year),
-            'settings'      => $this->getSettings(),
+            'settings' => $this->getSettings(),
         ]);
     }
 
@@ -315,30 +310,30 @@ class DividendController extends Controller
             'notes' => 'nullable|string|max:2000',
         ]);
 
-        $year     = (int) $dividend->dividend_year;
+        $year = (int) $dividend->dividend_year;
         $settings = $this->getSettings();
 
         try {
             DB::beginTransaction();
 
-            $memberResults        = $this->computeAllMemberDividends($year, $settings);
-            $totalShareDividends  = collect($memberResults)->sum('share_dividend');
+            $memberResults = $this->computeAllMemberDividends($year, $settings);
+            $totalShareDividends = collect($memberResults)->sum('share_dividend');
             $totalDepositInterest = collect($memberResults)->sum('deposit_interest');
-            $totalGross           = collect($memberResults)->sum('gross');
-            $totalTax             = collect($memberResults)->sum('tax');
-            $totalNet             = collect($memberResults)->sum('net_payable');
+            $totalGross = collect($memberResults)->sum('gross');
+            $totalTax = collect($memberResults)->sum('tax');
+            $totalNet = collect($memberResults)->sum('net_payable');
 
             $dividend->update([
-                'dividend_rate'   => $settings['share_dividend_rate'],
+                'dividend_rate' => $settings['share_dividend_rate'],
                 'total_dividends' => round($totalNet, 2),
-                'notes'           => json_encode([
-                    'user_notes'             => $validated['notes'] ?? null,
-                    'settings_snapshot'      => $settings,
-                    'total_share_dividends'  => round($totalShareDividends, 2),
+                'notes' => json_encode([
+                    'user_notes' => $validated['notes'] ?? null,
+                    'settings_snapshot' => $settings,
+                    'total_share_dividends' => round($totalShareDividends, 2),
                     'total_deposit_interest' => round($totalDepositInterest, 2),
-                    'total_gross'            => round($totalGross, 2),
-                    'total_tax'              => round($totalTax, 2),
-                    'total_net'              => round($totalNet, 2),
+                    'total_gross' => round($totalGross, 2),
+                    'total_tax' => round($totalTax, 2),
+                    'total_net' => round($totalNet, 2),
                 ]),
             ]);
 
@@ -351,7 +346,7 @@ class DividendController extends Controller
                 ->with('success', 'Dividend recalculated successfully.');
         } catch (\Exception $e) {
             DB::rollback();
-            Log::error('Dividend update failed: ' . ErrorMessage::from($e));
+            Log::error('Dividend update failed: '.ErrorMessage::from($e));
 
             return back()->withErrors(['error' => 'Failed to update dividend. Please try again.'])->withInput();
         }
@@ -377,7 +372,7 @@ class DividendController extends Controller
                 ->with('success', 'Dividend deleted successfully.');
         } catch (\Exception $e) {
             DB::rollback();
-            Log::error('Dividend deletion failed: ' . ErrorMessage::from($e));
+            Log::error('Dividend deletion failed: '.ErrorMessage::from($e));
 
             return redirect()->route('dividends.index')
                 ->with('error', 'Failed to delete dividend. Please try again.');
@@ -393,22 +388,22 @@ class DividendController extends Controller
             'dividend_year' => 'required|integer|min:2000',
         ]);
 
-        $year     = (int) $validated['dividend_year'];
+        $year = (int) $validated['dividend_year'];
         $settings = $this->getSettings();
 
         try {
             $memberResults = $this->computeAllMemberDividends($year, $settings);
 
             $summary = [
-                'member_count'           => count($memberResults),
-                'total_share_dividends'  => round(collect($memberResults)->sum('share_dividend'), 2),
+                'member_count' => count($memberResults),
+                'total_share_dividends' => round(collect($memberResults)->sum('share_dividend'), 2),
                 'total_deposit_interest' => round(collect($memberResults)->sum('deposit_interest'), 2),
-                'total_gross'            => round(collect($memberResults)->sum('gross'), 2),
-                'total_tax'              => round(collect($memberResults)->sum('tax'), 2),
-                'total_net_payable'      => round(collect($memberResults)->sum('net_payable'), 2),
-                'total_processing_fees'  => round(collect($memberResults)->sum('processing_fee'), 2),
-                'total_excise_duties'    => round(collect($memberResults)->sum('excise_duty'), 2),
-                'total_uncollected'      => round(collect($memberResults)->sum('uncollected_deductions'), 2),
+                'total_gross' => round(collect($memberResults)->sum('gross'), 2),
+                'total_tax' => round(collect($memberResults)->sum('tax'), 2),
+                'total_net_payable' => round(collect($memberResults)->sum('net_payable'), 2),
+                'total_processing_fees' => round(collect($memberResults)->sum('processing_fee'), 2),
+                'total_excise_duties' => round(collect($memberResults)->sum('excise_duty'), 2),
+                'total_uncollected' => round(collect($memberResults)->sum('uncollected_deductions'), 2),
             ];
 
             $preview = array_slice(
@@ -421,15 +416,15 @@ class DividendController extends Controller
             );
 
             return response()->json([
-                'success'  => true,
+                'success' => true,
                 'settings' => $settings,
-                'summary'  => $summary,
-                'preview'  => $preview,
+                'summary' => $summary,
+                'preview' => $preview,
             ]);
         } catch (\Exception $e) {
-            Log::error('Dividend preview failed: ' . ErrorMessage::from($e));
+            Log::error('Dividend preview failed: '.ErrorMessage::from($e));
 
-            return response()->json(['error' => 'Preview failed: ' . ErrorMessage::from($e)], 500);
+            return response()->json(['error' => 'Preview failed: '.ErrorMessage::from($e)], 500);
         }
     }
 
@@ -504,8 +499,6 @@ class DividendController extends Controller
         return $this->batchResult($dividend, "Dividend reversal completed. {$reversed} payments reversed successfully.", $failures);
     }
 
-
-
     // Member level actions
 
     public function members(Dividend $dividend)
@@ -516,7 +509,7 @@ class DividendController extends Controller
             ->paginate(50);
 
         return Inertia::render('Shared/Dividends/Members', [
-            'dividend'        => $dividend,
+            'dividend' => $dividend,
             'memberDividends' => $memberDividends,
         ]);
     }
@@ -533,15 +526,15 @@ class DividendController extends Controller
         $depositTransactions = Transaction::with('account')
             ->where('member_id', $member->id)
             ->whereIn('status', ['completed', 'reversed'])
-            ->whereHas('account', fn($query) => $query->where('account_type', 'share_deposits'))
+            ->whereHas('account', fn ($query) => $query->where('account_type', 'share_deposits'))
             ->whereRaw('date(coalesce(processed_at, created_at)) between ? and ?', ["{$dividend->dividend_year}-01-01", "{$dividend->dividend_year}-12-31"])
             ->orderByRaw('coalesce(processed_at, created_at)')
             ->get();
 
         return Inertia::render('Shared/Dividends/MemberDetails', [
-            'dividend'            => $dividend,
-            'memberDividend'      => $memberDividend,
-            'breakdown'           => $breakdown,
+            'dividend' => $dividend,
+            'memberDividend' => $memberDividend,
+            'breakdown' => $breakdown,
             'depositTransactions' => $depositTransactions,
         ]);
     }
@@ -578,10 +571,10 @@ class DividendController extends Controller
         }
 
         return redirect()->route('dividends.show', $dividend)
-            ->with('error', $message . ' ' . count($failures) . ' failed: ' . implode(' | ', array_slice($failures, 0, 5)));
+            ->with('error', $message.' '.count($failures).' failed: '.implode(' | ', array_slice($failures, 0, 5)));
     }
 
-    //Reports and analysis
+    // Reports and analysis
     public function report(Dividend $dividend)
     {
         $memberDividends = MemberDividend::with('member')
@@ -590,21 +583,21 @@ class DividendController extends Controller
             ->get();
 
         $stats = [
-            'total_members'    => $memberDividends->count(),
-            'total_dividends'  => $memberDividends->sum('dividend_amount'),
+            'total_members' => $memberDividends->count(),
+            'total_dividends' => $memberDividends->sum('dividend_amount'),
             'average_dividend' => $memberDividends->avg('dividend_amount'),
             'highest_dividend' => $memberDividends->max('dividend_amount'),
-            'lowest_dividend'  => $memberDividends->min('dividend_amount'),
-            'paid_count'       => $memberDividends->where('status', 'paid')->count(),
-            'pending_count'    => $memberDividends->where('status', 'pending')->count(),
-            'paid_amount'      => $memberDividends->where('status', 'paid')->sum('dividend_amount'),
-            'pending_amount'   => $memberDividends->where('status', 'pending')->sum('dividend_amount'),
+            'lowest_dividend' => $memberDividends->min('dividend_amount'),
+            'paid_count' => $memberDividends->where('status', 'paid')->count(),
+            'pending_count' => $memberDividends->where('status', 'pending')->count(),
+            'paid_amount' => $memberDividends->where('status', 'paid')->sum('dividend_amount'),
+            'pending_amount' => $memberDividends->where('status', 'pending')->sum('dividend_amount'),
         ];
 
         return Inertia::render('Shared/Dividends/Report', [
-            'dividend'        => $dividend,
+            'dividend' => $dividend,
             'memberDividends' => $memberDividends,
-            'stats'           => $stats,
+            'stats' => $stats,
         ]);
     }
 
@@ -618,30 +611,30 @@ class DividendController extends Controller
             ->get();
 
         $analytics = [
-            'yearly_trends'        => $this->getYearlyTrends($dividends),
-            'rate_trends'          => $this->getRateTrends($dividends),
+            'yearly_trends' => $this->getYearlyTrends($dividends),
+            'rate_trends' => $this->getRateTrends($dividends),
             'member_participation' => $this->getMemberParticipation($dividends),
-            'profit_vs_dividends'  => $this->getProfitVsDividends($dividends),
+            'profit_vs_dividends' => $this->getProfitVsDividends($dividends),
         ];
 
         return Inertia::render('Shared/Dividends/Analytics/History', [
-            'dividends'  => $dividends,
-            'analytics'  => $analytics,
-            'years'      => $years,
+            'dividends' => $dividends,
+            'analytics' => $analytics,
+            'years' => $years,
         ]);
     }
 
     public function projections(Request $request)
     {
-        $currentYear     = now()->year;
+        $currentYear = now()->year;
         $projectionYears = $request->get('projection_years', 3);
-        $historicalData  = Dividend::orderBy('dividend_year', 'desc')->limit(5)->get();
-        $projections     = $this->calculateProjections($historicalData, $projectionYears);
+        $historicalData = Dividend::orderBy('dividend_year', 'desc')->limit(5)->get();
+        $projections = $this->calculateProjections($historicalData, $projectionYears);
 
         return Inertia::render('Shared/Dividends/Analytics/Projections', [
-            'projections'     => $projections,
-            'historicalData'  => $historicalData,
-            'currentYear'     => $currentYear,
+            'projections' => $projections,
+            'historicalData' => $historicalData,
+            'currentYear' => $currentYear,
             'projectionYears' => $projectionYears,
         ]);
     }
@@ -652,27 +645,26 @@ class DividendController extends Controller
             'year' => 'required|integer|min:2000',
         ]);
 
-        $settings    = $this->getSettings();
+        $settings = $this->getSettings();
         $memberCount = Member::where('membership_status', 'active')->count();
 
         try {
-            $results   = $this->computeAllMemberDividends((int) $validated['year'], $settings);
-            $totalNet  = collect($results)->sum('net_payable');
-            $avgNet    = $memberCount > 0 ? $totalNet / $memberCount : 0;
+            $results = $this->computeAllMemberDividends((int) $validated['year'], $settings);
+            $totalNet = collect($results)->sum('net_payable');
+            $avgNet = $memberCount > 0 ? $totalNet / $memberCount : 0;
 
             return response()->json([
-                'member_count'     => $memberCount,
-                'total_net'        => round($totalNet, 2),
-                'average_net'      => round($avgNet, 2),
-                'settings'         => $settings,
+                'member_count' => $memberCount,
+                'total_net' => round($totalNet, 2),
+                'average_net' => round($avgNet, 2),
+                'settings' => $settings,
             ]);
         } catch (\Exception $e) {
-            Log::error('Dividend projection calculation failed: ' . ErrorMessage::from($e));
+            Log::error('Dividend projection calculation failed: '.ErrorMessage::from($e));
 
             return response()->json(['error' => 'Failed to calculate projection. Please try again.'], 500);
         }
     }
-
 
     // helpers
 
@@ -695,7 +687,6 @@ class DividendController extends Controller
                 $settings['deposit_interest_rate']
             );
 
-
             if ($shareCapital <= 0 && $interestData['total_qualifying_deposits'] <= 0) {
                 continue;
             }
@@ -714,12 +705,12 @@ class DividendController extends Controller
             );
 
             $results[] = array_merge([
-                'member_id'                  => $member->id,
-                'member_name'                => $member->first_name . ' ' . $member->last_name,
-                'membership_id'              => $member->membership_id,
-                'share_capital'              => round($shareCapital, 2),
-                'total_qualifying_deposits'  => $interestData['total_qualifying_deposits'],
-                'monthly_breakdown'          => $interestData['monthly_breakdown'],
+                'member_id' => $member->id,
+                'member_name' => $member->first_name.' '.$member->last_name,
+                'membership_id' => $member->membership_id,
+                'share_capital' => round($shareCapital, 2),
+                'total_qualifying_deposits' => $interestData['total_qualifying_deposits'],
+                'monthly_breakdown' => $interestData['monthly_breakdown'],
             ], $calc);
         }
 
@@ -758,25 +749,25 @@ class DividendController extends Controller
         $currentYear = now()->year;
 
         return [
-            'total_dividends'                => Dividend::count(),
-            'current_year_dividend'          => Dividend::where('dividend_year', $currentYear)->first(),
-            'last_year_dividend'             => Dividend::where('dividend_year', $currentYear - 1)->first(),
-            'total_distributed'              => Dividend::where('status', 'distributed')->sum('total_dividends'),
-            'pending_approval'               => Dividend::where('status', 'calculated')->count(),
-            'approved_pending_distribution'  => Dividend::where('status', 'approved')->count(),
+            'total_dividends' => Dividend::count(),
+            'current_year_dividend' => Dividend::where('dividend_year', $currentYear)->first(),
+            'last_year_dividend' => Dividend::where('dividend_year', $currentYear - 1)->first(),
+            'total_distributed' => Dividend::where('status', 'distributed')->sum('total_dividends'),
+            'pending_approval' => Dividend::where('status', 'calculated')->count(),
+            'approved_pending_distribution' => Dividend::where('status', 'approved')->count(),
         ];
     }
 
     private function getFinancialDataForYear($year): array
     {
         return [
-            'total_income'        => 0,
-            'total_expenses'      => 0,
-            'net_profit'          => 0,
+            'total_income' => 0,
+            'total_expenses' => 0,
+            'net_profit' => 0,
             'loan_interest_income' => 0,
-            'other_income'        => 0,
+            'other_income' => 0,
             'operational_expenses' => 0,
-            'provisions'          => 0,
+            'provisions' => 0,
         ];
     }
 
@@ -784,11 +775,11 @@ class DividendController extends Controller
     {
         return $dividends->map(function ($dividend) {
             return [
-                'year'             => $dividend->dividend_year,
-                'total_dividends'  => $dividend->total_dividends,
-                'total_profit'     => $dividend->total_profit,
-                'dividend_rate'    => $dividend->dividend_rate,
-                'member_count'     => MemberDividend::where('dividend_id', $dividend->id)->count(),
+                'year' => $dividend->dividend_year,
+                'total_dividends' => $dividend->total_dividends,
+                'total_profit' => $dividend->total_profit,
+                'dividend_rate' => $dividend->dividend_rate,
+                'member_count' => MemberDividend::where('dividend_id', $dividend->id)->count(),
                 'average_dividend' => $dividend->total_dividends > 0
                     ? $dividend->total_dividends / max(1, MemberDividend::where('dividend_id', $dividend->id)->count())
                     : 0,
@@ -800,9 +791,9 @@ class DividendController extends Controller
     {
         return $dividends->map(function ($dividend) {
             return [
-                'year'           => $dividend->dividend_year,
-                'rate'           => $dividend->dividend_rate,
-                'profit_margin'  => $dividend->total_profit > 0
+                'year' => $dividend->dividend_year,
+                'rate' => $dividend->dividend_rate,
+                'profit_margin' => $dividend->total_profit > 0
                     ? ($dividend->total_dividends / $dividend->total_profit) * 100
                     : 0,
             ];
@@ -812,15 +803,15 @@ class DividendController extends Controller
     private function getMemberParticipation($dividends)
     {
         return $dividends->map(function ($dividend) {
-            $totalMembers        = Member::where('membership_status', 'active')
+            $totalMembers = Member::where('membership_status', 'active')
                 ->whereYear('created_at', '<=', $dividend->dividend_year)->count();
             $participatingMembers = MemberDividend::where('dividend_id', $dividend->id)->count();
 
             return [
-                'year'                 => $dividend->dividend_year,
-                'total_members'        => $totalMembers,
+                'year' => $dividend->dividend_year,
+                'total_members' => $totalMembers,
                 'participating_members' => $participatingMembers,
-                'participation_rate'   => $totalMembers > 0
+                'participation_rate' => $totalMembers > 0
                     ? ($participatingMembers / $totalMembers) * 100
                     : 0,
             ];
@@ -831,10 +822,10 @@ class DividendController extends Controller
     {
         return $dividends->map(function ($dividend) {
             return [
-                'year'                  => $dividend->dividend_year,
-                'profit'                => $dividend->total_profit,
-                'dividends'             => $dividend->total_dividends,
-                'retained_earnings'     => $dividend->total_profit - $dividend->total_dividends,
+                'year' => $dividend->dividend_year,
+                'profit' => $dividend->total_profit,
+                'dividends' => $dividend->total_dividends,
+                'retained_earnings' => $dividend->total_profit - $dividend->total_dividends,
                 'dividend_payout_ratio' => $dividend->total_profit > 0
                     ? ($dividend->total_dividends / $dividend->total_profit) * 100
                     : 0,
@@ -851,12 +842,12 @@ class DividendController extends Controller
             return $projections;
         }
 
-        $profitGrowthRates    = [];
-        $dividendRateChanges  = [];
-        $historicalArray      = $historicalData->toArray();
+        $profitGrowthRates = [];
+        $dividendRateChanges = [];
+        $historicalArray = $historicalData->toArray();
 
         for ($i = 0; $i < count($historicalArray) - 1; $i++) {
-            $current  = $historicalArray[$i];
+            $current = $historicalArray[$i];
             $previous = $historicalArray[$i + 1];
 
             if ($previous['total_profit'] > 0) {
@@ -865,38 +856,38 @@ class DividendController extends Controller
             $dividendRateChanges[] = $current['dividend_rate'] - $previous['dividend_rate'];
         }
 
-        $avgProfitGrowth      = count($profitGrowthRates)   > 0 ? array_sum($profitGrowthRates) / count($profitGrowthRates)     : 5;
+        $avgProfitGrowth = count($profitGrowthRates) > 0 ? array_sum($profitGrowthRates) / count($profitGrowthRates) : 5;
         $avgDividendRateChange = count($dividendRateChanges) > 0 ? array_sum($dividendRateChanges) / count($dividendRateChanges) : 0;
-        $currentMembers       = Member::where('membership_status', 'active')->count();
-        $avgMemberGrowth      = 10;
-        $lastDividend         = $historicalData->first();
-        $baseProfit           = $lastDividend->total_profit;
-        $baseDividendRate     = $lastDividend->dividend_rate;
+        $currentMembers = Member::where('membership_status', 'active')->count();
+        $avgMemberGrowth = 10;
+        $lastDividend = $historicalData->first();
+        $baseProfit = $lastDividend->total_profit;
+        $baseDividendRate = $lastDividend->dividend_rate;
 
         for ($i = 1; $i <= $projectionYears; $i++) {
-            $projectionYear        = $currentYear + $i;
-            $projectedProfit       = $baseProfit * pow(1 + ($avgProfitGrowth / 100), $i);
+            $projectionYear = $currentYear + $i;
+            $projectedProfit = $baseProfit * pow(1 + ($avgProfitGrowth / 100), $i);
             $projectedDividendRate = max(0, min(25, $baseDividendRate + ($avgDividendRateChange * $i)));
-            $projectedMembers      = $currentMembers * pow(1 + ($avgMemberGrowth / 100), $i);
-            $avgSharesPerMember    = $currentMembers > 0
+            $projectedMembers = $currentMembers * pow(1 + ($avgMemberGrowth / 100), $i);
+            $avgSharesPerMember = $currentMembers > 0
                 ? Account::where('account_type', 'share_capital')->where('is_active', true)->sum('balance') / $currentMembers
                 : 0;
-            $projectedTotalShares  = $projectedMembers * $avgSharesPerMember * pow(1.05, $i);
-            $projectedTotalDiv     = ($projectedTotalShares * $projectedDividendRate) / 100;
-            $projectedAvgDiv       = $projectedMembers > 0 ? $projectedTotalDiv / $projectedMembers : 0;
+            $projectedTotalShares = $projectedMembers * $avgSharesPerMember * pow(1.05, $i);
+            $projectedTotalDiv = ($projectedTotalShares * $projectedDividendRate) / 100;
+            $projectedAvgDiv = $projectedMembers > 0 ? $projectedTotalDiv / $projectedMembers : 0;
 
             $projections[] = [
-                'year'                       => $projectionYear,
-                'projected_profit'           => round($projectedProfit, 2),
-                'projected_dividend_rate'    => round($projectedDividendRate, 2),
-                'projected_total_shares'     => round($projectedTotalShares, 2),
-                'projected_total_dividends'  => round($projectedTotalDiv, 2),
-                'projected_member_count'     => round($projectedMembers),
-                'projected_avg_dividend'     => round($projectedAvgDiv, 2),
-                'dividend_payout_ratio'      => $projectedProfit > 0
+                'year' => $projectionYear,
+                'projected_profit' => round($projectedProfit, 2),
+                'projected_dividend_rate' => round($projectedDividendRate, 2),
+                'projected_total_shares' => round($projectedTotalShares, 2),
+                'projected_total_dividends' => round($projectedTotalDiv, 2),
+                'projected_member_count' => round($projectedMembers),
+                'projected_avg_dividend' => round($projectedAvgDiv, 2),
+                'dividend_payout_ratio' => $projectedProfit > 0
                     ? round(($projectedTotalDiv / $projectedProfit) * 100, 2)
                     : 0,
-                'confidence_level'           => $this->calculateConfidenceLevel($i, $historicalData->count()),
+                'confidence_level' => $this->calculateConfidenceLevel($i, $historicalData->count()),
             ];
         }
 
@@ -906,13 +897,14 @@ class DividendController extends Controller
     private function calculateConfidenceLevel(int $yearOffset, int $historicalDataPoints): float
     {
         $confidence = 80 - ($yearOffset * 10) + min(20, $historicalDataPoints * 2);
+
         return max(20, min(90, $confidence));
     }
 
     private function generateTransactionId(): string
     {
         do {
-            $id = 'TXN-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -6));
+            $id = 'TXN-'.now()->format('Ymd').'-'.strtoupper(substr(uniqid(), -6));
         } while (Transaction::where('transaction_id', $id)->exists());
 
         return $id;

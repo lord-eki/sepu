@@ -87,7 +87,9 @@ const stats = computed(() => ({
     <AppLayout :breadcrumbs="[{ title: 'Members Approvals', href: '/admin/pending-members' }]">
         <Head title="Member Approvals" />
 
-        <div class="min-h-screen bg-slate-50 p-4 text-slate-900 transition-colors duration-300 sm:p-6 dark:bg-slate-950 dark:text-white">
+        <div
+            class="min-h-screen bg-slate-50 p-4 text-slate-900 transition-colors duration-300 sm:p-6 dark:bg-slate-950 dark:text-white"
+        >
             <div class="mx-auto max-w-7xl space-y-8">
                 <!-- Hero -->
                 <section
@@ -100,7 +102,8 @@ const stats = computed(() => ({
                         <div>
                             <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Member Approvals</h1>
                             <p class="mt-2 max-w-2xl text-xs text-slate-300 sm:text-sm">
-                                Review pending applications, track approval progress, and activate members once onboarding requirements are complete.
+                                Review pending applications, track approval progress, and activate members once
+                                onboarding requirements are complete.
                             </p>
                         </div>
 
@@ -129,7 +132,9 @@ const stats = computed(() => ({
                     v-if="loading"
                     class="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900"
                 >
-                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/40">
+                    <div
+                        class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/40"
+                    >
                         <Users class="h-6 w-6 animate-pulse text-blue-600 dark:text-blue-400" />
                     </div>
                     <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">Loading member approvals...</p>
@@ -141,7 +146,9 @@ const stats = computed(() => ({
                         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                             <div>
                                 <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Pending Approvals</h2>
-                                <p class="text-sm text-slate-500 dark:text-slate-400">Members awaiting administrative review.</p>
+                                <p class="text-sm text-slate-500 dark:text-slate-400">
+                                    Members awaiting administrative review.
+                                </p>
                             </div>
 
                             <div class="relative w-full max-w-md">
@@ -155,16 +162,24 @@ const stats = computed(() => ({
                             </div>
                         </div>
 
-                        <div class="overflow-hidden rounded-3xl border border-slate-300 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div
+                            class="overflow-hidden rounded-3xl border border-slate-300 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        >
                             <div v-if="filteredPending.length === 0" class="p-10 text-center">
                                 <Clock3 class="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" />
-                                <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">No pending member applications.</p>
+                                <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">
+                                    No pending member applications.
+                                </p>
                             </div>
 
                             <div v-else class="overflow-x-auto">
                                 <table class="min-w-full text-sm">
-                                    <thead class="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60">
-                                        <tr class="text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                                    <thead
+                                        class="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60"
+                                    >
+                                        <tr
+                                            class="text-left text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                                        >
                                             <th class="px-6 py-4">Member</th>
                                             <th class="px-6 py-4">Contact</th>
                                             <th class="px-6 py-4">Status</th>
@@ -185,7 +200,10 @@ const stats = computed(() => ({
                                                         v-if="member.profile_photo"
                                                         class="h-11 w-11 overflow-hidden rounded-2xl ring-1 ring-slate-200 dark:ring-slate-700"
                                                     >
-                                                        <img :src="`/storage/${member.profile_photo}`" class="h-full w-full object-cover" />
+                                                        <img
+                                                            :src="`/storage/${member.profile_photo}`"
+                                                            class="h-full w-full object-cover"
+                                                        />
                                                     </div>
                                                     <div
                                                         v-else
@@ -206,8 +224,12 @@ const stats = computed(() => ({
                                             </td>
 
                                             <td class="px-6 py-4">
-                                                <p class="text-slate-800 dark:text-slate-200">{{ member.user?.email || '-' }}</p>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400">{{ member.user?.phone || '-' }}</p>
+                                                <p class="text-slate-800 dark:text-slate-200">
+                                                    {{ member.user?.email || '-' }}
+                                                </p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">
+                                                    {{ member.user?.phone || '-' }}
+                                                </p>
                                             </td>
 
                                             <td class="px-6 py-4">
@@ -243,7 +265,9 @@ const stats = computed(() => ({
                     <section class="space-y-5">
                         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                             <div>
-                                <h2 class="text-xl font-semibold text-slate-900 dark:text-white">Awaiting Activation</h2>
+                                <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+                                    Awaiting Activation
+                                </h2>
                                 <p class="text-sm text-slate-500 dark:text-slate-400">
                                     Approved members waiting for activation and payment completion.
                                 </p>
@@ -271,16 +295,24 @@ const stats = computed(() => ({
                             </div>
                         </div>
 
-                        <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div
+                            class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        >
                             <div v-if="filteredApproved.length === 0" class="p-10 text-center">
                                 <AlertCircle class="mx-auto h-10 w-10 text-slate-300 dark:text-slate-600" />
-                                <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">No approved members awaiting activation.</p>
+                                <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">
+                                    No approved members awaiting activation.
+                                </p>
                             </div>
 
                             <div v-else class="overflow-x-auto">
                                 <table class="min-w-full text-sm">
-                                    <thead class="border-b border-slate-200 bg-slate-200 dark:border-slate-800 dark:bg-slate-950/60">
-                                        <tr class="text-left text-xs font-semibold tracking-wider text-blue-950 uppercase dark:text-slate-400">
+                                    <thead
+                                        class="border-b border-slate-200 bg-slate-200 dark:border-slate-800 dark:bg-slate-950/60"
+                                    >
+                                        <tr
+                                            class="text-left text-xs font-semibold tracking-wider text-blue-950 uppercase dark:text-slate-400"
+                                        >
                                             <th class="px-6 py-4">Member</th>
                                             <th class="px-6 py-4">Contact</th>
                                             <th class="px-6 py-4">Payment Status</th>
@@ -301,7 +333,10 @@ const stats = computed(() => ({
                                                         v-if="member.profile_photo"
                                                         class="h-11 w-11 overflow-hidden rounded-2xl ring-1 ring-slate-200 dark:ring-slate-700"
                                                     >
-                                                        <img :src="`/storage/${member.profile_photo}`" class="h-full w-full object-cover" />
+                                                        <img
+                                                            :src="`/storage/${member.profile_photo}`"
+                                                            class="h-full w-full object-cover"
+                                                        />
                                                     </div>
                                                     <div
                                                         v-else
@@ -322,8 +357,12 @@ const stats = computed(() => ({
                                             </td>
 
                                             <td class="px-6 py-4">
-                                                <p class="text-slate-800 dark:text-slate-200">{{ member.user?.email || '-' }}</p>
-                                                <p class="text-xs text-slate-500 dark:text-slate-400">{{ member.user?.phone || '-' }}</p>
+                                                <p class="text-slate-800 dark:text-slate-200">
+                                                    {{ member.user?.email || '-' }}
+                                                </p>
+                                                <p class="text-xs text-slate-500 dark:text-slate-400">
+                                                    {{ member.user?.phone || '-' }}
+                                                </p>
                                             </td>
 
                                             <td class="px-6 py-4">

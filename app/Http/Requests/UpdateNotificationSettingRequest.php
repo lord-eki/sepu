@@ -55,7 +55,7 @@ class UpdateNotificationSettingRequest extends FormRequest
             'arrears_notification_frequency' => ['nullable', 'in:daily,weekly,monthly'],
             'notification_batch_size' => ['nullable', 'integer', 'min:1', 'max:1000'],
             'notification_retry_attempts' => ['nullable', 'integer', 'min:1', 'max:10'],
-            'notification_retry_delay' => ['nullable', 'integer', 'min:1']
+            'notification_retry_delay' => ['nullable', 'integer', 'min:1'],
         ];
     }
 }

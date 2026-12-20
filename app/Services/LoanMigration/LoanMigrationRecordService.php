@@ -26,7 +26,7 @@ class LoanMigrationRecordService
         return DB::transaction(function () use ($batch, $data, $by) {
             $batch = $this->editableBatch($batch);
 
-            $record = (new LoanMigrationRecord())->forceFill(array_merge($this->attributes($data), [
+            $record = (new LoanMigrationRecord)->forceFill(array_merge($this->attributes($data), [
                 'batch_id' => $batch->id,
                 'processing_status' => LoanMigrationProcessingStatus::PENDING,
             ]));

@@ -15,6 +15,4 @@ return new class extends Migration
             $table->string('username')->unique()->nullable()->after('email');
         });
     }
-
-
 };

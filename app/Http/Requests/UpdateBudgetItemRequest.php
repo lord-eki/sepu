@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateBudgetItemRequest extends FormRequest
@@ -14,6 +13,7 @@ class UpdateBudgetItemRequest extends FormRequest
     {
         return true;
     }
+
     // Rules for one budget line.
     public function rules(): array
     {

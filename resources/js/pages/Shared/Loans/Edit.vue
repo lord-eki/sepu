@@ -119,7 +119,9 @@ const formatCurrency = (value) =>
             <div class="overflow-hidden rounded-2xl shadow-lg">
                 <div class="bg-gradient-to-r from-blue-950 via-blue-800 to-blue-900 p-6 text-white">
                     <h1 class="text-2xl font-bold">Edit Loan Application</h1>
-                    <p class="mt-1 text-sm text-orange-300">{{ loan.member.first_name }} {{ loan.member.last_name }} • {{ loan.loan_number }}</p>
+                    <p class="mt-1 text-sm text-orange-300">
+                        {{ loan.member.first_name }} {{ loan.member.last_name }} • {{ loan.loan_number }}
+                    </p>
                 </div>
             </div>
 
@@ -184,7 +186,9 @@ const formatCurrency = (value) =>
 
                     <div class="rounded-xl bg-emerald-50 p-4">
                         <p class="text-sm text-emerald-600">Net Disbursement</p>
-                        <p class="text-xl font-bold text-emerald-700">KES {{ formatCurrency(netDisbursementPreview) }}</p>
+                        <p class="text-xl font-bold text-emerald-700">
+                            KES {{ formatCurrency(netDisbursementPreview) }}
+                        </p>
                     </div>
                 </div>
 

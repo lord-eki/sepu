@@ -1,5 +1,10 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Loans', href: isMemberRole ? '/my-loans' : route('loans.index') }, { title: 'Loan Details' }]">
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Loans', href: isMemberRole ? '/my-loans' : route('loans.index') },
+            { title: 'Loan Details' },
+        ]"
+    >
         <Head title="Loan Details" />
 
         <transition
@@ -37,24 +42,40 @@
                             <div
                                 class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 shadow-xl sm:h-12 sm:w-12 sm:rounded-3xl"
                             >
-                                <svg class="h-6 w-6 text-white sm:h-7 sm:w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3" />
+                                <svg
+                                    class="h-6 w-6 text-white sm:h-7 sm:w-7"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="1.8"
+                                        d="M12 8v4l3 3"
+                                    />
                                 </svg>
                             </div>
 
                             <div class="min-w-0">
-                                <p class="mb-1 text-[10px] tracking-[0.2em] text-slate-400 uppercase sm:text-xs">Loan Account</p>
+                                <p class="mb-1 text-[10px] tracking-[0.2em] text-slate-400 uppercase sm:text-xs">
+                                    Loan Account
+                                </p>
 
                                 <h1 class="text-lg font-black break-words text-slate-900 sm:text-2xl">
                                     {{ loan.loan_number }}
                                 </h1>
 
                                 <div class="mt-2 flex flex-wrap gap-2 sm:mt-3">
-                                    <span class="rounded-full bg-blue-100 px-2 py-1 text-[10px] font-semibold text-blue-700 sm:px-3 sm:text-xs">
+                                    <span
+                                        class="rounded-full bg-blue-100 px-2 py-1 text-[10px] font-semibold text-blue-700 sm:px-3 sm:text-xs"
+                                    >
                                         {{ loan.loan_product?.name || 'Loan Product' }}
                                     </span>
 
-                                    <span class="rounded-full bg-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-700 sm:px-3 sm:text-xs">
+                                    <span
+                                        class="rounded-full bg-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-700 sm:px-3 sm:text-xs"
+                                    >
                                         Applied {{ formatDate(loan.application_date || loan.created_at) }}
                                     </span>
                                 </div>
@@ -183,17 +204,23 @@
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div class="rounded-2xl bg-slate-50 p-4">
                                 <p class="text-xs text-slate-500">Applied Amount</p>
-                                <p class="mt-1 text-xl font-bold text-slate-900">KES {{ formatCurrency(loan.applied_amount) }}</p>
+                                <p class="mt-1 text-xl font-bold text-slate-900">
+                                    KES {{ formatCurrency(loan.applied_amount) }}
+                                </p>
                             </div>
 
                             <div class="rounded-2xl bg-blue-50 p-4">
                                 <p class="text-xs text-blue-600">Approved Amount</p>
-                                <p class="mt-1 text-xl font-bold text-blue-800">KES {{ formatCurrency(loan.approved_amount) }}</p>
+                                <p class="mt-1 text-xl font-bold text-blue-800">
+                                    KES {{ formatCurrency(loan.approved_amount) }}
+                                </p>
                             </div>
 
                             <div class="rounded-2xl bg-emerald-50 p-4">
                                 <p class="text-xs text-emerald-600">Disbursed Amount</p>
-                                <p class="mt-1 text-xl font-bold text-emerald-700">KES {{ formatCurrency(loan.disbursed_amount) }}</p>
+                                <p class="mt-1 text-xl font-bold text-emerald-700">
+                                    KES {{ formatCurrency(loan.disbursed_amount) }}
+                                </p>
                             </div>
 
                             <div class="rounded-2xl bg-orange-50 p-4">
@@ -215,7 +242,10 @@
                         </div>
                     </div>
 
-                    <div v-if="loan.guarantors?.length" class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+                    <div
+                        v-if="loan.guarantors?.length"
+                        class="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm"
+                    >
                         <h2 class="mb-5 text-lg font-bold text-slate-900">Guarantors</h2>
 
                         <div class="space-y-3">
@@ -236,7 +266,9 @@
                                 </div>
 
                                 <div class="text-right">
-                                    <p class="font-bold text-slate-900">KES {{ formatCurrency(g.guaranteed_amount) }}</p>
+                                    <p class="font-bold text-slate-900">
+                                        KES {{ formatCurrency(g.guaranteed_amount) }}
+                                    </p>
 
                                     <span class="text-xs text-slate-500">
                                         {{ g.status }}
@@ -252,7 +284,9 @@
                     <div class="mb-5 flex items-center justify-between">
                         <h2 class="text-lg font-bold text-slate-900">Supporting Documents</h2>
 
-                        <span class="text-xs tracking-widest text-slate-400 uppercase"> {{ loan.documents.length }} File(s) </span>
+                        <span class="text-xs tracking-widest text-slate-400 uppercase">
+                            {{ loan.documents.length }} File(s)
+                        </span>
                     </div>
 
                     <div class="space-y-3">
@@ -262,7 +296,11 @@
                             class="flex items-center justify-between rounded-2xl border border-slate-200 p-4 transition hover:bg-slate-50"
                         >
                             <div class="flex items-center gap-3">
-                                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">📄</div>
+                                <div
+                                    class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700"
+                                >
+                                    📄
+                                </div>
 
                                 <div>
                                     <p class="font-semibold text-slate-900">
@@ -292,7 +330,10 @@
                         </div>
 
                         <div v-if="loan.documents.length > 3" class="flex justify-center pt-2">
-                            <button @click="showDocsModal = true" class="rounded-xl bg-slate-900 px-5 py-2 text-sm text-white hover:bg-slate-800">
+                            <button
+                                @click="showDocsModal = true"
+                                class="rounded-xl bg-slate-900 px-5 py-2 text-sm text-white hover:bg-slate-800"
+                            >
                                 View All Documents ({{ loan.documents.length }})
                             </button>
                         </div>
@@ -301,7 +342,12 @@
 
                 <div v-if="showDocsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
                     <div class="relative w-full max-w-2xl rounded-2xl bg-white p-6 shadow-lg">
-                        <button @click="showDocsModal = false" class="absolute top-3 right-3 text-slate-500 hover:text-slate-800">✕</button>
+                        <button
+                            @click="showDocsModal = false"
+                            class="absolute top-3 right-3 text-slate-500 hover:text-slate-800"
+                        >
+                            ✕
+                        </button>
 
                         <h2 class="mb-4 text-lg font-bold text-slate-900">All Supporting Documents</h2>
 
@@ -312,7 +358,11 @@
                                 class="flex items-center justify-between rounded-2xl border p-4 transition hover:bg-slate-50"
                             >
                                 <div class="flex items-center gap-3">
-                                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">📄</div>
+                                    <div
+                                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700"
+                                    >
+                                        📄
+                                    </div>
 
                                     <div>
                                         <p class="font-semibold text-slate-900">
@@ -350,17 +400,23 @@
                         <div class="space-y-4">
                             <div class="flex justify-between">
                                 <span class="text-slate-500">Outstanding</span>
-                                <span class="font-bold text-rose-600"> KES {{ formatCurrency(loan.outstanding_balance) }} </span>
+                                <span class="font-bold text-rose-600">
+                                    KES {{ formatCurrency(loan.outstanding_balance) }}
+                                </span>
                             </div>
 
                             <div class="flex justify-between">
                                 <span class="text-slate-500">Principal</span>
-                                <span class="font-semibold text-slate-900"> KES {{ formatCurrency(loan.principal_balance) }} </span>
+                                <span class="font-semibold text-slate-900">
+                                    KES {{ formatCurrency(loan.principal_balance) }}
+                                </span>
                             </div>
 
                             <div class="flex justify-between">
                                 <span class="text-slate-500">Interest</span>
-                                <span class="font-semibold text-slate-900"> KES {{ formatCurrency(loan.interest_balance) }} </span>
+                                <span class="font-semibold text-slate-900">
+                                    KES {{ formatCurrency(loan.interest_balance) }}
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -371,12 +427,16 @@
                         <div class="space-y-4">
                             <div class="flex justify-between">
                                 <span class="text-slate-500">Processing Fee</span>
-                                <span class="font-semibold text-slate-900"> KES {{ formatCurrency(loan.processing_fee) }} </span>
+                                <span class="font-semibold text-slate-900">
+                                    KES {{ formatCurrency(loan.processing_fee) }}
+                                </span>
                             </div>
 
                             <div class="flex justify-between">
                                 <span class="text-slate-500">Insurance Fee</span>
-                                <span class="font-semibold text-slate-900"> KES {{ formatCurrency(loan.insurance_fee) }} </span>
+                                <span class="font-semibold text-slate-900">
+                                    KES {{ formatCurrency(loan.insurance_fee) }}
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -433,7 +493,10 @@
                         :disabled="loading.approve"
                         class="flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2 text-white"
                     >
-                        <span v-if="loading.approve" class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                        <span
+                            v-if="loading.approve"
+                            class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                        ></span>
                         <span>{{ loading.approve ? 'Processing...' : 'Approve Loan' }}</span>
                     </button>
                 </div>
@@ -454,24 +517,35 @@
                 <div class="flex justify-end gap-3">
                     <button @click="closeRejectModal" class="rounded-xl border px-4 py-2">Cancel</button>
 
-                    <button @click="rejectLoan" :disabled="loading.reject" class="flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2 text-white">
-                        <span v-if="loading.reject" class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                    <button
+                        @click="rejectLoan"
+                        :disabled="loading.reject"
+                        class="flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2 text-white"
+                    >
+                        <span
+                            v-if="loading.reject"
+                            class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                        ></span>
                         <span>{{ loading.reject ? 'Processing...' : 'Reject' }}</span>
                     </button>
                 </div>
             </div>
         </div>
 
-        <div v-if="showReversalModal && reversal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+        <div
+            v-if="showReversalModal && reversal"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
+        >
             <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
                 <h2 class="mb-2 text-xl font-bold text-rose-600">Reverse last repayment</h2>
 
                 <p class="mb-4 text-sm text-slate-600">
                     KES {{ formatCurrency(reversal.amount) }} paid on {{ formatDate(reversal.paid_on) }}, spread over
-                    {{ reversal.instalments }} instalment{{ reversal.instalments === 1 ? '' : 's' }}, will be reversed. The instalments, loan balances
-                    and ledger go back to how they were before the payment.
+                    {{ reversal.instalments }} instalment{{ reversal.instalments === 1 ? '' : 's' }}, will be reversed.
+                    The instalments, loan balances and ledger go back to how they were before the payment.
                     <span v-if="reversal.reopens" class="font-medium text-slate-800">
-                        This payment completed the loan, so the loan will be re-opened and the guarantors' deposits locked again.
+                        This payment completed the loan, so the loan will be re-opened and the guarantors' deposits
+                        locked again.
                     </span>
                 </p>
 
@@ -536,14 +610,19 @@
                 />
 
                 <div class="flex justify-end gap-3">
-                    <button @click="closeDisbursementModal" class="rounded-xl border px-4 py-2 hover:bg-slate-50">Cancel</button>
+                    <button @click="closeDisbursementModal" class="rounded-xl border px-4 py-2 hover:bg-slate-50">
+                        Cancel
+                    </button>
 
                     <button
                         @click="disburseLoan"
                         :disabled="loading.disburse"
                         class="flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-2 text-white hover:bg-blue-800 disabled:opacity-60"
                     >
-                        <span v-if="loading.disburse" class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></span>
+                        <span
+                            v-if="loading.disburse"
+                            class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                        ></span>
 
                         <span>
                             {{ loading.disburse ? 'Processing...' : 'Confirm Disbursement' }}
@@ -668,13 +747,19 @@ function resetValidation() {
 }
 
 const processingFeePreview = computed(() =>
-    approvalForm.approved_amount ? (approvalForm.approved_amount * (loan.value.loan_product.processing_fee_rate ?? 0)) / 100 : 0,
+    approvalForm.approved_amount
+        ? (approvalForm.approved_amount * (loan.value.loan_product.processing_fee_rate ?? 0)) / 100
+        : 0,
 );
 const insuranceFeePreview = computed(() =>
-    approvalForm.approved_amount ? (approvalForm.approved_amount * (loan.value.loan_product.insurance_rate ?? 0)) / 100 : 0,
+    approvalForm.approved_amount
+        ? (approvalForm.approved_amount * (loan.value.loan_product.insurance_rate ?? 0)) / 100
+        : 0,
 );
 const netDisbursementPreview = computed(() =>
-    approvalForm.approved_amount ? approvalForm.approved_amount - processingFeePreview.value - insuranceFeePreview.value : 0,
+    approvalForm.approved_amount
+        ? approvalForm.approved_amount - processingFeePreview.value - insuranceFeePreview.value
+        : 0,
 );
 const preview = computed(() =>
     loanPreview(
@@ -693,15 +778,24 @@ const totalInterestPreview = computed(() => preview.value.totalInterest);
 
 const canApprove = computed(() => props.loan.status === 'pending' && loanStaff.includes(props.auth.user.role));
 const canReject = computed(
-    () => ['pending_guarantor_approval', 'pending', 'approved'].includes(props.loan.status) && loanStaff.includes(props.auth.user.role),
+    () =>
+        ['pending_guarantor_approval', 'pending', 'approved'].includes(props.loan.status) &&
+        loanStaff.includes(props.auth.user.role),
 );
 const canDisburse = computed(() => props.loan.status === 'approved' && loanStaff.includes(props.auth.user.role));
 const canViewSchedule = computed(() => ['disbursed', 'active', 'defaulted', 'completed'].includes(props.loan.status));
 const canViewRepayments = computed(() => ['disbursed', 'active', 'defaulted', 'completed'].includes(props.loan.status));
 const hasQuickActions = computed(
-    () => canApprove.value || canReject.value || canDisburse.value || canViewSchedule.value || canViewRepayments.value || !!props.reversal,
+    () =>
+        canApprove.value ||
+        canReject.value ||
+        canDisburse.value ||
+        canViewSchedule.value ||
+        canViewRepayments.value ||
+        !!props.reversal,
 );
-const formatCurrency = (amount) => new Intl.NumberFormat('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount || 0);
+const formatCurrency = (amount) =>
+    new Intl.NumberFormat('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount || 0);
 const formatDate = (date) => {
     if (!date) return '-';
     try {

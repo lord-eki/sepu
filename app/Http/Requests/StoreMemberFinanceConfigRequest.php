@@ -23,13 +23,13 @@ class StoreMemberFinanceConfigRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'contribution_active'     => 'boolean',
-            'monthly_contribution'    => 'numeric|min:0',
+            'contribution_active' => 'boolean',
+            'monthly_contribution' => 'numeric|min:0',
             'contribution_account_id' => 'nullable|exists:accounts,id',
-            'loan_auto_deduct'        => 'boolean',
-            'loan_deduction_amount'   => 'nullable|numeric|min:0',
-            'dividend_eligible'       => 'boolean',
-            'dividend_account_id'     => 'nullable|exists:accounts,id',
+            'loan_auto_deduct' => 'boolean',
+            'loan_deduction_amount' => 'nullable|numeric|min:0',
+            'dividend_eligible' => 'boolean',
+            'dividend_account_id' => 'nullable|exists:accounts,id',
         ];
     }
 }

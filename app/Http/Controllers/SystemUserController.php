@@ -2,17 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use App\Models\Member;
-use Inertia\Inertia;
-use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\ResetSystemUserPasswordRequest;
+use App\Models\Member;
+use App\Models\User;
 use App\Services\Users\SystemUserPasswordService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
-
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
 
 class SystemUserController extends Controller
 {
@@ -82,9 +81,9 @@ class SystemUserController extends Controller
                 $q->where('role', 'member');
             })
             ->get()
-            ->map(fn($m) => [
+            ->map(fn ($m) => [
                 'user_id' => $m->user_id,
-                'full_name' => $m->first_name . ' ' . $m->last_name,
+                'full_name' => $m->first_name.' '.$m->last_name,
                 'email' => $m->user->email,
                 'phone' => $m->user->phone,
                 'membership_id' => $m->membership_id,
@@ -95,7 +94,6 @@ class SystemUserController extends Controller
             'members' => $members,
         ]);
     }
-
 
     /**
      * Store a newly created system user.
@@ -188,7 +186,6 @@ class SystemUserController extends Controller
             ->with('success', 'User role updated successfully.');
     }
 
-
     /**
      * Remove system privileges from the specified user
      */
@@ -203,14 +200,13 @@ class SystemUserController extends Controller
         }
 
         $systemUser->update([
-            'role' => 'member'
+            'role' => 'member',
         ]);
 
         return redirect()
             ->route('system-users.index')
             ->with('success', 'System user reverted to normal member successfully.');
     }
-
 
     // Resets a staff user's password and forces them to choose a new one at next login.
     public function updatePassword(ResetSystemUserPasswordRequest $request, User $systemUser, SystemUserPasswordService $passwords): RedirectResponse
@@ -223,7 +219,6 @@ class SystemUserController extends Controller
 
         return back()->with('success', 'Password reset. The user must change it at next login.');
     }
-
 
     /**
      * Toggle active / inactive status of a system user
@@ -249,7 +244,6 @@ class SystemUserController extends Controller
                 : 'User deactivated successfully.'
         );
     }
-
 
     /**
      * Display roles and permissions management.
@@ -365,7 +359,7 @@ class SystemUserController extends Controller
                 break;
             case 'delete':
                 $deletableUsers = $users->filter(function ($user) {
-                    return !$user->loans()->exists() && !$user->transactions()->exists();
+                    return ! $user->loans()->exists() && ! $user->transactions()->exists();
                 });
                 $deletableUsers->each->delete();
                 $message = "{$deletableUsers->count()} user(s) deleted successfully.";

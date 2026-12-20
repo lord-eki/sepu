@@ -117,18 +117,24 @@ const getStatusClass = (status: string) => {
                                     {{ memberName }}
                                 </h1>
 
-                                <p class="mt-2 max-w-xl text-sm text-blue-100 sm:text-base">Track your balances, deposits, and account activity.</p>
+                                <p class="mt-2 max-w-xl text-sm text-blue-100 sm:text-base">
+                                    Track your balances, deposits, and account activity.
+                                </p>
                             </div>
                         </div>
 
                         <!-- Balance Card -->
-                        <div class="w-full max-w-sm rounded-3xl border border-white/15 bg-white/10 p-5 backdrop-blur-xl">
+                        <div
+                            class="w-full max-w-sm rounded-3xl border border-white/15 bg-white/10 p-5 backdrop-blur-xl"
+                        >
                             <div class="flex items-start justify-between">
                                 <div>
                                     <p class="text-sm text-blue-100">Total Balance</p>
 
                                     <h2 class="mt-2 text-lg font-bold tracking-tight sm:text-xl">
-                                        <span :class="totalBalanceVisible.value ? '' : 'blur-md select-none'"> KES {{ formattedTotalBalance }} </span>
+                                        <span :class="totalBalanceVisible.value ? '' : 'blur-md select-none'">
+                                            KES {{ formattedTotalBalance }}
+                                        </span>
                                     </h2>
                                 </div>
 
@@ -240,11 +246,15 @@ const getStatusClass = (status: string) => {
                                             {{ account.account_number }}
                                         </h2>
 
-                                        <div class="mt-2 flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
+                                        <div
+                                            class="mt-2 flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400"
+                                        >
                                             <span>Available Balance</span>
 
                                             <span class="text-base font-semibold text-slate-900 dark:text-white">
-                                                <span :class="balanceVisibility[account.id] ? '' : 'blur-md select-none'">
+                                                <span
+                                                    :class="balanceVisibility[account.id] ? '' : 'blur-md select-none'"
+                                                >
                                                     KES
                                                     {{ Number(account.balance || 0).toLocaleString() }}
                                                 </span>
@@ -254,7 +264,10 @@ const getStatusClass = (status: string) => {
                                                 @click="balanceVisibility[account.id] = !balanceVisibility[account.id]"
                                                 class="text-slate-400 transition hover:text-slate-700 dark:text-slate-300 dark:hover:text-white"
                                             >
-                                                <component :is="balanceVisibility[account.id] ? EyeOff : Eye" class="h-4 w-4" />
+                                                <component
+                                                    :is="balanceVisibility[account.id] ? EyeOff : Eye"
+                                                    class="h-4 w-4"
+                                                />
                                             </button>
                                         </div>
                                     </div>
@@ -302,13 +315,20 @@ const getStatusClass = (status: string) => {
                         <div class="p-6">
                             <div class="mb-4 flex items-center justify-between">
                                 <div>
-                                    <h3 class="text-base font-semibold text-slate-900 dark:text-white">Recent Transactions</h3>
+                                    <h3 class="text-base font-semibold text-slate-900 dark:text-white">
+                                        Recent Transactions
+                                    </h3>
 
-                                    <p class="text-sm text-slate-500 dark:text-slate-400">Latest activity on this account</p>
+                                    <p class="text-sm text-slate-500 dark:text-slate-400">
+                                        Latest activity on this account
+                                    </p>
                                 </div>
                             </div>
 
-                            <div v-if="account.transactions.length" class="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
+                            <div
+                                v-if="account.transactions.length"
+                                class="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700"
+                            >
                                 <div class="overflow-x-auto">
                                     <table class="min-w-full">
                                         <thead class="bg-slate-50 dark:bg-slate-800">
@@ -339,7 +359,9 @@ const getStatusClass = (status: string) => {
                                             </tr>
                                         </thead>
 
-                                        <tbody class="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-900">
+                                        <tbody
+                                            class="divide-y divide-slate-100 bg-white dark:divide-slate-800 dark:bg-slate-900"
+                                        >
                                             <tr
                                                 v-for="tx in account.transactions"
                                                 :key="tx.id"
@@ -349,17 +371,24 @@ const getStatusClass = (status: string) => {
                                                     {{ new Date(tx.created_at).toLocaleDateString() }}
                                                 </td>
 
-                                                <td class="px-5 py-4 text-sm text-slate-700 capitalize dark:text-slate-300">
+                                                <td
+                                                    class="px-5 py-4 text-sm text-slate-700 capitalize dark:text-slate-300"
+                                                >
                                                     {{ tx.transaction_type }}
                                                 </td>
 
-                                                <td class="px-5 py-4 text-sm font-semibold text-slate-900 dark:text-white">
+                                                <td
+                                                    class="px-5 py-4 text-sm font-semibold text-slate-900 dark:text-white"
+                                                >
                                                     KES
                                                     {{ Number(tx.amount).toLocaleString() }}
                                                 </td>
 
                                                 <td class="px-5 py-4">
-                                                    <span class="rounded-full px-3 py-1 text-xs font-medium" :class="getStatusClass(tx.status)">
+                                                    <span
+                                                        class="rounded-full px-3 py-1 text-xs font-medium"
+                                                        :class="getStatusClass(tx.status)"
+                                                    >
                                                         {{ tx.status }}
                                                     </span>
                                                 </td>
@@ -381,13 +410,17 @@ const getStatusClass = (status: string) => {
                     v-else
                     class="rounded-3xl border border-dashed border-slate-300 bg-white py-20 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900"
                 >
-                    <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+                    <div
+                        class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800"
+                    >
                         <Wallet class="h-8 w-8 text-slate-500 dark:text-slate-400" />
                     </div>
 
                     <h2 class="text-xl font-semibold text-slate-900 dark:text-white">No Accounts Found</h2>
 
-                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Open your first SACCO account to get started.</p>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                        Open your first SACCO account to get started.
+                    </p>
 
                     <Link :href="route('accounts.create', { member: props.member.id })">
                         <Button class="mt-6 h-11 rounded-2xl bg-blue-900 px-6 hover:bg-blue-800"> Open Account </Button>

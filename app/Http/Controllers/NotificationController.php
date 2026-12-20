@@ -4,22 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SendBulkRequest;
 use App\Models\Notification;
-use App\Models\User;
 use App\Models\SystemSetting;
+use App\Models\User;
+use App\Services\EmailService;
+use App\Services\NotificationService;
+use App\Support\ErrorMessage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
-use App\Services\NotificationService;
-use App\Services\EmailService;
-use App\Support\ErrorMessage;
 
 class NotificationController extends Controller
 {
     protected NotificationService $notificationService;
+
     protected EmailService $emailService;
 
     public function __construct(
@@ -36,7 +36,7 @@ class NotificationController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
-        
+
         $query = Notification::where('user_id', $user->id)
             ->orderBy('created_at', 'desc');
 
@@ -86,7 +86,7 @@ class NotificationController extends Controller
             abort(403, 'Unauthorized to view this notification');
         }
 
-        if (!$notification->is_read) {
+        if (! $notification->is_read) {
             $notification->update([
                 'is_read' => true,
                 'read_at' => now(),
@@ -124,7 +124,7 @@ class NotificationController extends Controller
     public function markAllAsRead()
     {
         $user = Auth::user();
-        
+
         Notification::where('user_id', $user->id)
             ->where('is_read', false)
             ->update([
@@ -161,7 +161,7 @@ class NotificationController extends Controller
     public function settings()
     {
         $user = Auth::user();
-        
+
         $preferences = $user->notification_preferences ?? [
             'email' => [
                 'transaction' => true,
@@ -234,7 +234,7 @@ class NotificationController extends Controller
      */
     public function createBulk()
     {
-        if (!in_array(Auth::user()->role, ['admin', 'management'])) {
+        if (! in_array(Auth::user()->role, ['admin', 'management'])) {
             abort(403, 'Unauthorized to send bulk notifications');
         }
 
@@ -261,13 +261,11 @@ class NotificationController extends Controller
      */
     public function sendBulk(SendBulkRequest $request)
     {
-        if (!in_array(Auth::user()->role, ['admin', 'management'])) {
+        if (! in_array(Auth::user()->role, ['admin', 'management'])) {
             abort(403, 'Unauthorized to send bulk notifications');
         }
 
         $validator = $request->validated();
-
-      
 
         try {
             DB::beginTransaction();
@@ -301,7 +299,7 @@ class NotificationController extends Controller
                             ],
                         ]);
 
-                        if (!$request->schedule_at) {
+                        if (! $request->schedule_at) {
                             $this->sendNotification($notification, $recipient);
                         }
 
@@ -309,7 +307,7 @@ class NotificationController extends Controller
                     }
                 } catch (\Exception $e) {
                     $failedCount++;
-                    Log::error('Failed to send bulk notification to user ' . $recipient->id . ': ' . \App\Support\ErrorMessage::from($e));
+                    Log::error('Failed to send bulk notification to user '.$recipient->id.': '.ErrorMessage::from($e));
                 }
             }
 
@@ -322,11 +320,11 @@ class NotificationController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Bulk notification failed: ' .ErrorMessage::from($e));
+            Log::error('Bulk notification failed: '.ErrorMessage::from($e));
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to send bulk notification: ' .ErrorMessage::from($e),
+                'message' => 'Failed to send bulk notification: '.ErrorMessage::from($e),
             ], 500);
         }
     }
@@ -339,46 +337,46 @@ class NotificationController extends Controller
         switch ($group) {
             case 'all_members':
                 return User::whereHas('member')->get();
-            
+
             case 'active_members':
                 return User::whereHas('member', function ($query) {
                     $query->where('membership_status', 'active');
                 })->get();
-            
+
             case 'inactive_members':
                 return User::whereHas('member', function ($query) {
                     $query->where('membership_status', 'inactive');
                 })->get();
-            
+
             case 'loan_defaulters':
                 return User::whereHas('member.loans', function ($query) {
                     $query->where('days_in_arrears', '>', 0);
                 })->get();
-            
+
             case 'savings_members':
                 return User::whereHas('member.accounts', function ($query) {
                     $query->where('account_type', 'share_deposits')
-                          ->where('balance', '>', 0);
+                        ->where('balance', '>', 0);
                 })->get();
-            
+
             case 'share_holders':
                 return User::whereHas('member.accounts', function ($query) {
                     $query->where('account_type', 'shares')
-                          ->where('balance', '>', 0);
+                        ->where('balance', '>', 0);
                 })->get();
-            
+
             case 'loan_officers':
                 return User::where('role', 'loan_officer')->get();
-            
+
             case 'accountants':
                 return User::where('role', 'accountant')->get();
-            
+
             case 'management':
                 return User::whereIn('role', ['management', 'admin'])->get();
-            
+
             case 'custom':
                 return User::whereIn('id', $customRecipients ?? [])->get();
-            
+
             default:
                 return collect();
         }
@@ -396,14 +394,14 @@ class NotificationController extends Controller
                         $notification->update(['status' => 'sent', 'sent_at' => now()]);
                     }
                     break;
-                
+
                 case 'email':
                     if ($recipient->email) {
                         $this->emailService->send($recipient->email, $notification->title, $notification->message);
                         $notification->update(['status' => 'sent', 'sent_at' => now()]);
                     }
                     break;
-                
+
                 case 'system':
                     $notification->update(['status' => 'sent', 'sent_at' => now()]);
                     break;
@@ -413,5 +411,4 @@ class NotificationController extends Controller
             throw $e;
         }
     }
-
 }

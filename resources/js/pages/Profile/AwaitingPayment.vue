@@ -12,15 +12,22 @@
                     stroke-width="1.5"
                     viewBox="0 0 24 24"
                 >
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                 </svg>
             </div>
 
             <!-- Heading -->
-            <h2 class="text-xl font-bold text-gray-800 sm:text-2xl dark:text-gray-100">Complete Your Membership Payment</h2>
+            <h2 class="text-xl font-bold text-gray-800 sm:text-2xl dark:text-gray-100">
+                Complete Your Membership Payment
+            </h2>
 
             <p class="max-w-xl text-gray-600 dark:text-gray-400">
-                Your membership has been approved. To fully activate your account, please make the minimum payments below.
+                Your membership has been approved. To fully activate your account, please make the minimum payments
+                below.
             </p>
 
             <div class="mt-6 w-full max-w-md">
@@ -110,7 +117,14 @@
                             class="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white"
                             :class="loading ? 'cursor-not-allowed bg-orange-400' : 'bg-orange-600 hover:bg-orange-700'"
                         >
-                            <svg v-if="loading" class="h-4 w-4 animate-spin" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <svg
+                                v-if="loading"
+                                class="h-4 w-4 animate-spin"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                viewBox="0 0 24 24"
+                            >
                                 <circle class="opacity-25" cx="12" cy="12" r="10" />
                                 <path class="opacity-75" d="M4 12a8 8 0 018-8" />
                             </svg>

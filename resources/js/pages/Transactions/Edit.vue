@@ -4,9 +4,12 @@
 
         <div class="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Edit Transaction #{{ transaction.id }}</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                    Edit Transaction #{{ transaction.id }}
+                </h1>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    {{ transaction.member?.first_name }} {{ transaction.member?.last_name }} · {{ transaction.account?.account_number }} ·
+                    {{ transaction.member?.first_name }} {{ transaction.member?.last_name }} ·
+                    {{ transaction.account?.account_number }} ·
                     {{ typeLabel }}
                 </p>
             </div>
@@ -37,7 +40,9 @@
                     class="space-y-5 rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
                 >
                     <div>
-                        <label for="amount" class="text-sm font-medium text-slate-700 dark:text-slate-200">Amount (KES)</label>
+                        <label for="amount" class="text-sm font-medium text-slate-700 dark:text-slate-200"
+                            >Amount (KES)</label
+                        >
                         <input
                             id="amount"
                             v-model="form.amount"
@@ -50,19 +55,27 @@
                     </div>
 
                     <div>
-                        <label for="payment_method" class="text-sm font-medium text-slate-700 dark:text-slate-200">Payment method</label>
+                        <label for="payment_method" class="text-sm font-medium text-slate-700 dark:text-slate-200"
+                            >Payment method</label
+                        >
                         <select
                             id="payment_method"
                             v-model="form.payment_method"
                             class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
                         >
-                            <option v-for="method in methods" :key="method.value" :value="method.value">{{ method.label }}</option>
+                            <option v-for="method in methods" :key="method.value" :value="method.value">
+                                {{ method.label }}
+                            </option>
                         </select>
-                        <p v-if="form.errors.payment_method" class="mt-1 text-xs text-rose-600">{{ form.errors.payment_method }}</p>
+                        <p v-if="form.errors.payment_method" class="mt-1 text-xs text-rose-600">
+                            {{ form.errors.payment_method }}
+                        </p>
                     </div>
 
                     <div>
-                        <label for="payment_reference" class="text-sm font-medium text-slate-700 dark:text-slate-200">Payment reference</label>
+                        <label for="payment_reference" class="text-sm font-medium text-slate-700 dark:text-slate-200"
+                            >Payment reference</label
+                        >
                         <input
                             id="payment_reference"
                             v-model="form.payment_reference"
@@ -70,11 +83,15 @@
                             maxlength="255"
                             class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
                         />
-                        <p v-if="form.errors.payment_reference" class="mt-1 text-xs text-rose-600">{{ form.errors.payment_reference }}</p>
+                        <p v-if="form.errors.payment_reference" class="mt-1 text-xs text-rose-600">
+                            {{ form.errors.payment_reference }}
+                        </p>
                     </div>
 
                     <div>
-                        <label for="description" class="text-sm font-medium text-slate-700 dark:text-slate-200">Description</label>
+                        <label for="description" class="text-sm font-medium text-slate-700 dark:text-slate-200"
+                            >Description</label
+                        >
                         <textarea
                             id="description"
                             v-model="form.description"
@@ -82,7 +99,9 @@
                             maxlength="500"
                             class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
                         ></textarea>
-                        <p v-if="form.errors.description" class="mt-1 text-xs text-rose-600">{{ form.errors.description }}</p>
+                        <p v-if="form.errors.description" class="mt-1 text-xs text-rose-600">
+                            {{ form.errors.description }}
+                        </p>
                     </div>
 
                     <div class="flex justify-end gap-3">
@@ -122,13 +141,18 @@ const methods = [
     { value: 'cheque', label: 'Cheque' },
 ];
 
-const breadcrumbs = [{ title: 'Transactions', href: route('transactions.index') }, { title: `Edit #${props.transaction.id}` }];
+const breadcrumbs = [
+    { title: 'Transactions', href: route('transactions.index') },
+    { title: `Edit #${props.transaction.id}` },
+];
 
 const typeLabel = computed(() => String(props.transaction.transaction_type ?? '').replace(/_/g, ' '));
 
 const form = useForm({
     amount: props.transaction.amount,
-    payment_method: methods.some((m) => m.value === props.transaction.payment_method) ? props.transaction.payment_method : 'cash',
+    payment_method: methods.some((m) => m.value === props.transaction.payment_method)
+        ? props.transaction.payment_method
+        : 'cash',
     payment_reference: props.transaction.payment_reference ?? '',
     description: props.transaction.description ?? '',
 });

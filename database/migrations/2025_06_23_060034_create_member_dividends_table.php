@@ -21,7 +21,7 @@ return new class extends Migration
             $table->date('payment_date')->nullable();
             $table->foreignId('transaction_id')->nullable()->constrained()->onDelete('set null');
             $table->timestamps();
-            
+
             $table->unique(['dividend_id', 'member_id']);
         });
     }

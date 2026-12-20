@@ -2,16 +2,15 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Member;
+use App\Models\Notification;
+use App\Models\PaymentVoucher;
+use App\Models\Transaction;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
-use App\Models\Member;
-use App\Models\Notification;
-use App\Models\Transaction;
-use App\Models\PaymentVoucher;
-use Illuminate\Support\Facades\Log;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -54,8 +53,8 @@ class HandleInertiaRequests extends Middleware
         $notificationCounts = [
             'unread_notifications' => $user
                 ? Notification::where('user_id', $user->id)
-                ->where('is_read', false)
-                ->count()
+                    ->where('is_read', false)
+                    ->count()
                 : 0,
 
             'pending_transactions' => $isStaff
@@ -85,13 +84,12 @@ class HandleInertiaRequests extends Middleware
                     : null,
             ],
 
-
-            'status' => fn() => $request->session()->get('status'),
+            'status' => fn () => $request->session()->get('status'),
             'ziggy' => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
             ],
-            'sidebarOpen' => !$request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
 
             'can' => [
                 'view-dashboard' => Gate::allows('view-dashboard'),
@@ -103,10 +101,10 @@ class HandleInertiaRequests extends Middleware
                 'view-accounts' => Gate::allows('view-accounts'),
             ],
             'flash' => [
-                'success' => fn() => $request->session()->get('success'),
-                'error'   => fn() => $request->session()->get('error'),
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
             ],
-            'import_errors' => fn() => $request->session()->get('import_errors'),
+            'import_errors' => fn () => $request->session()->get('import_errors'),
         ];
     }
 }

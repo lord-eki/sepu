@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Loan extends Model
 {
@@ -41,7 +41,7 @@ class Loan extends Model
         'principal_balance',
         'interest_balance',
         'penalty_balance',
-        'days_in_arrears'
+        'days_in_arrears',
     ];
 
     protected $casts = [
@@ -76,10 +76,10 @@ class Loan extends Model
 
     public const TRANSITIONS = [
         'pending_guarantor_approval' => ['pending', 'rejected'],
-        'pending'                    => ['approved', 'rejected', 'pending_guarantor_approval'],
-        'approved'                   => ['active', 'rejected'],
-        'active'                     => ['completed', 'defaulted', 'written_off'],
-        'defaulted'                  => ['active', 'completed', 'written_off'],
+        'pending' => ['approved', 'rejected', 'pending_guarantor_approval'],
+        'approved' => ['active', 'rejected'],
+        'active' => ['completed', 'defaulted', 'written_off'],
+        'defaulted' => ['active', 'completed', 'written_off'],
     ];
 
     public function canTransitionTo(string $to): bool
@@ -89,7 +89,7 @@ class Loan extends Model
 
     public function transitionTo(string $to, array $attributes = []): void
     {
-        if (!$this->canTransitionTo($to)) {
+        if (! $this->canTransitionTo($to)) {
             throw new \DomainException("A loan cannot move from '{$this->status}' to '{$to}'.");
         }
 
@@ -115,7 +115,6 @@ class Loan extends Model
     {
         return $this->guarantors()->where('status', '!=', 'approved')->count() === 0;
     }
-
 
     public function repayments()
     {

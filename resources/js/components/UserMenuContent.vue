@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import UserInfo from '@/components/UserInfo.vue';
 import { Button } from '@/components/ui/button';
-import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import {
+    DropdownMenuGroup,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import type { User } from '@/types';
 import { Link, router } from '@inertiajs/vue3';
 import { LogOut, Settings } from 'lucide-vue-next';
@@ -91,7 +96,10 @@ const cancelLogout = () => {
     <!-- Logout Modal -->
     <div>
         <transition name="fade">
-            <div v-if="showLogoutModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+            <div
+                v-if="showLogoutModal"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+            >
                 <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-800">
                     <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200">Confirm Logout</h2>
                     <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
@@ -101,7 +109,11 @@ const cancelLogout = () => {
                     <div class="mt-6 flex justify-end gap-3">
                         <Button variant="outline" @click="cancelLogout" :disabled="loggingOut"> Cancel </Button>
 
-                        <Button class="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700" @click.stop="handleLogout" :disabled="loggingOut">
+                        <Button
+                            class="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+                            @click.stop="handleLogout"
+                            :disabled="loggingOut"
+                        >
                             <span v-if="loggingOut">Logging out...</span>
                             <span v-else>Log out</span>
                         </Button>

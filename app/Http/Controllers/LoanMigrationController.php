@@ -4,45 +4,43 @@ namespace App\Http\Controllers;
 
 use App\Enums\LoanMigrationBatchStatus;
 use App\Enums\LoanMigrationRecordValidationStatus;
+use App\Http\Requests\ImportLoanMigrationRequest;
+use App\Http\Requests\LoanMigrationDecisionRequest;
+use App\Http\Requests\LoanMigrationRecordFilterRequest;
+use App\Http\Requests\RejectLoanMigrationBatchRequest;
+use App\Http\Requests\StoreLoanMigrationRecordRequest;
+use App\Http\Requests\UpdateLoanMigrationRecordRequest;
 use App\Models\LoanMigrationBatch;
 use App\Models\LoanMigrationRecord;
+use App\Models\LoanProduct;
+use App\Models\Member;
+use App\Models\User;
+use App\Services\LoanMigration\LoanMigrationProcessor;
+use App\Services\LoanMigration\LoanMigrationRecordService;
+use App\Services\LoanMigration\LoanMigrationSpreadsheet;
+use App\Services\LoanMigration\LoanMigrationWorkflow;
+use App\Services\LoanMigrationImportService;
+use Closure;
+use DomainException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
-use App\Models\Member;
-use App\Models\LoanProduct;
-use App\Models\User;
-use App\Services\LoanMigrationImportService;
-use Closure;
-use DomainException;
-use Illuminate\Support\Facades\Gate;
-use App\Http\Requests\LoanMigrationDecisionRequest;
-use App\Http\Requests\RejectLoanMigrationBatchRequest;
-use App\Services\LoanMigration\LoanMigrationProcessor;
-use App\Services\LoanMigration\LoanMigrationWorkflow;
-use App\Http\Requests\ImportLoanMigrationRequest;
-use App\Http\Requests\LoanMigrationRecordFilterRequest;
-use App\Http\Requests\StoreLoanMigrationRecordRequest;
-use App\Http\Requests\UpdateLoanMigrationRecordRequest;
-use App\Services\LoanMigration\LoanMigrationRecordService;
-use App\Services\LoanMigration\LoanMigrationSpreadsheet;
-use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-
-
 
 class LoanMigrationController extends Controller
 {
-
     protected LoanMigrationImportService $loanMigrationImportService;
 
     public function __construct(LoanMigrationImportService $loanMigrationImportService)
     {
         $this->loanMigrationImportService = $loanMigrationImportService;
     }
+
     /**
      * Display the Loan Migration dashboard.
      */
@@ -79,7 +77,6 @@ class LoanMigrationController extends Controller
         $batches = $query
             ->paginate(15)
             ->withQueryString();
-
 
         $statistics = [
             'total_batches' => LoanMigrationBatch::count(),
@@ -135,7 +132,7 @@ class LoanMigrationController extends Controller
 
             'statuses' => collect(
                 LoanMigrationBatchStatus::cases()
-            )->map(fn(LoanMigrationBatchStatus $status) => [
+            )->map(fn (LoanMigrationBatchStatus $status) => [
                 'value' => $status->value,
                 'label' => $status->label(),
             ])->values(),
@@ -267,7 +264,7 @@ class LoanMigrationController extends Controller
             ->orderByDesc('id')
             ->first();
 
-        if (!$lastBatch) {
+        if (! $lastBatch) {
             return "{$prefix}001";
         }
 
@@ -279,14 +276,13 @@ class LoanMigrationController extends Controller
 
         $nextNumber = $lastNumber + 1;
 
-        return $prefix . str_pad(
+        return $prefix.str_pad(
             (string) $nextNumber,
             3,
             '0',
             STR_PAD_LEFT
         );
     }
-
 
     // Tells whether the user may open the migration module.
     private function canAccessMigration(User $user): bool
@@ -299,7 +295,6 @@ class LoanMigrationController extends Controller
     {
         return Gate::forUser($user)->allows('capture', LoanMigrationBatch::class);
     }
-
 
     // Re-checks every record in the batch and reports how many are valid.
     public function validateBatch(LoanMigrationBatch $batch, LoanMigrationWorkflow $workflow): RedirectResponse
@@ -322,7 +317,7 @@ class LoanMigrationController extends Controller
             ->where('validation_status', LoanMigrationRecordValidationStatus::INVALID->value)
             ->orderBy('id')
             ->paginate(25)
-            ->through(fn($record) => [
+            ->through(fn ($record) => [
                 'id' => $record->id,
                 'loan_number' => $record->loan_number,
                 'member_number' => $record->member_number,
@@ -418,15 +413,13 @@ class LoanMigrationController extends Controller
 
     public function importForm(LoanMigrationBatch $batch): Response
     {
-        $user =  Auth::user();
+        $user = Auth::user();
 
         abort_unless($user && $this->canCreateBatch($user), 403);
         abort_unless($batch->isEditable(), 403);
 
         return Inertia::render('LoanMigration/Import', ['batch' => $batch]);
     }
-
-
 
     // Shows the form for adding a legacy loan to an editable batch.
     public function createRecord(LoanMigrationBatch $batch)
@@ -461,10 +454,10 @@ class LoanMigrationController extends Controller
 
         $records = $batch->records()
             ->with('loanProduct:id,name,code')
-            ->when($filters['validation'] ?? null, fn($query, $status) => $query->where('validation_status', $status))
-            ->when($filters['processing'] ?? null, fn($query, $status) => $query->where('processing_status', $status))
-            ->when($filters['search'] ?? null, fn($query, $term) => $query->where(
-                fn($match) => $match->where('loan_number', 'like', "%{$term}%")->orWhere('member_number', 'like', "%{$term}%")
+            ->when($filters['validation'] ?? null, fn ($query, $status) => $query->where('validation_status', $status))
+            ->when($filters['processing'] ?? null, fn ($query, $status) => $query->where('processing_status', $status))
+            ->when($filters['search'] ?? null, fn ($query, $term) => $query->where(
+                fn ($match) => $match->where('loan_number', 'like', "%{$term}%")->orWhere('member_number', 'like', "%{$term}%")
             ))
             ->orderBy('id')
             ->paginate(25)
@@ -549,7 +542,7 @@ class LoanMigrationController extends Controller
             'members' => Member::query()
                 ->orderBy('membership_id')
                 ->get(['id', 'membership_id', 'first_name', 'middle_name', 'last_name'])
-                ->map(fn($member) => [
+                ->map(fn ($member) => [
                     'id' => $member->id,
                     'member_number' => $member->membership_id,
                     'name' => trim("{$member->first_name} {$member->middle_name} {$member->last_name}"),
@@ -558,7 +551,7 @@ class LoanMigrationController extends Controller
         ];
     }
 
-    /// Import the migration records from excel file
+    // / Import the migration records from excel file
     public function import(ImportLoanMigrationRequest $request, LoanMigrationBatch $batch): RedirectResponse
     {
         $user = Auth::user();
@@ -578,7 +571,7 @@ class LoanMigrationController extends Controller
 
             return $result['failed'] === []
                 ? $message
-                : $message . ' Failed: ' . implode(', ', $result['failed']) . '. Fix them and process again.';
+                : $message.' Failed: '.implode(', ', $result['failed']).'. Fix them and process again.';
         });
     }
 }

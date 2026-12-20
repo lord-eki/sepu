@@ -47,7 +47,9 @@ const isGeneratingCode = ref(false);
 async function generateCode(parentId: number | null) {
     isGeneratingCode.value = true;
     try {
-        const url = parentId ? `/chart-of-accounts/api/next-code?parent_id=${parentId}` : `/chart-of-accounts/api/next-code`;
+        const url = parentId
+            ? `/chart-of-accounts/api/next-code?parent_id=${parentId}`
+            : `/chart-of-accounts/api/next-code`;
         const res = await fetch(url, {
             headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         });
@@ -157,7 +159,10 @@ function submit() {
             <!-- HEADER -->
             <div class="flex items-center justify-between">
                 <h1 class="text-dark-blue text-2xl font-bold">Create Chart of Account</h1>
-                <Link :href="route('chart-of-accounts.index')" class="hover:text-dark-blue flex items-center gap-2 text-gray-600">
+                <Link
+                    :href="route('chart-of-accounts.index')"
+                    class="hover:text-dark-blue flex items-center gap-2 text-gray-600"
+                >
                     <ArrowLeft class="h-4 w-4" />
                     Back
                 </Link>
@@ -223,7 +228,9 @@ function submit() {
                     <div>
                         <label class="mb-1 block text-sm font-medium text-gray-700">
                             Account Type
-                            <span v-if="form.parent_account_id" class="ml-1 text-xs font-normal text-orange-500">(inherited from parent)</span>
+                            <span v-if="form.parent_account_id" class="ml-1 text-xs font-normal text-orange-500"
+                                >(inherited from parent)</span
+                            >
                         </label>
                         <select
                             v-model="form.account_type"
@@ -268,10 +275,16 @@ function submit() {
 
                         <div v-else class="space-y-2 rounded-lg border border-orange-300 bg-orange-50 p-3">
                             <div class="mb-1 flex items-center justify-between">
-                                <span class="flex items-center gap-1 text-xs font-semibold tracking-wide text-orange-700 uppercase">
+                                <span
+                                    class="flex items-center gap-1 text-xs font-semibold tracking-wide text-orange-700 uppercase"
+                                >
                                     <Tag class="h-3 w-3" /> New Category
                                 </span>
-                                <button type="button" @click="cancelNewCategory" class="text-gray-400 hover:text-gray-600">
+                                <button
+                                    type="button"
+                                    @click="cancelNewCategory"
+                                    class="text-gray-400 hover:text-gray-600"
+                                >
                                     <X class="h-4 w-4" />
                                 </button>
                             </div>

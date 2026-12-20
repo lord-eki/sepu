@@ -23,7 +23,12 @@
             <div class="space-y-6">
                 <StatementSection title="Liabilities" :section="report.liabilities" total-label="Total liabilities" />
 
-                <StatementSection title="Equity" :section="report.equity" total-label="Total equity" :total="report.totals.equity">
+                <StatementSection
+                    title="Equity"
+                    :section="report.equity"
+                    total-label="Total equity"
+                    :total="report.totals.equity"
+                >
                     <template #extra>
                         <tr class="border-t border-gray-100 dark:border-gray-800">
                             <td :class="cellClass">Surplus for the period not yet closed to equity</td>
@@ -51,7 +56,10 @@ import { ref } from 'vue';
 const props = defineProps<{ report: any; date: string }>();
 
 const date = ref(props.date);
-const breadcrumbs = [{ title: 'Financial Reports', href: route('reports.financial.index') }, { title: 'Balance Sheet' }];
+const breadcrumbs = [
+    { title: 'Financial Reports', href: route('reports.financial.index') },
+    { title: 'Balance Sheet' },
+];
 
 // Reloads the report for the chosen date.
 function apply() {

@@ -148,7 +148,10 @@ const submit = () => {
     }
 
     if (!isSupportedFile(form.file)) {
-        form.setError('file', `Unsupported file type. Allowed formats: ${props.acceptedFormats.join(', ').toUpperCase()}.`);
+        form.setError(
+            'file',
+            `Unsupported file type. Allowed formats: ${props.acceptedFormats.join(', ').toUpperCase()}.`,
+        );
 
         return;
     }
@@ -181,11 +184,16 @@ const submit = () => {
     >
         <Head title="Import Loan Records" />
 
-        <div class="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 sm:px-6 lg:px-8 dark:bg-slate-950 dark:text-slate-100">
+        <div
+            class="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 sm:px-6 lg:px-8 dark:bg-slate-950 dark:text-slate-100"
+        >
             <div class="mx-auto max-w-5xl space-y-6">
                 <!-- Breadcrumb -->
                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <Link :href="route('loan-migration.index')" class="transition hover:text-blue-600 dark:hover:text-blue-400">
+                    <Link
+                        :href="route('loan-migration.index')"
+                        class="transition hover:text-blue-600 dark:hover:text-blue-400"
+                    >
                         Loan Migration
                     </Link>
 
@@ -193,7 +201,10 @@ const submit = () => {
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                     </svg>
 
-                    <Link :href="route('loan-migration.show', batch.id)" class="transition hover:text-blue-600 dark:hover:text-blue-400">
+                    <Link
+                        :href="route('loan-migration.show', batch.id)"
+                        class="transition hover:text-blue-600 dark:hover:text-blue-400"
+                    >
                         {{ batch.batch_number }}
                     </Link>
 
@@ -224,14 +235,19 @@ const submit = () => {
                             <div class="flex flex-wrap items-center gap-2">
                                 <h1 class="text-xl font-bold tracking-tight sm:text-2xl">Import Loan Data</h1>
 
-                                <span :class="statusClass" class="rounded-full px-2.5 py-1 text-[10px] font-bold capitalize">
+                                <span
+                                    :class="statusClass"
+                                    class="rounded-full px-2.5 py-1 text-[10px] font-bold capitalize"
+                                >
                                     {{ statusLabel }}
                                 </span>
                             </div>
 
                             <p class="mt-1 text-xs text-slate-500 sm:text-sm dark:text-slate-400">
                                 Upload the legacy loan records for
-                                <span class="font-semibold text-slate-700 dark:text-slate-300"> {{ batch.batch_number }} </span>.
+                                <span class="font-semibold text-slate-700 dark:text-slate-300">
+                                    {{ batch.batch_number }} </span
+                                >.
                             </p>
                         </div>
                     </div>
@@ -241,7 +257,12 @@ const submit = () => {
                         class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                     >
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m7 7H3" />
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m7 7H3"
+                            />
                         </svg>
 
                         Back to Batch
@@ -250,7 +271,9 @@ const submit = () => {
 
                 <!-- Existing Batch Summary -->
                 <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <p class="text-[9px] font-semibold tracking-wider text-slate-400 uppercase">Total Records</p>
 
                         <p class="mt-2 text-xl font-bold">
@@ -258,8 +281,14 @@ const submit = () => {
                         </p>
                     </div>
 
-                    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-sm dark:border-emerald-900/50 dark:bg-emerald-950/20">
-                        <p class="text-[9px] font-semibold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">Valid</p>
+                    <div
+                        class="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-sm dark:border-emerald-900/50 dark:bg-emerald-950/20"
+                    >
+                        <p
+                            class="text-[9px] font-semibold tracking-wider text-emerald-600 uppercase dark:text-emerald-400"
+                        >
+                            Valid
+                        </p>
 
                         <p class="mt-2 text-xl font-bold text-emerald-700 dark:text-emerald-300">
                             {{ batch.valid_records ?? 0 }}
@@ -269,7 +298,9 @@ const submit = () => {
                     <div
                         class="col-span-2 rounded-2xl border border-red-200 bg-red-50 p-4 shadow-sm sm:col-span-1 dark:border-red-900/50 dark:bg-red-950/20"
                     >
-                        <p class="text-[9px] font-semibold tracking-wider text-red-600 uppercase dark:text-red-400">Invalid</p>
+                        <p class="text-[9px] font-semibold tracking-wider text-red-600 uppercase dark:text-red-400">
+                            Invalid
+                        </p>
 
                         <p class="mt-2 text-xl font-bold text-red-700 dark:text-red-300">
                             {{ batch.invalid_records ?? 0 }}
@@ -278,7 +309,9 @@ const submit = () => {
                 </div>
 
                 <!-- Upload Card -->
-                <section class="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <section
+                    class="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <div class="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
                         <h2 class="text-sm font-bold">Upload Migration File</h2>
 
@@ -325,7 +358,9 @@ const submit = () => {
 
                                 <h3 class="mt-4 text-sm font-bold">Drop your migration file here</h3>
 
-                                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">or click the button below to browse your computer</p>
+                                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                    or click the button below to browse your computer
+                                </p>
 
                                 <button
                                     type="button"
@@ -333,7 +368,12 @@ const submit = () => {
                                     @click="selectFile"
                                 >
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M12 4v16m8-8H4"
+                                        />
                                     </svg>
 
                                     Choose File
@@ -362,7 +402,12 @@ const submit = () => {
                                                 d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
                                             />
 
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M14 2v6h6M8 13h8M8 17h6" />
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="1.8"
+                                                d="M14 2v6h6M8 13h8M8 17h6"
+                                            />
                                         </svg>
                                     </div>
 
@@ -391,7 +436,12 @@ const submit = () => {
                                         @click="removeFile"
                                     >
                                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="2"
+                                                d="M6 18L18 6M6 6l12 12"
+                                            />
                                         </svg>
                                     </button>
                                 </div>
@@ -435,7 +485,9 @@ const submit = () => {
                         </div>
 
                         <!-- Submit -->
-                        <div class="mt-6 flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end dark:border-slate-800">
+                        <div
+                            class="mt-6 flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end dark:border-slate-800"
+                        >
                             <Link
                                 :href="route('loan-migration.show', batch.id)"
                                 class="inline-flex items-center justify-center rounded-xl border border-slate-200 px-5 py-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -449,10 +501,26 @@ const submit = () => {
                                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                                 @click="submit"
                             >
-                                <svg v-if="form.processing" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                                <svg
+                                    v-if="form.processing"
+                                    class="h-4 w-4 animate-spin"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <circle
+                                        class="opacity-25"
+                                        cx="12"
+                                        cy="12"
+                                        r="10"
+                                        stroke="currentColor"
+                                        stroke-width="4"
+                                    />
 
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                                    <path
+                                        class="opacity-75"
+                                        fill="currentColor"
+                                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                                    />
                                 </svg>
 
                                 <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -471,9 +539,16 @@ const submit = () => {
                 </section>
 
                 <!-- Import Instructions -->
-                <section class="rounded-2xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-900/50 dark:bg-blue-950/20">
+                <section
+                    class="rounded-2xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-900/50 dark:bg-blue-950/20"
+                >
                     <div class="flex items-start gap-3">
-                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg
+                            class="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
                             <path
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
@@ -486,20 +561,29 @@ const submit = () => {
                             <h3 class="text-xs font-bold text-blue-700 dark:text-blue-300">Before importing</h3>
 
                             <ul class="mt-2 space-y-1.5 text-[10px] leading-5 text-blue-600 dark:text-blue-400">
-                                <li>• Use the downloaded template. Required columns must be present; extra columns are ignored.</li>
+                                <li>
+                                    • Use the downloaded template. Required columns must be present; extra columns are
+                                    ignored.
+                                </li>
 
                                 <li>• Member numbers must match existing SACCO members.</li>
 
                                 <li>• Loan numbers must be unique within the batch and across existing loans.</li>
 
-                                <li>• Outstanding balance is the principal still owed. Interest on the remaining term is calculated from it.</li>
-
                                 <li>
-                                    • Guarantors are optional: use <strong>guarantor_1_member_number</strong> and <strong>guarantor_1_amount</strong>,
-                                    up to guarantor 5. Each guarantor needs enough free deposits, and the total cannot exceed the outstanding balance.
+                                    • Outstanding balance is the principal still owed. Interest on the remaining term is
+                                    calculated from it.
                                 </li>
 
-                                <li>• Records are validated after the import; fix any invalid ones before submitting.</li>
+                                <li>
+                                    • Guarantors are optional: use <strong>guarantor_1_member_number</strong> and
+                                    <strong>guarantor_1_amount</strong>, up to guarantor 5. Each guarantor needs enough
+                                    free deposits, and the total cannot exceed the outstanding balance.
+                                </li>
+
+                                <li>
+                                    • Records are validated after the import; fix any invalid ones before submitting.
+                                </li>
                             </ul>
                         </div>
                     </div>

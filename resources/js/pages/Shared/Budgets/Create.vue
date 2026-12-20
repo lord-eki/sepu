@@ -12,7 +12,10 @@
 
         <div class="mx-auto max-w-7xl px-4 py-8">
             <!-- WARNING -->
-            <div v-if="existing_budget" class="mb-6 rounded-xl border border-orange-200 bg-orange-50 p-4 text-orange-700">
+            <div
+                v-if="existing_budget"
+                class="mb-6 rounded-xl border border-orange-200 bg-orange-50 p-4 text-orange-700"
+            >
                 A budget for {{ suggested_year }} already exists.
             </div>
 
@@ -98,7 +101,9 @@
                     </div>
 
                     <!-- EMPTY -->
-                    <div v-if="form.budget_items.length === 0" class="py-6 text-center text-gray-500">No budget items yet.</div>
+                    <div v-if="form.budget_items.length === 0" class="py-6 text-center text-gray-500">
+                        No budget items yet.
+                    </div>
 
                     <!-- TABLE -->
                     <div v-else class="overflow-x-auto">
@@ -120,7 +125,11 @@
 
                                     <!-- ACCOUNT -->
                                     <td class="px-3 py-2">
-                                        <select v-model="item.chart_of_account_id" class="w-full rounded-lg border border-gray-300 p-2" required>
+                                        <select
+                                            v-model="item.chart_of_account_id"
+                                            class="w-full rounded-lg border border-gray-300 p-2"
+                                            required
+                                        >
                                             <option value="">Select Account</option>
                                             <option v-for="acc in budget_accounts" :key="acc.id" :value="acc.id">
                                                 {{ acc.account_category }} - {{ acc.account_name }}
@@ -135,7 +144,10 @@
 
                                     <!-- DESCRIPTION -->
                                     <td class="px-3 py-2">
-                                        <input v-model="item.description" class="w-full rounded-lg border border-gray-300 p-2" />
+                                        <input
+                                            v-model="item.description"
+                                            class="w-full rounded-lg border border-gray-300 p-2"
+                                        />
                                     </td>
 
                                     <!-- AMOUNT -->
@@ -151,7 +163,13 @@
 
                                     <!-- DELETE -->
                                     <td class="px-3 py-2 text-center">
-                                        <button type="button" @click="removeBudgetItem(i)" class="text-red-500 hover:text-red-700">✕</button>
+                                        <button
+                                            type="button"
+                                            @click="removeBudgetItem(i)"
+                                            class="text-red-500 hover:text-red-700"
+                                        >
+                                            ✕
+                                        </button>
                                     </td>
                                 </tr>
                             </tbody>
@@ -171,9 +189,18 @@
 
                 <!-- ACTIONS -->
                 <div class="flex justify-end gap-3">
-                    <Link :href="route('budgets.index')" class="rounded-lg border px-4 py-2 text-gray-700 hover:bg-gray-100"> Cancel </Link>
+                    <Link
+                        :href="route('budgets.index')"
+                        class="rounded-lg border px-4 py-2 text-gray-700 hover:bg-gray-100"
+                    >
+                        Cancel
+                    </Link>
 
-                    <button type="submit" :disabled="processing" class="rounded-lg bg-blue-900 px-4 py-2 text-white transition hover:bg-blue-800">
+                    <button
+                        type="submit"
+                        :disabled="processing"
+                        class="rounded-lg bg-blue-900 px-4 py-2 text-white transition hover:bg-blue-800"
+                    >
                         {{ processing ? 'Saving...' : 'Create Budget' }}
                     </button>
                 </div>

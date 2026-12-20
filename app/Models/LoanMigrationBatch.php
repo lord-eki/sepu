@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\LoanMigrationBatchStatus;
-
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -41,49 +40,43 @@ class LoanMigrationBatch extends Model
     ];
 
     protected $casts = [
-    'status' => LoanMigrationBatchStatus::class,
+        'status' => LoanMigrationBatchStatus::class,
 
-    'total_original_amount' => 'decimal:2',
-    'total_amount_paid' => 'decimal:2',
-    'total_outstanding_balance' => 'decimal:2',
+        'total_original_amount' => 'decimal:2',
+        'total_amount_paid' => 'decimal:2',
+        'total_outstanding_balance' => 'decimal:2',
 
-    'submitted_at' => 'datetime',
-    'verified_at' => 'datetime',
-    'approved_at' => 'datetime',
-    'processed_at' => 'datetime',
-];
+        'submitted_at' => 'datetime',
+        'verified_at' => 'datetime',
+        'approved_at' => 'datetime',
+        'processed_at' => 'datetime',
+    ];
 
-  
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-   
     public function submitter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by');
     }
 
-  
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
     }
 
-   
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
     }
 
-    
     public function records(): HasMany
     {
         return $this->hasMany(LoanMigrationRecord::class, 'batch_id');
     }
 
-   
     public function isEditable(): bool
     {
         return $this->status?->isEditable() ?? false;
@@ -109,7 +102,7 @@ class LoanMigrationBatch extends Model
     {
         return $this->status?->isProcessed() ?? false;
     }
-    
+
     public function getValidationPercentageAttribute(): float
     {
         if ($this->total_records === 0) {
@@ -122,7 +115,6 @@ class LoanMigrationBatch extends Model
         );
     }
 
-   
     public function getProcessingPercentageAttribute(): float
     {
         if ($this->total_records === 0) {

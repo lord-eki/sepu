@@ -34,7 +34,9 @@
                     ]"
                 >
                     <span class="flex-1">{{ flashMessage }}</span>
-                    <button type="button" class="ml-3 text-gray-500 hover:text-gray-700" @click="flashMessage = null">✕</button>
+                    <button type="button" class="ml-3 text-gray-500 hover:text-gray-700" @click="flashMessage = null">
+                        ✕
+                    </button>
                 </div>
             </transition>
         </div>
@@ -46,7 +48,9 @@
                     <!-- Intro -->
                     <div class="rounded-xl border-l-4 border-orange-500 bg-white p-6 shadow-md">
                         <h3 class="mb-1 text-lg font-semibold text-[#081642]">Welcome</h3>
-                        <p class="text-sm text-gray-500">Please fill in the required fields to complete your membership profile.</p>
+                        <p class="text-sm text-gray-500">
+                            Please fill in the required fields to complete your membership profile.
+                        </p>
                     </div>
 
                     <!-- Profile Photo -->
@@ -65,7 +69,13 @@
                                     <User class="h-10 w-10 text-gray-400" />
                                 </div>
                             </div>
-                            <input type="file" ref="photoInput" accept="image/*" class="hidden" @change="handlePhotoUpload" />
+                            <input
+                                type="file"
+                                ref="photoInput"
+                                accept="image/*"
+                                class="hidden"
+                                @change="handlePhotoUpload"
+                            />
                             <button
                                 type="button"
                                 @click="$refs.photoInput.click()"
@@ -260,15 +270,22 @@
                                     </ul>
 
                                     <p class="mt-3 text-xs text-orange-700">
-                                        <strong>Note:</strong> Scan or combine all the above documents into a <strong>single PDF file</strong> before
-                                        uploading. Maximum file size: <strong>10 MB</strong>.
+                                        <strong>Note:</strong> Scan or combine all the above documents into a
+                                        <strong>single PDF file</strong> before uploading. Maximum file size:
+                                        <strong>10 MB</strong>.
                                     </p>
                                 </div>
                             </div>
                         </div>
 
                         <div class="mt-6">
-                            <input ref="documentsInput" type="file" accept=".pdf" class="hidden" @change="handleDocumentsUpload" />
+                            <input
+                                ref="documentsInput"
+                                type="file"
+                                accept=".pdf"
+                                class="hidden"
+                                @change="handleDocumentsUpload"
+                            />
 
                             <button
                                 type="button"
@@ -298,7 +315,11 @@
                                     </div>
                                 </div>
 
-                                <button type="button" @click="removeDocument(index)" class="text-sm font-medium text-red-600 hover:text-red-800">
+                                <button
+                                    type="button"
+                                    @click="removeDocument(index)"
+                                    class="text-sm font-medium text-red-600 hover:text-red-800"
+                                >
                                     Remove
                                 </button>
                             </li>

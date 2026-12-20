@@ -26,6 +26,4 @@ return new class extends Migration
             $table->index(['loan_id', 'reversed_at']);
         });
     }
-
-
 };

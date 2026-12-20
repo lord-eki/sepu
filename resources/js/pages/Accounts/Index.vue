@@ -14,14 +14,19 @@
 
                     <div class="relative flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                         <div class="flex items-start gap-4">
-                            <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/10 backdrop-blur">
+                            <div
+                                class="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/10 backdrop-blur"
+                            >
                                 <Landmark class="h-6 w-6 text-white" />
                             </div>
 
                             <div>
-                                <h1 class="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">Accounts Management</h1>
+                                <h1 class="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                                    Accounts Management
+                                </h1>
                                 <p class="mt-2 max-w-2xl text-sm text-slate-300 sm:text-base">
-                                    View and manage member accounts, balances, account activity and financial movement in one place.
+                                    View and manage member accounts, balances, account activity and financial movement
+                                    in one place.
                                 </p>
                             </div>
                         </div>
@@ -69,17 +74,23 @@
                 </section>
 
                 <!-- Filters -->
-                <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <section
+                    class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <div class="mb-5 flex items-center justify-between">
                         <div>
                             <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Filters</h3>
-                            <p class="text-sm text-slate-500 dark:text-slate-400">Refine accounts by member, type and status.</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">
+                                Refine accounts by member, type and status.
+                            </p>
                         </div>
                     </div>
 
                     <form @submit.prevent="applyFilters" class="grid grid-cols-1 gap-4 md:grid-cols-4">
                         <div>
-                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Search</label>
+                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                >Search</label
+                            >
                             <div class="relative">
                                 <Search class="absolute top-3.5 left-3 h-4 w-4 text-slate-400" />
                                 <input
@@ -93,7 +104,9 @@
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Account Type</label>
+                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                >Account Type</label
+                            >
                             <select
                                 v-model="filters.account_type"
                                 @change="applyFilters"
@@ -107,7 +120,9 @@
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Status</label>
+                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                >Status</label
+                            >
                             <select
                                 v-model="filters.status"
                                 @change="applyFilters"
@@ -147,7 +162,9 @@
                     >
                         <div class="flex items-start justify-between gap-3">
                             <div>
-                                <p class="font-semibold text-slate-900 dark:text-white">{{ account.account_number }} • {{ account.account_type }}</p>
+                                <p class="font-semibold text-slate-900 dark:text-white">
+                                    {{ account.account_number }} • {{ account.account_type }}
+                                </p>
                                 <p class="text-xs text-slate-500">Created: {{ formatDate(account.created_at) }}</p>
 
                                 <p class="mt-2 text-sm text-slate-700 dark:text-slate-300">
@@ -169,15 +186,29 @@
                                     {{ account.is_active ? 'Active' : 'Inactive' }}
                                 </span>
 
-                                <div class="mt-4 text-lg font-bold text-slate-900 dark:text-white">KES {{ formatCurrency(account.balance) }}</div>
+                                <div class="mt-4 text-lg font-bold text-slate-900 dark:text-white">
+                                    KES {{ formatCurrency(account.balance) }}
+                                </div>
                             </div>
                         </div>
 
                         <div class="mt-4 flex flex-wrap gap-4 text-sm font-medium">
-                            <Link :href="route('accounts.show', account.id)" class="text-blue-600 dark:text-blue-400">View</Link>
-                            <Link :href="route('accounts.deposit.show', account.id)" class="text-emerald-600 dark:text-emerald-400">Deposit</Link>
-                            <Link :href="route('accounts.withdrawal.show', account.id)" class="text-orange-600 dark:text-orange-400">Withdraw</Link>
-                            <Link :href="route('accounts.edit', account.id)" class="text-slate-600 dark:text-slate-300">Edit</Link>
+                            <Link :href="route('accounts.show', account.id)" class="text-blue-600 dark:text-blue-400"
+                                >View</Link
+                            >
+                            <Link
+                                :href="route('accounts.deposit.show', account.id)"
+                                class="text-emerald-600 dark:text-emerald-400"
+                                >Deposit</Link
+                            >
+                            <Link
+                                :href="route('accounts.withdrawal.show', account.id)"
+                                class="text-orange-600 dark:text-orange-400"
+                                >Withdraw</Link
+                            >
+                            <Link :href="route('accounts.edit', account.id)" class="text-slate-600 dark:text-slate-300"
+                                >Edit</Link
+                            >
                         </div>
                     </div>
                 </section>
@@ -207,17 +238,27 @@
                                     class="transition hover:bg-slate-50 dark:hover:bg-slate-800/50"
                                 >
                                     <td class="px-6 py-4">
-                                        <div class="font-semibold text-slate-900 dark:text-white">{{ account.account_number }}</div>
-                                        <div class="text-xs text-slate-500">Created: {{ formatDate(account.created_at) }}</div>
+                                        <div class="font-semibold text-slate-900 dark:text-white">
+                                            {{ account.account_number }}
+                                        </div>
+                                        <div class="text-xs text-slate-500">
+                                            Created: {{ formatDate(account.created_at) }}
+                                        </div>
                                     </td>
 
                                     <td class="px-6 py-4">
                                         <div class="flex items-center gap-3">
-                                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-100 dark:bg-orange-900/30">
+                                            <div
+                                                class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-100 dark:bg-orange-900/30"
+                                            >
                                                 <span class="text-sm font-bold text-orange-600 dark:text-orange-300">
                                                     {{
                                                         account.member
-                                                            ? getInitials(account.member.first_name + ' ' + account.member.last_name)
+                                                            ? getInitials(
+                                                                  account.member.first_name +
+                                                                      ' ' +
+                                                                      account.member.last_name,
+                                                              )
                                                             : 'NA'
                                                     }}
                                                 </span>
@@ -246,7 +287,9 @@
                                         </span>
                                     </td>
 
-                                    <td class="px-6 py-4 font-semibold text-slate-900 dark:text-white">KES {{ formatCurrency(account.balance) }}</td>
+                                    <td class="px-6 py-4 font-semibold text-slate-900 dark:text-white">
+                                        KES {{ formatCurrency(account.balance) }}
+                                    </td>
 
                                     <td class="px-6 py-4">
                                         <span
@@ -263,7 +306,11 @@
 
                                     <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-300">
                                         <div v-if="account.transactions?.length">
-                                            <div v-for="t in account.transactions.slice(0, 2)" :key="t.id" class="text-xs">
+                                            <div
+                                                v-for="t in account.transactions.slice(0, 2)"
+                                                :key="t.id"
+                                                class="text-xs"
+                                            >
                                                 <span class="font-semibold text-slate-900 dark:text-white">
                                                     {{ t.transaction_type.replace('_', ' ') }}
                                                 </span>
@@ -278,7 +325,9 @@
 
                                     <td class="px-6 py-4 text-sm">
                                         <div class="flex gap-4 font-medium">
-                                            <Link :href="route('accounts.show', account.id)" class="text-blue-600 hover:underline dark:text-blue-400"
+                                            <Link
+                                                :href="route('accounts.show', account.id)"
+                                                class="text-blue-600 hover:underline dark:text-blue-400"
                                                 >View</Link
                                             >
                                             <Link

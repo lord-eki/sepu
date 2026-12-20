@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import {
+    SidebarGroup,
+    SidebarGroupLabel,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+} from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { ChevronDown, ChevronRight } from 'lucide-vue-next';
@@ -31,7 +37,9 @@ const setActiveParents = () => {
     const currentUrl = page.url;
     for (const item of props.items) {
         if (item.children?.length) {
-            const hasActiveChild = item.children.some((child) => route().current(child.routeName) || currentUrl.startsWith(child.href || ''));
+            const hasActiveChild = item.children.some(
+                (child) => route().current(child.routeName) || currentUrl.startsWith(child.href || ''),
+            );
             if (hasActiveChild) {
                 openMenus.value[item.title] = true;
             }
@@ -52,7 +60,12 @@ onMounted(setActiveParents);
             <SidebarMenuItem v-for="item in props.items" :key="item.title">
                 <!-- Parent with children -->
                 <template v-if="item.children && item.children.length">
-                    <SidebarMenuButton as-child :tooltip="item.title" @click.stop="toggleMenu(item.title)" class="w-full">
+                    <SidebarMenuButton
+                        as-child
+                        :tooltip="item.title"
+                        @click.stop="toggleMenu(item.title)"
+                        class="w-full"
+                    >
                         <div
                             class="flex w-full cursor-pointer items-center justify-between text-gray-700 select-none hover:text-orange-600 dark:text-gray-300 dark:hover:text-orange-400"
                         >
@@ -66,7 +79,10 @@ onMounted(setActiveParents);
                                     {{ badgeCountFor(item.routeName) > 99 ? '99+' : badgeCountFor(item.routeName) }}
                                 </span>
                             </div>
-                            <component :is="openMenus[item.title] ? ChevronDown : ChevronRight" class="h-4 w-4 transition-transform" />
+                            <component
+                                :is="openMenus[item.title] ? ChevronDown : ChevronRight"
+                                class="h-4 w-4 transition-transform"
+                            />
                         </div>
                     </SidebarMenuButton>
 
@@ -83,7 +99,12 @@ onMounted(setActiveParents);
                                             : 'rounded-md text-gray-700 hover:bg-orange-50 dark:text-gray-300 dark:hover:bg-gray-800/60',
                                     ]"
                                 >
-                                    <Link :href="child.href || '#'" preserve-scroll preserve-state class="flex items-center gap-2">
+                                    <Link
+                                        :href="child.href || '#'"
+                                        preserve-scroll
+                                        preserve-state
+                                        class="flex items-center gap-2"
+                                    >
                                         <component :is="child.icon" class="h-4 w-4" />
                                         <span>{{ child.title }}</span>
                                     </Link>

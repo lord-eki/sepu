@@ -21,7 +21,10 @@
                             : 'border-rose-200 bg-rose-50/90 text-rose-700'
                     "
                 >
-                    <component :is="flashType === 'success' ? CheckCircle2Icon : AlertCircle" class="mt-0.5 h-5 w-5 shrink-0" />
+                    <component
+                        :is="flashType === 'success' ? CheckCircle2Icon : AlertCircle"
+                        class="mt-0.5 h-5 w-5 shrink-0"
+                    />
                     <div class="flex-1 text-sm font-medium">{{ flashMessage }}</div>
                     <button @click="flashMessage = null" class="text-current/70 hover:text-current">✕</button>
                 </div>
@@ -31,7 +34,9 @@
             <section
                 class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-6 shadow-2xl shadow-blue-950/20 sm:p-8"
             >
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(249,115,22,0.18),_transparent_30%)]" />
+                <div
+                    class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(249,115,22,0.18),_transparent_30%)]"
+                />
                 <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                     <div>
                         <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Payment Vouchers</h1>
@@ -61,9 +66,16 @@
                         <div>
                             <p class="text-sm text-slate-500 dark:text-slate-400">{{ card.label }}</p>
                             <h3 class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{{ card.value }}</h3>
-                            <p v-if="card.extra" class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ card.extra }}</p>
+                            <p v-if="card.extra" class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                {{ card.extra }}
+                            </p>
                         </div>
-                        <div :class="[card.color, 'flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg']">
+                        <div
+                            :class="[
+                                card.color,
+                                'flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg',
+                            ]"
+                        >
                             <component :is="card.icon" class="h-5 w-5" />
                         </div>
                     </div>
@@ -71,7 +83,9 @@
             </section>
 
             <!-- Filters -->
-            <section class="rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+            <section
+                class="rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
+            >
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
                     <select v-model="form.status" @change="applyFilters" class="filter-input">
                         <option value="">All Statuses</option>
@@ -117,7 +131,9 @@
             </section>
 
             <!-- Table -->
-            <section class="overflow-hidden rounded-3xl border border-slate-200/70 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+            <section
+                class="overflow-hidden rounded-3xl border border-slate-200/70 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
+            >
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
                         <thead class="bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
@@ -133,7 +149,11 @@
                         </thead>
 
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                            <tr v-for="voucher in vouchers.data" :key="voucher.id" class="transition hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <tr
+                                v-for="voucher in vouchers.data"
+                                :key="voucher.id"
+                                class="transition hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                            >
                                 <td class="px-6 py-4 font-semibold text-blue-700 dark:text-blue-400">
                                     <Link :href="route('vouchers.show', voucher.id)" class="hover:underline">
                                         {{ voucher.voucher_number }}
@@ -149,20 +169,32 @@
                                 </td>
 
                                 <td class="px-6 py-4 text-slate-700 dark:text-slate-300">{{ voucher.payee_name }}</td>
-                                <td class="px-6 py-4 font-medium text-slate-900 dark:text-white">KSh {{ formatCurrency(voucher.amount) }}</td>
-                                <td class="max-w-xs truncate px-6 py-4 text-slate-500 dark:text-slate-400">{{ voucher.purpose }}</td>
+                                <td class="px-6 py-4 font-medium text-slate-900 dark:text-white">
+                                    KSh {{ formatCurrency(voucher.amount) }}
+                                </td>
+                                <td class="max-w-xs truncate px-6 py-4 text-slate-500 dark:text-slate-400">
+                                    {{ voucher.purpose }}
+                                </td>
 
                                 <td class="px-6 py-4">
-                                    <span :class="getStatusBadgeClass(voucher.status)" class="rounded-full px-3 py-1 text-xs font-semibold">
+                                    <span
+                                        :class="getStatusBadgeClass(voucher.status)"
+                                        class="rounded-full px-3 py-1 text-xs font-semibold"
+                                    >
                                         {{ formatStatus(voucher.status) }}
                                     </span>
                                 </td>
 
-                                <td class="px-6 py-4 text-slate-500 dark:text-slate-400">{{ formatDate(voucher.created_at) }}</td>
+                                <td class="px-6 py-4 text-slate-500 dark:text-slate-400">
+                                    {{ formatDate(voucher.created_at) }}
+                                </td>
 
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
-                                        <Link :href="route('vouchers.show', voucher.id)" class="text-blue-600 hover:text-blue-800">
+                                        <Link
+                                            :href="route('vouchers.show', voucher.id)"
+                                            class="text-blue-600 hover:text-blue-800"
+                                        >
                                             <Eye class="h-4 w-4" />
                                         </Link>
                                         <Link
@@ -185,7 +217,10 @@
                     <p class="mt-1 text-sm text-slate-500">Create your first payment voucher to get started.</p>
                 </div>
 
-                <div v-if="vouchers.data.length" class="flex items-center justify-between border-t border-slate-200 px-6 py-4 dark:border-slate-800">
+                <div
+                    v-if="vouchers.data.length"
+                    class="flex items-center justify-between border-t border-slate-200 px-6 py-4 dark:border-slate-800"
+                >
                     <p class="hidden text-sm text-slate-500 sm:block">
                         Showing {{ vouchers.from }}–{{ vouchers.to }} of {{ vouchers.total }} results
                     </p>
@@ -200,7 +235,17 @@
 import Pagination from '@/components/Pagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { AlertCircle, CheckCircle2Icon, Clock, Eye, FileText, Pencil, PlusCircleIcon, Search, Wallet } from 'lucide-vue-next';
+import {
+    AlertCircle,
+    CheckCircle2Icon,
+    Clock,
+    Eye,
+    FileText,
+    Pencil,
+    PlusCircleIcon,
+    Search,
+    Wallet,
+} from 'lucide-vue-next';
 import { computed, reactive, ref, watch } from 'vue';
 
 const props = defineProps({
@@ -293,7 +338,8 @@ const clearFilters = () => {
 
 const formatCurrency = (amount) => new Intl.NumberFormat('en-KE', { minimumFractionDigits: 2 }).format(amount || 0);
 
-const formatDate = (date) => new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const formatDate = (date) =>
+    new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
 const formatVoucherType = (type) =>
     ({

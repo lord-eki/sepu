@@ -19,12 +19,20 @@
                 </div>
 
                 <!-- Close Button -->
-                <button @click="showFlash = false" class="absolute top-2 right-3 text-lg text-current hover:opacity-70" aria-label="Close">X</button>
+                <button
+                    @click="showFlash = false"
+                    class="absolute top-2 right-3 text-lg text-current hover:opacity-70"
+                    aria-label="Close"
+                >
+                    X
+                </button>
             </div>
         </transition>
 
         <!-- Header -->
-        <div class="m-4 mb-6 flex flex-col items-start justify-between rounded-xl bg-blue-950 p-5 text-white shadow-md sm:flex-row sm:items-center">
+        <div
+            class="m-4 mb-6 flex flex-col items-start justify-between rounded-xl bg-blue-950 p-5 text-white shadow-md sm:flex-row sm:items-center"
+        >
             <div>
                 <h1 class="mb-1 text-xl font-semibold">Loan Products</h1>
                 <p class="text-sm opacity-90">Manage and view all available loan products.</p>
@@ -71,7 +79,12 @@
                             </span>
                         </td>
                         <td class="flex space-x-2 px-6 py-4 text-sm text-gray-600">
-                            <Link :href="route('loan-products.show', product.id)" class="text-blue-600 transition hover:text-blue-800"> View </Link>
+                            <Link
+                                :href="route('loan-products.show', product.id)"
+                                class="text-blue-600 transition hover:text-blue-800"
+                            >
+                                View
+                            </Link>
                             <span>|</span>
                             <Link
                                 :href="route('loan-products.edit', product.id)"
@@ -80,11 +93,17 @@
                                 Edit
                             </Link>
                             <span>|</span>
-                            <button @click="toggleStatus(product)" class="text-yellow-600 transition hover:cursor-pointer hover:text-yellow-800">
+                            <button
+                                @click="toggleStatus(product)"
+                                class="text-yellow-600 transition hover:cursor-pointer hover:text-yellow-800"
+                            >
                                 {{ product.is_active ? 'Deactivate' : 'Activate' }}
                             </button>
                             <span>|</span>
-                            <button @click="confirmDelete(product)" class="text-red-600 transition hover:cursor-pointer hover:text-red-800">
+                            <button
+                                @click="confirmDelete(product)"
+                                class="text-red-600 transition hover:cursor-pointer hover:text-red-800"
+                            >
                                 Delete
                             </button>
                         </td>
@@ -92,16 +111,22 @@
                 </tbody>
             </table>
 
-            <div v-if="loanProducts.length === 0" class="p-8 text-center text-gray-500 italic">No loan products found.</div>
+            <div v-if="loanProducts.length === 0" class="p-8 text-center text-gray-500 italic">
+                No loan products found.
+            </div>
         </div>
 
         <!-- Status Confirmation Modal -->
         <transition name="fade">
-            <div v-if="showStatusModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 max-sm:px-2">
+            <div
+                v-if="showStatusModal"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 max-sm:px-2"
+            >
                 <div class="w-full max-w-md space-y-6 rounded-xl bg-white py-8 text-center shadow-lg">
                     <h3 class="text-lg font-semibold text-[#0B2B40]">Confirm {{ statusAction }}</h3>
                     <p class="text-gray-600">
-                        Are you sure you want to {{ statusAction.toLowerCase() }} <strong>{{ statusProduct?.name }}</strong
+                        Are you sure you want to {{ statusAction.toLowerCase() }}
+                        <strong>{{ statusProduct?.name }}</strong
                         >?
                     </p>
                     <div class="mt-4 flex justify-center space-x-8">
@@ -115,11 +140,20 @@
                                 class="loader-border h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"
                             ></span>
                             <span>
-                                {{ statusProcessing ? (statusAction === 'Activate' ? 'Activating...' : 'Deactivating...') : 'Yes, ' + statusAction }}
+                                {{
+                                    statusProcessing
+                                        ? statusAction === 'Activate'
+                                            ? 'Activating...'
+                                            : 'Deactivating...'
+                                        : 'Yes, ' + statusAction
+                                }}
                             </span>
                         </button>
 
-                        <button @click="showStatusModal = false" class="rounded-lg bg-gray-200 px-5 py-2 font-medium text-gray-800 hover:bg-gray-300">
+                        <button
+                            @click="showStatusModal = false"
+                            class="rounded-lg bg-gray-200 px-5 py-2 font-medium text-gray-800 hover:bg-gray-300"
+                        >
                             Cancel
                         </button>
                     </div>
@@ -129,7 +163,10 @@
 
         <!-- Delete Confirmation Modal -->
         <transition name="fade">
-            <div v-if="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 max-sm:px-2">
+            <div
+                v-if="showDeleteModal"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 max-sm:px-2"
+            >
                 <div class="w-full max-w-md space-y-6 rounded-xl bg-white py-8 text-center shadow-lg">
                     <h3 class="text-lg font-semibold text-[#0B2B40]">Confirm Delete</h3>
                     <p class="text-gray-600">

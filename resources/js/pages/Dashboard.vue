@@ -6,7 +6,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
-import { ArrowUpRight, BadgeDollarSign, Bell, Eye, EyeOff, Landmark, Receipt, TrendingUp, Wallet, X } from 'lucide-vue-next';
+import {
+    ArrowUpRight,
+    BadgeDollarSign,
+    Bell,
+    Eye,
+    EyeOff,
+    Landmark,
+    Receipt,
+    TrendingUp,
+    Wallet,
+    X,
+} from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 interface Member {
@@ -180,13 +191,17 @@ const openNotification = (n: any) => {
                 class="relative rounded-[28px] bg-gradient-to-br from-[#0F172A] via-[#132F57] to-[#1E3A8A] p-5 shadow-xl max-sm:overflow-hidden sm:p-7"
             >
                 <!-- glow -->
-                <div class="absolute top-0 right-0 h-56 w-56 translate-x-1/4 -translate-y-1/4 rounded-full bg-blue-400/20 blur-3xl"></div>
+                <div
+                    class="absolute top-0 right-0 h-56 w-56 translate-x-1/4 -translate-y-1/4 rounded-full bg-blue-400/20 blur-3xl"
+                ></div>
 
                 <div class="relative z-10">
                     <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                         <!-- LEFT -->
                         <div>
-                            <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-orange-500/90 px-3 py-1 backdrop-blur">
+                            <div
+                                class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-orange-500/90 px-3 py-1 backdrop-blur"
+                            >
                                 <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
 
                                 <span class="text-xs text-slate-100"> SEPU SACCO </span>
@@ -258,13 +273,18 @@ const openNotification = (n: any) => {
                                     <div @click="showNotifications = false"></div>
 
                                     <!-- Notification Box -->
-                                    <div class="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl dark:bg-slate-900">
+                                    <div
+                                        class="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl dark:bg-slate-900"
+                                    >
                                         <!-- Header -->
                                         <div class="flex items-center justify-between border-b p-4">
                                             <h3 class="font-semibold text-slate-700">Notifications</h3>
 
                                             <!-- Close -->
-                                            <button @click="showNotifications = false" class="rounded-full p-1 transition hover:bg-slate-100">
+                                            <button
+                                                @click="showNotifications = false"
+                                                class="rounded-full p-1 transition hover:bg-slate-100"
+                                            >
                                                 <X class="h-5 w-5 text-slate-500" />
                                             </button>
                                         </div>
@@ -288,7 +308,9 @@ const openNotification = (n: any) => {
                                         </div>
 
                                         <!-- Empty -->
-                                        <div v-else class="p-8 text-center text-sm text-slate-500">No notifications</div>
+                                        <div v-else class="p-8 text-center text-sm text-slate-500">
+                                            No notifications
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -355,7 +377,10 @@ const openNotification = (n: any) => {
                 <Tabs default-value="loans" class="w-full">
                     <div class="overflow-x-auto">
                         <TabsList class="h-auto rounded-2xl border border-slate-200 bg-white p-1 dark:bg-slate-900">
-                            <TabsTrigger value="loans" class="rounded-xl px-5 py-3 data-[state=active]:bg-blue-800 data-[state=active]:text-white">
+                            <TabsTrigger
+                                value="loans"
+                                class="rounded-xl px-5 py-3 data-[state=active]:bg-blue-800 data-[state=active]:text-white"
+                            >
                                 <Landmark class="mr-2 h-4 w-4" />
                                 Loans
                             </TabsTrigger>
@@ -427,7 +452,10 @@ const openNotification = (n: any) => {
                         </div>
 
                         <!-- empty -->
-                        <div v-else class="rounded-[32px] border border-dashed border-slate-300 p-12 text-center dark:bg-slate-900">
+                        <div
+                            v-else
+                            class="rounded-[32px] border border-dashed border-slate-300 p-12 text-center dark:bg-slate-900"
+                        >
                             <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-slate-100">
                                 <Landmark class="h-8 w-8 text-slate-400 dark:text-slate-500" />
                             </div>
@@ -446,7 +474,9 @@ const openNotification = (n: any) => {
 
                     <!-- TRANSACTIONS -->
                     <TabsContent value="transactions" class="mt-6">
-                        <div class="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm dark:bg-slate-900">
+                        <div
+                            class="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm dark:bg-slate-900"
+                        >
                             <div class="flex items-center justify-between border-b p-5">
                                 <h3 class="font-semibold text-slate-800">Recent Transactions</h3>
 
@@ -472,7 +502,11 @@ const openNotification = (n: any) => {
                                     </thead>
 
                                     <tbody>
-                                        <tr v-for="t in recentTx" :key="t.id" class="border-t transition hover:bg-slate-50 dark:bg-slate-800">
+                                        <tr
+                                            v-for="t in recentTx"
+                                            :key="t.id"
+                                            class="border-t transition hover:bg-slate-50 dark:bg-slate-800"
+                                        >
                                             <td class="p-4">
                                                 {{ fmtDate(t.created_at) }}
                                             </td>
@@ -510,7 +544,9 @@ const openNotification = (n: any) => {
                                         </tr>
 
                                         <tr v-if="!recentTx.length">
-                                            <td colspan="5" class="p-8 text-center dark:text-slate-400">No transactions found</td>
+                                            <td colspan="5" class="p-8 text-center dark:text-slate-400">
+                                                No transactions found
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>

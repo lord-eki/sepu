@@ -20,7 +20,7 @@ abstract class LoanMigrationRecordRequest extends FormRequest
             'member_id' => ['required', 'integer', 'exists:members,id'],
             'loan_product_id' => ['required', 'integer', 'exists:loan_products,id'],
             'loan_number' => ['required', 'string', 'max:50', Rule::unique('loan_migration_records', 'loan_number')
-                ->where('batch_id', $this->route('batch')?->id)->ignore($this->route('record')?->id),],
+                ->where('batch_id', $this->route('batch')?->id)->ignore($this->route('record')?->id), ],
             'original_loan_amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:99999999.99'],
             'date_disbursed' => ['required', 'date', 'before_or_equal:today'],
             'interest_rate' => ['required', 'numeric', 'between:0,100'],

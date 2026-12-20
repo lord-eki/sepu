@@ -12,7 +12,9 @@ defineProps({
 <template>
     <div class="border-t border-gray-200 px-6 py-4 dark:border-gray-700">
         <div class="flex items-center justify-between max-sm:flex-col">
-            <div class="text-sm text-gray-700 dark:text-gray-300">Showing {{ data.from }} to {{ data.to }} of {{ data.total }} results</div>
+            <div class="text-sm text-gray-700 dark:text-gray-300">
+                Showing {{ data.from }} to {{ data.to }} of {{ data.total }} results
+            </div>
 
             <div class="mt-2 flex space-x-1 max-sm:mt-3">
                 <template v-for="link in data.links" :key="link.label">

@@ -2,6 +2,4 @@
 
 namespace App\Http\Requests;
 
-class UpdateLoanMigrationRecordRequest extends LoanMigrationRecordRequest
-{
-}
+class UpdateLoanMigrationRecordRequest extends LoanMigrationRecordRequest {}

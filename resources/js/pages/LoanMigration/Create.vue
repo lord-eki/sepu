@@ -56,12 +56,17 @@ const submit = () => {
     >
         <Head title="Create Migration Batch" />
 
-        <div class="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 sm:px-6 lg:px-8 dark:bg-slate-950 dark:text-slate-100">
+        <div
+            class="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 sm:px-6 lg:px-8 dark:bg-slate-950 dark:text-slate-100"
+        >
             <div class="mx-auto max-w-4xl">
                 <!-- Header -->
                 <div class="mb-6">
                     <div class="mb-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                        <Link :href="route('loan-migration.index')" class="transition hover:text-blue-600 dark:hover:text-blue-400">
+                        <Link
+                            :href="route('loan-migration.index')"
+                            class="transition hover:text-blue-600 dark:hover:text-blue-400"
+                        >
                             Loan Migration
                         </Link>
 
@@ -77,7 +82,12 @@ const submit = () => {
                             class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/20"
                         >
                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M12 4v16m8-8H4"
+                                />
                             </svg>
                         </div>
 
@@ -92,9 +102,13 @@ const submit = () => {
                 </div>
 
                 <!-- Main Card -->
-                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <!-- Card Header -->
-                    <div class="border-b border-slate-200 bg-slate-50/70 px-5 py-5 sm:px-6 dark:border-slate-800 dark:bg-slate-800/40">
+                    <div
+                        class="border-b border-slate-200 bg-slate-50/70 px-5 py-5 sm:px-6 dark:border-slate-800 dark:bg-slate-800/40"
+                    >
                         <div class="flex items-center justify-between gap-4">
                             <div>
                                 <h2 class="text-sm font-bold sm:text-base">Batch Information</h2>
@@ -108,7 +122,11 @@ const submit = () => {
                             <div
                                 class="hidden rounded-xl border border-blue-100 bg-blue-50 px-4 py-2 text-right sm:block dark:border-blue-900/50 dark:bg-blue-950/30"
                             >
-                                <p class="text-[10px] font-medium tracking-wider text-blue-600 uppercase dark:text-blue-400">Batch Number</p>
+                                <p
+                                    class="text-[10px] font-medium tracking-wider text-blue-600 uppercase dark:text-blue-400"
+                                >
+                                    Batch Number
+                                </p>
 
                                 <p class="mt-0.5 text-sm font-bold text-blue-700 dark:text-blue-300">
                                     {{ props.nextBatchNumber }}
@@ -120,17 +138,28 @@ const submit = () => {
                     <!-- Form -->
                     <form class="space-y-6 p-5 sm:p-6" @submit.prevent="submit">
                         <!-- Mobile Batch Number -->
-                        <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 sm:hidden dark:border-blue-900/50 dark:bg-blue-950/30">
+                        <div
+                            class="rounded-xl border border-blue-100 bg-blue-50 p-4 sm:hidden dark:border-blue-900/50 dark:bg-blue-950/30"
+                        >
                             <div class="flex items-center justify-between gap-4">
                                 <div>
-                                    <p class="text-[10px] font-medium tracking-wider text-blue-600 uppercase dark:text-blue-400">Batch Number</p>
+                                    <p
+                                        class="text-[10px] font-medium tracking-wider text-blue-600 uppercase dark:text-blue-400"
+                                    >
+                                        Batch Number
+                                    </p>
 
                                     <p class="mt-1 text-sm font-bold text-blue-700 dark:text-blue-300">
                                         {{ props.nextBatchNumber }}
                                     </p>
                                 </div>
 
-                                <svg class="h-5 w-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg
+                                    class="h-5 w-5 text-blue-500"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
                                     <path
                                         stroke-linecap="round"
                                         stroke-linejoin="round"
@@ -143,7 +172,10 @@ const submit = () => {
 
                         <!-- Description -->
                         <div>
-                            <label for="description" class="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                            <label
+                                for="description"
+                                class="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                            >
                                 Batch Description
                                 <span class="font-normal text-slate-400"> (Optional) </span>
                             </label>
@@ -173,7 +205,10 @@ const submit = () => {
 
                         <!-- Remarks -->
                         <div>
-                            <label for="remarks" class="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                            <label
+                                for="remarks"
+                                class="mb-2 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                            >
                                 Remarks
                                 <span class="font-normal text-slate-400"> (Optional) </span>
                             </label>
@@ -195,14 +230,18 @@ const submit = () => {
                                     {{ errors.remarks }}
                                 </p>
 
-                                <span v-else class="text-[10px] text-slate-400"> You can include source information or migration notes. </span>
+                                <span v-else class="text-[10px] text-slate-400">
+                                    You can include source information or migration notes.
+                                </span>
 
                                 <span class="text-[10px] text-slate-400"> {{ form.remarks.length }}/5000 </span>
                             </div>
                         </div>
 
                         <!-- Information Notice -->
-                        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
+                        <div
+                            class="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20"
+                        >
                             <div class="flex gap-3">
                                 <div class="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400">
                                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -216,18 +255,24 @@ const submit = () => {
                                 </div>
 
                                 <div>
-                                    <h3 class="text-xs font-bold text-amber-800 dark:text-amber-300">Before you continue</h3>
+                                    <h3 class="text-xs font-bold text-amber-800 dark:text-amber-300">
+                                        Before you continue
+                                    </h3>
 
                                     <p class="mt-1 text-xs leading-5 text-amber-700 dark:text-amber-400">
-                                        Creating this batch does not migrate any loan records yet. The batch will initially be saved as
-                                        <strong>DRAFT</strong>, after which you can capture or import the legacy loan records.
+                                        Creating this batch does not migrate any loan records yet. The batch will
+                                        initially be saved as
+                                        <strong>DRAFT</strong>, after which you can capture or import the legacy loan
+                                        records.
                                     </p>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Form Actions -->
-                        <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end dark:border-slate-800">
+                        <div
+                            class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end dark:border-slate-800"
+                        >
                             <Link
                                 :href="route('loan-migration.index')"
                                 class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -241,13 +286,29 @@ const submit = () => {
                                 class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <svg v-if="processing" class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                                    <circle
+                                        class="opacity-25"
+                                        cx="12"
+                                        cy="12"
+                                        r="10"
+                                        stroke="currentColor"
+                                        stroke-width="4"
+                                    />
 
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+                                    <path
+                                        class="opacity-75"
+                                        fill="currentColor"
+                                        d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                                    />
                                 </svg>
 
                                 <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 4v16m8-8H4"
+                                    />
                                 </svg>
 
                                 {{ processing ? 'Creating Batch...' : 'Create Migration Batch' }}
@@ -258,7 +319,9 @@ const submit = () => {
 
                 <!-- Process Information -->
                 <div class="mt-5 grid gap-3 sm:grid-cols-3">
-                    <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="flex items-center gap-3">
                             <div
                                 class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400"
@@ -269,12 +332,16 @@ const submit = () => {
                             <div>
                                 <p class="text-xs font-bold">Create Batch</p>
 
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400">Set up the migration batch.</p>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                                    Set up the migration batch.
+                                </p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="flex items-center gap-3">
                             <div
                                 class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -285,12 +352,16 @@ const submit = () => {
                             <div>
                                 <p class="text-xs font-bold">Capture Records</p>
 
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400">Enter or import loan records.</p>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                                    Enter or import loan records.
+                                </p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="flex items-center gap-3">
                             <div
                                 class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -301,7 +372,9 @@ const submit = () => {
                             <div>
                                 <p class="text-xs font-bold">Validate & Process</p>
 
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400">Verify and finalize migration.</p>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                                    Verify and finalize migration.
+                                </p>
                             </div>
                         </div>
                     </div>

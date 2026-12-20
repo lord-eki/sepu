@@ -11,6 +11,7 @@ class EmailService
         Mail::raw($message, function ($msg) use ($email, $subject) {
             $msg->to($email)->subject($subject);
         });
+
         return true;
     }
 }

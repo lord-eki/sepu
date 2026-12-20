@@ -1,7 +1,15 @@
 <template>
     <!-- Loader Overlay -->
-    <div v-if="form.processing" class="fixed inset-0 z-50 flex cursor-wait flex-col items-center justify-center bg-gray-800/50">
-        <svg class="h-10 w-10 animate-spin text-orange-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+    <div
+        v-if="form.processing"
+        class="fixed inset-0 z-50 flex cursor-wait flex-col items-center justify-center bg-gray-800/50"
+    >
+        <svg
+            class="h-10 w-10 animate-spin text-orange-500"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+        >
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>
@@ -43,7 +51,13 @@
                         :class="flashType === 'success' ? 'text-green-600' : 'text-red-600'"
                     />
                     <p class="ml-3 text-sm">{{ flashMessage }}</p>
-                    <button type="button" class="ml-auto text-gray-500 hover:text-gray-700" @click="flashMessage = null">✕</button>
+                    <button
+                        type="button"
+                        class="ml-auto text-gray-500 hover:text-gray-700"
+                        @click="flashMessage = null"
+                    >
+                        ✕
+                    </button>
                 </div>
             </transition>
         </div>
@@ -66,12 +80,25 @@
                                         <label class="block text-sm font-medium text-gray-700">Profile Photo</label>
                                         <div class="mt-1 flex items-center space-x-5">
                                             <div class="flex-shrink-0">
-                                                <img v-if="photoPreview" :src="photoPreview" class="h-20 w-20 rounded-full object-cover" />
-                                                <div v-else class="flex h-20 w-20 items-center justify-center rounded-full bg-gray-300">
+                                                <img
+                                                    v-if="photoPreview"
+                                                    :src="photoPreview"
+                                                    class="h-20 w-20 rounded-full object-cover"
+                                                />
+                                                <div
+                                                    v-else
+                                                    class="flex h-20 w-20 items-center justify-center rounded-full bg-gray-300"
+                                                >
                                                     <User class="h-12 w-12 text-gray-400" />
                                                 </div>
                                             </div>
-                                            <input type="file" ref="photoInput" accept="image/*" class="hidden" @change="handlePhotoUpload" />
+                                            <input
+                                                type="file"
+                                                ref="photoInput"
+                                                accept="image/*"
+                                                class="hidden"
+                                                @change="handlePhotoUpload"
+                                            />
                                             <button
                                                 type="button"
                                                 @click="$refs.photoInput.click()"
@@ -92,7 +119,9 @@
                                             class="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                                             :class="{ 'border-red-300': errors.first_name }"
                                         />
-                                        <p v-if="errors.first_name" class="mt-1 text-sm text-red-600">{{ errors.first_name }}</p>
+                                        <p v-if="errors.first_name" class="mt-1 text-sm text-red-600">
+                                            {{ errors.first_name }}
+                                        </p>
                                     </div>
 
                                     <!-- Last Name -->
@@ -105,7 +134,9 @@
                                             class="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                                             :class="{ 'border-red-300': errors.last_name }"
                                         />
-                                        <p v-if="errors.last_name" class="mt-1 text-sm text-red-600">{{ errors.last_name }}</p>
+                                        <p v-if="errors.last_name" class="mt-1 text-sm text-red-600">
+                                            {{ errors.last_name }}
+                                        </p>
                                     </div>
 
                                     <!-- Middle Name -->
@@ -117,7 +148,9 @@
                                             class="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                                             :class="{ 'border-red-300': errors.middle_name }"
                                         />
-                                        <p v-if="errors.middle_name" class="mt-1 text-sm text-red-600">{{ errors.middle_name }}</p>
+                                        <p v-if="errors.middle_name" class="mt-1 text-sm text-red-600">
+                                            {{ errors.middle_name }}
+                                        </p>
                                     </div>
 
                                     <!-- Date of Birth -->
@@ -130,7 +163,9 @@
                                             class="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                                             :class="{ 'border-red-300': errors.date_of_birth }"
                                         />
-                                        <p v-if="errors.date_of_birth" class="mt-1 text-sm text-red-600">{{ errors.date_of_birth }}</p>
+                                        <p v-if="errors.date_of_birth" class="mt-1 text-sm text-red-600">
+                                            {{ errors.date_of_birth }}
+                                        </p>
                                     </div>
 
                                     <!-- Gender -->
@@ -143,9 +178,13 @@
                                             :class="{ 'border-red-300': errors.gender }"
                                         >
                                             <option value="">Select Gender</option>
-                                            <option v-for="(label, value) in genders" :key="value" :value="value">{{ label }}</option>
+                                            <option v-for="(label, value) in genders" :key="value" :value="value">
+                                                {{ label }}
+                                            </option>
                                         </select>
-                                        <p v-if="errors.gender" class="mt-1 text-sm text-red-600">{{ errors.gender }}</p>
+                                        <p v-if="errors.gender" class="mt-1 text-sm text-red-600">
+                                            {{ errors.gender }}
+                                        </p>
                                     </div>
 
                                     <!-- Marital Status -->
@@ -158,9 +197,17 @@
                                             :class="{ 'border-red-300': errors.marital_status }"
                                         >
                                             <option value="">Select Status</option>
-                                            <option v-for="(label, value) in maritalStatuses" :key="value" :value="value">{{ label }}</option>
+                                            <option
+                                                v-for="(label, value) in maritalStatuses"
+                                                :key="value"
+                                                :value="value"
+                                            >
+                                                {{ label }}
+                                            </option>
                                         </select>
-                                        <p v-if="errors.marital_status" class="mt-1 text-sm text-red-600">{{ errors.marital_status }}</p>
+                                        <p v-if="errors.marital_status" class="mt-1 text-sm text-red-600">
+                                            {{ errors.marital_status }}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -204,7 +251,9 @@
 
                                     <!-- Physical Address -->
                                     <div class="col-span-6 sm:col-span-3">
-                                        <label class="text-darkBlue block text-sm font-medium">Physical Address *</label>
+                                        <label class="text-darkBlue block text-sm font-medium"
+                                            >Physical Address *</label
+                                        >
                                         <input
                                             v-model="form.physical_address"
                                             type="text"
@@ -212,7 +261,9 @@
                                             class="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                                             :class="{ 'border-red-300': errors.physical }"
                                         />
-                                        <p v-if="errors.physical_address" class="mt-1 text-sm text-red-600">{{ errors.physical_address }}</p>
+                                        <p v-if="errors.physical_address" class="mt-1 text-sm text-red-600">
+                                            {{ errors.physical_address }}
+                                        </p>
                                     </div>
 
                                     <!-- Postal Address -->
@@ -225,7 +276,9 @@
                                             class="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                                             :class="{ 'border-red-300': errors.postal_address }"
                                         />
-                                        <p v-if="errors.postal_address" class="mt-1 text-sm text-red-600">{{ errors.postal_address }}</p>
+                                        <p v-if="errors.postal_address" class="mt-1 text-sm text-red-600">
+                                            {{ errors.postal_address }}
+                                        </p>
                                     </div>
 
                                     <!-- City -->
@@ -250,7 +303,9 @@
                                             class="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                                             :class="{ 'border-red-300': errors.county }"
                                         />
-                                        <p v-if="errors.county" class="mt-1 text-sm text-red-600">{{ errors.county }}</p>
+                                        <p v-if="errors.county" class="mt-1 text-sm text-red-600">
+                                            {{ errors.county }}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -276,9 +331,13 @@
                                             :class="{ 'border-red-300': errors.id_type }"
                                         >
                                             <option value="">Select ID Type</option>
-                                            <option v-for="(label, value) in idTypes" :key="value" :value="value">{{ label }}</option>
+                                            <option v-for="(label, value) in idTypes" :key="value" :value="value">
+                                                {{ label }}
+                                            </option>
                                         </select>
-                                        <p v-if="errors.id_type" class="mt-1 text-sm text-red-600">{{ errors.id_type }}</p>
+                                        <p v-if="errors.id_type" class="mt-1 text-sm text-red-600">
+                                            {{ errors.id_type }}
+                                        </p>
                                     </div>
 
                                     <!-- ID Number -->
@@ -291,7 +350,9 @@
                                             class="mt-1 block w-full rounded-md border border-gray-300 p-2 shadow-sm focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                                             :class="{ 'border-red-300': errors.id_number }"
                                         />
-                                        <p v-if="errors.id_number" class="mt-1 text-sm text-red-600">{{ errors.id_number }}</p>
+                                        <p v-if="errors.id_number" class="mt-1 text-sm text-red-600">
+                                            {{ errors.id_number }}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -347,7 +408,9 @@
                         <div class="md:grid md:grid-cols-3 md:gap-6">
                             <div class="md:col-span-1">
                                 <h3 class="text-darkBlue text-lg font-bold">Documents</h3>
-                                <p class="mt-1 text-sm text-gray-500">Upload supporting documents (ID copy, passport photo, etc.)</p>
+                                <p class="mt-1 text-sm text-gray-500">
+                                    Upload supporting documents (ID copy, passport photo, etc.)
+                                </p>
                             </div>
                             <div class="mt-5 md:col-span-2 md:mt-0">
                                 <div class="max-w-lg">
@@ -366,7 +429,9 @@
                                     >
                                         <File class="mx-auto h-12 w-12 text-gray-400" />
                                         <div class="flex flex-col items-center">
-                                            <span class="text-darkBlue mt-2 block text-sm font-medium">Upload documents</span>
+                                            <span class="text-darkBlue mt-2 block text-sm font-medium"
+                                                >Upload documents</span
+                                            >
                                             <CloudUpload class="h-5 w-5" />
                                         </div>
                                     </button>
@@ -404,7 +469,9 @@
                         <div class="md:grid md:grid-cols-3 md:gap-6">
                             <div class="md:col-span-1">
                                 <h3 class="text-darkBlue text-lg font-bold">Emergency Contact</h3>
-                                <p class="mt-1 text-sm text-gray-500">Emergency contact details in case of urgent situations.</p>
+                                <p class="mt-1 text-sm text-gray-500">
+                                    Emergency contact details in case of urgent situations.
+                                </p>
                             </div>
                             <div class="mt-5 md:col-span-2 md:mt-0">
                                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -458,9 +525,18 @@
                                 <div class="grid gap-4 sm:grid-cols-2">
                                     <label
                                         class="cursor-pointer rounded-xl border p-4 hover:border-orange-500"
-                                        :class="form.password_type === 'id_number' ? 'border-orange-500 bg-orange-50' : 'border-gray-300'"
+                                        :class="
+                                            form.password_type === 'id_number'
+                                                ? 'border-orange-500 bg-orange-50'
+                                                : 'border-gray-300'
+                                        "
                                     >
-                                        <input type="radio" value="id_number" v-model="form.password_type" class="mr-2" />
+                                        <input
+                                            type="radio"
+                                            value="id_number"
+                                            v-model="form.password_type"
+                                            class="mr-2"
+                                        />
 
                                         <span class="text-darkBlue font-semibold">Use ID Number</span>
 
@@ -469,7 +545,11 @@
 
                                     <label
                                         class="cursor-pointer rounded-xl border p-4 hover:border-orange-500"
-                                        :class="form.password_type === 'custom' ? 'border-orange-500 bg-orange-50' : 'border-gray-300'"
+                                        :class="
+                                            form.password_type === 'custom'
+                                                ? 'border-orange-500 bg-orange-50'
+                                                : 'border-gray-300'
+                                        "
                                     >
                                         <input type="radio" value="custom" v-model="form.password_type" class="mr-2" />
 
@@ -494,7 +574,9 @@
 
                                 <!-- Custom Password -->
                                 <div v-if="form.password_type === 'custom'">
-                                    <label class="text-darkBlue mb-1 block text-sm font-medium"> Custom Password </label>
+                                    <label class="text-darkBlue mb-1 block text-sm font-medium">
+                                        Custom Password
+                                    </label>
 
                                     <input
                                         v-model="form.custom_password"

@@ -11,9 +11,9 @@ return new class extends Migration
     public function up(): void
     {
         // Step 0: remove ENUM restriction first
-        DB::statement("
+        DB::statement('
             ALTER TABLE loans MODIFY status VARCHAR(255)
-        ");
+        ');
 
         // Step 1: now cleanup works safely
         DB::statement("

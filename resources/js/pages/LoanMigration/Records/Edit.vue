@@ -4,7 +4,9 @@
 
         <div class="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Edit loan {{ record.loan_number }}</h1>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                    Edit loan {{ record.loan_number }}
+                </h1>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Batch {{ batch.batch_number }}</p>
             </div>
 

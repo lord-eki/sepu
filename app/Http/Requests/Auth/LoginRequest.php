@@ -2,14 +2,14 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use App\Models\User;
 
 class LoginRequest extends FormRequest
 {
@@ -49,18 +49,17 @@ class LoginRequest extends FormRequest
         $fieldType = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
         $user = User::where($fieldType, $login)->first();
 
-        if (!$user) {
+        if (! $user) {
             RateLimiter::hit($this->throttleKey());
             throw ValidationException::withMessages([
                 'login' => 'No account found with these credentials.',
             ]);
         }
 
-
         /**
          *  attempt authentication
          */
-        if (!Auth::attempt([$fieldType => $login, 'password' => $password], $this->boolean('remember'))) {
+        if (! Auth::attempt([$fieldType => $login, 'password' => $password], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             Log::warning('Login failed', [
@@ -112,13 +111,11 @@ class LoginRequest extends FormRequest
         /**
          *  Account-level check
          */
-        if (!$user->is_active && $member) {
+        if (! $user->is_active && $member) {
             throw ValidationException::withMessages([
                 'login' => 'Your account is not active. Please contact support.',
             ]);
         }
-
-    
 
         /**
          *  Login successful
@@ -136,7 +133,7 @@ class LoginRequest extends FormRequest
 
     public function ensureIsNotRateLimited(): void
     {
-        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 
@@ -154,6 +151,6 @@ class LoginRequest extends FormRequest
 
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->input('login')) . '|' . $this->ip());
+        return Str::transliterate(Str::lower($this->input('login')).'|'.$this->ip());
     }
 }

@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Services\MpesaService;
-use App\Models\Transaction;
-use App\Models\Member;
 use App\Models\Account;
+use App\Models\Member;
 use App\Models\MemberDividend;
+use App\Models\Transaction;
+use App\Services\MpesaService;
 use App\Support\ErrorMessage;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\DB;
 
 class MpesaController extends Controller
 {
@@ -37,7 +37,7 @@ class MpesaController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed',
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 400);
         }
 
@@ -64,8 +64,8 @@ class MpesaController extends Controller
                 'metadata' => json_encode([
                     'checkout_request_id' => $response['CheckoutRequestID'],
                     'merchant_request_id' => $response['MerchantRequestID'],
-                    'phone_number' => $request->phone_number
-                ])
+                    'phone_number' => $request->phone_number,
+                ]),
             ]);
 
             return response()->json([
@@ -74,17 +74,17 @@ class MpesaController extends Controller
                 'data' => [
                     'checkout_request_id' => $response['CheckoutRequestID'],
                     'merchant_request_id' => $response['MerchantRequestID'],
-                    'transaction_id' => $transaction->id
-                ]
+                    'transaction_id' => $transaction->id,
+                ],
             ]);
 
         } catch (\Exception $e) {
-            Log::error('M-Pesa STK Push Error: ' . ErrorMessage::from($e));
-            
+            Log::error('M-Pesa STK Push Error: '.ErrorMessage::from($e));
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to initiate payment',
-                'error' => ErrorMessage::from($e)
+                'error' => ErrorMessage::from($e),
             ], 500);
         }
     }
@@ -105,7 +105,7 @@ class MpesaController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed',
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 400);
         }
 
@@ -116,14 +116,14 @@ class MpesaController extends Controller
             if ($account->member_id !== $member->id) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Account does not belong to member'
+                    'message' => 'Account does not belong to member',
                 ], 403);
             }
 
             if ($account->available_balance < $request->amount) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Insufficient balance'
+                    'message' => 'Insufficient balance',
                 ], 400);
             }
 
@@ -139,11 +139,11 @@ class MpesaController extends Controller
                 'payment_method' => 'mpesa',
                 'status' => 'pending',
                 'description' => "M-Pesa Withdrawal - {$member->first_name} {$member->last_name}",
-                'processed_by' => auth()->id()
+                'processed_by' => auth()->id(),
             ]);
 
             $account->update([
-                'available_balance' => $account->available_balance - $request->amount
+                'available_balance' => $account->available_balance - $request->amount,
             ]);
 
             $remarks = "SACCO Withdrawal - {$member->first_name} {$member->last_name}";
@@ -160,8 +160,8 @@ class MpesaController extends Controller
                 'metadata' => json_encode([
                     'conversation_id' => $response['ConversationID'],
                     'originator_conversation_id' => $response['OriginatorConversationID'],
-                    'phone_number' => $request->phone_number
-                ])
+                    'phone_number' => $request->phone_number,
+                ]),
             ]);
 
             DB::commit();
@@ -171,18 +171,18 @@ class MpesaController extends Controller
                 'message' => 'Withdrawal initiated successfully',
                 'data' => [
                     'conversation_id' => $response['ConversationID'],
-                    'transaction_id' => $transaction->id
-                ]
+                    'transaction_id' => $transaction->id,
+                ],
             ]);
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('M-Pesa B2C Error: ' . ErrorMessage::from($e));
-            
+            Log::error('M-Pesa B2C Error: '.ErrorMessage::from($e));
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to initiate withdrawal',
-                'error' => ErrorMessage::from($e)
+                'error' => ErrorMessage::from($e),
             ], 500);
         }
     }
@@ -202,7 +202,7 @@ class MpesaController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed',
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 400);
         }
 
@@ -217,15 +217,16 @@ class MpesaController extends Controller
 
             foreach ($memberDividends as $memberDividend) {
                 $member = $memberDividend->member;
-                
-                if (!$member->phone_number) {
+
+                if (! $member->phone_number) {
                     $results[] = [
                         'member_id' => $member->id,
-                        'member_name' => $member->first_name . ' ' . $member->last_name,
+                        'member_name' => $member->first_name.' '.$member->last_name,
                         'amount' => $memberDividend->amount,
                         'status' => 'failed',
-                        'message' => 'No phone number'
+                        'message' => 'No phone number',
                     ];
+
                     continue;
                 }
 
@@ -244,15 +245,15 @@ class MpesaController extends Controller
                         'status' => 'processing',
                         'payment_date' => now(),
                         'payment_method' => 'mpesa',
-                        'payment_reference' => $response['ConversationID']
+                        'payment_reference' => $response['ConversationID'],
                     ]);
 
                     $results[] = [
                         'member_id' => $member->id,
-                        'member_name' => $member->first_name . ' ' . $member->last_name,
+                        'member_name' => $member->first_name.' '.$member->last_name,
                         'amount' => $memberDividend->amount,
                         'status' => 'processing',
-                        'conversation_id' => $response['ConversationID']
+                        'conversation_id' => $response['ConversationID'],
                     ];
 
                     $totalAmount += $memberDividend->amount;
@@ -260,10 +261,10 @@ class MpesaController extends Controller
                 } catch (\Exception $e) {
                     $results[] = [
                         'member_id' => $member->id,
-                        'member_name' => $member->first_name . ' ' . $member->last_name,
+                        'member_name' => $member->first_name.' '.$member->last_name,
                         'amount' => $memberDividend->amount,
                         'status' => 'failed',
-                        'message' => ErrorMessage::from($e)
+                        'message' => ErrorMessage::from($e),
                     ];
                 }
             }
@@ -274,17 +275,17 @@ class MpesaController extends Controller
                 'data' => [
                     'total_amount' => $totalAmount,
                     'total_members' => count($memberDividends),
-                    'results' => $results
-                ]
+                    'results' => $results,
+                ],
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Dividend Distribution Error: ' . ErrorMessage::from($e));
-            
+            Log::error('Dividend Distribution Error: '.ErrorMessage::from($e));
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to distribute dividends',
-                'error' => ErrorMessage::from($e)
+                'error' => ErrorMessage::from($e),
             ], 500);
         }
     }
@@ -298,18 +299,18 @@ class MpesaController extends Controller
 
         try {
             $result = $this->mpesaService->handleStkCallback($request->all());
-            
+
             return response()->json([
                 'ResultCode' => 0,
-                'ResultDesc' => 'Callback processed successfully'
+                'ResultDesc' => 'Callback processed successfully',
             ]);
 
         } catch (\Exception $e) {
-            Log::error('STK Callback Error: ' . ErrorMessage::from($e));
-            
+            Log::error('STK Callback Error: '.ErrorMessage::from($e));
+
             return response()->json([
                 'ResultCode' => 1,
-                'ResultDesc' => 'Callback processing failed'
+                'ResultDesc' => 'Callback processing failed',
             ]);
         }
     }
@@ -323,18 +324,18 @@ class MpesaController extends Controller
 
         try {
             $result = $this->mpesaService->handleB2cCallback($request->all());
-            
+
             return response()->json([
                 'ResultCode' => 0,
-                'ResultDesc' => 'Callback processed successfully'
+                'ResultDesc' => 'Callback processed successfully',
             ]);
 
         } catch (\Exception $e) {
-            Log::error('B2C Callback Error: ' . ErrorMessage::from($e));
-            
+            Log::error('B2C Callback Error: '.ErrorMessage::from($e));
+
             return response()->json([
                 'ResultCode' => 1,
-                'ResultDesc' => 'Callback processing failed'
+                'ResultDesc' => 'Callback processing failed',
             ]);
         }
     }
@@ -347,10 +348,10 @@ class MpesaController extends Controller
         Log::info('B2C Timeout Callback received', $request->all());
 
         $conversationId = $request->input('ConversationID');
-        
+
         return response()->json([
             'ResultCode' => 0,
-            'ResultDesc' => 'Timeout processed successfully'
+            'ResultDesc' => 'Timeout processed successfully',
         ]);
     }
 
@@ -367,25 +368,25 @@ class MpesaController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed',
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 400);
         }
 
         try {
             $response = $this->mpesaService->transactionStatus($request->transaction_id);
-            
+
             return response()->json([
                 'success' => true,
-                'data' => $response
+                'data' => $response,
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Transaction Status Check Error: ' .ErrorMessage::from($e));
-            
+            Log::error('Transaction Status Check Error: '.ErrorMessage::from($e));
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to check transaction status',
-                'error' =>ErrorMessage::from($e)
+                'error' => ErrorMessage::from($e),
             ], 500);
         }
     }
@@ -397,19 +398,19 @@ class MpesaController extends Controller
     {
         try {
             $response = $this->mpesaService->accountBalance();
-            
+
             return response()->json([
                 'success' => true,
-                'data' => $response
+                'data' => $response,
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Account Balance Check Error: ' . ErrorMessage::from($e));
-            
+            Log::error('Account Balance Check Error: '.ErrorMessage::from($e));
+
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to check account balance',
-                'error' => ErrorMessage::from($e)
+                'error' => ErrorMessage::from($e),
             ], 500);
         }
     }

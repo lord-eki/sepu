@@ -6,25 +6,39 @@
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">{{ memberName }}</h1>
-                    <p class="mt-1 text-sm text-gray-500">{{ memberDividend.member?.membership_id }} · {{ dividend.dividend_year }} dividend</p>
+                    <p class="mt-1 text-sm text-gray-500">
+                        {{ memberDividend.member?.membership_id }} · {{ dividend.dividend_year }} dividend
+                    </p>
                 </div>
                 <span
                     class="w-fit rounded-full px-4 py-1.5 text-sm font-semibold"
-                    :class="memberDividend.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                    :class="
+                        memberDividend.status === 'paid'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 text-amber-800'
+                    "
                 >
-                    {{ memberDividend.status === 'paid' ? `Paid on ${String(memberDividend.payment_date).slice(0, 10)}` : 'Pending payment' }}
+                    {{
+                        memberDividend.status === 'paid'
+                            ? `Paid on ${String(memberDividend.payment_date).slice(0, 10)}`
+                            : 'Pending payment'
+                    }}
                 </span>
             </div>
 
             <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <div v-for="card in cards" :key="card.label" :class="[wrapClass, 'p-4']">
                     <p class="text-xs text-gray-500">{{ card.label }}</p>
-                    <p class="mt-1 text-lg font-bold text-gray-900 tabular-nums dark:text-white">{{ money(card.value) }}</p>
+                    <p class="mt-1 text-lg font-bold text-gray-900 tabular-nums dark:text-white">
+                        {{ money(card.value) }}
+                    </p>
                 </div>
             </div>
 
             <section :class="wrapClass">
-                <h2 class="px-4 pt-4 text-lg font-semibold text-gray-900 dark:text-white">How the amount was worked out</h2>
+                <h2 class="px-4 pt-4 text-lg font-semibold text-gray-900 dark:text-white">
+                    How the amount was worked out
+                </h2>
                 <table class="mt-2 w-full text-sm">
                     <tbody>
                         <tr
@@ -42,7 +56,9 @@
 
             <section v-if="months.length" :class="wrapClass">
                 <h2 class="px-4 pt-4 text-lg font-semibold text-gray-900 dark:text-white">Monthly deposit interest</h2>
-                <p class="px-4 text-xs text-gray-500">Each month's closing deposit balance, counted for the days in that month.</p>
+                <p class="px-4 text-xs text-gray-500">
+                    Each month's closing deposit balance, counted for the days in that month.
+                </p>
                 <table class="mt-2 w-full text-sm">
                     <thead :class="headClass">
                         <tr>
@@ -54,7 +70,11 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="month in months" :key="month.month" class="border-t border-gray-100 dark:border-gray-800">
+                        <tr
+                            v-for="month in months"
+                            :key="month.month"
+                            class="border-t border-gray-100 dark:border-gray-800"
+                        >
                             <td :class="cellClass">{{ monthName(month.month) }}</td>
                             <td :class="numClass">{{ month.days }}</td>
                             <td :class="numClass">{{ money(month.balance) }}</td>
@@ -66,7 +86,9 @@
             </section>
 
             <section :class="wrapClass">
-                <h2 class="px-4 pt-4 text-lg font-semibold text-gray-900 dark:text-white">Deposit transactions in {{ dividend.dividend_year }}</h2>
+                <h2 class="px-4 pt-4 text-lg font-semibold text-gray-900 dark:text-white">
+                    Deposit transactions in {{ dividend.dividend_year }}
+                </h2>
                 <table class="mt-2 w-full text-sm">
                     <thead :class="headClass">
                         <tr>
@@ -79,10 +101,18 @@
                     </thead>
                     <tbody>
                         <tr v-if="!depositTransactions.length">
-                            <td colspan="5" class="px-4 py-6 text-center text-gray-500">No deposit transactions this year.</td>
+                            <td colspan="5" class="px-4 py-6 text-center text-gray-500">
+                                No deposit transactions this year.
+                            </td>
                         </tr>
-                        <tr v-for="transaction in depositTransactions" :key="transaction.id" class="border-t border-gray-100 dark:border-gray-800">
-                            <td :class="cellClass">{{ String(transaction.processed_at ?? transaction.created_at).slice(0, 10) }}</td>
+                        <tr
+                            v-for="transaction in depositTransactions"
+                            :key="transaction.id"
+                            class="border-t border-gray-100 dark:border-gray-800"
+                        >
+                            <td :class="cellClass">
+                                {{ String(transaction.processed_at ?? transaction.created_at).slice(0, 10) }}
+                            </td>
                             <td :class="cellClass">{{ transaction.description }}</td>
                             <td :class="cellClass">{{ label(transaction.transaction_type) }}</td>
                             <td :class="numClass">{{ money(transaction.amount) }}</td>
@@ -108,7 +138,9 @@ const props = defineProps<{
     depositTransactions: any[];
 }>();
 
-const memberName = computed(() => `${props.memberDividend.member?.first_name ?? ''} ${props.memberDividend.member?.last_name ?? ''}`.trim());
+const memberName = computed(() =>
+    `${props.memberDividend.member?.first_name ?? ''} ${props.memberDividend.member?.last_name ?? ''}`.trim(),
+);
 const months = computed<any[]>(() => props.breakdown?.monthly_breakdown ?? []);
 
 const breadcrumbs = [
@@ -123,7 +155,10 @@ const cards = computed(() => [
     { label: 'Gross dividend', value: props.breakdown?.gross },
     {
         label: 'Deductions',
-        value: Number(props.breakdown?.tax ?? 0) + Number(props.breakdown?.processing_fee ?? 0) + Number(props.breakdown?.excise_duty ?? 0),
+        value:
+            Number(props.breakdown?.tax ?? 0) +
+            Number(props.breakdown?.processing_fee ?? 0) +
+            Number(props.breakdown?.excise_duty ?? 0),
     },
     { label: 'Net payable', value: props.memberDividend.dividend_amount },
 ]);

@@ -1,7 +1,15 @@
 <template>
     <!-- Loader Overlay -->
-    <div v-if="form.processing" class="fixed inset-0 z-50 flex cursor-wait flex-col items-center justify-center bg-gray-800/50">
-        <svg class="h-10 w-10 animate-spin text-orange-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+    <div
+        v-if="form.processing"
+        class="fixed inset-0 z-50 flex cursor-wait flex-col items-center justify-center bg-gray-800/50"
+    >
+        <svg
+            class="h-10 w-10 animate-spin text-orange-500"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+        >
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>
@@ -47,7 +55,13 @@
                                 :class="flashType === 'success' ? 'text-green-600' : 'text-red-600'"
                             />
                             <p class="ml-3 text-sm">{{ flashMessage }}</p>
-                            <button type="button" class="ml-auto text-gray-500 hover:text-gray-700" @click="flashMessage = null">✕</button>
+                            <button
+                                type="button"
+                                class="ml-auto text-gray-500 hover:text-gray-700"
+                                @click="flashMessage = null"
+                            >
+                                ✕
+                            </button>
                         </div>
                     </transition>
 
@@ -59,8 +73,12 @@
                         <div class="flex items-start">
                             <AlertCircle class="mt-0.5 h-6 w-6 flex-shrink-0 text-yellow-600" />
                             <div class="ml-3 flex-1">
-                                <h3 class="text-base font-bold text-yellow-900">Import Errors - {{ importErrors.length }} row(s) failed</h3>
-                                <p class="mt-1 text-sm text-yellow-700">Please review and fix the following errors, then re-import the file.</p>
+                                <h3 class="text-base font-bold text-yellow-900">
+                                    Import Errors - {{ importErrors.length }} row(s) failed
+                                </h3>
+                                <p class="mt-1 text-sm text-yellow-700">
+                                    Please review and fix the following errors, then re-import the file.
+                                </p>
                                 <div class="mt-3">
                                     <button
                                         @click="showErrors = !showErrors"
@@ -118,13 +136,19 @@
                                     <li>Fill in each member's name as it is in the system</li>
                                     <li>
                                         If two members share a first and last name, add a <strong>membership_id</strong>
-                                        column with their member number. Without it the row is refused rather than guessed.
+                                        column with their member number. Without it the row is refused rather than
+                                        guessed.
                                     </li>
                                     <li>Enter the opening share capital and the monthly deposit amounts</li>
                                     <li>Leave empty cells if there is no deposit for a month</li>
-                                    <li>Import the oldest year first. A year cannot be imported before an older balance already exists</li>
+                                    <li>
+                                        Import the oldest year first. A year cannot be imported before an older balance
+                                        already exists
+                                    </li>
                                     <li>Select the year and upload the completed file</li>
-                                    <li>Rows already imported are skipped, so a corrected file can be uploaded again</li>
+                                    <li>
+                                        Rows already imported are skipped, so a corrected file can be uploaded again
+                                    </li>
                                 </ol>
                             </div>
                         </div>
@@ -153,7 +177,9 @@
                         <form @submit.prevent="submitImport" class="space-y-4">
                             <!-- Year -->
                             <div>
-                                <label class="mb-2 block text-sm font-medium text-gray-700">Year <span class="text-red-500">*</span></label>
+                                <label class="mb-2 block text-sm font-medium text-gray-700"
+                                    >Year <span class="text-red-500">*</span></label
+                                >
                                 <select
                                     v-model="form.year"
                                     class="mt-1 block w-full rounded-md border-gray-300 p-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
@@ -166,7 +192,13 @@
 
                             <!-- File Input -->
                             <div>
-                                <input type="file" ref="fileInput" accept=".csv,.xlsx,.xls" class="hidden" @change="handleFileSelect" />
+                                <input
+                                    type="file"
+                                    ref="fileInput"
+                                    accept=".csv,.xlsx,.xls"
+                                    class="hidden"
+                                    @change="handleFileSelect"
+                                />
                                 <div
                                     v-if="!selectedFile"
                                     @click="$refs.fileInput.click()"
@@ -174,8 +206,12 @@
                                 >
                                     <FileSpreadsheet class="mx-auto h-12 w-12 text-gray-400" />
                                     <div class="mt-2 flex flex-col items-center">
-                                        <span class="text-darkBlue block text-sm font-medium">Click to upload Excel/CSV file</span>
-                                        <span class="mt-1 block text-xs text-gray-500">XLS, XLSX, or CSV up to 5MB</span>
+                                        <span class="text-darkBlue block text-sm font-medium"
+                                            >Click to upload Excel/CSV file</span
+                                        >
+                                        <span class="mt-1 block text-xs text-gray-500"
+                                            >XLS, XLSX, or CSV up to 5MB</span
+                                        >
                                     </div>
                                 </div>
 
@@ -185,10 +221,16 @@
                                             <FileSpreadsheet class="h-8 w-8 text-green-600" />
                                             <div class="ml-3">
                                                 <p class="text-sm font-medium text-gray-900">{{ selectedFile.name }}</p>
-                                                <p class="text-xs text-gray-500">{{ formatFileSize(selectedFile.size) }}</p>
+                                                <p class="text-xs text-gray-500">
+                                                    {{ formatFileSize(selectedFile.size) }}
+                                                </p>
                                             </div>
                                         </div>
-                                        <button type="button" @click="removeFile" class="text-red-600 hover:text-red-800 focus:outline-none">
+                                        <button
+                                            type="button"
+                                            @click="removeFile"
+                                            class="text-red-600 hover:text-red-800 focus:outline-none"
+                                        >
                                             <X class="h-5 w-5" />
                                         </button>
                                     </div>

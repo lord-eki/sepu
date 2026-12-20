@@ -2,12 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-use App\Models\User;
 use App\Models\Budget;
-use App\Models\BudgetItem;  
-
+use App\Models\BudgetItem;
+use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class BudgetSeeder extends Seeder
 {
@@ -16,8 +14,8 @@ class BudgetSeeder extends Seeder
      */
     public function run(): void
     {
-         $admin = User::where('role', 'admin')->first();
-        
+        $admin = User::where('role', 'admin')->first();
+
         $budget = Budget::updateOrCreate(
             ['budget_year' => 2025],
             [
@@ -88,15 +86,14 @@ class BudgetSeeder extends Seeder
             $item['budget_id'] = $budget->id;
             $item['spent_amount'] = 0.00;
             $item['remaining_amount'] = $item['budgeted_amount'];
-            
+
             BudgetItem::updateOrCreate(
                 [
                     'budget_id' => $budget->id,
-                    'item_name' => $item['item_name']
+                    'item_name' => $item['item_name'],
                 ],
                 $item
             );
         }
     }
-    
 }

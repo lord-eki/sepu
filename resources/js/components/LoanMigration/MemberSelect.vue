@@ -58,7 +58,9 @@ const matches = computed(() => {
         return props.members.slice(0, 8);
     }
 
-    return props.members.filter((member) => `${member.member_number} ${member.name}`.toLowerCase().includes(text)).slice(0, 8);
+    return props.members
+        .filter((member) => `${member.member_number} ${member.name}`.toLowerCase().includes(text))
+        .slice(0, 8);
 });
 
 watch(selected, (member) => {

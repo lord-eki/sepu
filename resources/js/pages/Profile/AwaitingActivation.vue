@@ -22,7 +22,9 @@
                     ]"
                 >
                     <span class="flex-1">{{ flashMessage }}</span>
-                    <button type="button" class="ml-3 text-gray-500 hover:text-gray-700" @click="flashMessage = null">✕</button>
+                    <button type="button" class="ml-3 text-gray-500 hover:text-gray-700" @click="flashMessage = null">
+                        ✕
+                    </button>
                 </div>
             </transition>
         </div>
@@ -37,17 +39,23 @@
                     stroke-width="1.5"
                     viewBox="0 0 24 24"
                 >
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                 </svg>
             </div>
 
             <!-- Title -->
-            <h2 class="text-xl font-bold text-gray-800 max-sm:px-6 sm:text-2xl dark:text-gray-100">Your Profile is Awaiting Approval</h2>
+            <h2 class="text-xl font-bold text-gray-800 max-sm:px-6 sm:text-2xl dark:text-gray-100">
+                Your Profile is Awaiting Approval
+            </h2>
 
             <!-- Message -->
             <p class="max-w-xl text-gray-600 max-sm:text-sm dark:text-gray-400">
-                Thank you for completing your registration. Admin is reviewing your details. Once your account is approved, you will be able to access
-                all features.
+                Thank you for completing your registration. Admin is reviewing your details. Once your account is
+                approved, you will be able to access all features.
             </p>
 
             <!-- Estimated time -->
@@ -75,7 +83,9 @@
                 <div v-if="showPaymentModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
                     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
                         <h3 class="mb-2 text-lg font-semibold text-[#081642]">Complete Membership Payment</h3>
-                        <p class="mb-4 text-sm text-gray-600">To proceed with SEPU Sacco membership, kindly make the following minimum payments:</p>
+                        <p class="mb-4 text-sm text-gray-600">
+                            To proceed with SEPU Sacco membership, kindly make the following minimum payments:
+                        </p>
 
                         <ul class="mb-4 space-y-1 text-sm">
                             <li>• Registration Fee: <strong>Kshs. 2,500</strong></li>

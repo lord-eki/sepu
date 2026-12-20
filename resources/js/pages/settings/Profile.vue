@@ -52,7 +52,9 @@ const submit = () => {
         <SettingsLayout>
             <div class="mx-auto max-w-5xl space-y-8">
                 <!-- Header -->
-                <div class="overflow-hidden rounded-3xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 p-4 text-white shadow-xl">
+                <div
+                    class="overflow-hidden rounded-3xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 p-4 text-white shadow-xl"
+                >
                     <div class="flex items-center gap-4 sm:gap-5">
                         <!-- Icon Container -->
                         <div
@@ -77,16 +79,23 @@ const submit = () => {
                         <div>
                             <h1 class="text-lg font-bold sm:text-xl md:text-2xl">Profile Settings</h1>
 
-                            <p class="mt-2 text-sm sm:text-orange-100">Manage your account information and preferences.</p>
+                            <p class="mt-2 text-sm sm:text-orange-100">
+                                Manage your account information and preferences.
+                            </p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Profile Card -->
-                <div class="rounded-3xl border border-gray-200 bg-white p-8 shadow-lg dark:border-gray-700 dark:bg-gray-900">
+                <div
+                    class="rounded-3xl border border-gray-200 bg-white p-8 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+                >
                     <div class="mb-8 flex items-center justify-between">
                         <div>
-                            <HeadingSmall title="Personal Information" description="Update your username and email address." />
+                            <HeadingSmall
+                                title="Personal Information"
+                                description="Update your username and email address."
+                            />
                         </div>
 
                         <span
@@ -143,7 +152,12 @@ const submit = () => {
                                     stroke="currentColor"
                                     viewBox="0 0 24 24"
                                 >
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12H8m8 0l-3-3m3 3l-3 3" />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M16 12H8m8 0l-3-3m3 3l-3 3"
+                                    />
                                 </svg>
 
                                 <Input
@@ -168,7 +182,9 @@ const submit = () => {
                             class="rounded-2xl border border-yellow-200 bg-yellow-50 p-5 dark:border-yellow-700 dark:bg-yellow-900/20"
                         >
                             <div class="space-y-2">
-                                <p class="font-medium text-yellow-800 dark:text-yellow-300">Your email address has not been verified.</p>
+                                <p class="font-medium text-yellow-800 dark:text-yellow-300">
+                                    Your email address has not been verified.
+                                </p>
 
                                 <Link
                                     :href="route('verification.send')"
@@ -179,8 +195,15 @@ const submit = () => {
                                     Resend verification email
                                 </Link>
 
-                                <Transition enter-active-class="transition duration-300" enter-from-class="opacity-0" enter-to-class="opacity-100">
-                                    <p v-if="status === 'verification-link-sent'" class="text-sm font-medium text-green-600 dark:text-green-400">
+                                <Transition
+                                    enter-active-class="transition duration-300"
+                                    enter-from-class="opacity-0"
+                                    enter-to-class="opacity-100"
+                                >
+                                    <p
+                                        v-if="status === 'verification-link-sent'"
+                                        class="text-sm font-medium text-green-600 dark:text-green-400"
+                                    >
                                         ✓ Verification email sent successfully.
                                     </p>
                                 </Transition>

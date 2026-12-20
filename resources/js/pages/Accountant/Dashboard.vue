@@ -42,7 +42,12 @@ const fmt = (v: number | string | null | undefined) => {
                             icon: Landmark,
                             color: 'from-[#FF7A00] to-orange-500',
                         },
-                        { title: 'Pending Transactions', value: stats.transactions.pending, icon: CreditCard, color: 'from-blue-900 to-blue-800' },
+                        {
+                            title: 'Pending Transactions',
+                            value: stats.transactions.pending,
+                            icon: CreditCard,
+                            color: 'from-blue-900 to-blue-800',
+                        },
                     ]"
                     :key="item.title"
                     class="rounded-2xl border-0 bg-gradient-to-br text-white shadow-md transition-transform duration-300 hover:scale-[1.02]"
@@ -121,7 +126,9 @@ const fmt = (v: number | string | null | undefined) => {
                             <CardTitle class="text-[#0A2342]">Total Pending Amount</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p class="text-2xl font-semibold text-[#FF7A00]">{{ fmt(stats.vouchers.total_pending_amount) }}</p>
+                            <p class="text-2xl font-semibold text-[#FF7A00]">
+                                {{ fmt(stats.vouchers.total_pending_amount) }}
+                            </p>
                         </CardContent>
                     </Card>
                 </div>
@@ -141,7 +148,11 @@ const fmt = (v: number | string | null | undefined) => {
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="v in pendingVouchers" :key="v.id" class="border-t transition-all hover:bg-orange-50">
+                            <tr
+                                v-for="v in pendingVouchers"
+                                :key="v.id"
+                                class="border-t transition-all hover:bg-orange-50"
+                            >
                                 <td class="p-3">{{ v.voucher_number }}</td>
                                 <td class="p-3">{{ v.created_by?.name || '—' }}</td>
                                 <td class="p-3">{{ fmt(v.amount) }}</td>

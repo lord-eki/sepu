@@ -1,7 +1,10 @@
 <template>
     <AppLayout
         :breadcrumbs="[
-            { title: isMemberRole ? 'My Accounts' : 'Accounts', href: isMemberRole ? route('my-accounts') : route('accounts.index') },
+            {
+                title: isMemberRole ? 'My Accounts' : 'Accounts',
+                href: isMemberRole ? route('my-accounts') : route('accounts.index'),
+            },
             { title: 'Withdraw' },
         ]"
     >
@@ -11,9 +14,12 @@
                     <div class="p-6">
                         <div class="flex items-center justify-between pb-6">
                             <div>
-                                <h2 class="text-lg leading-tight font-semibold text-gray-800 sm:text-xl">Make Withdrawal</h2>
+                                <h2 class="text-lg leading-tight font-semibold text-gray-800 sm:text-xl">
+                                    Make Withdrawal
+                                </h2>
                                 <p class="mt-1 text-sm text-gray-600">
-                                    {{ account.account_number }} - {{ account.member.first_name }} {{ account.member.last_name }}
+                                    {{ account.account_number }} - {{ account.member.first_name }}
+                                    {{ account.member.last_name }}
                                 </p>
                             </div>
                             <Link
@@ -56,7 +62,11 @@
                                     <div class="mt-1">
                                         <span
                                             class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
-                                            :class="account.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+                                            :class="
+                                                account.is_active
+                                                    ? 'bg-green-100 text-green-800'
+                                                    : 'bg-red-100 text-red-800'
+                                            "
                                         >
                                             {{ account.is_active ? 'Active' : 'Inactive' }}
                                         </span>
@@ -80,7 +90,10 @@
                                 <div class="ml-3">
                                     <h3 class="text-sm font-medium text-red-800">Insufficient Balance</h3>
                                     <div class="mt-2 text-sm text-red-700">
-                                        <p>This account has insufficient balance for withdrawals. Please make a deposit first.</p>
+                                        <p>
+                                            This account has insufficient balance for withdrawals. Please make a deposit
+                                            first.
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -89,7 +102,9 @@
                         <form @submit.prevent="submit" class="space-y-6">
                             <!-- Amount -->
                             <div>
-                                <label for="amount" class="block text-sm font-medium text-gray-700"> Withdrawal Amount (KES) * </label>
+                                <label for="amount" class="block text-sm font-medium text-gray-700">
+                                    Withdrawal Amount (KES) *
+                                </label>
                                 <div class="relative mt-1 rounded-md shadow-sm">
                                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                                         <span class="text-gray-500 sm:text-sm">KES</span>
@@ -112,18 +127,28 @@
                                     {{ form.errors.amount }}
                                 </div>
                                 <div v-if="form.amount > account.available_balance" class="mt-2 text-sm text-red-600">
-                                    Insufficient balance. Maximum withdrawal: {{ formatCurrency(account.available_balance) }}
+                                    Insufficient balance. Maximum withdrawal:
+                                    {{ formatCurrency(account.available_balance) }}
                                 </div>
-                                <div v-if="form.amount > 0 && form.amount <= account.available_balance" class="mt-2 text-sm text-gray-600">
+                                <div
+                                    v-if="form.amount > 0 && form.amount <= account.available_balance"
+                                    class="mt-2 text-sm text-gray-600"
+                                >
                                     New balance will be:
-                                    <span class="font-medium text-blue-600">{{ formatCurrency(account.balance - form.amount) }}</span>
+                                    <span class="font-medium text-blue-600">{{
+                                        formatCurrency(account.balance - form.amount)
+                                    }}</span>
                                 </div>
-                                <div class="mt-2 text-xs text-gray-500">Maximum withdrawal: {{ formatCurrency(account.available_balance) }}</div>
+                                <div class="mt-2 text-xs text-gray-500">
+                                    Maximum withdrawal: {{ formatCurrency(account.available_balance) }}
+                                </div>
                             </div>
 
                             <!-- Payment Method -->
                             <div>
-                                <label for="payment_method" class="block text-sm font-medium text-gray-700"> Payment Method * </label>
+                                <label for="payment_method" class="block text-sm font-medium text-gray-700">
+                                    Payment Method *
+                                </label>
                                 <select
                                     id="payment_method"
                                     v-model="form.payment_method"
@@ -145,9 +170,15 @@
                             <div v-if="form.payment_method && form.payment_method !== 'cash'">
                                 <label for="payment_reference" class="block text-sm font-medium text-gray-700">
                                     Payment Reference
-                                    <span v-if="form.payment_method === 'mobile_money'" class="text-xs text-gray-500">(Phone Number)</span>
-                                    <span v-if="form.payment_method === 'bank_transfer'" class="text-xs text-gray-500">(Account Number)</span>
-                                    <span v-if="form.payment_method === 'cheque'" class="text-xs text-gray-500">(Payee Name)</span>
+                                    <span v-if="form.payment_method === 'mobile_money'" class="text-xs text-gray-500"
+                                        >(Phone Number)</span
+                                    >
+                                    <span v-if="form.payment_method === 'bank_transfer'" class="text-xs text-gray-500"
+                                        >(Account Number)</span
+                                    >
+                                    <span v-if="form.payment_method === 'cheque'" class="text-xs text-gray-500"
+                                        >(Payee Name)</span
+                                    >
                                 </label>
                                 <input
                                     id="payment_reference"
@@ -163,7 +194,9 @@
 
                             <!-- Description -->
                             <div>
-                                <label for="description" class="block text-sm font-medium text-gray-700"> Description </label>
+                                <label for="description" class="block text-sm font-medium text-gray-700">
+                                    Description
+                                </label>
                                 <textarea
                                     id="description"
                                     v-model="form.description"
@@ -196,7 +229,9 @@
                                         <span>Withdrawal Amount:</span>
                                         <span class="font-medium">-{{ formatCurrency(form.amount) }}</span>
                                     </div>
-                                    <div class="flex justify-between border-t pt-2 text-base font-semibold text-red-900">
+                                    <div
+                                        class="flex justify-between border-t pt-2 text-base font-semibold text-red-900"
+                                    >
                                         <span>New Balance:</span>
                                         <span>{{ formatCurrency(account.balance - form.amount) }}</span>
                                     </div>
@@ -212,7 +247,10 @@
                             </div>
 
                             <!-- Account Type Specific Info -->
-                            <div v-if="account.account_type === 'shares'" class="rounded-md border border-yellow-200 bg-yellow-50 p-4">
+                            <div
+                                v-if="account.account_type === 'shares'"
+                                class="rounded-md border border-yellow-200 bg-yellow-50 p-4"
+                            >
                                 <div class="flex">
                                     <div class="flex-shrink-0">
                                         <svg class="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
@@ -227,8 +265,9 @@
                                         <h3 class="text-sm font-medium text-yellow-800">Share Sale Warning</h3>
                                         <div class="mt-2 text-sm text-yellow-700">
                                             <p>
-                                                This withdrawal will be recorded as a share sale. Selling shares reduces your ownership in the
-                                                cooperative and may affect your dividend entitlements. Please ensure this action is intentional.
+                                                This withdrawal will be recorded as a share sale. Selling shares reduces
+                                                your ownership in the cooperative and may affect your dividend
+                                                entitlements. Please ensure this action is intentional.
                                             </p>
                                         </div>
                                     </div>
@@ -254,8 +293,8 @@
                                         <h3 class="text-sm font-medium text-orange-800">Low Balance Warning</h3>
                                         <div class="mt-2 text-sm text-orange-700">
                                             <p>
-                                                This withdrawal will leave your account with a low balance. Consider maintaining a minimum balance for
-                                                optimal account management.
+                                                This withdrawal will leave your account with a low balance. Consider
+                                                maintaining a minimum balance for optimal account management.
                                             </p>
                                         </div>
                                     </div>
@@ -288,7 +327,14 @@
                                         fill="none"
                                         viewBox="0 0 24 24"
                                     >
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                        <circle
+                                            class="opacity-25"
+                                            cx="12"
+                                            cy="12"
+                                            r="10"
+                                            stroke="currentColor"
+                                            stroke-width="4"
+                                        ></circle>
                                         <path
                                             class="opacity-75"
                                             fill="currentColor"

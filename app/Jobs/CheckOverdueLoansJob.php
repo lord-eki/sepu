@@ -29,7 +29,7 @@ class CheckOverdueLoansJob implements ShouldQueue
             $notifications->create(
                 $reminder['user_id'],
                 'Overdue Loan Payment',
-                "Your loan {$reminder['loan_number']} has KES " . number_format($reminder['amount'], 2) . " overdue, {$reminder['days_late']} days late. Please pay to avoid further penalties.",
+                "Your loan {$reminder['loan_number']} has KES ".number_format($reminder['amount'], 2)." overdue, {$reminder['days_late']} days late. Please pay to avoid further penalties.",
                 'loan',
                 'system'
             );

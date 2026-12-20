@@ -127,7 +127,10 @@ const submitForm = () => {
         <Head title="Calculate Dividend" />
 
         <!-- PROCESSING LOADER -->
-        <div v-if="loading || form.processing" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60">
+        <div
+            v-if="loading || form.processing"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 dark:bg-black/60"
+        >
             <div class="loader h-12 w-12 animate-spin rounded-full border-4 border-white border-t-transparent"></div>
         </div>
 
@@ -184,7 +187,10 @@ const submitForm = () => {
         <div class="py-6 max-md:px-3">
             <div class="mx-auto max-w-5xl space-y-8">
                 <!-- EXISTING DIVIDEND -->
-                <div v-if="existingDividend" class="rounded-md border-l-4 border-orange-500 bg-orange-50 py-4 shadow-sm dark:bg-orange-900/30">
+                <div
+                    v-if="existingDividend"
+                    class="rounded-md border-l-4 border-orange-500 bg-orange-50 py-4 shadow-sm dark:bg-orange-900/30"
+                >
                     <div class="flex items-center gap-3 px-4">
                         <svg class="h-6 w-6 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
                             <path
@@ -194,12 +200,17 @@ const submitForm = () => {
                         </svg>
 
                         <div>
-                            <h3 class="text-sm font-semibold text-[#0A1A2F] dark:text-white">Existing Dividend Found</h3>
+                            <h3 class="text-sm font-semibold text-[#0A1A2F] dark:text-white">
+                                Existing Dividend Found
+                            </h3>
 
                             <p class="mt-1 text-sm text-gray-700 dark:text-gray-300">
                                 A dividend for {{ existingDividend.dividend_year }} already exists.
 
-                                <Link :href="route('dividends.show', existingDividend.id)" class="font-medium text-orange-500 underline">
+                                <Link
+                                    :href="route('dividends.show', existingDividend.id)"
+                                    class="font-medium text-orange-500 underline"
+                                >
                                     View existing
                                 </Link>
                             </p>
@@ -208,7 +219,9 @@ const submitForm = () => {
                 </div>
 
                 <!-- OVERVIEW -->
-                <div class="rounded-xl border border-gray-100 bg-white shadow-lg dark:border-gray-700 dark:bg-[#0a0f1a]">
+                <div
+                    class="rounded-xl border border-gray-100 bg-white shadow-lg dark:border-gray-700 dark:bg-[#0a0f1a]"
+                >
                     <div class="p-6">
                         <h3 class="mb-6 text-lg font-semibold text-[#0A1A2F] dark:text-white">Financial Overview</h3>
 
@@ -223,17 +236,27 @@ const submitForm = () => {
                             </div>
 
                             <!-- SHARE DIVIDEND -->
-                            <div class="rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-700 dark:bg-blue-900/40">
-                                <div class="text-sm font-medium text-[#0A1A2F] dark:text-white">Share Dividend Rate</div>
+                            <div
+                                class="rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-700 dark:bg-blue-900/40"
+                            >
+                                <div class="text-sm font-medium text-[#0A1A2F] dark:text-white">
+                                    Share Dividend Rate
+                                </div>
 
-                                <div class="mt-1 text-xl font-bold text-[#0A1A2F] dark:text-white">{{ dividendRate }}%</div>
+                                <div class="mt-1 text-xl font-bold text-[#0A1A2F] dark:text-white">
+                                    {{ dividendRate }}%
+                                </div>
 
                                 <div class="mt-1 text-sm text-gray-600 dark:text-gray-300">From SACCO settings</div>
                             </div>
 
                             <!-- NET PAYABLE -->
-                            <div class="rounded-xl border border-green-200 bg-green-50 p-5 dark:border-green-700 dark:bg-green-900/40">
-                                <div class="text-sm font-medium text-[#0A1A2F] dark:text-white">Estimated Net Payable</div>
+                            <div
+                                class="rounded-xl border border-green-200 bg-green-50 p-5 dark:border-green-700 dark:bg-green-900/40"
+                            >
+                                <div class="text-sm font-medium text-[#0A1A2F] dark:text-white">
+                                    Estimated Net Payable
+                                </div>
 
                                 <div class="mt-1 text-xl font-bold text-green-600">
                                     KSh {{ formatCurrency(calculationSummary?.total_net_payable || 0) }}
@@ -246,7 +269,9 @@ const submitForm = () => {
                 </div>
 
                 <!-- FORM -->
-                <div class="rounded-xl border border-gray-100 bg-white shadow-lg dark:border-gray-700 dark:bg-[#0a0f1a]">
+                <div
+                    class="rounded-xl border border-gray-100 bg-white shadow-lg dark:border-gray-700 dark:bg-[#0a0f1a]"
+                >
                     <div class="p-6">
                         <h3 class="mb-6 text-lg font-semibold text-[#0A1A2F] dark:text-white">Dividend Calculation</h3>
 
@@ -271,13 +296,17 @@ const submitForm = () => {
                                 <div class="rounded-lg bg-gray-100 p-4 dark:bg-gray-800">
                                     <div class="text-sm text-gray-500">Share Dividend Rate</div>
 
-                                    <div class="text-lg font-bold dark:text-white">{{ settings.share_dividend_rate }}%</div>
+                                    <div class="text-lg font-bold dark:text-white">
+                                        {{ settings.share_dividend_rate }}%
+                                    </div>
                                 </div>
 
                                 <div class="rounded-lg bg-gray-100 p-4 dark:bg-gray-800">
                                     <div class="text-sm text-gray-500">Deposit Interest Rate</div>
 
-                                    <div class="text-lg font-bold dark:text-white">{{ settings.deposit_interest_rate }}%</div>
+                                    <div class="text-lg font-bold dark:text-white">
+                                        {{ settings.deposit_interest_rate }}%
+                                    </div>
                                 </div>
 
                                 <div class="rounded-lg bg-gray-100 p-4 dark:bg-gray-800">
@@ -303,7 +332,9 @@ const submitForm = () => {
                                 v-if="calculationSummary"
                                 class="rounded-xl border border-blue-200 bg-blue-50 p-5 dark:border-blue-700 dark:bg-blue-900/40"
                             >
-                                <h4 class="text-md mb-3 font-semibold text-[#0A1A2F] dark:text-white">Calculation Summary</h4>
+                                <h4 class="text-md mb-3 font-semibold text-[#0A1A2F] dark:text-white">
+                                    Calculation Summary
+                                </h4>
 
                                 <div class="grid grid-cols-2 gap-6 md:grid-cols-4">
                                     <div>
@@ -325,7 +356,9 @@ const submitForm = () => {
                                     <div>
                                         <div class="text-sm text-gray-700 dark:text-gray-300">Tax</div>
 
-                                        <div class="text-lg font-bold dark:text-white">KSh {{ formatCurrency(calculationSummary.total_tax) }}</div>
+                                        <div class="text-lg font-bold dark:text-white">
+                                            KSh {{ formatCurrency(calculationSummary.total_tax) }}
+                                        </div>
                                     </div>
 
                                     <div>
@@ -360,7 +393,9 @@ const submitForm = () => {
                                 class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-[#0a0f1a]"
                             >
                                 <div class="border-b bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-900">
-                                    <h4 class="text-md font-semibold text-[#0A1A2F] dark:text-white">Member Dividend Breakdown (Preview)</h4>
+                                    <h4 class="text-md font-semibold text-[#0A1A2F] dark:text-white">
+                                        Member Dividend Breakdown (Preview)
+                                    </h4>
                                 </div>
 
                                 <div class="overflow-x-auto">
@@ -386,11 +421,17 @@ const submitForm = () => {
                                                     </div>
                                                 </td>
 
-                                                <td class="px-4 py-3">KSh {{ formatCurrency(member.share_dividend) }}</td>
+                                                <td class="px-4 py-3">
+                                                    KSh {{ formatCurrency(member.share_dividend) }}
+                                                </td>
 
-                                                <td class="px-4 py-3">KSh {{ formatCurrency(member.deposit_interest) }}</td>
+                                                <td class="px-4 py-3">
+                                                    KSh {{ formatCurrency(member.deposit_interest) }}
+                                                </td>
 
-                                                <td class="px-4 py-3 font-semibold text-green-600">KSh {{ formatCurrency(member.net_payable) }}</td>
+                                                <td class="px-4 py-3 font-semibold text-green-600">
+                                                    KSh {{ formatCurrency(member.net_payable) }}
+                                                </td>
                                             </tr>
                                         </tbody>
                                     </table>

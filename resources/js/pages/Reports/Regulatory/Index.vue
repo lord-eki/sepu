@@ -32,7 +32,9 @@ function goTo(routeName: string) {
         <!-- Intro -->
         <div class="mx-5 mt-5 mb-8">
             <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Regulatory & Compliance Reports</h2>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Reports required for regulators, audits, and compliance oversight</p>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Reports required for regulators, audits, and compliance oversight
+            </p>
         </div>
 
         <!-- Report Cards -->
@@ -61,9 +63,12 @@ function goTo(routeName: string) {
         </div>
 
         <!-- Compliance Notice -->
-        <div class="mx-5 mt-10 rounded-xl border border-yellow-200 bg-yellow-50 p-5 dark:border-yellow-800 dark:bg-yellow-900/20">
+        <div
+            class="mx-5 mt-10 rounded-xl border border-yellow-200 bg-yellow-50 p-5 dark:border-yellow-800 dark:bg-yellow-900/20"
+        >
             <p class="text-sm text-yellow-800 dark:text-yellow-200">
-                ⚠️ Regulatory reports should be reviewed before submission to regulators. Ensure all data is verified and approved.
+                ⚠️ Regulatory reports should be reviewed before submission to regulators. Ensure all data is verified
+                and approved.
             </p>
         </div>
     </AppLayout>

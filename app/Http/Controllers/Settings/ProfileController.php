@@ -1,19 +1,20 @@
 <?php
 
 namespace App\Http\Controllers\Settings;
-use Illuminate\Support\Facades\DB;
+
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\Member;
+use App\Support\ErrorMessage;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Inertia\Inertia;
-use Inertia\Response;
-use App\Models\Member;
-use App\Models\Account;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class ProfileController extends Controller
 {
@@ -66,33 +67,32 @@ class ProfileController extends Controller
     }
 
     public function checkEligibility()
-{
-    $user = Auth::user();
-    $member = Member::where('user_id', $user->id)->first();
+    {
+        $user = Auth::user();
+        $member = Member::where('user_id', $user->id)->first();
 
-    if (!$member) {
-        return response()->json(['eligible' => false, 'reason' => 'Profile incomplete']);
+        if (! $member) {
+            return response()->json(['eligible' => false, 'reason' => 'Profile incomplete']);
+        }
+
+        $hasRegFee = $member->transactions()->where('type', 'registration_fee')->sum('amount') >= 2500;
+        $hasShareCapital = $member->accounts()->where('account_type', 'share_capital')->sum('balance') >= 5000;
+        $hasShareDeposits = $member->accounts()->where('account_type', 'share_deposits')->sum('balance') >= 5000;
+
+        if ($hasRegFee && $hasShareCapital && $hasShareDeposits) {
+            return response()->json(['eligible' => true]);
+        }
+
+        return response()->json([
+            'eligible' => false,
+            'reason' => 'Incomplete minimum requirements',
+            'pending' => [
+                'registration_fee' => $hasRegFee ? 0 : 2500,
+                'share_capital' => $hasShareCapital ? 0 : 5000,
+                'share_deposit' => $hasShareDeposits ? 0 : 5000,
+            ],
+        ]);
     }
-
-    $hasRegFee = $member->transactions()->where('type', 'registration_fee')->sum('amount') >= 2500;
-    $hasShareCapital = $member->accounts()->where('account_type', 'share_capital')->sum('balance') >= 5000;
-    $hasShareDeposits = $member->accounts()->where('account_type', 'share_deposits')->sum('balance') >= 5000;
-
-    if ($hasRegFee && $hasShareCapital && $hasShareDeposits) {
-        return response()->json(['eligible' => true]);
-    }
-
-    return response()->json([
-        'eligible' => false,
-        'reason' => 'Incomplete minimum requirements',
-        'pending' => [
-            'registration_fee' => $hasRegFee ? 0 : 2500,
-            'share_capital' => $hasShareCapital ? 0 : 5000,
-            'share_deposit' => $hasShareDeposits ? 0 : 5000,
-        ],
-    ]);
-}
-
 
     public function complete()
     {
@@ -116,99 +116,97 @@ class ProfileController extends Controller
         ]);
     }
 
-     public function store(Request $request)
-        {
-            $validated = $request->validate([
-                'first_name' => 'required|string|max:255',
-                'last_name'  => 'required|string|max:255',
-                'middle_name'  => 'nullable|string|max:255',
-                'date_of_birth' => 'required|date',
-                'gender' => 'required|string',
-                'marital_status' => 'required|string',
-                'id_type' => 'required|string',
-                'id_number' => 'required|string|unique:members,id_number',
-                'physical_address' => 'required|string|max:255',
-                'city' => 'required|string|max:255',
-                'county' => 'required|string|max:255',
-                'postal_address' => 'nullable|string|max:20',
-                'occupation' => 'nullable|string|max:255',
-                'employer' => 'nullable|string|max:255',
-                'monthly_income' => 'nullable|numeric',
-                'employee_number' => 'nullable|string|max:50',
-                'emergency_contact_name' => 'required|string|max:255',
-                'emergency_contact_phone' => 'required|string|max:20',
-                'emergency_contact_relationship' => 'required|string|max:100',
-                'profile_photo' => 'nullable|image|max:2048',
-                'documents.*' => 'nullable|file|max:5120',
-            ]);
-            $user = Auth::user();
-            if (Member::where('user_id', $user->id)->exists()) {
-                return back()->withInput()->with('error', 'You have already completed your profile.');
-            }
-
-            if ($request->hasFile('profile_photo')) {
-                $path = $request->file('profile_photo')->store('members/photos', 'public');
-                $validated['profile_photo'] = $path;
-            }
-
-
-            if ($request->hasFile('documents')) {
-                $documents = [];
-            
-                foreach ($request->file('documents') as $doc) {
-                    $path = $doc->store('member_documents', 'public');
-            
-                    $documents[] = [
-                        'name' => $doc->getClientOriginalName(),
-                        'path' => $path,
-                        'size' => $doc->getSize(),
-                        'type' => strtoupper($doc->getClientOriginalExtension()),
-                        'uploaded_at' => now()->toDateTimeString(),
-                    ];
-                }
-            
-                $validated['documents'] = $documents;
-            }
-
-            DB::beginTransaction();
-
-            try {
-                $member = Member::create(array_merge($validated, [
-                    'user_id'           => Auth::id(),
-                    'membership_id'     => $this->generateMembershipId(),
-                    'membership_status' => 'pending',
-                    'membership_date'   => now(),
-                ]));
-
-                // Create accounts with proper types and number prefixes
-                $member->accounts()->create([
-                    'account_number'    => $this->generateAccountNumber('share_deposits'),
-                    'account_type'      => 'share_deposits',
-                    'balance'           => 0,
-                    'available_balance' => 0,
-                    'is_active'         => true,
-                ]);
-
-                $member->accounts()->create([
-                    'account_number'    => $this->generateAccountNumber('share_capital'),
-                    'account_type'      => 'share_capital',
-                    'balance'           => 0,
-                    'available_balance' => 0,
-                    'is_active'         => true,
-                ]);
-
-
-                DB::commit();
-
-                return redirect()->route('awaiting-activation')
-                    ->with('success', 'Profile completed successfully! Please wait for approval.');
-            } catch (\Throwable $e) {
-                DB::rollBack();
-                Log::error('Profile completion failed', ['error' => \App\Support\ErrorMessage::from($e)]);
-                return back()->withInput()->with('error', 'Something went wrong while completing your profile. Please try again later.');
-            }
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'first_name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'middle_name' => 'nullable|string|max:255',
+            'date_of_birth' => 'required|date',
+            'gender' => 'required|string',
+            'marital_status' => 'required|string',
+            'id_type' => 'required|string',
+            'id_number' => 'required|string|unique:members,id_number',
+            'physical_address' => 'required|string|max:255',
+            'city' => 'required|string|max:255',
+            'county' => 'required|string|max:255',
+            'postal_address' => 'nullable|string|max:20',
+            'occupation' => 'nullable|string|max:255',
+            'employer' => 'nullable|string|max:255',
+            'monthly_income' => 'nullable|numeric',
+            'employee_number' => 'nullable|string|max:50',
+            'emergency_contact_name' => 'required|string|max:255',
+            'emergency_contact_phone' => 'required|string|max:20',
+            'emergency_contact_relationship' => 'required|string|max:100',
+            'profile_photo' => 'nullable|image|max:2048',
+            'documents.*' => 'nullable|file|max:5120',
+        ]);
+        $user = Auth::user();
+        if (Member::where('user_id', $user->id)->exists()) {
+            return back()->withInput()->with('error', 'You have already completed your profile.');
         }
 
+        if ($request->hasFile('profile_photo')) {
+            $path = $request->file('profile_photo')->store('members/photos', 'public');
+            $validated['profile_photo'] = $path;
+        }
+
+        if ($request->hasFile('documents')) {
+            $documents = [];
+
+            foreach ($request->file('documents') as $doc) {
+                $path = $doc->store('member_documents', 'public');
+
+                $documents[] = [
+                    'name' => $doc->getClientOriginalName(),
+                    'path' => $path,
+                    'size' => $doc->getSize(),
+                    'type' => strtoupper($doc->getClientOriginalExtension()),
+                    'uploaded_at' => now()->toDateTimeString(),
+                ];
+            }
+
+            $validated['documents'] = $documents;
+        }
+
+        DB::beginTransaction();
+
+        try {
+            $member = Member::create(array_merge($validated, [
+                'user_id' => Auth::id(),
+                'membership_id' => $this->generateMembershipId(),
+                'membership_status' => 'pending',
+                'membership_date' => now(),
+            ]));
+
+            // Create accounts with proper types and number prefixes
+            $member->accounts()->create([
+                'account_number' => $this->generateAccountNumber('share_deposits'),
+                'account_type' => 'share_deposits',
+                'balance' => 0,
+                'available_balance' => 0,
+                'is_active' => true,
+            ]);
+
+            $member->accounts()->create([
+                'account_number' => $this->generateAccountNumber('share_capital'),
+                'account_type' => 'share_capital',
+                'balance' => 0,
+                'available_balance' => 0,
+                'is_active' => true,
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('awaiting-activation')
+                ->with('success', 'Profile completed successfully! Please wait for approval.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Profile completion failed', ['error' => ErrorMessage::from($e)]);
+
+            return back()->withInput()->with('error', 'Something went wrong while completing your profile. Please try again later.');
+        }
+    }
 
     public function updatePhoto(Request $request)
     {
@@ -234,11 +232,10 @@ class ProfileController extends Controller
         return back()->with('success', 'Profile photo updated successfully.');
     }
 
-
     private function generateMembershipId(): string
     {
         do {
-            $id = 'MEM' . str_pad(random_int(1, 999999), 6, '0', STR_PAD_LEFT);
+            $id = 'MEM'.str_pad(random_int(1, 999999), 6, '0', STR_PAD_LEFT);
         } while (Member::where('membership_id', $id)->exists());
 
         return $id;
@@ -247,7 +244,7 @@ class ProfileController extends Controller
     private function generateAccountNumber(string $prefix): string
     {
         do {
-            $number = $prefix . str_pad(random_int(1, 9999999), 7, '0', STR_PAD_LEFT);
+            $number = $prefix.str_pad(random_int(1, 9999999), 7, '0', STR_PAD_LEFT);
         } while (DB::table('accounts')->where('account_number', $number)->exists());
 
         return $number;
@@ -280,12 +277,12 @@ class ProfileController extends Controller
             $validated = $request->validate([
                 'middle_name' => 'nullable|string|max:255',
                 'occupation' => 'nullable|string|max:255',
-                'employer'   => 'nullable|string|max:255',
+                'employer' => 'nullable|string|max:255',
                 'monthly_income' => 'nullable|numeric|min:0',
                 'physical_address' => 'nullable|string|max:255',
-                'postal_address'   => 'nullable|string|max:255',
-                'city'    => 'nullable|string|max:255',
-                'county'  => 'nullable|string|max:255',
+                'postal_address' => 'nullable|string|max:255',
+                'city' => 'nullable|string|max:255',
+                'county' => 'nullable|string|max:255',
                 'country' => 'nullable|string|max:255',
                 'emergency_contact_name' => 'nullable|string|max:255',
                 'emergency_contact_phone' => 'nullable|string|max:20',
@@ -299,12 +296,10 @@ class ProfileController extends Controller
         } catch (\Throwable $e) {
             Log::error('Profile update failed', [
                 'user_id' => $user->id,
-                'error'   => \App\Support\ErrorMessage::from($e),
+                'error' => ErrorMessage::from($e),
             ]);
 
-            return back()->with('error', 'Something went wrong: ' . \App\Support\ErrorMessage::from($e));
+            return back()->with('error', 'Something went wrong: '.ErrorMessage::from($e));
         }
     }
-
 }
-

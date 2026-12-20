@@ -118,7 +118,7 @@ class LoanRepaymentReversalService
             ->where('status', 'completed')
             ->get();
 
-        $linked = $transactions->contains(fn(Transaction $t) => (int) $t->journal_entry_id === (int) $entry->id);
+        $linked = $transactions->contains(fn (Transaction $t) => (int) $t->journal_entry_id === (int) $entry->id);
 
         foreach ($transactions as $transaction) {
             $this->balances->reverse($transaction, $reason, $by, true);

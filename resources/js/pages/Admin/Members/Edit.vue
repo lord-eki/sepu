@@ -1,7 +1,15 @@
 <template>
     <!-- Loader Overlay -->
-    <div v-if="form.processing" class="fixed inset-0 z-50 flex cursor-wait flex-col items-center justify-center bg-gray-800/50">
-        <svg class="h-10 w-10 animate-spin text-orange-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+    <div
+        v-if="form.processing"
+        class="fixed inset-0 z-50 flex cursor-wait flex-col items-center justify-center bg-gray-800/50"
+    >
+        <svg
+            class="h-10 w-10 animate-spin text-orange-500"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+        >
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>
@@ -43,7 +51,13 @@
                         :class="flashType === 'success' ? 'text-green-600' : 'text-red-600'"
                     />
                     <p class="ml-3 text-sm">{{ flashMessage }}</p>
-                    <button type="button" class="ml-auto text-gray-500 hover:text-gray-700" @click="flashMessage = null">✕</button>
+                    <button
+                        type="button"
+                        class="ml-auto text-gray-500 hover:text-gray-700"
+                        @click="flashMessage = null"
+                    >
+                        ✕
+                    </button>
                 </div>
             </transition>
         </div>
@@ -60,19 +74,34 @@
                                 <label class="label">Profile Photo</label>
                                 <div class="mt-1 flex items-center space-x-5">
                                     <div class="flex-shrink-0">
-                                        <img v-if="photoPreview" :src="photoPreview" class="h-20 w-20 rounded-full object-cover" />
+                                        <img
+                                            v-if="photoPreview"
+                                            :src="photoPreview"
+                                            class="h-20 w-20 rounded-full object-cover"
+                                        />
                                         <img
                                             v-else-if="member.profile_photo"
                                             :src="`/storage/${member.profile_photo}`"
                                             alt="Profile"
                                             class="h-28 w-28 rounded-full border-4 border-white bg-gray-100 object-cover shadow-md"
                                         />
-                                        <div v-else class="flex h-20 w-20 items-center justify-center rounded-full bg-gray-300">
+                                        <div
+                                            v-else
+                                            class="flex h-20 w-20 items-center justify-center rounded-full bg-gray-300"
+                                        >
                                             <User class="h-12 w-12 text-gray-400" />
                                         </div>
                                     </div>
-                                    <input type="file" ref="photoInput" accept="image/*" class="hidden" @change="handlePhotoUpload" />
-                                    <button type="button" @click="$refs.photoInput.click()" class="btn-outline">Change photo</button>
+                                    <input
+                                        type="file"
+                                        ref="photoInput"
+                                        accept="image/*"
+                                        class="hidden"
+                                        @change="handlePhotoUpload"
+                                    />
+                                    <button type="button" @click="$refs.photoInput.click()" class="btn-outline">
+                                        Change photo
+                                    </button>
                                 </div>
                             </div>
 

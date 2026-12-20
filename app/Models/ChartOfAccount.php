@@ -28,13 +28,12 @@ class ChartOfAccount extends Model
     ];
 
     protected $casts = [
-        'opening_balance'   => 'decimal:2',
-        'current_balance'   => 'decimal:2',
-        'is_active'         => 'boolean',
+        'opening_balance' => 'decimal:2',
+        'current_balance' => 'decimal:2',
+        'is_active' => 'boolean',
         'is_system_account' => 'boolean',
-        'level'             => 'integer',
+        'level' => 'integer',
     ];
-
 
     public function parentAccount()
     {
@@ -46,19 +45,17 @@ class ChartOfAccount extends Model
         return $this->hasMany(ChartOfAccount::class, 'parent_account_id');
     }
 
-  
     public function allChildren()
     {
         return $this->hasMany(ChartOfAccount::class, 'parent_account_id')
-                    ->with('allChildren')
-                    ->orderBy('account_code');
+            ->with('allChildren')
+            ->orderBy('account_code');
     }
 
- 
     public function parentChain()
     {
         return $this->belongsTo(ChartOfAccount::class, 'parent_account_id')
-                    ->with('parentChain');
+            ->with('parentChain');
     }
 
     public function journalEntryLines()
@@ -70,7 +67,6 @@ class ChartOfAccount extends Model
     {
         return $this->hasMany(BudgetItem::class, 'chart_of_account_id');
     }
-
 
     public function scopeActive($query)
     {
@@ -85,7 +81,7 @@ class ChartOfAccount extends Model
     public function scopePostable($query)
     {
         return $query->whereNotIn('account_type', ['header'])
-                     ->whereDoesntHave('childAccounts');
+            ->whereDoesntHave('childAccounts');
     }
 
     public function scopeRoots($query)
@@ -93,10 +89,9 @@ class ChartOfAccount extends Model
         return $query->whereNull('parent_account_id');
     }
 
-
     public function isPostable(): bool
     {
-        return !in_array($this->account_type, ['header'])
+        return ! in_array($this->account_type, ['header'])
             && $this->childAccounts()->doesntExist();
     }
 
@@ -105,6 +100,7 @@ class ChartOfAccount extends Model
         if ($this->normal_balance) {
             return $this->normal_balance;
         }
+
         return in_array($this->account_type, ['asset', 'expense']) ? 'debit' : 'credit';
     }
 
@@ -113,16 +109,20 @@ class ChartOfAccount extends Model
         $query = $this->journalEntryLines()
             ->whereHas('journalEntry', function ($q) use ($startDate, $endDate) {
                 $q->where('status', 'posted');
-                if ($startDate) $q->where('entry_date', '>=', $startDate);
-                if ($endDate)   $q->where('entry_date', '<=', $endDate);
+                if ($startDate) {
+                    $q->where('entry_date', '>=', $startDate);
+                }
+                if ($endDate) {
+                    $q->where('entry_date', '<=', $endDate);
+                }
             });
 
-        $debits  = (clone $query)->where('entry_type', 'debit')->sum('amount');
+        $debits = (clone $query)->where('entry_type', 'debit')->sum('amount');
         $credits = (clone $query)->where('entry_type', 'credit')->sum('amount');
 
         return $this->getNormalBalanceSide() === 'debit'
-            ? (float)($debits - $credits)
-            : (float)($credits - $debits);
+            ? (float) ($debits - $credits)
+            : (float) ($credits - $debits);
     }
 
     public function getTotalBalance(?string $startDate = null, ?string $endDate = null): float
@@ -131,53 +131,54 @@ class ChartOfAccount extends Model
         foreach ($this->childAccounts as $child) {
             $total += $child->getTotalBalance($startDate, $endDate);
         }
+
         return $total;
     }
 
-  
     public function getFullPathNameAttribute(): string
     {
-        $parts  = [$this->account_name];
+        $parts = [$this->account_name];
         $parent = $this->parentAccount;
         while ($parent) {
             array_unshift($parts, $parent->account_name);
             $parent = $parent->parentAccount;
         }
+
         return implode(' > ', $parts);
     }
 
- 
     public function getDropdownLabelAttribute(): string
     {
         $indent = str_repeat('　', max(0, ($this->level ?? 1) - 1));
-        return $indent . $this->account_code . ' – ' . $this->account_name;
+
+        return $indent.$this->account_code.' – '.$this->account_name;
     }
 
     public function getTypeLabel(): string
     {
-        return match($this->account_type) {
-            'asset'        => 'Asset',
-            'liability'    => 'Liability',
-            'equity'       => 'Equity',
-            'revenue'      => 'Income',
-            'expense'      => 'Expense',
+        return match ($this->account_type) {
+            'asset' => 'Asset',
+            'liability' => 'Liability',
+            'equity' => 'Equity',
+            'revenue' => 'Income',
+            'expense' => 'Expense',
             'contra_asset' => 'Contra Asset',
-            'header'       => 'Header / Group',
-            default        => ucfirst($this->account_type),
+            'header' => 'Header / Group',
+            default => ucfirst($this->account_type),
         };
     }
 
     public function getTypeBadgeColor(): string
     {
-        return match($this->account_type) {
-            'asset'        => 'blue',
-            'liability'    => 'red',
-            'equity'       => 'purple',
-            'revenue'      => 'green',
-            'expense'      => 'orange',
+        return match ($this->account_type) {
+            'asset' => 'blue',
+            'liability' => 'red',
+            'equity' => 'purple',
+            'revenue' => 'green',
+            'expense' => 'orange',
             'contra_asset' => 'yellow',
-            'header'       => 'gray',
-            default        => 'gray',
+            'header' => 'gray',
+            default => 'gray',
         };
     }
 }

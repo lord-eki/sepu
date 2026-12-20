@@ -48,10 +48,17 @@ const props = defineProps<{ report: any; start_date: string; end_date: string }>
 
 const start = ref(props.start_date);
 const end = ref(props.end_date);
-const breadcrumbs = [{ title: 'Financial Reports', href: route('reports.financial.index') }, { title: 'Income Statement' }];
+const breadcrumbs = [
+    { title: 'Financial Reports', href: route('reports.financial.index') },
+    { title: 'Income Statement' },
+];
 
 function apply() {
-    router.get(route('reports.financial.income-statement'), { start_date: start.value, end_date: end.value }, { preserveState: true, replace: true });
+    router.get(
+        route('reports.financial.income-statement'),
+        { start_date: start.value, end_date: end.value },
+        { preserveState: true, replace: true },
+    );
 }
 
 function rowsOf(title: string, section: any): (string | number)[][] {
@@ -59,7 +66,12 @@ function rowsOf(title: string, section: any): (string | number)[][] {
 
     for (const group of section.groups) {
         for (const account of group.accounts) {
-            rows.push([title, label(group.category), `${account.account_code} ${account.account_name}`, account.amount]);
+            rows.push([
+                title,
+                label(group.category),
+                `${account.account_code} ${account.account_name}`,
+                account.amount,
+            ]);
         }
     }
 

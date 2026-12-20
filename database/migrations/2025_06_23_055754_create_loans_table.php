@@ -43,7 +43,7 @@ return new class extends Migration
             $table->decimal('penalty_balance', 15, 2)->default(0.00);
             $table->integer('days_in_arrears')->default(0);
             $table->timestamps();
-            
+
             $table->index(['member_id', 'status']);
             $table->index(['status']);
             $table->index(['application_date']);

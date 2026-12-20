@@ -21,7 +21,11 @@ const startDate = ref(props.start_date);
 const endDate = ref(props.end_date);
 
 function applyDateFilter() {
-    router.get(route('reports.loans.disbursement'), { start_date: startDate.value, end_date: endDate.value }, { preserveState: true, replace: true });
+    router.get(
+        route('reports.loans.disbursement'),
+        { start_date: startDate.value, end_date: endDate.value },
+        { preserveState: true, replace: true },
+    );
 }
 
 function money(value: number) {
@@ -41,8 +45,12 @@ const breadcrumbs = [{ title: 'Loan Reports', href: route('reports.loansReport.i
         <!-- PAGE HEADER -->
         <div class="mx-6 mt-6 mb-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
-                <h2 class="text-3xl font-extrabold tracking-tight text-[#0B1F3A] dark:text-orange-400">Loan Disbursement</h2>
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">View and analyze loan disbursement activity for the selected period.</p>
+                <h2 class="text-3xl font-extrabold tracking-tight text-[#0B1F3A] dark:text-orange-400">
+                    Loan Disbursement
+                </h2>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                    View and analyze loan disbursement activity for the selected period.
+                </p>
             </div>
 
             <!-- Date Filter -->
@@ -141,11 +149,15 @@ const breadcrumbs = [{ title: 'Loan Reports', href: route('reports.loansReport.i
         </div>
 
         <!-- DISBURSEMENT TABLE -->
-        <div class="mx-6 mb-10 overflow-x-auto rounded-2xl border border-orange-200 bg-white shadow-sm dark:border-[#1f3a63] dark:bg-[#0B1F3A]">
+        <div
+            class="mx-6 mb-10 overflow-x-auto rounded-2xl border border-orange-200 bg-white shadow-sm dark:border-[#1f3a63] dark:bg-[#0B1F3A]"
+        >
             <table v-if="disbursements.length > 0" class="min-w-full text-sm">
                 <thead class="border-b border-orange-200 bg-orange-50 dark:border-[#1f3a63] dark:bg-[#122C4F]">
                     <tr>
-                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Loan Number</th>
+                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">
+                            Loan Number
+                        </th>
                         <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Member</th>
                         <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Product</th>
                         <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Amount</th>
@@ -154,12 +166,18 @@ const breadcrumbs = [{ title: 'Loan Reports', href: route('reports.loansReport.i
                 </thead>
 
                 <tbody class="divide-y divide-orange-100 dark:divide-[#1f3a63]">
-                    <tr v-for="loan in disbursements" :key="loan.id" class="transition hover:bg-orange-50 dark:hover:bg-[#122C4F]">
+                    <tr
+                        v-for="loan in disbursements"
+                        :key="loan.id"
+                        class="transition hover:bg-orange-50 dark:hover:bg-[#122C4F]"
+                    >
                         <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">
                             {{ loan.loan_number }}
                         </td>
 
-                        <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">{{ loan.member.first_name }} {{ loan.member.last_name }}</td>
+                        <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">
+                            {{ loan.member.first_name }} {{ loan.member.last_name }}
+                        </td>
 
                         <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">
                             {{ loan.loanProduct.name }}
@@ -176,7 +194,9 @@ const breadcrumbs = [{ title: 'Loan Reports', href: route('reports.loansReport.i
                 </tbody>
             </table>
 
-            <div v-else class="p-6 text-center text-orange-500 italic">No loan disbursements found for the selected period.</div>
+            <div v-else class="p-6 text-center text-orange-500 italic">
+                No loan disbursements found for the selected period.
+            </div>
         </div>
     </AppLayout>
 </template>

@@ -23,10 +23,10 @@ class CalculateLoanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'loan_product_id'    => ['required','exists:loan_products,id'],
-            'principal_amount'   => ['required','numeric','min:1'],
-            'term_months'        => ['required','integer','min:1'],
-            'member_id'          => ['nullable','exists:members,id'],
+            'loan_product_id' => ['required', 'exists:loan_products,id'],
+            'principal_amount' => ['required', 'numeric', 'min:1'],
+            'term_months' => ['required', 'integer', 'min:1'],
+            'member_id' => ['nullable', 'exists:members,id'],
         ];
     }
 }

@@ -25,7 +25,7 @@ return new class extends Migration
             $table->foreignId('approved_by')->nullable()->constrained('users');
             $table->text('notes')->nullable();
             $table->timestamps();
-            
+
             $table->unique(['dividend_year']);
         });
     }

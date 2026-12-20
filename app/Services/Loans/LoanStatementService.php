@@ -2,8 +2,8 @@
 
 namespace App\Services\Loans;
 
-use App\Models\Loan;
 use App\Models\JournalEntry;
+use App\Models\Loan;
 use App\Services\Accounts\LedgerService;
 
 class LoanStatementService
@@ -81,7 +81,7 @@ class LoanStatementService
             'id' => $loan->id,
             'loan_number' => $loan->loan_number,
             'status' => $loan->status,
-            'member_name' => $loan->member->first_name . ' ' . $loan->member->last_name,
+            'member_name' => $loan->member->first_name.' '.$loan->member->last_name,
             'membership_id' => $loan->member->membership_id,
             'product' => $loan->loanProduct->name ?? null,
             'disbursed_amount' => (float) $loan->disbursed_amount,

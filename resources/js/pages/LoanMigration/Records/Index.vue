@@ -5,19 +5,33 @@
         <div class="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Records · {{ batch.batch_number }}</h1>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ records.total }} loan{{ records.total === 1 ? '' : 's' }}</p>
+                    <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                        Records · {{ batch.batch_number }}
+                    </h1>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                        {{ records.total }} loan{{ records.total === 1 ? '' : 's' }}
+                    </p>
                 </div>
                 <div v-if="editable" class="flex gap-3">
-                    <Link :href="route('loan-migration.import', batch.id)" :class="secondaryButton">Import spreadsheet</Link>
-                    <Link :href="route('loan-migration.records.create', batch.id)" :class="primaryButton">Add record</Link>
+                    <Link :href="route('loan-migration.import', batch.id)" :class="secondaryButton"
+                        >Import spreadsheet</Link
+                    >
+                    <Link :href="route('loan-migration.records.create', batch.id)" :class="primaryButton"
+                        >Add record</Link
+                    >
                 </div>
             </div>
 
             <div
                 class="grid grid-cols-1 gap-3 rounded-3xl border border-slate-200/70 bg-white/90 p-4 md:grid-cols-4 dark:border-slate-800 dark:bg-slate-900/80"
             >
-                <input v-model="filter.search" type="text" placeholder="Search loan or member number" :class="inputClass" @keyup.enter="apply" />
+                <input
+                    v-model="filter.search"
+                    type="text"
+                    placeholder="Search loan or member number"
+                    :class="inputClass"
+                    @keyup.enter="apply"
+                />
                 <select v-model="filter.validation" :class="inputClass" @change="apply">
                     <option value="">All validation results</option>
                     <option value="pending">Not validated</option>
@@ -34,9 +48,13 @@
                 <button type="button" :class="secondaryButton" @click="apply">Apply</button>
             </div>
 
-            <div class="overflow-x-auto rounded-3xl border border-slate-200/70 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+            <div
+                class="overflow-x-auto rounded-3xl border border-slate-200/70 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
+            >
                 <table class="min-w-full text-sm">
-                    <thead class="bg-slate-50 text-left text-xs tracking-wide text-slate-500 uppercase dark:bg-slate-900 dark:text-slate-400">
+                    <thead
+                        class="bg-slate-50 text-left text-xs tracking-wide text-slate-500 uppercase dark:bg-slate-900 dark:text-slate-400"
+                    >
                         <tr>
                             <th class="px-4 py-3">Loan</th>
                             <th class="px-4 py-3">Member</th>
@@ -56,7 +74,9 @@
                         <tr v-for="record in records.data" :key="record.id" class="align-top">
                             <td class="px-4 py-3">
                                 <p class="font-medium text-slate-900 dark:text-white">{{ record.loan_number }}</p>
-                                <p v-if="record.is_top_up" class="text-xs text-blue-600">Top-up of {{ record.parent_loan_number || '—' }}</p>
+                                <p v-if="record.is_top_up" class="text-xs text-blue-600">
+                                    Top-up of {{ record.parent_loan_number || '—' }}
+                                </p>
                                 <p class="text-xs text-slate-500">{{ record.loan_status }}</p>
                             </td>
                             <td class="px-4 py-3">{{ record.member_number }}</td>
@@ -65,7 +85,10 @@
                             <td class="px-4 py-3 text-right">{{ money(record.total_amount_paid) }}</td>
                             <td class="px-4 py-3 text-right">{{ money(record.outstanding_balance) }}</td>
                             <td class="px-4 py-3">
-                                <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="validationClass(record.validation_status)">
+                                <span
+                                    class="rounded-full px-2 py-0.5 text-xs font-medium"
+                                    :class="validationClass(record.validation_status)"
+                                >
                                     {{ record.validation_status }}
                                 </span>
                                 <ul v-if="messages(record).length" class="mt-1 list-disc pl-4 text-xs text-rose-600">
@@ -73,16 +96,25 @@
                                 </ul>
                             </td>
                             <td class="px-4 py-3">
-                                <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="processingClass(record.processing_status)">
+                                <span
+                                    class="rounded-full px-2 py-0.5 text-xs font-medium"
+                                    :class="processingClass(record.processing_status)"
+                                >
                                     {{ record.processing_status }}
                                 </span>
-                                <p v-if="record.processing_error" class="mt-1 text-xs text-rose-600">{{ record.processing_error }}</p>
+                                <p v-if="record.processing_error" class="mt-1 text-xs text-rose-600">
+                                    {{ record.processing_error }}
+                                </p>
                             </td>
                             <td v-if="editable" class="space-x-3 px-4 py-3 text-right whitespace-nowrap">
-                                <Link :href="route('loan-migration.records.edit', [batch.id, record.id])" class="text-blue-600 hover:underline"
+                                <Link
+                                    :href="route('loan-migration.records.edit', [batch.id, record.id])"
+                                    class="text-blue-600 hover:underline"
                                     >Edit</Link
                                 >
-                                <button type="button" class="text-rose-600 hover:underline" @click="remove(record)">Delete</button>
+                                <button type="button" class="text-rose-600 hover:underline" @click="remove(record)">
+                                    Delete
+                                </button>
                             </td>
                         </tr>
                     </tbody>
@@ -109,7 +141,8 @@ const props = defineProps<{
 const secondaryButton =
     'rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200';
 const primaryButton = 'rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-orange-600';
-const inputClass = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950';
+const inputClass =
+    'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950';
 
 const filter = reactive({
     search: props.filters?.search ?? '',
@@ -127,7 +160,9 @@ const breadcrumbs = [
 
 // Formats an amount with thousands separators and two decimals.
 function money(value: number | string | null | undefined) {
-    return new Intl.NumberFormat('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value ?? 0));
+    return new Intl.NumberFormat('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+        Number(value ?? 0),
+    );
 }
 
 // Flattens a record's validation errors into a list of messages.
@@ -156,7 +191,11 @@ function processingClass(status: string) {
 function apply() {
     router.get(
         route('loan-migration.records.index', props.batch.id),
-        { search: filter.search || undefined, validation: filter.validation || undefined, processing: filter.processing || undefined },
+        {
+            search: filter.search || undefined,
+            validation: filter.validation || undefined,
+            processing: filter.processing || undefined,
+        },
         { preserveState: true, replace: true },
     );
 }

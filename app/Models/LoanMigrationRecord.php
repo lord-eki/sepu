@@ -2,9 +2,8 @@
 
 namespace App\Models;
 
-use App\Enums\LoanMigrationRecordValidationStatus;
 use App\Enums\LoanMigrationProcessingStatus;
-
+use App\Enums\LoanMigrationRecordValidationStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,7 +17,7 @@ class LoanMigrationRecord extends Model
         'batch_id',
         'member_id',
         'member_number',
-        'loan_number','loan_product_id',
+        'loan_number', 'loan_product_id',
         'original_loan_amount',
         'date_disbursed',
         'interest_rate',
@@ -55,15 +54,14 @@ class LoanMigrationRecord extends Model
         'processed_at' => 'datetime',
     ];
 
-  
     public function batch(): BelongsTo
     {
-        return $this->belongsTo(LoanMigrationBatch::class,'batch_id');
+        return $this->belongsTo(LoanMigrationBatch::class, 'batch_id');
     }
 
     public function member(): BelongsTo
     {
-        return $this->belongsTo(Member::class,'member_id');
+        return $this->belongsTo(Member::class, 'member_id');
     }
 
     public function guarantors(): HasMany
@@ -71,7 +69,6 @@ class LoanMigrationRecord extends Model
         return $this->hasMany(LoanMigrationGuarantor::class, 'record_id');
     }
 
-   
     public function loanProduct(): BelongsTo
     {
         return $this->belongsTo(
@@ -80,7 +77,6 @@ class LoanMigrationRecord extends Model
         );
     }
 
-   
     public function loan(): BelongsTo
     {
         return $this->belongsTo(
@@ -89,7 +85,6 @@ class LoanMigrationRecord extends Model
         );
     }
 
-   
     public function isValid(): bool
     {
         return $this->validation_status?->canBeProcessed() ?? false;
@@ -111,21 +106,20 @@ class LoanMigrationRecord extends Model
             && $this->processing_status === LoanMigrationProcessingStatus::PENDING;
     }
 
-      
-        public function addValidationError(
-                string $field,
-                string $message
-            ): void {
-                $errors = $this->validation_errors ?? [];
+    public function addValidationError(
+        string $field,
+        string $message
+    ): void {
+        $errors = $this->validation_errors ?? [];
 
-                $errors[$field][] = $message;
+        $errors[$field][] = $message;
 
-                $this->validation_errors = $errors;
+        $this->validation_errors = $errors;
 
-                $this->validation_status =
-                    LoanMigrationRecordValidationStatus::INVALID;
-            }
-   
+        $this->validation_status =
+            LoanMigrationRecordValidationStatus::INVALID;
+    }
+
     public function clearValidationErrors(): void
     {
         $this->validation_errors = null;
@@ -156,7 +150,4 @@ class LoanMigrationRecord extends Model
         $this->processing_status = LoanMigrationProcessingStatus::FAILED;
         $this->processing_error = $error;
     }
-
-    
 }
-

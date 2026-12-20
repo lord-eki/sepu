@@ -8,12 +8,16 @@
                     class="flex flex-col gap-4 rounded-3xl border-white/20 bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 p-5 py-8 shadow-lg backdrop-blur-xl md:flex-row md:items-center md:justify-between"
                 >
                     <div class="flex gap-4">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/10 backdrop-blur">
+                        <div
+                            class="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/10 backdrop-blur"
+                        >
                             <Banknote class="h-6 w-6 text-white" />
                         </div>
                         <div>
                             <h1 class="text-2xl font-bold tracking-tight text-white md:text-3xl">Loan Management</h1>
-                            <p class="mt-1 text-sm text-slate-200">Manage applications, approvals, disbursements and loan reviews</p>
+                            <p class="mt-1 text-sm text-slate-200">
+                                Manage applications, approvals, disbursements and loan reviews
+                            </p>
                         </div>
                     </div>
 
@@ -123,7 +127,9 @@
                 <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
                     <div class="overflow-x-auto">
                         <table class="min-w-full text-sm">
-                            <thead class="bg-slate-50 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase">
+                            <thead
+                                class="bg-slate-50 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase"
+                            >
                                 <tr>
                                     <th class="px-5 py-4">Loan</th>
                                     <th class="px-5 py-4">Member</th>
@@ -141,13 +147,20 @@
                                     </td>
 
                                     <td class="px-5 py-4">
-                                        <div class="font-medium text-slate-900">{{ loan.member.first_name }} {{ loan.member.last_name }}</div>
+                                        <div class="font-medium text-slate-900">
+                                            {{ loan.member.first_name }} {{ loan.member.last_name }}
+                                        </div>
                                         <div class="text-xs text-slate-400">{{ loan.member.membership_id }}</div>
                                     </td>
 
                                     <td class="px-5 py-4">
-                                        <div class="font-medium text-slate-900">KES {{ formatCurrency(loan.applied_amount) }}</div>
-                                        <div v-if="loan.approved_amount" class="mt-1 text-xs font-medium text-emerald-600">
+                                        <div class="font-medium text-slate-900">
+                                            KES {{ formatCurrency(loan.applied_amount) }}
+                                        </div>
+                                        <div
+                                            v-if="loan.approved_amount"
+                                            class="mt-1 text-xs font-medium text-emerald-600"
+                                        >
                                             Approved: KES {{ formatCurrency(loan.approved_amount) }}
                                         </div>
                                     </td>
@@ -202,7 +215,9 @@
                                 </tr>
 
                                 <tr v-if="!loans.data?.length">
-                                    <td colspan="6" class="px-5 py-10 text-center text-sm text-slate-400">No loan records found</td>
+                                    <td colspan="6" class="px-5 py-10 text-center text-sm text-slate-400">
+                                        No loan records found
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -216,14 +231,19 @@
         </div>
 
         <!-- Eligibility Modal -->
-        <div v-if="openModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm">
+        <div
+            v-if="openModal"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-sm"
+        >
             <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
                 <div class="mb-5 flex items-center justify-between">
                     <div>
                         <h2 class="text-lg font-semibold text-slate-900">Check Eligibility</h2>
                         <p class="text-sm text-slate-500">Select member to continue</p>
                     </div>
-                    <button @click="openModal = false" class="rounded-full p-2 text-slate-500 hover:bg-slate-100">✕</button>
+                    <button @click="openModal = false" class="rounded-full p-2 text-slate-500 hover:bg-slate-100">
+                        ✕
+                    </button>
                 </div>
 
                 <div v-if="loadingMembers" class="mb-3 text-sm text-slate-500">Loading members...</div>
@@ -271,7 +291,10 @@
                     >
                         Cancel
                     </button>
-                    <button @click="checkEligibility" class="rounded-2xl bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
+                    <button
+                        @click="checkEligibility"
+                        class="rounded-2xl bg-blue-900 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+                    >
                         Continue
                     </button>
                 </div>
@@ -286,12 +309,16 @@
             <div class="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-2xl">
                 <div class="mb-5 flex items-center justify-between">
                     <h2 class="text-xl font-bold text-slate-900">Approve Loan</h2>
-                    <button @click="closeApprovalModal" class="rounded-full p-2 text-slate-500 hover:bg-slate-100">✕</button>
+                    <button @click="closeApprovalModal" class="rounded-full p-2 text-slate-500 hover:bg-slate-100">
+                        ✕
+                    </button>
                 </div>
 
                 <div class="mb-4 rounded-2xl bg-slate-50 p-4">
                     <p class="text-sm text-slate-500">Applied Amount</p>
-                    <p class="mt-1 text-2xl font-bold text-slate-900">KES {{ formatCurrency(selectedLoan.applied_amount || 0) }}</p>
+                    <p class="mt-1 text-2xl font-bold text-slate-900">
+                        KES {{ formatCurrency(selectedLoan.applied_amount || 0) }}
+                    </p>
                 </div>
 
                 <label class="text-sm font-semibold text-slate-700">Amount To Approve</label>
@@ -310,12 +337,16 @@
 
                     <div class="rounded-2xl bg-orange-50 p-4">
                         <p class="text-sm text-orange-600">Total Interest</p>
-                        <p class="mt-1 text-xl font-bold text-orange-700">KES {{ formatCurrency(totalInterestPreview) }}</p>
+                        <p class="mt-1 text-xl font-bold text-orange-700">
+                            KES {{ formatCurrency(totalInterestPreview) }}
+                        </p>
                     </div>
 
                     <div class="rounded-2xl bg-slate-50 p-4">
                         <p class="text-sm text-slate-600">Net Disbursement</p>
-                        <p class="mt-1 text-xl font-bold text-slate-900">KES {{ formatCurrency(netDisbursementPreview) }}</p>
+                        <p class="mt-1 text-xl font-bold text-slate-900">
+                            KES {{ formatCurrency(netDisbursementPreview) }}
+                        </p>
                     </div>
                 </div>
 
@@ -327,7 +358,10 @@
                 />
 
                 <div class="mt-5 flex justify-end gap-3">
-                    <button @click="closeApprovalModal" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50">
+                    <button
+                        @click="closeApprovalModal"
+                        class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50"
+                    >
                         Cancel
                     </button>
 
@@ -338,7 +372,12 @@
                     >
                         <svg v-if="approvingLoan" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
                             <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25" />
-                            <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="4" class="opacity-90" />
+                            <path
+                                d="M22 12a10 10 0 0 0-10-10"
+                                stroke="currentColor"
+                                stroke-width="4"
+                                class="opacity-90"
+                            />
                         </svg>
                         {{ approvingLoan ? 'Approving...' : 'Approve' }}
                     </button>
@@ -354,7 +393,9 @@
             <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
                 <div class="mb-5 flex items-center justify-between">
                     <h2 class="text-xl font-bold text-red-600">Reject Loan</h2>
-                    <button @click="closeRejectionModal" class="rounded-full p-2 text-slate-500 hover:bg-slate-100">✕</button>
+                    <button @click="closeRejectionModal" class="rounded-full p-2 text-slate-500 hover:bg-slate-100">
+                        ✕
+                    </button>
                 </div>
 
                 <textarea
@@ -365,7 +406,10 @@
                 />
 
                 <div class="mt-5 flex justify-end gap-3">
-                    <button @click="closeRejectionModal" class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50">
+                    <button
+                        @click="closeRejectionModal"
+                        class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50"
+                    >
                         Cancel
                     </button>
 
@@ -376,7 +420,12 @@
                     >
                         <svg v-if="rejectingLoan" class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
                             <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25" />
-                            <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" stroke-width="4" class="opacity-90" />
+                            <path
+                                d="M22 12a10 10 0 0 0-10-10"
+                                stroke="currentColor"
+                                stroke-width="4"
+                                class="opacity-90"
+                            />
                         </svg>
                         {{ rejectingLoan ? 'Rejecting...' : 'Reject' }}
                     </button>
@@ -524,9 +573,12 @@ const getStatusBadgeClass = (status) =>
 
 const loanStaff = ['admin', 'loan_officer'];
 
-const canEdit = (loan) => loan.status === 'pending' && ['admin', 'loan_officer', 'management'].includes(props.auth.user.role);
+const canEdit = (loan) =>
+    loan.status === 'pending' && ['admin', 'loan_officer', 'management'].includes(props.auth.user.role);
 const canApprove = (loan) => loan.status === 'pending' && loanStaff.includes(props.auth.user.role);
-const canReject = (loan) => ['pending_guarantor_approval', 'pending', 'approved'].includes(loan.status) && loanStaff.includes(props.auth.user.role);
+const canReject = (loan) =>
+    ['pending_guarantor_approval', 'pending', 'approved'].includes(loan.status) &&
+    loanStaff.includes(props.auth.user.role);
 
 const openApprovalModal = (loan) => {
     selectedLoan.value = loan;

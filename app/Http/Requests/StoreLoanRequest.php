@@ -31,7 +31,7 @@ class StoreLoanRequest extends FormRequest
             'guarantors' => 'required|array|min:1',
             'guarantors.*.member_id' => 'required|exists:members,id',
             'guarantors.*.guaranteed_amount' => 'required|numeric|min:1',
-            'documents'   => 'sometimes|array|max:10',
+            'documents' => 'sometimes|array|max:10',
             'documents.*' => 'file|mimes:pdf,jpg,jpeg,png|max:10240',
         ];
     }

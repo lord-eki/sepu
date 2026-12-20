@@ -57,7 +57,9 @@ const formatCurrency = (amount) => {
                 <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                     <!-- LEFT -->
                     <div>
-                        <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-orange-500/90 px-4 py-1.5 backdrop-blur-xl">
+                        <div
+                            class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-orange-500/90 px-4 py-1.5 backdrop-blur-xl"
+                        >
                             <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
 
                             <span class="text-xs font-medium tracking-wide text-white"> GUARANTOR DASHBOARD </span>
@@ -66,13 +68,16 @@ const formatCurrency = (amount) => {
                         <h1 class="mt-5 text-2xl font-bold tracking-tight text-white sm:text-3xl">My Guarantees</h1>
 
                         <p class="mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
-                            Track all your loan guarantee requests, approvals, pending responses, and rejected guarantees in one modern dashboard.
+                            Track all your loan guarantee requests, approvals, pending responses, and rejected
+                            guarantees in one modern dashboard.
                         </p>
                     </div>
 
                     <!-- STATS -->
                     <div class="grid grid-cols-3 gap-3 sm:gap-4">
-                        <div class="rounded-2xl border border-white/10 bg-white/10 px-5 py-4 text-center backdrop-blur-xl">
+                        <div
+                            class="rounded-2xl border border-white/10 bg-white/10 px-5 py-4 text-center backdrop-blur-xl"
+                        >
                             <p class="text-xs tracking-wide text-slate-300 uppercase">Pending</p>
 
                             <h3 class="mt-2 text-xl font-bold text-white">
@@ -80,7 +85,9 @@ const formatCurrency = (amount) => {
                             </h3>
                         </div>
 
-                        <div class="rounded-2xl border border-white/10 bg-white/10 px-5 py-4 text-center backdrop-blur-xl">
+                        <div
+                            class="rounded-2xl border border-white/10 bg-white/10 px-5 py-4 text-center backdrop-blur-xl"
+                        >
                             <p class="text-xs tracking-wide text-slate-300 uppercase">Accepted</p>
 
                             <h3 class="mt-2 text-xl font-bold text-emerald-300">
@@ -88,7 +95,9 @@ const formatCurrency = (amount) => {
                             </h3>
                         </div>
 
-                        <div class="rounded-2xl border border-white/10 bg-white/10 px-5 py-4 text-center backdrop-blur-xl">
+                        <div
+                            class="rounded-2xl border border-white/10 bg-white/10 px-5 py-4 text-center backdrop-blur-xl"
+                        >
                             <p class="text-xs tracking-wide text-slate-300 uppercase">Rejected</p>
 
                             <h3 class="mt-2 text-xl font-bold text-rose-300">
@@ -102,14 +111,18 @@ const formatCurrency = (amount) => {
             <!-- CONTENT -->
             <section class="mt-8 overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm">
                 <!-- HEADER -->
-                <div class="flex flex-col gap-4 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between">
+                <div
+                    class="flex flex-col gap-4 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between"
+                >
                     <div>
                         <h2 class="text-xl font-bold text-slate-900">Guarantee Requests</h2>
 
                         <p class="mt-1 text-sm text-slate-500">View and manage all guarantor activities</p>
                     </div>
 
-                    <div class="inline-flex items-center rounded-2xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700">
+                    <div
+                        class="inline-flex items-center rounded-2xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700"
+                    >
                         {{ guarantees.length }} Total Requests
                     </div>
                 </div>
@@ -144,7 +157,9 @@ const formatCurrency = (amount) => {
                                 <div
                                     class="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-900 to-blue-700 text-lg font-bold text-white shadow-lg"
                                 >
-                                    {{ (g.loan?.member?.first_name?.[0] || '') + (g.loan?.member?.last_name?.[0] || '') }}
+                                    {{
+                                        (g.loan?.member?.first_name?.[0] || '') + (g.loan?.member?.last_name?.[0] || '')
+                                    }}
                                 </div>
 
                                 <!-- DETAILS -->
@@ -155,7 +170,9 @@ const formatCurrency = (amount) => {
                                     </h3>
 
                                     <div class="mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-500">
-                                        <span class="rounded-full bg-slate-100 px-3 py-1"> Loan #: {{ g.loan?.loan_number }} </span>
+                                        <span class="rounded-full bg-slate-100 px-3 py-1">
+                                            Loan #: {{ g.loan?.loan_number }}
+                                        </span>
 
                                         <span class="rounded-full bg-blue-50 px-3 py-1 text-blue-700">
                                             {{ g.loan?.purpose }}

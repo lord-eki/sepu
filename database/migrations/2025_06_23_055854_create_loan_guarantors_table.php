@@ -20,7 +20,7 @@ return new class extends Migration
             $table->timestamp('response_date')->nullable();
             $table->text('comments')->nullable();
             $table->timestamps();
-            
+
             $table->unique(['loan_id', 'guarantor_member_id']);
         });
     }

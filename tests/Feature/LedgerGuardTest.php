@@ -21,7 +21,7 @@ it('refuses to reverse a loan payment transaction on its own', function () {
         'created_by' => $maker->id,
     ]);
 
-    expect(fn() => $service->reverse($payment, 'mistake', $admin))
+    expect(fn () => $service->reverse($payment, 'mistake', $admin))
         ->toThrow(DomainException::class, 'Loan payments cannot be reversed');
 
     expect((float) $deposits->fresh()->balance)->toBe(800.0)
@@ -36,7 +36,7 @@ it('does not move a balance when no ledger rule exists for it', function () {
 
     $pending = $service->requestPending($deposits->id, 'loan_repayment', 100, ['payment_method' => 'cash'], $maker);
 
-    expect(fn() => $service->settlePending($pending, $admin))
+    expect(fn () => $service->settlePending($pending, $admin))
         ->toThrow(DomainException::class, 'No ledger rule');
 
     expect((float) $deposits->fresh()->balance)->toBe(500.0)
@@ -46,5 +46,5 @@ it('does not move a balance when no ledger rule exists for it', function () {
 it('keeps M-Pesa switched off unless it is enabled', function () {
     config(['sepu.mpesa_enabled' => false]);
 
-    expect(fn() => app(MpesaService::class))->toThrow(DomainException::class, 'switched off');
+    expect(fn () => app(MpesaService::class))->toThrow(DomainException::class, 'switched off');
 })->group('ledger');

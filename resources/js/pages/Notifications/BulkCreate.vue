@@ -62,7 +62,10 @@ const sendNotification = () => {
                 <!-- Channel -->
                 <div>
                     <label class="mb-1 block text-sm font-medium text-gray-700">Delivery Channel</label>
-                    <select v-model="form.channel" class="w-full rounded-lg border-gray-300 focus:border-orange-500 focus:ring-orange-500">
+                    <select
+                        v-model="form.channel"
+                        class="w-full rounded-lg border-gray-300 focus:border-orange-500 focus:ring-orange-500"
+                    >
                         <option v-for="ch in channels" :key="ch" :value="ch">{{ ch }}</option>
                     </select>
                 </div>
@@ -76,7 +79,12 @@ const sendNotification = () => {
                             :key="group"
                             class="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 hover:bg-gray-50"
                         >
-                            <input type="checkbox" :value="group" v-model="form.recipients" class="rounded text-blue-600 focus:ring-orange-500" />
+                            <input
+                                type="checkbox"
+                                :value="group"
+                                v-model="form.recipients"
+                                class="rounded text-blue-600 focus:ring-orange-500"
+                            />
                             <span class="text-sm text-gray-700">{{ group }}</span>
                         </label>
                     </div>

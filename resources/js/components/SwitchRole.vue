@@ -45,7 +45,10 @@ const switchRole = (role: string) => {
             <span class="font-semibold text-blue-900 dark:text-gray-200">{{ activeRole }}</span>
         </div>
 
-        <div class="rounded-lg border border-gray-300 bg-gray-100 px-3 py-1 text-sm shadow-sm dark:border-gray-700 dark:bg-gray-800" v-else>
+        <div
+            class="rounded-lg border border-gray-300 bg-gray-100 px-3 py-1 text-sm shadow-sm dark:border-gray-700 dark:bg-gray-800"
+            v-else
+        >
             {{ activeRole }}
         </div>
 

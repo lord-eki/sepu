@@ -45,7 +45,9 @@ const values = [
             class="relative overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-950 dark:to-gray-900"
         >
             <!-- Soft Background Accents -->
-            <div class="absolute -top-40 -right-40 h-[500px] w-[500px] rounded-full bg-blue-200 opacity-30 blur-[120px] dark:bg-blue-800/30"></div>
+            <div
+                class="absolute -top-40 -right-40 h-[500px] w-[500px] rounded-full bg-blue-200 opacity-30 blur-[120px] dark:bg-blue-800/30"
+            ></div>
             <div
                 class="absolute bottom-0 -left-40 h-[500px] w-[500px] rounded-full bg-orange-200 opacity-30 blur-[120px] dark:bg-orange-700/30"
             ></div>
@@ -53,7 +55,9 @@ const values = [
             <div class="relative mx-auto max-w-7xl space-y-24 px-6 py-10 sm:py-16 lg:py-24">
                 <!-- HERO -->
                 <section class="mx-auto max-w-3xl space-y-6 text-center">
-                    <h1 class="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl lg:text-6xl dark:text-white">
+                    <h1
+                        class="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl lg:text-6xl dark:text-white"
+                    >
                         About
                         <span
                             class="bg-gradient-to-r from-blue-600 to-orange-500 bg-clip-text text-3xl text-transparent sm:text-5xl dark:from-blue-400 dark:to-orange-400"
@@ -63,8 +67,8 @@ const values = [
                     </h1>
 
                     <p class="leading-relaxed text-gray-600 sm:text-lg dark:text-gray-300">
-                        Empowering our members through innovative savings solutions, affordable credit, and financial education — building a secure
-                        and prosperous community, one member at a time.
+                        Empowering our members through innovative savings solutions, affordable credit, and financial
+                        education — building a secure and prosperous community, one member at a time.
                     </p>
                 </section>
 
@@ -78,8 +82,8 @@ const values = [
                             <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Our Mission</h2>
                         </div>
                         <p class="leading-relaxed text-gray-600 dark:text-gray-300">
-                            To provide reliable, innovative, and affordable financial solutions that promote savings, responsible borrowing, and
-                            sustainable community development.
+                            To provide reliable, innovative, and affordable financial solutions that promote savings,
+                            responsible borrowing, and sustainable community development.
                         </p>
                     </div>
 
@@ -91,14 +95,17 @@ const values = [
                             <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Our Vision</h2>
                         </div>
                         <p class="leading-relaxed text-gray-600 dark:text-gray-300">
-                            To be the most trusted SACCO transforming lives through inclusive, innovative, and ethical financial services.
+                            To be the most trusted SACCO transforming lives through inclusive, innovative, and ethical
+                            financial services.
                         </p>
                     </div>
                 </section>
 
                 <!-- CORE VALUES -->
                 <section>
-                    <h2 class="mb-14 text-center text-3xl font-bold text-gray-900 sm:text-4xl dark:text-white">Our Core Values</h2>
+                    <h2 class="mb-14 text-center text-3xl font-bold text-gray-900 sm:text-4xl dark:text-white">
+                        Our Core Values
+                    </h2>
 
                     <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                         <div
@@ -107,7 +114,10 @@ const values = [
                             class="group rounded-2xl border border-gray-200 bg-white/80 p-8 shadow-md backdrop-blur-lg transition-all duration-500 hover:-translate-y-2 hover:shadow-xl dark:border-gray-700 dark:bg-gray-800/60"
                         >
                             <div class="mb-4 flex items-center gap-3">
-                                <component :is="value.icon" class="h-6 w-6 text-orange-500 transition group-hover:scale-110" />
+                                <component
+                                    :is="value.icon"
+                                    class="h-6 w-6 text-orange-500 transition group-hover:scale-110"
+                                />
                                 <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
                                     {{ value.title }}
                                 </h3>
@@ -124,13 +134,16 @@ const values = [
                 <section
                     class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-900 to-blue-800 p-14 text-center text-white shadow-2xl dark:from-blue-800 dark:to-blue-900"
                 >
-                    <div class="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-orange-400 opacity-20 blur-3xl dark:bg-orange-700/30"></div>
+                    <div
+                        class="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-orange-400 opacity-20 blur-3xl dark:bg-orange-700/30"
+                    ></div>
 
                     <div class="relative mx-auto max-w-2xl space-y-6">
                         <h2 class="text-3xl font-bold sm:text-4xl">Join SEPU SACCO Today</h2>
 
                         <p class="leading-relaxed text-gray-200 dark:text-gray-300">
-                            Be part of a growing financial community. Save smart, borrow responsibly, and secure your future with confidence.
+                            Be part of a growing financial community. Save smart, borrow responsibly, and secure your
+                            future with confidence.
                         </p>
 
                         <div class="flex flex-wrap justify-center gap-5 pt-4">

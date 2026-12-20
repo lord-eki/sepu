@@ -76,8 +76,12 @@ const breadcrumbs = [{ title: 'Reports', href: route('reports.index') }, { title
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Custom Report Builder</h1>
-                    <p class="mt-1 text-gray-500 dark:text-gray-400">Build dynamic reports from multiple data sources</p>
+                    <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                        Custom Report Builder
+                    </h1>
+                    <p class="mt-1 text-gray-500 dark:text-gray-400">
+                        Build dynamic reports from multiple data sources
+                    </p>
                 </div>
 
                 <button
@@ -108,7 +112,11 @@ const breadcrumbs = [{ title: 'Reports', href: route('reports.index') }, { title
                             {{ template.description }}
                         </p>
 
-                        <div class="mt-4 text-xs font-medium text-blue-900 opacity-0 transition group-hover:opacity-100">Use Template →</div>
+                        <div
+                            class="mt-4 text-xs font-medium text-blue-900 opacity-0 transition group-hover:opacity-100"
+                        >
+                            Use Template →
+                        </div>
                     </div>
                 </div>
             </div>
@@ -129,7 +137,12 @@ const breadcrumbs = [{ title: 'Reports', href: route('reports.index') }, { title
                             class="flex cursor-pointer items-center justify-between rounded-xl p-3 transition hover:bg-gray-50 dark:hover:bg-gray-800"
                         >
                             <div class="flex items-center gap-3">
-                                <input type="checkbox" :value="key" v-model="selectedSources" class="rounded text-blue-900" />
+                                <input
+                                    type="checkbox"
+                                    :value="key"
+                                    v-model="selectedSources"
+                                    class="rounded text-blue-900"
+                                />
                                 <span class="text-sm font-medium">
                                     {{ source.name }}
                                 </span>

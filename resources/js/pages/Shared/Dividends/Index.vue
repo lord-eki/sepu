@@ -41,7 +41,13 @@
 
                         <div class="flex-1 text-sm font-medium">{{ flashMessage }}</div>
 
-                        <button type="button" class="text-current/70 transition hover:text-current" @click="flashMessage = null">✕</button>
+                        <button
+                            type="button"
+                            class="text-current/70 transition hover:text-current"
+                            @click="flashMessage = null"
+                        >
+                            ✕
+                        </button>
                     </div>
                 </transition>
             </div>
@@ -50,11 +56,15 @@
             <section
                 class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-6 shadow-2xl shadow-blue-950/20 sm:p-8"
             >
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(249,115,22,0.18),_transparent_30%)]" />
+                <div
+                    class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(249,115,22,0.18),_transparent_30%)]"
+                />
                 <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                     <div>
                         <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Dividends Management</h1>
-                        <p class="mt-2 max-w-2xl text-sm text-slate-300">Track, approve, and distribute member dividends with clarity and control.</p>
+                        <p class="mt-2 max-w-2xl text-sm text-slate-300">
+                            Track, approve, and distribute member dividends with clarity and control.
+                        </p>
                     </div>
 
                     <div class="flex flex-wrap gap-3">
@@ -63,7 +73,9 @@
                             class="inline-flex items-center gap-2 rounded-2xl border border-orange-400/20 bg-white/10 px-4 py-3 text-sm font-medium text-orange-300 backdrop-blur-xl transition hover:bg-white/15"
                         >
                             <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M4 13l4-4 3 3 5-6a1 1 0 111.6 1.2l-6 7a1 1 0 01-1.4.1L8 11l-3.3 3.3a1 1 0 11-1.4-1.4z" />
+                                <path
+                                    d="M4 13l4-4 3 3 5-6a1 1 0 111.6 1.2l-6 7a1 1 0 01-1.4.1L8 11l-3.3 3.3a1 1 0 11-1.4-1.4z"
+                                />
                             </svg>
                             Analytics
                         </Link>
@@ -73,7 +85,9 @@
                             class="inline-flex items-center gap-2 rounded-2xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600"
                         >
                             <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
+                                <path
+                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                />
                             </svg>
                             Calculate New Dividend
                         </Link>
@@ -94,7 +108,12 @@
                             <h3 class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{{ card.value }}</h3>
                         </div>
 
-                        <div :class="[card.color, 'flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg']">
+                        <div
+                            :class="[
+                                card.color,
+                                'flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg',
+                            ]"
+                        >
                             <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                                 <path :d="card.icon" />
                             </svg>
@@ -104,7 +123,9 @@
             </section>
 
             <!-- Filters -->
-            <section class="rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+            <section
+                class="rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
+            >
                 <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                     <div class="flex flex-wrap gap-3">
                         <select v-model="filters.status" @change="applyFilters" class="filter-input">
@@ -125,7 +146,9 @@
             </section>
 
             <!-- Table -->
-            <section class="overflow-hidden rounded-3xl border border-slate-200/70 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+            <section
+                class="overflow-hidden rounded-3xl border border-slate-200/70 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
+            >
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
                         <thead class="bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
@@ -141,27 +164,46 @@
                         </thead>
 
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                            <tr v-for="dividend in dividends.data" :key="dividend.id" class="transition hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <tr
+                                v-for="dividend in dividends.data"
+                                :key="dividend.id"
+                                class="transition hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                            >
                                 <td class="px-6 py-4 font-semibold text-blue-700 dark:text-blue-400">
                                     {{ dividend.dividend_year }}
                                 </td>
 
-                                <td class="px-6 py-4 text-slate-700 dark:text-slate-300">KSh {{ formatCurrency(dividend.total_profit) }}</td>
+                                <td class="px-6 py-4 text-slate-700 dark:text-slate-300">
+                                    KSh {{ formatCurrency(dividend.total_profit) }}
+                                </td>
 
-                                <td class="px-6 py-4 text-slate-700 dark:text-slate-300">{{ dividend.dividend_rate }}%</td>
+                                <td class="px-6 py-4 text-slate-700 dark:text-slate-300">
+                                    {{ dividend.dividend_rate }}%
+                                </td>
 
-                                <td class="px-6 py-4 text-slate-700 dark:text-slate-300">KSh {{ formatCurrency(dividend.total_dividends) }}</td>
+                                <td class="px-6 py-4 text-slate-700 dark:text-slate-300">
+                                    KSh {{ formatCurrency(dividend.total_dividends) }}
+                                </td>
 
                                 <td class="px-6 py-4">
-                                    <span :class="[getStatusClass(dividend.status), 'rounded-full px-3 py-1 text-xs font-semibold']">
+                                    <span
+                                        :class="[
+                                            getStatusClass(dividend.status),
+                                            'rounded-full px-3 py-1 text-xs font-semibold',
+                                        ]"
+                                    >
                                         {{ formatStatus(dividend.status) }}
                                     </span>
                                 </td>
 
                                 <td class="px-6 py-4 text-xs leading-6 text-slate-500 dark:text-slate-400">
                                     <div>Calculated: {{ formatDate(dividend.calculation_date) }}</div>
-                                    <div v-if="dividend.approval_date">Approved: {{ formatDate(dividend.approval_date) }}</div>
-                                    <div v-if="dividend.distribution_date">Distributed: {{ formatDate(dividend.distribution_date) }}</div>
+                                    <div v-if="dividend.approval_date">
+                                        Approved: {{ formatDate(dividend.approval_date) }}
+                                    </div>
+                                    <div v-if="dividend.distribution_date">
+                                        Distributed: {{ formatDate(dividend.distribution_date) }}
+                                    </div>
                                 </td>
 
                                 <td class="px-6 py-4">
@@ -227,7 +269,8 @@
             <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl dark:bg-slate-900">
                 <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Delete Dividend</h3>
                 <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">
-                    Are you sure you want to delete the dividend for {{ selectedDividend?.dividend_year }}? This action cannot be undone.
+                    Are you sure you want to delete the dividend for {{ selectedDividend?.dividend_year }}? This action
+                    cannot be undone.
                 </p>
 
                 <div class="mt-6 flex justify-end gap-3">
@@ -252,10 +295,14 @@
         <div v-if="showApproveModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
             <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl dark:bg-slate-900">
                 <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Approve Dividend</h3>
-                <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">Approve dividend for {{ selectedDividend?.dividend_year }}.</p>
+                <p class="mt-3 text-sm text-slate-600 dark:text-slate-300">
+                    Approve dividend for {{ selectedDividend?.dividend_year }}.
+                </p>
 
                 <div class="mt-4">
-                    <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"> Approval Notes (Optional) </label>
+                    <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
+                        Approval Notes (Optional)
+                    </label>
                     <textarea
                         v-model="approvalForm.approval_notes"
                         rows="3"

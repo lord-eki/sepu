@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\MembersExport;
+use App\Http\Requests\ImportDepositsRequest;
 use App\Http\Requests\StoreMemberRequest;
 use App\Http\Requests\StoreNextOfKinRequest;
 use App\Http\Requests\UpdateMemberRequest;
@@ -11,28 +13,26 @@ use App\Models\LoanProduct;
 use App\Models\Member;
 use App\Models\MemberNextOfKin;
 use App\Models\User;
+use App\Services\Accounts\AccountBalanceService;
 use App\Services\LoanEligibilityService;
+use App\Services\Members\LegacyDepositImportService;
+use App\Support\ErrorMessage;
+use DomainException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use PhpOffice\PhpSpreadsheet\IOFactory;
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use App\Exports\MembersExport;
-use App\Http\Requests\ImportDepositsRequest;
-use App\Services\Accounts\AccountBalanceService;
-use App\Services\Members\LegacyDepositImportService;
-use App\Support\ErrorMessage;
-use DomainException;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Throwable;
 
 class MemberController extends Controller
@@ -139,7 +139,6 @@ class MemberController extends Controller
         ]);
     }
 
-
     /**
      * Store a newly created member
      */
@@ -153,13 +152,12 @@ class MemberController extends Controller
                 ? $request->custom_password
                 : $request->id_number;
 
-            if (!$plainPassword) {
+            if (! $plainPassword) {
                 $plainPassword = Str::random(12);
             }
 
-
             $user = User::create([
-                'name' => $request->first_name . ' ' . $request->last_name,
+                'name' => $request->first_name.' '.$request->last_name,
                 'email' => $request->email,
                 'phone' => $request->phone,
                 'password' => Hash::make($plainPassword),
@@ -168,7 +166,6 @@ class MemberController extends Controller
                 'must_change_password' => $request->boolean('must_change_password', true),
                 'password_changed_at' => now(),
             ]);
-
 
             $memberData = $request->validated();
 
@@ -228,7 +225,7 @@ class MemberController extends Controller
                     'member_id' => $member->id,
                     'created_at' => now(),
                     'updated_at' => now(),
-                ]
+                ],
             ]);
 
             DB::commit();
@@ -240,7 +237,7 @@ class MemberController extends Controller
             DB::rollBack();
 
             return back()->withErrors([
-                'error' => 'Failed to create member: ' . ErrorMessage::from($e)
+                'error' => 'Failed to create member: '.ErrorMessage::from($e),
             ]);
         }
     }
@@ -330,7 +327,7 @@ class MemberController extends Controller
         try {
             DB::beginTransaction();
             $member->user->update([
-                'name' => $request->first_name . ' ' . $request->last_name,
+                'name' => $request->first_name.' '.$request->last_name,
                 'email' => $request->email,
                 'phone' => $request->phone,
             ]);
@@ -371,7 +368,7 @@ class MemberController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return back()->withErrors(['error' => 'Failed to update member: ' . ErrorMessage::from($e)]);
+            return back()->withErrors(['error' => 'Failed to update member: '.ErrorMessage::from($e)]);
         }
     }
 
@@ -383,7 +380,7 @@ class MemberController extends Controller
         try {
             DB::beginTransaction();
 
-            if (!in_array($member->membership_status, ['inactive', 'rejected', 'suspended'])) {
+            if (! in_array($member->membership_status, ['inactive', 'rejected', 'suspended'])) {
                 return redirect()->route('members.show', $member->id)
                     ->with('error', 'Only inactive, rejected, or suspended members can be deleted.');
             }
@@ -413,10 +410,9 @@ class MemberController extends Controller
             DB::rollBack();
 
             return redirect()->route('members.show', $member->id)
-                ->with('error', 'Failed to delete member: ' . ErrorMessage::from($e));
+                ->with('error', 'Failed to delete member: '.ErrorMessage::from($e));
         }
     }
-
 
     /**
      * Permanently removes a member and all related data.
@@ -437,7 +433,7 @@ class MemberController extends Controller
             $memberIds = array_diff($memberIds, [$currentMember->id]);
 
             if (empty($memberIds)) {
-                return redirect()->back()->with('error', "You cannot delete your own account.");
+                return redirect()->back()->with('error', 'You cannot delete your own account.');
             }
         }
 
@@ -454,7 +450,7 @@ class MemberController extends Controller
                     Storage::disk('public')->delete($member->profile_photo);
                 }
 
-                if (!empty($member->documents)) {
+                if (! empty($member->documents)) {
                     $docs = json_decode($member->documents, true);
                     foreach ($docs as $doc) {
                         Storage::disk('public')->delete($doc['path']);
@@ -464,7 +460,7 @@ class MemberController extends Controller
                 $member->transactions()->delete();
 
                 foreach ($member->loans as $loan) {
-                    if (!empty($loan->attachments)) {
+                    if (! empty($loan->attachments)) {
                         foreach (json_decode($loan->attachments, true) as $file) {
                             Storage::disk('public')->delete($file['path']);
                         }
@@ -489,7 +485,8 @@ class MemberController extends Controller
                 ->with('success', 'Selected members permanently deleted.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return redirect()->back()->with('error', 'Bulk delete failed: ' . ErrorMessage::from($e));
+
+            return redirect()->back()->with('error', 'Bulk delete failed: '.ErrorMessage::from($e));
         }
     }
 
@@ -518,19 +515,15 @@ class MemberController extends Controller
         $member->load('accounts');
 
         $hasShareDeposits = $member->accounts->contains(
-            fn($a) =>
-            $a->account_type === 'share_deposits' && $a->available_balance >= 7500
+            fn ($a) => $a->account_type === 'share_deposits' && $a->available_balance >= 7500
         );
 
         $hasShareCapital = $member->accounts->contains(
-            fn($a) =>
-            $a->account_type === 'share_capital' && $a->available_balance >= 5000
+            fn ($a) => $a->account_type === 'share_capital' && $a->available_balance >= 5000
         );
 
         return $hasShareDeposits && $hasShareCapital;
     }
-
-
 
     public function confirmPayment(Request $request)
     {
@@ -585,7 +578,6 @@ class MemberController extends Controller
         ]);
     }
 
-
     /**
      * Activate a member
      */
@@ -595,7 +587,7 @@ class MemberController extends Controller
 
         $allowedStatuses = ['approved', 'inactive', 'suspended', 'active'];
 
-        if (!in_array($member->membership_status, $allowedStatuses)) {
+        if (! in_array($member->membership_status, $allowedStatuses)) {
             return back()->with('error', 'This member cannot be activated.');
         }
 
@@ -618,7 +610,6 @@ class MemberController extends Controller
 
         return back()->with('success', 'Member activated successfully.');
     }
-
 
     /**
      * Deactivate an active member
@@ -665,7 +656,6 @@ class MemberController extends Controller
         return back()->with('success', 'Member suspended successfully.');
     }
 
-
     /**
      * Get member accounts
      */
@@ -702,8 +692,8 @@ class MemberController extends Controller
         $this->authorizeAccount($member, $account);
 
         $data = $request->validate([
-            'amount'            => 'required|numeric|min:1',
-            'payment_method'    => 'required|in:cash,mobile_money,bank_transfer,cheque',
+            'amount' => 'required|numeric|min:1',
+            'payment_method' => 'required|in:cash,mobile_money,bank_transfer,cheque',
             'payment_reference' => 'nullable|string|max:100',
         ]);
 
@@ -717,13 +707,13 @@ class MemberController extends Controller
 
         try {
             $balances->requestPending($account->id, $type, $data['amount'], [
-                'description'       => 'Member deposit (' . str_replace('_', ' ', $data['payment_method']) . ')',
-                'payment_method'    => $data['payment_method'],
+                'description' => 'Member deposit ('.str_replace('_', ' ', $data['payment_method']).')',
+                'payment_method' => $data['payment_method'],
                 'payment_reference' => $data['payment_reference'] ?? null,
             ], Auth::user());
 
             return back()->with('success', 'Deposit submitted. It will reflect in your account once the accountant confirms it.');
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return back()->withErrors(['amount' => $e->getMessage()]);
         }
     }
@@ -749,7 +739,7 @@ class MemberController extends Controller
         $this->authorizeAccount($member, $account);
 
         $data = $request->validate([
-            'amount'         => 'required|numeric|min:1',
+            'amount' => 'required|numeric|min:1',
             'payment_method' => 'required|in:cash,mobile_money,bank_transfer,cheque',
         ]);
 
@@ -757,18 +747,16 @@ class MemberController extends Controller
 
         try {
             $balances->requestPending($account->id, 'withdrawal', $data['amount'], [
-                'description'    => 'Member withdrawal request (' . str_replace('_', ' ', $data['payment_method']) . ')',
+                'description' => 'Member withdrawal request ('.str_replace('_', ' ', $data['payment_method']).')',
                 'payment_method' => $data['payment_method'],
             ], Auth::user());
 
             return redirect()->route('members.accounts', $member)
                 ->with('success', 'Withdrawal request submitted for approval.');
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return back()->withErrors(['amount' => $e->getMessage()]);
         }
     }
-
-
 
     protected function authorizeAccount(Member $member, Account $account)
     {
@@ -780,7 +768,6 @@ class MemberController extends Controller
     /**
      * Assign usernames to members
      */
-
     public function assignUsernames(Request $request)
     {
         $request->validate([
@@ -790,8 +777,8 @@ class MemberController extends Controller
         $members = Member::whereIn('id', $request->member_ids)->get();
 
         foreach ($members as $member) {
-            if (!$member->user->username) {
-                $username = User::generateUsername($member->first_name . ' ' . $member->last_name);
+            if (! $member->user->username) {
+                $username = User::generateUsername($member->first_name.' '.$member->last_name);
                 $member->user->update(['username' => $username]);
             }
         }
@@ -799,18 +786,17 @@ class MemberController extends Controller
         return back()->with('success', 'Username generated successfully.');
     }
 
-
     public function resetPassword(Request $request, Member $member)
     {
         $request->validate([
-            'password_type'         => 'required|in:default,custom',
-            'custom_password'      => 'nullable|required_if:password_type,custom|min:6',
+            'password_type' => 'required|in:default,custom',
+            'custom_password' => 'nullable|required_if:password_type,custom|min:6',
             'must_change_password' => 'boolean',
         ]);
 
         $user = $member->user;
 
-        if (!$user) {
+        if (! $user) {
             return back()->with('error', 'User not found');
         }
 
@@ -832,12 +818,12 @@ class MemberController extends Controller
     public function updateUsername(Request $request, Member $member)
     {
         $request->validate([
-            'username' => 'required|string|min:3|max:50|unique:users,username,' . $member->user_id,
+            'username' => 'required|string|min:3|max:50|unique:users,username,'.$member->user_id,
         ]);
 
         $user = $member->user;
 
-        if (!$user) {
+        if (! $user) {
             return back()->with('error', 'User not found');
         }
 
@@ -972,12 +958,12 @@ class MemberController extends Controller
     {
         try {
             $member->nextOfKin()->create($request->validated());
+
             return back()->with('success', 'Next of kin added successfully');
         } catch (\Exception $e) {
             return back()->with('error', 'Failed to add next of kin');
         }
     }
-
 
     /**
      * Update next of kin
@@ -1075,11 +1061,11 @@ class MemberController extends Controller
             return $doc;
         }, $documents);
 
-        if (!isset($documents[$documentIndex])) {
+        if (! isset($documents[$documentIndex])) {
             return back()->with('error', 'Document not found.');
         }
 
-        if (!empty($documents[$documentIndex]['path'])) {
+        if (! empty($documents[$documentIndex]['path'])) {
             Storage::disk('public')->delete($documents[$documentIndex]['path']);
         }
 
@@ -1091,6 +1077,7 @@ class MemberController extends Controller
 
         return back()->with('success', 'Document deleted successfully.');
     }
+
     /**
      * Search members API endpoint
      */
@@ -1110,7 +1097,7 @@ class MemberController extends Controller
             ->map(function ($member) {
                 return [
                     'id' => $member->id,
-                    'name' => $member->first_name . ' ' . $member->last_name,
+                    'name' => $member->first_name.' '.$member->last_name,
                     'membership_id' => $member->membership_id,
                     'email' => $member->user->email,
                     'phone' => $member->user->phone,
@@ -1164,6 +1151,7 @@ class MemberController extends Controller
         $memberIds = $request->input('member_ids', []);
 
         $export = new MembersExport($memberIds);
+
         return $export->download();
     }
 
@@ -1183,7 +1171,7 @@ class MemberController extends Controller
             $worksheet = $spreadsheet->getActiveSheet();
             $rows = $worksheet->toArray();
 
-            $headers = array_map(fn($header) => trim(strtolower(str_replace(' ', '_', $header))), $rows[0]);
+            $headers = array_map(fn ($header) => trim(strtolower(str_replace(' ', '_', $header))), $rows[0]);
 
             array_shift($rows);
             $successCount = 0;
@@ -1202,6 +1190,7 @@ class MemberController extends Controller
 
                         if (empty(array_filter($row))) {
                             $skippedCount++;
+
                             continue;
                         }
 
@@ -1210,19 +1199,19 @@ class MemberController extends Controller
                             $preparedData = $this->prepareImportData($data);
 
                             if (empty($preparedData['first_name'])) {
-                                throw new \DomainException('First name is required');
+                                throw new DomainException('First name is required');
                             }
                             if (empty($preparedData['last_name'])) {
-                                throw new \DomainException('Last name is required');
+                                throw new DomainException('Last name is required');
                             }
                             if (empty($preparedData['id_type'])) {
-                                throw new \DomainException('ID type is required');
+                                throw new DomainException('ID type is required');
                             }
 
                             $preparedData['id_number'] ??= $this->generateIdNumber();
                             $email = $preparedData['email'] ?? $this->generateEmail($preparedData['first_name'], $preparedData['last_name']);
                             $phone = $preparedData['phone'] ?? $this->generatePhone();
-                            $fullName = trim($preparedData['first_name'] . ' ' . $preparedData['last_name']);
+                            $fullName = trim($preparedData['first_name'].' '.$preparedData['last_name']);
                             $username = User::generateUsername($fullName);
 
                             $validator = Validator::make($preparedData, [
@@ -1245,6 +1234,7 @@ class MemberController extends Controller
                                     'name' => $fullName ?: 'Unknown Member',
                                     'errors' => $validator->errors()->all(),
                                 ];
+
                                 continue;
                             }
 
@@ -1304,7 +1294,7 @@ class MemberController extends Controller
                                     'member_id' => $member->id,
                                     'created_at' => now(),
                                     'updated_at' => now(),
-                                ]
+                                ],
                             ]);
 
                             $successCount++;
@@ -1315,27 +1305,31 @@ class MemberController extends Controller
                                 'name' => $preparedData['first_name'] ?? 'Unknown Member',
                                 'errors' => [ErrorMessage::from($e)],
                             ];
-                            Log::error("Import failed at row {$rowNumber}: " . ErrorMessage::from($e));
+                            Log::error("Import failed at row {$rowNumber}: ".ErrorMessage::from($e));
                         }
                     }
 
                     DB::commit();
                 } catch (\Exception $e) {
                     DB::rollBack();
-                    Log::error('Import chunk failed: ' . ErrorMessage::from($e));
+                    Log::error('Import chunk failed: '.ErrorMessage::from($e));
                 }
             }
 
             $message = "Import completed: {$successCount} members imported successfully";
-            if ($errorCount > 0) $message .= ", {$errorCount} failed";
-            if ($skippedCount > 0) $message .= ", {$skippedCount} skipped (empty rows)";
+            if ($errorCount > 0) {
+                $message .= ", {$errorCount} failed";
+            }
+            if ($skippedCount > 0) {
+                $message .= ", {$skippedCount} skipped (empty rows)";
+            }
 
             return redirect()->route('members.import.form')
                 ->with('success', $message)
                 ->with('import_errors', $errors);
         } catch (\Exception $e) {
             return redirect()->route('members.import.form')
-                ->with('error', 'Import failed: ' . ErrorMessage::from($e))
+                ->with('error', 'Import failed: '.ErrorMessage::from($e))
                 ->with('import_errors', $errors);
         }
     }
@@ -1434,12 +1428,12 @@ class MemberController extends Controller
      */
     private function generateEmail(string $firstName, string $lastName): string
     {
-        $baseEmail = strtolower(Str::slug($firstName . '.' . $lastName)) . '@sepu.sacco.ke';
+        $baseEmail = strtolower(Str::slug($firstName.'.'.$lastName)).'@sepu.sacco.ke';
         $email = $baseEmail;
         $counter = 1;
 
         while (User::where('email', $email)->exists()) {
-            $email = strtolower(Str::slug($firstName . '.' . $lastName)) . $counter . '@sepu.sacco.ke';
+            $email = strtolower(Str::slug($firstName.'.'.$lastName)).$counter.'@sepu.sacco.ke';
             $counter++;
         }
 
@@ -1452,7 +1446,7 @@ class MemberController extends Controller
     private function generatePhone(): string
     {
         do {
-            $phone = '+2547' . str_pad(rand(10000000, 99999999), 8, '0', STR_PAD_LEFT);
+            $phone = '+2547'.str_pad(rand(10000000, 99999999), 8, '0', STR_PAD_LEFT);
         } while (User::where('phone', $phone)->exists());
 
         return $phone;
@@ -1464,7 +1458,7 @@ class MemberController extends Controller
     private function generateIdNumber(): string
     {
         do {
-            $idNumber = 'GEN' . str_pad(rand(1000000, 9999999), 7, '0', STR_PAD_LEFT);
+            $idNumber = 'GEN'.str_pad(rand(1000000, 9999999), 7, '0', STR_PAD_LEFT);
         } while (Member::where('id_number', $idNumber)->exists());
 
         return $idNumber;
@@ -1545,7 +1539,7 @@ class MemberController extends Controller
 
         $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
 
-        $fileName = 'members_import_template_' . date('Y-m-d') . '.xlsx';
+        $fileName = 'members_import_template_'.date('Y-m-d').'.xlsx';
         $temp_file = tempnam(sys_get_temp_dir(), $fileName);
 
         $writer->save($temp_file);
@@ -1573,7 +1567,7 @@ class MemberController extends Controller
             }
         }
 
-        return 'SEPU/SACCO/' . str_pad($number, 4, '0', STR_PAD_LEFT);
+        return 'SEPU/SACCO/'.str_pad($number, 4, '0', STR_PAD_LEFT);
     }
 
     /**
@@ -1583,18 +1577,18 @@ class MemberController extends Controller
     {
         do {
             $lastAccount = DB::table('accounts')
-                ->where('account_number', 'like', $prefix . '%' . $suffix)
+                ->where('account_number', 'like', $prefix.'%'.$suffix)
                 ->orderBy('id', 'desc')
                 ->first();
 
             if ($lastAccount) {
-                preg_match('/' . $prefix . '(\d+)' . $suffix . '/', $lastAccount->account_number, $matches);
+                preg_match('/'.$prefix.'(\d+)'.$suffix.'/', $lastAccount->account_number, $matches);
                 $number = isset($matches[1]) ? intval($matches[1]) + 1 : 1;
             } else {
                 $number = 1;
             }
 
-            $accountNumber = $prefix . str_pad($number, 4, '0', STR_PAD_LEFT) . $suffix;
+            $accountNumber = $prefix.str_pad($number, 4, '0', STR_PAD_LEFT).$suffix;
         } while (DB::table('accounts')->where('account_number', $accountNumber)->exists());
 
         return $accountNumber;
@@ -1612,7 +1606,7 @@ class MemberController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return back()->withErrors(['error' => 'Failed to process deposit import: ' . ErrorMessage::from($e)]);
+            return back()->withErrors(['error' => 'Failed to process deposit import: '.ErrorMessage::from($e)]);
         }
 
         $message = "Deposit import completed: {$result['members']} members processed, {$result['deposits']} deposits and {$result['shares']} opening share balances recorded";
@@ -1629,8 +1623,6 @@ class MemberController extends Controller
             ->with('success', $message)
             ->with('import_errors', $result['errors']);
     }
-
-
 
     // Shows the legacy deposits import form with the years that can be imported.
     public function showDepositsImportForm()
@@ -1745,7 +1737,6 @@ class MemberController extends Controller
 
         $sheet->getStyle('C2:N1000')->applyFromArray($dataRowStyle);
 
-
         $instructionSheet = $spreadsheet->createSheet();
         $instructionSheet->setTitle('Instructions');
 
@@ -1793,7 +1784,7 @@ class MemberController extends Controller
         $spreadsheet->setActiveSheetIndex(0);
 
         $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
-        $fileName = 'deposits_import_template_' . date('Y-m-d') . '.xlsx';
+        $fileName = 'deposits_import_template_'.date('Y-m-d').'.xlsx';
         $temp_file = tempnam(sys_get_temp_dir(), $fileName);
 
         $writer->save($temp_file);

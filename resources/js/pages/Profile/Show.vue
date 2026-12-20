@@ -3,7 +3,19 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { PageProps as InertiaPageProps } from '@inertiajs/core';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { AlertCircle, Briefcase, Camera, CheckCircle2, MapPin, Pencil, Phone, Save, ShieldCheck, User, X } from 'lucide-vue-next';
+import {
+    AlertCircle,
+    Briefcase,
+    Camera,
+    CheckCircle2,
+    MapPin,
+    Pencil,
+    Phone,
+    Save,
+    ShieldCheck,
+    User,
+    X,
+} from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 
@@ -97,7 +109,8 @@ const isEditing = ref(false);
 
 const formatDate = (date: string | null | undefined) => (date ? new Date(date).toLocaleDateString('en-GB') : '-');
 
-const formatCurrency = (amount: number | null | undefined) => (amount ? new Intl.NumberFormat('en-KE').format(amount) : '0');
+const formatCurrency = (amount: number | null | undefined) =>
+    amount ? new Intl.NumberFormat('en-KE').format(amount) : '0';
 
 /* ---------------- FORM ---------------- */
 
@@ -179,7 +192,9 @@ watch(
                     <div
                         v-if="successMessage || errorMessage"
                         :class="[
-                            successMessage ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700',
+                            successMessage
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                : 'border-rose-200 bg-rose-50 text-rose-700',
                             'flex items-center gap-3 rounded-2xl border px-5 py-4 shadow-sm backdrop-blur-xl',
                         ]"
                     >
@@ -196,7 +211,9 @@ watch(
                 </transition>
 
                 <!-- HERO -->
-                <section class="relative rounded-[32px] bg-gradient-to-br from-[#0F172A] via-[#132F57] to-[#1E3A8A] p-6 shadow-2xl sm:p-8">
+                <section
+                    class="relative rounded-[32px] bg-gradient-to-br from-[#0F172A] via-[#132F57] to-[#1E3A8A] p-6 shadow-2xl sm:p-8"
+                >
                     <div class="absolute -top-20 -right-20 h-72 w-72 rounded-full bg-orange-400/20 blur-3xl"></div>
 
                     <div class="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-blue-400/20 blur-3xl"></div>
@@ -236,7 +253,12 @@ watch(
                                         class="absolute -right-2 -bottom-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-2xl bg-orange-500 text-white shadow-lg transition hover:scale-105 hover:bg-orange-600"
                                     >
                                         <Camera class="h-4 w-4" />
-                                        <input type="file" accept="image/*" @change="handlePhotoUpload" class="hidden" />
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            @change="handlePhotoUpload"
+                                            class="hidden"
+                                        />
                                     </label>
 
                                     <!-- Floating Error -->
@@ -255,7 +277,11 @@ watch(
                                                 <AlertCircle class="mt-0.5 h-5 w-5 shrink-0 text-rose-100" />
 
                                                 <div class="flex-1">
-                                                    <p class="text-xs font-semibold tracking-wider text-rose-100 uppercase">Upload Failed</p>
+                                                    <p
+                                                        class="text-xs font-semibold tracking-wider text-rose-100 uppercase"
+                                                    >
+                                                        Upload Failed
+                                                    </p>
 
                                                     <p class="mt-1 text-sm text-white">
                                                         {{ form.errors.profile_photo }}
@@ -275,13 +301,19 @@ watch(
                             </div>
 
                             <div>
-                                <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-1.5 backdrop-blur">
+                                <div
+                                    class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-1.5 backdrop-blur"
+                                >
                                     <ShieldCheck class="h-4 w-4 text-emerald-400" />
 
-                                    <span class="text-xs font-medium text-white"> Verified <span class="max-sm:hidden">Member</span> </span>
+                                    <span class="text-xs font-medium text-white">
+                                        Verified <span class="max-sm:hidden">Member</span>
+                                    </span>
                                 </div>
 
-                                <h1 class="mt-4 text-2xl font-bold tracking-tight text-white">{{ member.first_name }} {{ member.last_name }}</h1>
+                                <h1 class="mt-4 text-2xl font-bold tracking-tight text-white">
+                                    {{ member.first_name }} {{ member.last_name }}
+                                </h1>
 
                                 <p class="mt-2 text-sm text-slate-300">
                                     Membership ID:
@@ -358,7 +390,9 @@ watch(
                         </div>
 
                         <!-- QUICK STATS -->
-                        <div class="rounded-[30px] bg-gradient-to-br from-orange-400 to-orange-500 p-6 text-white shadow-xl">
+                        <div
+                            class="rounded-[30px] bg-gradient-to-br from-orange-400 to-orange-500 p-6 text-white shadow-xl"
+                        >
                             <div class="flex items-center gap-3">
                                 <Briefcase class="h-6 w-6" />
 
@@ -389,7 +423,9 @@ watch(
                         <div class="border-b border-slate-100 px-6 py-5">
                             <h2 class="text-2xl font-bold text-slate-900">Personal Information</h2>
 
-                            <p class="mt-1 text-sm text-slate-500">Manage your personal details and emergency contacts</p>
+                            <p class="mt-1 text-sm text-slate-500">
+                                Manage your personal details and emergency contacts
+                            </p>
                         </div>
 
                         <!-- FORM -->
@@ -423,7 +459,13 @@ watch(
 
                                             <input
                                                 v-if="['first_name', 'last_name', 'email', 'phone'].includes(field.key)"
-                                                :value="field.key === 'email' ? user.email : field.key === 'phone' ? user.phone : member[field.key]"
+                                                :value="
+                                                    field.key === 'email'
+                                                        ? user.email
+                                                        : field.key === 'phone'
+                                                          ? user.phone
+                                                          : member[field.key]
+                                                "
                                                 type="text"
                                                 disabled
                                                 class="input-modern bg-slate-100"
@@ -441,9 +483,15 @@ watch(
 
                                     <!-- MARITAL -->
                                     <div>
-                                        <label class="mb-2 block text-sm font-medium text-slate-700"> Marital Status </label>
+                                        <label class="mb-2 block text-sm font-medium text-slate-700">
+                                            Marital Status
+                                        </label>
 
-                                        <select v-model="form.marital_status" :disabled="!isEditing" class="input-modern">
+                                        <select
+                                            v-model="form.marital_status"
+                                            :disabled="!isEditing"
+                                            class="input-modern"
+                                        >
                                             <option value="">Select Status</option>
                                             <option value="single">Single</option>
                                             <option value="married">Married</option>

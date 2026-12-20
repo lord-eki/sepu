@@ -11,10 +11,18 @@
 
                 <div class="flex flex-wrap items-center gap-3 print:hidden">
                     <slot name="filters" />
-                    <button type="button" class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700" @click="emit('csv')">
+                    <button
+                        type="button"
+                        class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700"
+                        @click="emit('csv')"
+                    >
                         Download CSV
                     </button>
-                    <button type="button" class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800" @click="printPage">
+                    <button
+                        type="button"
+                        class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800"
+                        @click="printPage"
+                    >
                         Print
                     </button>
                 </div>

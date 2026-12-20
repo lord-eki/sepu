@@ -3,12 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMemberFinanceConfigRequest;
-use App\Models\MemberFinanceConfig;
 use App\Models\Member;
+use App\Models\MemberFinanceConfig;
 
 class MemberFinanceConfigController extends Controller
 {
-    
     public function save(StoreMemberFinanceConfigRequest $request, Member $member)
     {
         $validated = $request->validated();
@@ -16,8 +15,8 @@ class MemberFinanceConfigController extends Controller
         $data = array_merge([
             'contribution_active' => false,
             'monthly_contribution' => 0,
-            'loan_auto_deduct'     => false,
-            'dividend_eligible'    => true,
+            'loan_auto_deduct' => false,
+            'dividend_eligible' => true,
         ], $validated);
 
         MemberFinanceConfig::updateOrCreate(

@@ -4,7 +4,4 @@ namespace App\Exceptions;
 
 use RuntimeException;
 
-class DeliveryFailed extends RuntimeException
-{
-    
-}
+class DeliveryFailed extends RuntimeException {}

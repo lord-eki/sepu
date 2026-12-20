@@ -1,5 +1,7 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Loan Products', href: route('loan-products.index') }, { title: 'Create Product' }]">
+    <AppLayout
+        :breadcrumbs="[{ title: 'Loan Products', href: route('loan-products.index') }, { title: 'Create Product' }]"
+    >
         <!-- Flash Messages -->
         <transition
             enter-active-class="transition ease-out duration-300"
@@ -19,7 +21,13 @@
                 </div>
 
                 <!-- Close Button -->
-                <button @click="showFlash = false" class="absolute top-2 right-3 text-lg text-current hover:opacity-70" aria-label="Close">X</button>
+                <button
+                    @click="showFlash = false"
+                    class="absolute top-2 right-3 text-lg text-current hover:opacity-70"
+                    aria-label="Close"
+                >
+                    X
+                </button>
             </div>
         </transition>
 
@@ -29,7 +37,10 @@
                 <h1 class="text-xl font-semibold">Create Loan Product</h1>
                 <p class="text-sm opacity-90">Add a new loan product to your SACCO system</p>
             </div>
-            <Link :href="route('loan-products.index')" class="rounded-lg bg-orange-500 px-4 py-2 text-white transition hover:bg-orange-600">
+            <Link
+                :href="route('loan-products.index')"
+                class="rounded-lg bg-orange-500 px-4 py-2 text-white transition hover:bg-orange-600"
+            >
                 <span class="max-sm:hidden">←</span> Back
             </Link>
         </div>
@@ -38,11 +49,19 @@
         <form @submit.prevent="submit" class="space-y-6 rounded-xl bg-white p-6 shadow-sm">
             <!-- GENERAL INFO -->
             <details class="overflow-hidden rounded-lg border" open>
-                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">General Information</summary>
+                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">
+                    General Information
+                </summary>
                 <div class="grid gap-4 p-4 sm:grid-cols-2">
                     <div>
                         <label class="text-sm font-medium text-gray-700">Product Name *</label>
-                        <input v-model="form.name" type="text" class="input" required placeholder="e.g. Personal Loan" />
+                        <input
+                            v-model="form.name"
+                            type="text"
+                            class="input"
+                            required
+                            placeholder="e.g. Personal Loan"
+                        />
                         <p v-if="form.errors.name" class="error">{{ form.errors.name }}</p>
                     </div>
                     <div>
@@ -52,7 +71,13 @@
                     </div>
                     <div class="sm:col-span-2">
                         <label class="text-sm font-medium text-gray-700">Description *</label>
-                        <textarea v-model="form.description" rows="3" required class="input" placeholder="Short product description"></textarea>
+                        <textarea
+                            v-model="form.description"
+                            rows="3"
+                            required
+                            class="input"
+                            placeholder="Short product description"
+                        ></textarea>
                         <p v-if="form.errors.description" class="error">{{ form.errors.description }}</p>
                     </div>
                 </div>
@@ -60,11 +85,19 @@
 
             <!-- LIMITS & RATES -->
             <details class="overflow-hidden rounded-lg border">
-                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">Loan Limits & Rates</summary>
+                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">
+                    Loan Limits & Rates
+                </summary>
                 <div class="grid gap-4 p-4 sm:grid-cols-2">
                     <div v-for="field in requiredNumericFields" :key="field.key">
                         <label class="text-sm font-medium text-gray-700">{{ field.label }} *</label>
-                        <input v-model.number="form[field.key]" type="float" required class="input" :placeholder="field.placeholder" />
+                        <input
+                            v-model.number="form[field.key]"
+                            type="float"
+                            required
+                            class="input"
+                            :placeholder="field.placeholder"
+                        />
                         <p v-if="form.errors[field.key]" class="error">{{ form.errors[field.key] }}</p>
                     </div>
 
@@ -80,11 +113,19 @@
 
             <!-- ELIGIBILITY -->
             <details class="overflow-hidden rounded-lg border">
-                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">Eligibility Criteria</summary>
+                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">
+                    Eligibility Criteria
+                </summary>
                 <div class="grid gap-4 p-4 sm:grid-cols-2">
                     <div>
                         <label class="text-sm font-medium text-gray-700">Min Membership (Months)</label>
-                        <input v-model.number="form.eligibility_criteria.minimum_membership_months" type="number" class="input" required min="0" />
+                        <input
+                            v-model.number="form.eligibility_criteria.minimum_membership_months"
+                            type="number"
+                            class="input"
+                            required
+                            min="0"
+                        />
                         <p v-if="form.errors['eligibility_criteria.minimum_membership_months']" class="error">
                             {{ form.errors['eligibility_criteria.minimum_membership_months'] }}
                         </p>
@@ -92,7 +133,13 @@
 
                     <div>
                         <label class="text-sm font-medium text-gray-700">Min Shares Balance (Ksh)</label>
-                        <input v-model.number="form.eligibility_criteria.minimum_shares_balance" type="number" class="input" required min="0" />
+                        <input
+                            v-model.number="form.eligibility_criteria.minimum_shares_balance"
+                            type="number"
+                            class="input"
+                            required
+                            min="0"
+                        />
                         <p v-if="form.errors['eligibility_criteria.minimum_shares_balance']" class="error">
                             {{ form.errors['eligibility_criteria.minimum_shares_balance'] }}
                         </p>
@@ -156,7 +203,9 @@
 
             <!-- REQUIRED DOCUMENTS -->
             <details class="overflow-hidden rounded-lg border">
-                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">Required Documents *</summary>
+                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">
+                    Required Documents *
+                </summary>
                 <div class="p-4">
                     <textarea
                         v-model="rawDocs"
@@ -173,7 +222,9 @@
 
             <!-- OTHER SETTINGS -->
             <details class="overflow-hidden rounded-lg border">
-                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">Other Settings</summary>
+                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">
+                    Other Settings
+                </summary>
                 <div class="grid gap-4 p-4 sm:grid-cols-2">
                     <div>
                         <label class="text-sm font-medium text-gray-700">Requires Guarantor?</label>

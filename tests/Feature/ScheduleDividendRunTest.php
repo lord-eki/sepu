@@ -17,7 +17,7 @@ beforeEach(function () {
 // Creates a dividend for 2026 in the given status.
 function scheduleDividend(string $status = 'approved'): Dividend
 {
-    $dividend = (new Dividend())->forceFill([
+    $dividend = (new Dividend)->forceFill([
         'dividend_year' => 2026,
         'total_profit' => 0,
         'dividend_rate' => 17,
@@ -50,7 +50,7 @@ function runDividends($test, Dividend $dividend, array $records, string $mode = 
     return $test->actingAs($test->admin)->post(route('schedule.dividend-payment.run'), [
         'dividend_id' => $dividend->id,
         'distribution_mode' => $mode,
-        'entries' => collect($records)->map(fn($record) => ['member_dividend_id' => $record->id])->all(),
+        'entries' => collect($records)->map(fn ($record) => ['member_dividend_id' => $record->id])->all(),
     ]);
 }
 
@@ -100,7 +100,7 @@ it('reinvests into the deposits account named in the agreement', function () {
     $dividend = scheduleDividend();
     $record = pendingDividend($dividend, $member);
 
-    (new MemberDepositCommitment())->forceFill([
+    (new MemberDepositCommitment)->forceFill([
         'member_id' => $member->id,
         'type' => 'dividend',
         'account_id' => $deposits->id,

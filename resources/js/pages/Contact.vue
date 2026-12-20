@@ -18,7 +18,9 @@ const s = props.settings;
             class="relative overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-950 dark:to-gray-900"
         >
             <!-- Soft Background Accents -->
-            <div class="absolute -top-40 -right-40 h-[500px] w-[500px] rounded-full bg-blue-200 opacity-30 blur-[120px] dark:bg-blue-800/30"></div>
+            <div
+                class="absolute -top-40 -right-40 h-[500px] w-[500px] rounded-full bg-blue-200 opacity-30 blur-[120px] dark:bg-blue-800/30"
+            ></div>
             <div
                 class="absolute bottom-0 -left-40 h-[500px] w-[500px] rounded-full bg-orange-200 opacity-30 blur-[120px] dark:bg-orange-700/30"
             ></div>
@@ -36,8 +38,8 @@ const s = props.settings;
                     </h1>
 
                     <p class="leading-relaxed text-gray-600 sm:text-lg dark:text-gray-300">
-                        Have questions or need assistance? Our team is ready to support you. Reach out through any of the options below or send us a
-                        message directly.
+                        Have questions or need assistance? Our team is ready to support you. Reach out through any of
+                        the options below or send us a message directly.
                     </p>
                 </section>
 
@@ -56,7 +58,10 @@ const s = props.settings;
                     >
                         <Mail class="mx-auto mb-4 h-8 w-8 text-orange-500 transition group-hover:scale-110" />
                         <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Email</h3>
-                        <a :href="`mailto:${s.sacco_email?.value}`" class="mt-2 block text-sm text-blue-600 hover:underline dark:text-blue-400">
+                        <a
+                            :href="`mailto:${s.sacco_email?.value}`"
+                            class="mt-2 block text-sm text-blue-600 hover:underline dark:text-blue-400"
+                        >
                             {{ s.sacco_email?.value }}
                         </a>
                     </div>
@@ -86,7 +91,9 @@ const s = props.settings;
 
                     <form class="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
                         <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Full Name </label>
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Full Name
+                            </label>
                             <input
                                 type="text"
                                 placeholder="Your name"
@@ -95,7 +102,9 @@ const s = props.settings;
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Email </label>
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Email
+                            </label>
                             <input
                                 type="email"
                                 placeholder="you@example.com"
@@ -104,7 +113,9 @@ const s = props.settings;
                         </div>
 
                         <div class="md:col-span-2">
-                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Message </label>
+                            <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Message
+                            </label>
                             <textarea
                                 rows="5"
                                 placeholder="Write your message here..."

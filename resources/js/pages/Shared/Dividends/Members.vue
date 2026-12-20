@@ -7,7 +7,9 @@
 
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">{{ dividend.dividend_year }} dividend · members</h1>
+                    <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">
+                        {{ dividend.dividend_year }} dividend · members
+                    </h1>
                     <p class="mt-1 text-sm text-gray-500">
                         {{ memberDividends.total }} member{{ memberDividends.total === 1 ? '' : 's' }} · status
                         <span class="font-medium">{{ dividend.status }}</span>
@@ -46,7 +48,11 @@
                         <tr v-if="!memberDividends.data.length">
                             <td colspan="8" class="px-4 py-8 text-center text-gray-500">No member dividends.</td>
                         </tr>
-                        <tr v-for="row in memberDividends.data" :key="row.id" class="border-t border-gray-100 dark:border-gray-800">
+                        <tr
+                            v-for="row in memberDividends.data"
+                            :key="row.id"
+                            class="border-t border-gray-100 dark:border-gray-800"
+                        >
                             <td :class="cellClass">
                                 <Link
                                     :href="route('dividends.member-details', [dividend.id, row.member_id])"
@@ -63,12 +69,18 @@
                             <td :class="cellClass">
                                 <span
                                     class="rounded-full px-2 py-0.5 text-xs font-medium"
-                                    :class="row.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                                    :class="
+                                        row.status === 'paid'
+                                            ? 'bg-emerald-100 text-emerald-800'
+                                            : 'bg-amber-100 text-amber-800'
+                                    "
                                 >
                                     {{ row.status }}
                                 </span>
                             </td>
-                            <td :class="cellClass">{{ row.payment_date ? String(row.payment_date).slice(0, 10) : '—' }}</td>
+                            <td :class="cellClass">
+                                {{ row.payment_date ? String(row.payment_date).slice(0, 10) : '—' }}
+                            </td>
                             <td v-if="canPay" :class="cellClass">
                                 <button
                                     v-if="row.status === 'pending'"
@@ -101,7 +113,9 @@ const props = defineProps<{ dividend: any; memberDividends: any }>();
 
 const page = usePage<any>();
 
-const canPay = computed(() => props.dividend.status === 'approved' && ['admin', 'accountant'].includes(page.props.auth?.user?.role));
+const canPay = computed(
+    () => props.dividend.status === 'approved' && ['admin', 'accountant'].includes(page.props.auth?.user?.role),
+);
 
 const breadcrumbs = [
     { title: 'Dividends', href: route('dividends.index') },
@@ -116,7 +130,8 @@ function deductions(row: any): number {
 }
 
 function pay(row: any) {
-    if (!confirm(`Pay KES ${money(row.dividend_amount)} to ${row.member?.first_name} ${row.member?.last_name} now?`)) return;
+    if (!confirm(`Pay KES ${money(row.dividend_amount)} to ${row.member?.first_name} ${row.member?.last_name} now?`))
+        return;
 
     router.post(route('dividends.pay-member', [props.dividend.id, row.member_id]), {}, { preserveScroll: true });
 }

@@ -24,7 +24,9 @@
                 </div>
             </div>
 
-            <div v-if="!rows.length" :class="[wrapClass, 'p-6 text-sm text-gray-500']">No dividends have been declared yet.</div>
+            <div v-if="!rows.length" :class="[wrapClass, 'p-6 text-sm text-gray-500']">
+                No dividends have been declared yet.
+            </div>
 
             <template v-else>
                 <section :class="wrapClass">
@@ -43,11 +45,17 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="row in rows" :key="row.year" class="border-t border-gray-100 dark:border-gray-800">
+                            <tr
+                                v-for="row in rows"
+                                :key="row.year"
+                                class="border-t border-gray-100 dark:border-gray-800"
+                            >
                                 <td :class="cellClass">
-                                    <Link :href="route('dividends.show', row.id)" class="text-blue-700 hover:underline dark:text-blue-300">{{
-                                        row.year
-                                    }}</Link>
+                                    <Link
+                                        :href="route('dividends.show', row.id)"
+                                        class="text-blue-700 hover:underline dark:text-blue-300"
+                                        >{{ row.year }}</Link
+                                    >
                                 </td>
                                 <td :class="numClass">{{ row.rate }}%</td>
                                 <td :class="numClass">{{ money(row.profit) }}</td>
@@ -57,7 +65,10 @@
                                 <td :class="numClass">{{ money(row.average) }}</td>
                                 <td :class="cellClass">
                                     <div class="h-2 w-28 overflow-hidden rounded-full bg-gray-200">
-                                        <div class="h-full bg-orange-500" :style="{ width: `${Math.min(100, row.payout)}%` }"></div>
+                                        <div
+                                            class="h-full bg-orange-500"
+                                            :style="{ width: `${Math.min(100, row.payout)}%` }"
+                                        ></div>
                                     </div>
                                     <span class="text-xs text-gray-500">{{ row.payout.toFixed(1) }}%</span>
                                 </td>
@@ -66,7 +77,9 @@
                     </table>
                 </section>
 
-                <p class="text-xs text-gray-500">Surplus and payout ratio use the profit recorded when each dividend was calculated.</p>
+                <p class="text-xs text-gray-500">
+                    Surplus and payout ratio use the profit recorded when each dividend was calculated.
+                </p>
             </template>
         </div>
     </AppLayout>

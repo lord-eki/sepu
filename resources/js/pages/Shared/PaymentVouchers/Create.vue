@@ -28,13 +28,21 @@
                         :class="flashType === 'success' ? 'text-green-600' : 'text-red-600'"
                     />
                     <p class="ml-3 text-sm">{{ flashMessage }}</p>
-                    <button type="button" class="ml-auto text-gray-500 hover:text-gray-700" @click="flashMessage = null">✕</button>
+                    <button
+                        type="button"
+                        class="ml-auto text-gray-500 hover:text-gray-700"
+                        @click="flashMessage = null"
+                    >
+                        ✕
+                    </button>
                 </div>
             </transition>
         </div>
 
         <!-- Page Header -->
-        <div class="mb-8 flex items-center justify-between rounded-xl bg-[#0a2342] px-6 py-6 text-white shadow-md max-sm:flex-col max-sm:gap-4">
+        <div
+            class="mb-8 flex items-center justify-between rounded-xl bg-[#0a2342] px-6 py-6 text-white shadow-md max-sm:flex-col max-sm:gap-4"
+        >
             <div>
                 <h2 class="text-2xl font-semibold">Create Payment Voucher</h2>
                 <p class="text-sm opacity-80">Create a new payment voucher for approval</p>
@@ -112,7 +120,10 @@
                                         class="w-full cursor-not-allowed rounded-lg border bg-gray-100 p-2 text-gray-700"
                                     />
 
-                                    <p v-if="form.voucher_type === 'loan_disbursement'" class="mt-1 text-xs text-gray-500">
+                                    <p
+                                        v-if="form.voucher_type === 'loan_disbursement'"
+                                        class="mt-1 text-xs text-gray-500"
+                                    >
                                         Automatically assigned for loan disbursement
                                     </p>
 
@@ -123,7 +134,9 @@
 
                                 <!-- Amount -->
                                 <div>
-                                    <label class="mb-2 block text-sm font-medium text-[#0a2342]"> Amount <span class="text-red-500">*</span> </label>
+                                    <label class="mb-2 block text-sm font-medium text-[#0a2342]">
+                                        Amount <span class="text-red-500">*</span>
+                                    </label>
 
                                     <input
                                         v-model="form.amount"
@@ -142,7 +155,9 @@
 
                             <!-- Purpose -->
                             <div>
-                                <label class="mb-2 block text-sm font-medium text-[#0a2342]"> Purpose <span class="text-red-500">*</span> </label>
+                                <label class="mb-2 block text-sm font-medium text-[#0a2342]">
+                                    Purpose <span class="text-red-500">*</span>
+                                </label>
 
                                 <input
                                     v-model="form.purpose"
@@ -150,7 +165,9 @@
                                     class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
                                 />
 
-                                <p v-if="$page.props.errors.purpose" class="mt-1 text-sm text-red-600">{{ $page.props.errors.purpose }}</p>
+                                <p v-if="$page.props.errors.purpose" class="mt-1 text-sm text-red-600">
+                                    {{ $page.props.errors.purpose }}
+                                </p>
                             </div>
 
                             <!-- Description -->
@@ -163,14 +180,18 @@
                                     class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
                                 ></textarea>
 
-                                <p v-if="$page.props.errors.description" class="mt-1 text-sm text-red-600">{{ $page.props.errors.description }}</p>
+                                <p v-if="$page.props.errors.description" class="mt-1 text-sm text-red-600">
+                                    {{ $page.props.errors.description }}
+                                </p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Payee Type -->
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-[#0a2342]"> Payee Type <span class="text-red-500">*</span> </label>
+                        <label class="mb-2 block text-sm font-medium text-[#0a2342]">
+                            Payee Type <span class="text-red-500">*</span>
+                        </label>
 
                         <select
                             v-model="form.payee_type"
@@ -184,7 +205,9 @@
 
                     <!-- Member Selection -->
                     <div v-if="form.payee_type === 'member'">
-                        <label class="mb-2 block text-sm font-medium text-[#0a2342]"> Select Member <span class="text-red-500">*</span> </label>
+                        <label class="mb-2 block text-sm font-medium text-[#0a2342]">
+                            Select Member <span class="text-red-500">*</span>
+                        </label>
 
                         <select
                             v-model="form.member_id"
@@ -244,7 +267,9 @@
 
                     <!-- Payment Type -->
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-[#0a2342]"> Payment Type <span class="text-red-500">*</span> </label>
+                        <label class="mb-2 block text-sm font-medium text-[#0a2342]">
+                            Payment Type <span class="text-red-500">*</span>
+                        </label>
 
                         <select
                             v-model="form.payment_type"
@@ -257,7 +282,9 @@
                     </div>
 
                     <div v-if="form.payment_type === 'mpesa'">
-                        <label class="mb-2 block text-sm font-medium text-[#0a2342]"> M-Pesa Number <span class="text-red-500">*</span> </label>
+                        <label class="mb-2 block text-sm font-medium text-[#0a2342]">
+                            M-Pesa Number <span class="text-red-500">*</span>
+                        </label>
 
                         <input
                             v-model="form.payment_phone"
@@ -269,7 +296,9 @@
 
                     <div v-if="form.payment_type === 'bank'" class="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div>
-                            <label class="mb-2 block text-sm font-medium text-[#0a2342]"> Bank Name <span class="text-red-500">*</span> </label>
+                            <label class="mb-2 block text-sm font-medium text-[#0a2342]">
+                                Bank Name <span class="text-red-500">*</span>
+                            </label>
                             <input
                                 v-model="form.bank_name"
                                 type="text"
@@ -278,7 +307,9 @@
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-sm font-medium text-[#0a2342]"> Account Number <span class="text-red-500">*</span> </label>
+                            <label class="mb-2 block text-sm font-medium text-[#0a2342]">
+                                Account Number <span class="text-red-500">*</span>
+                            </label>
                             <input
                                 v-model="form.payment_account"
                                 type="text"
@@ -296,16 +327,26 @@
 
                         <div class="p-6">
                             <!-- Upload Box -->
-                            <div class="rounded-xl border-2 border-dashed border-gray-300 p-6 text-center transition hover:bg-gray-50">
+                            <div
+                                class="rounded-xl border-2 border-dashed border-gray-300 p-6 text-center transition hover:bg-gray-50"
+                            >
                                 <File class="mx-auto h-12 w-12 text-gray-400" />
 
                                 <label class="mt-4 block cursor-pointer">
                                     <span class="font-medium text-[#0a2342]">Upload Files</span>
                                     <span class="block text-sm text-gray-500">PDF, DOC, JPG, PNG (5MB max)</span>
 
-                                    <input type="file" multiple ref="fileInput" class="hidden" @change="handleFileUpload" />
+                                    <input
+                                        type="file"
+                                        multiple
+                                        ref="fileInput"
+                                        class="hidden"
+                                        @change="handleFileUpload"
+                                    />
 
-                                    <div class="mt-3 inline-block rounded-lg bg-[#ff7a00] px-4 py-2 text-white shadow transition hover:bg-orange-600">
+                                    <div
+                                        class="mt-3 inline-block rounded-lg bg-[#ff7a00] px-4 py-2 text-white shadow transition hover:bg-orange-600"
+                                    >
                                         Choose Files
                                     </div>
                                 </label>
@@ -328,7 +369,11 @@
                                         </div>
                                     </div>
 
-                                    <button type="button" @click="removeFile(index)" class="text-red-500 transition hover:text-red-700">
+                                    <button
+                                        type="button"
+                                        @click="removeFile(index)"
+                                        class="text-red-500 transition hover:text-red-700"
+                                    >
                                         <Cross class="h-5 w-5" />
                                     </button>
                                 </div>
@@ -350,9 +395,25 @@
                             :disabled="form.processing"
                             class="flex items-center rounded-lg bg-[#0a2342] px-5 py-2 text-white shadow transition hover:bg-[#0c2f63] disabled:opacity-50"
                         >
-                            <svg v-if="form.processing" class="mr-2 h-4 w-4 animate-spin text-white" viewBox="0 0 24 24" fill="none">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.38 0 0 5.38 0 12h4z" />
+                            <svg
+                                v-if="form.processing"
+                                class="mr-2 h-4 w-4 animate-spin text-white"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                            >
+                                <circle
+                                    class="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    stroke-width="4"
+                                />
+                                <path
+                                    class="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.38 0 0 5.38 0 12h4z"
+                                />
                             </svg>
                             <span>{{ form.processing ? 'Creating...' : 'Create Voucher' }}</span>
                         </button>
@@ -362,7 +423,10 @@
         </div>
 
         <!-- FULL SCREEN LOADER -->
-        <div v-if="form.processing" class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm">
+        <div
+            v-if="form.processing"
+            class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm"
+        >
             <div class="flex flex-col items-center space-y-3 rounded-xl bg-white p-6 shadow-xl">
                 <svg class="h-8 w-8 animate-spin text-[#0a2342]" viewBox="0 0 24 24" fill="none">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />

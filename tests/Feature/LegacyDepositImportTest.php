@@ -16,9 +16,9 @@ beforeEach(function () {
 // Builds an uploaded spreadsheet from the given rows.
 function depositSheet(array $rows): UploadedFile
 {
-    $spreadsheet = new Spreadsheet();
+    $spreadsheet = new Spreadsheet;
     $spreadsheet->getActiveSheet()->fromArray($rows);
-    $path = tempnam(sys_get_temp_dir(), 'dep') . '.xlsx';
+    $path = tempnam(sys_get_temp_dir(), 'dep').'.xlsx';
     (new Xlsx($spreadsheet))->save($path);
 
     return new UploadedFile($path, 'deposits.xlsx', null, null, true);

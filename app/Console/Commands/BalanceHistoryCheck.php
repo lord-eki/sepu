@@ -9,6 +9,7 @@ use Illuminate\Console\Command;
 class BalanceHistoryCheck extends Command
 {
     protected $signature = 'sepu:balance-history-check';
+
     protected $description = 'Compare each account balance with the balance its latest completed transaction recorded';
 
     // Lists accounts whose stored balance differs from their transaction history.

@@ -4,7 +4,8 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { AlertTriangle, ArrowUpRight, BarChart3, ClipboardCheck, HandCoins, TrendingUp, Wallet } from 'lucide-vue-next';
 
-const fmt = (v: number) => new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(v);
+const fmt = (v: number) =>
+    new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(v);
 </script>
 
 <template>
@@ -17,7 +18,9 @@ const fmt = (v: number) => new Intl.NumberFormat('en-KE', { style: 'currency', c
                 class="flex flex-col items-center justify-between rounded-3xl bg-gradient-to-r from-[#0B2B40] to-[#133263] p-6 text-white shadow-lg sm:flex-row"
             >
                 <div>
-                    <h1 class="text-2xl font-bold tracking-tight">Management <span class="text-orange-500">Dashboard</span></h1>
+                    <h1 class="text-2xl font-bold tracking-tight">
+                        Management <span class="text-orange-500">Dashboard</span>
+                    </h1>
                     <p class="text-sm text-blue-100">Strategic overview and SACCO performance</p>
                 </div>
                 <div class="mt-3 flex items-center gap-3 sm:mt-0">
@@ -32,9 +35,21 @@ const fmt = (v: number) => new Intl.NumberFormat('en-KE', { style: 'currency', c
                     <Card
                         v-for="item in [
                             { title: 'Total Assets', value: fmt(stats.financial_summary.total_assets), icon: Wallet },
-                            { title: 'Loan Portfolio', value: fmt(stats.financial_summary.loan_portfolio), icon: HandCoins },
-                            { title: 'Monthly Income', value: fmt(stats.financial_summary.monthly_income), icon: TrendingUp },
-                            { title: 'Monthly Expenses', value: fmt(stats.financial_summary.monthly_expenses), icon: ArrowUpRight },
+                            {
+                                title: 'Loan Portfolio',
+                                value: fmt(stats.financial_summary.loan_portfolio),
+                                icon: HandCoins,
+                            },
+                            {
+                                title: 'Monthly Income',
+                                value: fmt(stats.financial_summary.monthly_income),
+                                icon: TrendingUp,
+                            },
+                            {
+                                title: 'Monthly Expenses',
+                                value: fmt(stats.financial_summary.monthly_expenses),
+                                icon: ArrowUpRight,
+                            },
                         ]"
                         :key="item.title"
                         class="rounded-2xl border border-gray-100 bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
@@ -62,7 +77,9 @@ const fmt = (v: number) => new Intl.NumberFormat('en-KE', { style: 'currency', c
                             <AlertTriangle class="h-5 w-5 text-red-600" />
                         </CardHeader>
                         <CardContent>
-                            <p class="text-3xl font-semibold text-red-600">{{ stats.performance.portfolio_at_risk }}%</p>
+                            <p class="text-3xl font-semibold text-red-600">
+                                {{ stats.performance.portfolio_at_risk }}%
+                            </p>
                             <p class="mt-1 text-sm text-gray-500">Lower is better</p>
                         </CardContent>
                     </Card>
@@ -73,7 +90,9 @@ const fmt = (v: number) => new Intl.NumberFormat('en-KE', { style: 'currency', c
                             <ClipboardCheck class="h-5 w-5 text-green-600" />
                         </CardHeader>
                         <CardContent>
-                            <p class="text-3xl font-semibold text-green-600">{{ stats.performance.loan_recovery_rate }}%</p>
+                            <p class="text-3xl font-semibold text-green-600">
+                                {{ stats.performance.loan_recovery_rate }}%
+                            </p>
                             <p class="mt-1 text-sm text-gray-500">Higher is better</p>
                         </CardContent>
                     </Card>
@@ -84,7 +103,9 @@ const fmt = (v: number) => new Intl.NumberFormat('en-KE', { style: 'currency', c
                             <BarChart3 class="h-5 w-5 text-blue-600" />
                         </CardHeader>
                         <CardContent>
-                            <p class="text-3xl font-semibold text-blue-600">{{ stats.performance.member_growth_rate }}%</p>
+                            <p class="text-3xl font-semibold text-blue-600">
+                                {{ stats.performance.member_growth_rate }}%
+                            </p>
                             <p class="mt-1 text-sm text-gray-500">Year-over-year growth</p>
                         </CardContent>
                     </Card>
@@ -132,7 +153,11 @@ const fmt = (v: number) => new Intl.NumberFormat('en-KE', { style: 'currency', c
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="p in loanPortfolioAnalysis" :key="p.name" class="border-t transition hover:bg-orange-50">
+                            <tr
+                                v-for="p in loanPortfolioAnalysis"
+                                :key="p.name"
+                                class="border-t transition hover:bg-orange-50"
+                            >
                                 <td class="p-3 font-medium text-[#0a2342]">{{ p.name }}</td>
                                 <td class="p-3">{{ p.count }}</td>
                                 <td class="p-3 font-semibold text-orange-600">{{ fmt(p.total_outstanding) }}</td>

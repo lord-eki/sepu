@@ -12,7 +12,7 @@ use Tests\Support\Scenario;
 // Creates an expense account a budget line can point at.
 function budgetLineAccount(): ChartOfAccount
 {
-    $account = (new ChartOfAccount())->forceFill([
+    $account = (new ChartOfAccount)->forceFill([
         'account_code' => '51000',
         'account_name' => 'Office Expenses',
         'account_type' => 'expense',

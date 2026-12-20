@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('account_categories', function (Blueprint $table) {
             $table->id();
-            $table->string('key',60)->unique();
-            $table->string('label',120);
+            $table->string('key', 60)->unique();
+            $table->string('label', 120);
             $table->boolean('is_system')->default(false);
 
             $table->timestamps();

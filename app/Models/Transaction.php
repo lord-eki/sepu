@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Transaction extends Model
 {
@@ -14,8 +14,8 @@ class Transaction extends Model
         'amount', 'balance_before', 'balance_after', 'description',
         'reference_number', 'payment_method', 'payment_reference',
         'status', 'processed_by', 'processed_at', 'metadata',
-        'created_by','approved_by','approved_at',
-        'idempotency_key','reversal_of_id','journal_entry_id'
+        'created_by', 'approved_by', 'approved_at',
+        'idempotency_key', 'reversal_of_id', 'journal_entry_id',
     ];
 
     protected $casts = [

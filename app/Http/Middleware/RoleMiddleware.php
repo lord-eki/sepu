@@ -11,7 +11,7 @@ class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        if (!Auth::check()) {
+        if (! Auth::check()) {
             return $request->expectsJson()
                 ? response()->json(['message' => 'Unauthenticated.'], 401)
                 : redirect()->route('login');
@@ -19,7 +19,7 @@ class RoleMiddleware
 
         $user = Auth::user();
 
-        if (!$user->is_active) {
+        if (! $user->is_active) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -35,14 +35,13 @@ class RoleMiddleware
             return $next($request);
         }
 
-        if (!in_array($user->role, $roles, true)) {
+        if (! in_array($user->role, $roles, true)) {
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'Access denied. Insufficient permissions.',
                 ], 403);
             }
 
-          
             return redirect()->route('dashboard')
                 ->with('error', 'Access denied. You do not have permission to access this resource.');
         }

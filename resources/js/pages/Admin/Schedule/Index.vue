@@ -110,7 +110,9 @@ const getStatusIcon = (status: string) => {
     >
         <Head title="Schedule Management" />
 
-        <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div
+            class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
+        >
             <!-- HERO SECTION -->
             <section
                 class="relative overflow-hidden rounded-2xl border-b border-slate-200/70 bg-gradient-to-br from-blue-950 via-blue-900 to-orange-500 dark:border-slate-800"
@@ -122,13 +124,15 @@ const getStatusIcon = (status: string) => {
                 <div class="relative px-6 py-10 lg:px-10">
                     <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
                         <div class="max-w-3xl">
-                            <h1 class="text-3xl font-bold tracking-tight text-slate-900 text-white md:text-4xl dark:text-white">
+                            <h1
+                                class="text-3xl font-bold tracking-tight text-slate-900 text-white md:text-4xl dark:text-white"
+                            >
                                 SACCO Schedule Management
                             </h1>
 
                             <p class="mt-4 max-w-2xl text-sm leading-7 text-white dark:text-slate-400">
-                                Automate deposits, loan repayments, disbursements, dividend distributions, and financial scheduling workflows with
-                                full audit tracking and execution monitoring.
+                                Automate deposits, loan repayments, disbursements, dividend distributions, and financial
+                                scheduling workflows with full audit tracking and execution monitoring.
                             </p>
                         </div>
 
@@ -139,7 +143,9 @@ const getStatusIcon = (status: string) => {
                             >
                                 <div class="flex items-center justify-between">
                                     <div>
-                                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Current Month</p>
+                                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">
+                                            Current Month
+                                        </p>
 
                                         <h3 class="mt-1 text-lg font-bold text-slate-900 dark:text-white">
                                             {{ currentMonth }}
@@ -157,7 +163,9 @@ const getStatusIcon = (status: string) => {
                             >
                                 <div class="flex items-center justify-between">
                                     <div>
-                                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Financial Year</p>
+                                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">
+                                            Financial Year
+                                        </p>
 
                                         <h3 class="mt-1 text-lg font-bold text-slate-900 dark:text-white">
                                             {{ currentYear }}
@@ -193,7 +201,9 @@ const getStatusIcon = (status: string) => {
                             >
                                 <div class="flex items-center justify-between">
                                     <div>
-                                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Active Modules</p>
+                                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400">
+                                            Active Modules
+                                        </p>
 
                                         <h3 class="mt-1 text-lg font-bold text-slate-900 dark:text-white">
                                             {{ scheduleModules.length }}
@@ -251,7 +261,9 @@ const getStatusIcon = (status: string) => {
                                     {{ module.statsLabel }}
                                 </div>
 
-                                <h3 class="text-xl font-bold text-slate-900 transition-colors duration-300 group-hover:text-white dark:text-white">
+                                <h3
+                                    class="text-xl font-bold text-slate-900 transition-colors duration-300 group-hover:text-white dark:text-white"
+                                >
                                     {{ module.title }}
                                 </h3>
 
@@ -266,7 +278,9 @@ const getStatusIcon = (status: string) => {
                                 >
                                     Open Module
 
-                                    <ArrowRight class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                                    <ArrowRight
+                                        class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -276,12 +290,16 @@ const getStatusIcon = (status: string) => {
 
             <!-- RECENT EXECUTION LOGS -->
             <section class="px-6 pb-10 lg:px-10">
-                <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <!-- HEADER -->
                     <div class="border-b border-slate-200 px-6 py-5 dark:border-slate-800">
                         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                             <div>
-                                <h2 class="text-xl font-bold text-slate-900 dark:text-white">Recent Schedule Executions</h2>
+                                <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+                                    Recent Schedule Executions
+                                </h2>
 
                                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                                     Latest automated financial operations and execution activity.
@@ -301,38 +319,56 @@ const getStatusIcon = (status: string) => {
                         <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
                             <thead class="bg-slate-50 dark:bg-slate-800/50">
                                 <tr>
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                                    >
                                         Schedule
                                     </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                                    >
                                         Period
                                     </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                                    >
                                         Executed By
                                     </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                                    >
                                         Records
                                     </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                                    >
                                         Amount
                                     </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                                    >
                                         Status
                                     </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                                    >
                                         Execution Date
                                     </th>
                                 </tr>
                             </thead>
 
                             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                                <tr v-for="log in recentLogs" :key="log.id" class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <tr
+                                    v-for="log in recentLogs"
+                                    :key="log.id"
+                                    class="transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                                >
                                     <td class="px-6 py-5">
                                         <div>
                                             <div class="font-semibold text-slate-900 dark:text-white">
@@ -359,7 +395,10 @@ const getStatusIcon = (status: string) => {
                                                 {{ log.total_records_processed }} Processed
                                             </span>
 
-                                            <span v-if="log.total_records_failed > 0" class="text-xs text-red-600 dark:text-red-400">
+                                            <span
+                                                v-if="log.total_records_failed > 0"
+                                                class="text-xs text-red-600 dark:text-red-400"
+                                            >
                                                 {{ log.total_records_failed }} Failed
                                             </span>
                                         </div>
@@ -390,14 +429,19 @@ const getStatusIcon = (status: string) => {
                                 <tr v-if="recentLogs.length === 0">
                                     <td colspan="7" class="px-6 py-16 text-center">
                                         <div class="flex flex-col items-center justify-center">
-                                            <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+                                            <div
+                                                class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800"
+                                            >
                                                 <FileSpreadsheet class="h-8 w-8 text-slate-400" />
                                             </div>
 
-                                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">No Schedule Logs Found</h3>
+                                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                                                No Schedule Logs Found
+                                            </h3>
 
                                             <p class="mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">
-                                                Financial schedule execution records will appear here once schedules are processed.
+                                                Financial schedule execution records will appear here once schedules are
+                                                processed.
                                             </p>
                                         </div>
                                     </td>

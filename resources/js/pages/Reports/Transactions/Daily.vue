@@ -32,7 +32,10 @@ function changeDate(e: Event) {
     router.get(route('reports.transactions.daily'), { date: value }, { preserveState: true });
 }
 
-const breadcrumbs = [{ title: 'Transaction Reports', href: route('reports.transactionsReport.index') }, { title: 'Daily Transactions' }];
+const breadcrumbs = [
+    { title: 'Transaction Reports', href: route('reports.transactionsReport.index') },
+    { title: 'Daily Transactions' },
+];
 </script>
 
 <template>
@@ -60,35 +63,47 @@ const breadcrumbs = [{ title: 'Transaction Reports', href: route('reports.transa
         <!-- Summary Cards -->
         <div class="mx-5 mb-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
             <!-- Total Transactions -->
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900">
+            <div
+                class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
+            >
                 <div class="flex items-center gap-3">
                     <ArrowRightLeft class="h-6 w-6 text-orange-500" />
                     <div>
                         <p class="text-sm text-gray-500 dark:text-gray-400">Total Transactions</p>
-                        <p class="text-xl font-bold text-gray-900 dark:text-gray-100">{{ summary.total_transactions }}</p>
+                        <p class="text-xl font-bold text-gray-900 dark:text-gray-100">
+                            {{ summary.total_transactions }}
+                        </p>
                         <p class="text-sm text-gray-600 dark:text-gray-300">{{ money(summary.total_amount) }}</p>
                     </div>
                 </div>
             </div>
 
             <!-- Deposits -->
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900">
+            <div
+                class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
+            >
                 <div class="flex items-center gap-3">
                     <ArrowDownCircle class="h-6 w-6 text-green-600" />
                     <div>
                         <p class="text-sm text-gray-500 dark:text-gray-400">Deposits</p>
-                        <p class="text-xl font-bold text-gray-900 dark:text-gray-100">{{ summary.deposits?.length ?? 0 }}</p>
+                        <p class="text-xl font-bold text-gray-900 dark:text-gray-100">
+                            {{ summary.deposits?.length ?? 0 }}
+                        </p>
                     </div>
                 </div>
             </div>
 
             <!-- Withdrawals -->
-            <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900">
+            <div
+                class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md dark:border-gray-700 dark:bg-gray-900"
+            >
                 <div class="flex items-center gap-3">
                     <ArrowUpCircle class="h-6 w-6 text-red-500" />
                     <div>
                         <p class="text-sm text-gray-500 dark:text-gray-400">Withdrawals</p>
-                        <p class="text-xl font-bold text-gray-900 dark:text-gray-100">{{ summary.withdrawals?.length ?? 0 }}</p>
+                        <p class="text-xl font-bold text-gray-900 dark:text-gray-100">
+                            {{ summary.withdrawals?.length ?? 0 }}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -113,7 +128,9 @@ const breadcrumbs = [{ title: 'Transaction Reports', href: route('reports.transa
                             <td class="px-4 py-2 text-right">{{ money(data.total_amount) }}</td>
                         </tr>
                         <tr v-if="Object.keys(hourly_breakdown).length === 0">
-                            <td colspan="3" class="px-4 py-6 text-center text-gray-500 dark:text-gray-400">No hourly data</td>
+                            <td colspan="3" class="px-4 py-6 text-center text-gray-500 dark:text-gray-400">
+                                No hourly data
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -162,7 +179,9 @@ const breadcrumbs = [{ title: 'Transaction Reports', href: route('reports.transa
                             <td class="px-4 py-2">{{ new Date(tx.created_at).toLocaleTimeString() }}</td>
                         </tr>
                         <tr v-if="transactions.length === 0">
-                            <td colspan="7" class="px-4 py-6 text-center text-gray-500 dark:text-gray-400">No transactions found for this date</td>
+                            <td colspan="7" class="px-4 py-6 text-center text-gray-500 dark:text-gray-400">
+                                No transactions found for this date
+                            </td>
                         </tr>
                     </tbody>
                 </table>

@@ -9,8 +9,6 @@ use Illuminate\Support\Facades\DB;
 
 class LoanSetupController extends Controller
 {
-   
-
     public function getDefaults()
     {
         return response()->json(DB::table('loan_defaults')->first());
@@ -26,7 +24,7 @@ class LoanSetupController extends Controller
 
     public function saveProduct(Request $request)
     {
-        $data = $request->validate(['product_id' => 'required|exists:loan_products,id'] + (new LoanSetupRequest())->rules());
+        $data = $request->validate(['product_id' => 'required|exists:loan_products,id'] + (new LoanSetupRequest)->rules());
 
         $product = LoanProduct::findOrFail($data['product_id']);
         unset($data['product_id']);

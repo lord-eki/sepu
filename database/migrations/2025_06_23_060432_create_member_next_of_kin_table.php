@@ -22,7 +22,7 @@ return new class extends Migration
             $table->decimal('allocation_percentage', 5, 2)->default(100.00);
             $table->boolean('is_primary')->default(true);
             $table->timestamps();
-            
+
             $table->index(['member_id']);
         });
     }

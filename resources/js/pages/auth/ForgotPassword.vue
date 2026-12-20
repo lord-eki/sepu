@@ -62,7 +62,9 @@ const submit = () => {
             <!-- Back to Login -->
             <div class="pt-2 text-center text-sm text-gray-500 sm:text-base dark:text-gray-400">
                 Or, return to
-                <TextLink :href="route('login')" class="font-medium text-blue-600 hover:underline dark:text-blue-400"> log in </TextLink>
+                <TextLink :href="route('login')" class="font-medium text-blue-600 hover:underline dark:text-blue-400">
+                    log in
+                </TextLink>
             </div>
         </form>
     </AuthLayout>

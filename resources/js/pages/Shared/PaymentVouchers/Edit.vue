@@ -84,7 +84,10 @@
                     </div>
 
                     <!-- Loan -->
-                    <div v-if="form.voucher_type === 'loan_disbursement'" class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+                    <div
+                        v-if="form.voucher_type === 'loan_disbursement'"
+                        class="rounded-xl border border-blue-100 bg-blue-50 p-4"
+                    >
                         <label class="label">Loan</label>
                         <select v-model="form.loan_id" class="input">
                             <option :value="null">Select Loan</option>
@@ -139,7 +142,10 @@ const props = defineProps<{
     voucherTypes: { label: string; value: string }[];
 }>();
 
-const breadcrumbs = [{ title: 'Vouchers', href: route('vouchers.index') }, { title: `${props.voucher.voucher_number}` }];
+const breadcrumbs = [
+    { title: 'Vouchers', href: route('vouchers.index') },
+    { title: `${props.voucher.voucher_number}` },
+];
 
 const form = useForm({
     voucher_type: props.voucher.voucher_type,

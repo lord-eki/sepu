@@ -23,7 +23,11 @@ const startDate = ref(props.start_date);
 const endDate = ref(props.end_date);
 
 function applyDateFilter() {
-    router.get(route('reports.loans.portfolio'), { start_date: startDate.value, end_date: endDate.value }, { preserveState: true, replace: true });
+    router.get(
+        route('reports.loans.portfolio'),
+        { start_date: startDate.value, end_date: endDate.value },
+        { preserveState: true, replace: true },
+    );
 }
 
 function money(value: number) {
@@ -43,8 +47,12 @@ const breadcrumbs = [{ title: 'Loan Reports', href: route('reports.loansReport.i
         <!-- HEADER -->
         <div class="mx-6 mt-6 mb-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
-                <h2 class="text-3xl font-extrabold tracking-tight text-[#0B1F3A] dark:text-orange-400">Loan Portfolio</h2>
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">Overview of loans by product, performance and risk</p>
+                <h2 class="text-3xl font-extrabold tracking-tight text-[#0B1F3A] dark:text-orange-400">
+                    Loan Portfolio
+                </h2>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                    Overview of loans by product, performance and risk
+                </p>
             </div>
 
             <!-- Date Filter -->

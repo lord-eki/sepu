@@ -2,7 +2,6 @@
 
 use App\Services\Loans\InstallmentAllocator;
 
-
 it('pays penalty, then interest, then principal', function () {
     $split = InstallmentAllocator::split(500, 50, 100, 1000, 0);
 

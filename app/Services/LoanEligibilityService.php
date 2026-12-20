@@ -2,15 +2,17 @@
 
 namespace App\Services;
 
-use App\Models\Member;
 use App\Models\LoanProduct;
+use App\Models\Member;
 use App\Services\Loans\LoanCalculatorService;
 use Carbon\Carbon;
 
 class LoanEligibilityService
 {
     const MINIMUM_SHARE_CAPITAL = 5000;
+
     const MINIMUM_MEMBERSHIP_MONTHS = 6;
+
     const MAX_DEDUCTION_RATIO = 0.67;
 
     public function checkEligibility(Member $member, LoanProduct $loanProduct, float $requestedAmount, ?int $excludeLoanId = null): array
@@ -25,13 +27,13 @@ class LoanEligibilityService
             'deductions_within_limit' => $this->deductionsWithinLimit($member, $requestedAmount, $loanProduct, $excludeLoanId),
         ];
 
-        $eligible = !in_array(false, $checks, true);
+        $eligible = ! in_array(false, $checks, true);
 
         return [
             'eligible' => $eligible,
             'checks' => $checks,
             'messages' => $this->getEligibilityMessages($checks),
-            'requirements' => $this->getRequirements($member, $loanProduct)
+            'requirements' => $this->getRequirements($member, $loanProduct),
         ];
     }
 
@@ -53,7 +55,7 @@ class LoanEligibilityService
             ->where('account_type', 'share_deposits')
             ->first();
 
-        if (!$savingsAccount) {
+        if (! $savingsAccount) {
             return false;
         }
 
@@ -74,7 +76,7 @@ class LoanEligibilityService
             ->where('account_type', 'share_capital')
             ->first();
 
-        if (!$sharesAccount) {
+        if (! $sharesAccount) {
             return false;
         }
 
@@ -86,7 +88,7 @@ class LoanEligibilityService
      */
     private function meetsMembershipDuration(Member $member): bool
     {
-        if (!$member->membership_date) {
+        if (! $member->membership_date) {
             return false;
         }
 
@@ -101,8 +103,8 @@ class LoanEligibilityService
      */
     private function hasIncomeSource(Member $member): bool
     {
-        return !empty($member->occupation) &&
-            !empty($member->employer) &&
+        return ! empty($member->occupation) &&
+            ! empty($member->employer) &&
             $member->monthly_income > 0;
     }
 
@@ -124,7 +126,7 @@ class LoanEligibilityService
             ->where('days_in_arrears', '>', 90)
             ->exists();
 
-        return !$loansInArrears;
+        return ! $loansInArrears;
     }
 
     /**
@@ -144,7 +146,7 @@ class LoanEligibilityService
 
         $existingLoansRepayment = $member->loans()
             ->where('status', 'active')
-            ->when($excludeLoanId, fn($query) => $query->where('id', '!=', $excludeLoanId))
+            ->when($excludeLoanId, fn ($query) => $query->where('id', '!=', $excludeLoanId))
             ->sum('monthly_repayment');
 
         $totalDeductions = $existingLoansRepayment + $proposedRepayment;
@@ -157,19 +159,19 @@ class LoanEligibilityService
     /**
      * Get eligibility messages
      */
-    private function getEligibilityMessages(array $checks, Member $member = null, LoanProduct $loanProduct = null, float $requestedAmount = 0): array
+    private function getEligibilityMessages(array $checks, ?Member $member = null, ?LoanProduct $loanProduct = null, float $requestedAmount = 0): array
     {
         $messages = [];
 
-        if (!$checks['is_active_member']) {
+        if (! $checks['is_active_member']) {
             $messages[] = 'Member account is inactive. Please activate the account to proceed.';
         }
 
-        if (!$checks['has_regular_deposits']) {
+        if (! $checks['has_regular_deposits']) {
             $messages[] = 'No consistent deposits detected. At least 2 contributions in the last 3 months are required.';
         }
 
-        if (!$checks['meets_share_capital']) {
+        if (! $checks['meets_share_capital']) {
             $sharesAccount = $member?->accounts()
                 ->where('account_type', 'share_capital')
                 ->first();
@@ -177,30 +179,30 @@ class LoanEligibilityService
             $current = $sharesAccount?->balance ?? 0;
 
             $messages[] = 'Insufficient share capital. Current: KES '
-                . number_format($current)
-                . ', Required: KES '
-                . number_format(self::MINIMUM_SHARE_CAPITAL) . '.';
+                .number_format($current)
+                .', Required: KES '
+                .number_format(self::MINIMUM_SHARE_CAPITAL).'.';
         }
 
-        if (!$checks['meets_membership_duration']) {
+        if (! $checks['meets_membership_duration']) {
             $months = $member?->membership_date
                 ? Carbon::parse($member->membership_date)->diffInMonths(Carbon::now())
                 : 0;
 
             $messages[] = 'Membership period is too short ('
-                . $months . ' months). Minimum required is '
-                . self::MINIMUM_MEMBERSHIP_MONTHS . ' months.';
+                .$months.' months). Minimum required is '
+                .self::MINIMUM_MEMBERSHIP_MONTHS.' months.';
         }
 
-        if (!$checks['has_income_source']) {
+        if (! $checks['has_income_source']) {
             $messages[] = 'No valid income source found. Please update employment and income details.';
         }
 
-        if (!$checks['has_good_credit_history']) {
+        if (! $checks['has_good_credit_history']) {
             $messages[] = 'Member has defaulted loans or active arrears exceeding 90 days.';
         }
 
-        if (!$checks['deductions_within_limit']) {
+        if (! $checks['deductions_within_limit']) {
             $existingRepayment = $member?->loans()
                 ->where('status', 'active')
                 ->sum('monthly_repayment') ?? 0;
@@ -215,10 +217,10 @@ class LoanEligibilityService
             $maxAllowed = $member?->monthly_income * self::MAX_DEDUCTION_RATIO;
 
             $messages[] = 'Repayment capacity exceeded. Total deductions (KES '
-                . number_format($total)
-                . ') exceed allowed limit (KES '
-                . number_format($maxAllowed)
-                . ').';
+                .number_format($total)
+                .') exceed allowed limit (KES '
+                .number_format($maxAllowed)
+                .').';
         }
 
         if ($member && $loanProduct && $requestedAmount > 0) {
@@ -226,9 +228,9 @@ class LoanEligibilityService
 
             if ($requestedAmount > $maxLoan) {
                 $messages[] = 'Requested amount (KES '
-                    . number_format($requestedAmount)
-                    . ') exceeds eligible loan limit (KES '
-                    . number_format($maxLoan) . ').';
+                    .number_format($requestedAmount)
+                    .') exceeds eligible loan limit (KES '
+                    .number_format($maxLoan).').';
             }
         }
 
@@ -264,18 +266,18 @@ class LoanEligibilityService
             'share_capital' => [
                 'required' => self::MINIMUM_SHARE_CAPITAL,
                 'current' => $currentShareCapital,
-                'met' => $currentShareCapital >= self::MINIMUM_SHARE_CAPITAL
+                'met' => $currentShareCapital >= self::MINIMUM_SHARE_CAPITAL,
             ],
             'membership_duration' => [
                 'required_months' => self::MINIMUM_MEMBERSHIP_MONTHS,
                 'current_months' => $membershipMonths,
-                'met' => $membershipMonths >= self::MINIMUM_MEMBERSHIP_MONTHS
+                'met' => $membershipMonths >= self::MINIMUM_MEMBERSHIP_MONTHS,
             ],
             'income_verification' => [
                 'monthly_income' => $member->monthly_income,
                 'occupation' => $member->occupation,
                 'employer' => $member->employer,
-                'met' => !empty($member->occupation) && $member->monthly_income > 0
+                'met' => ! empty($member->occupation) && $member->monthly_income > 0,
             ],
             'deduction_limit' => [
                 'max_allowed' => $maxAllowedDeduction,
@@ -283,8 +285,8 @@ class LoanEligibilityService
                 'available' => $availableDeduction,
                 'percentage_used' => $member->monthly_income > 0
                     ? ($existingLoansRepayment / $member->monthly_income) * 100
-                    : 0
-            ]
+                    : 0,
+            ],
         ];
     }
 

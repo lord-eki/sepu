@@ -24,5 +24,5 @@ class StoreNextOfKinRequest extends FormRequest
             'allocation_percentage' => 'nullable|numeric|min:0|max:100',
             'is_primary' => 'nullable|boolean',
         ];
-        }
+    }
 }

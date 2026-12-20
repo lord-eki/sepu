@@ -75,7 +75,9 @@ const checkEligibility = async () => {
                     <div class="grid grid-cols-1 gap-4 p-6 text-sm text-gray-700 sm:grid-cols-2">
                         <div>
                             <p class="text-gray-500">Full Name</p>
-                            <p class="font-semibold text-gray-900">{{ props.member.first_name }} {{ props.member.last_name }}</p>
+                            <p class="font-semibold text-gray-900">
+                                {{ props.member.first_name }} {{ props.member.last_name }}
+                            </p>
                         </div>
 
                         <div>
@@ -137,7 +139,10 @@ const checkEligibility = async () => {
                     </div>
 
                     <!-- Errors -->
-                    <div v-if="errors.length" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    <div
+                        v-if="errors.length"
+                        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                    >
                         <ul class="list-disc pl-5">
                             <li v-for="err in errors" :key="err">{{ err }}</li>
                         </ul>

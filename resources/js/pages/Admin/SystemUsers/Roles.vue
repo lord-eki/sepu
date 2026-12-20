@@ -13,8 +13,12 @@ import { CheckCircle2, Info, LockKeyhole, ShieldCheck, Users } from 'lucide-vue-
             <!-- Header Section -->
             <header class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">System Roles & Permissions</h1>
-                    <p class="mt-1 text-gray-500 dark:text-gray-400">View and understand each role’s access level and responsibilities.</p>
+                    <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
+                        System Roles & Permissions
+                    </h1>
+                    <p class="mt-1 text-gray-500 dark:text-gray-400">
+                        View and understand each role’s access level and responsibilities.
+                    </p>
                 </div>
             </header>
 
@@ -76,10 +80,14 @@ import { CheckCircle2, Info, LockKeyhole, ShieldCheck, Users } from 'lucide-vue-
                             <span
                                 class="rounded-full px-2 py-1 text-xs"
                                 :class="{
-                                    'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300': role.name === 'admin',
-                                    'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300': role.name === 'management',
-                                    'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300': role.name === 'loan_officer',
-                                    'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300': role.name === 'accountant',
+                                    'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300':
+                                        role.name === 'admin',
+                                    'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300':
+                                        role.name === 'management',
+                                    'bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300':
+                                        role.name === 'loan_officer',
+                                    'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300':
+                                        role.name === 'accountant',
                                 }"
                             >
                                 {{ role.count }} users

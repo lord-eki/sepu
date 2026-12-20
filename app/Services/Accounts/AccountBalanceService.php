@@ -10,32 +10,29 @@ use Carbon\Carbon;
 use DomainException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class AccountBalanceService
 {
     private const DIRECTION = [
-        'deposit'                    => 'credit',
+        'deposit' => 'credit',
         'share_capital_contribution' => 'credit',
-        'loan_disbursement'          => 'credit',
-        'withdrawal'                 => 'debit',
-        'loan_repayment'             => 'debit',
-        'share_sale'                 => 'debit'
+        'loan_disbursement' => 'credit',
+        'withdrawal' => 'debit',
+        'loan_repayment' => 'debit',
+        'share_sale' => 'debit',
     ];
 
     private const LOAN_PAYMENT_TYPES = ['loan_repayment', 'loan_disbursement'];
 
-
     private const LEDGER_ROLE = [
-        'share_deposits'   => 'member_deposits',
-        'share_capital'    => 'share_capital',
-        'dividend'         => 'dividends_payable',
+        'share_deposits' => 'member_deposits',
+        'share_capital' => 'share_capital',
+        'dividend' => 'dividends_payable',
         'loan_outstanding' => 'loans_performing',
     ];
 
     public function __construct(private LedgerService $ledger) {}
-
 
     public function credit(int $accountId, float|int|string $amount, array $attrs = []): Transaction
     {
@@ -46,7 +43,6 @@ class AccountBalanceService
     {
         return $this->apply('debit', $accountId, $amount, $attrs);
     }
-
 
     public function settlePending(Transaction $pending, User $approver): Transaction
     {
@@ -60,7 +56,7 @@ class AccountBalanceService
             $this->assertMakerChecker($tx, $approver);
 
             $direction = self::DIRECTION[$tx->transaction_type] ?? null;
-            if (!$direction) {
+            if (! $direction) {
                 throw new DomainException("Transactions of type '{$tx->transaction_type}' cannot be approved here.");
             }
 
@@ -68,13 +64,13 @@ class AccountBalanceService
             [$before, $after] = $this->move($direction, $account, $this->toCents($tx->amount));
 
             $tx->update([
-                'status'         => 'completed',
+                'status' => 'completed',
                 'balance_before' => $before / 100,
-                'balance_after'  => $after / 100,
-                'approved_by'    => $approver->id,
-                'approved_at'    => now(),
-                'processed_by'   => $approver->id,
-                'processed_at'   => now(),
+                'balance_after' => $after / 100,
+                'approved_by' => $approver->id,
+                'approved_at' => now(),
+                'processed_by' => $approver->id,
+                'processed_at' => now(),
             ]);
 
             $entryId = $this->postLedger($tx, $account, $direction, $approver->id);
@@ -85,7 +81,6 @@ class AccountBalanceService
             return $tx->refresh();
         });
     }
-
 
     // Reverses a completed transaction with an opposite posting and reverses its journal entry; loan payments only through the loan reversal service.
     public function reverse(Transaction $original, string $reason, User $user, bool $viaLoanReversal = false): Transaction
@@ -117,19 +112,19 @@ class AccountBalanceService
 
             $reversal = $this->apply($direction, $orig->account_id, $orig->amount, [
                 'transaction_type' => 'reversal',
-                'description'      => 'Reversal of ' . $orig->transaction_id,
-                'payment_method'   => $orig->payment_method,
+                'description' => 'Reversal of '.$orig->transaction_id,
+                'payment_method' => $orig->payment_method,
                 'reference_number' => $orig->transaction_id,
-                'processed_by'     => $user->id,
-                'created_by'       => $user->id,
-                'approved_by'      => $user->id,
-                'reversal_of_id'   => $orig->id,
-                'idempotency_key'  => "tx:{$orig->id}:reverse",
-                'metadata'         => [
+                'processed_by' => $user->id,
+                'created_by' => $user->id,
+                'approved_by' => $user->id,
+                'reversal_of_id' => $orig->id,
+                'idempotency_key' => "tx:{$orig->id}:reverse",
+                'metadata' => [
                     'original_transaction_id' => $orig->id,
-                    'reversal_reason'         => $reason,
-                    'reversed_by'             => $user->id,
-                    'reversed_at'             => now()->toDateTimeString(),
+                    'reversal_reason' => $reason,
+                    'reversed_by' => $user->id,
+                    'reversed_at' => now()->toDateTimeString(),
                 ],
             ]);
 
@@ -145,14 +140,13 @@ class AccountBalanceService
             }
 
             $orig->update([
-                'status'   => 'reversed',
+                'status' => 'reversed',
                 'metadata' => array_merge($orig->metadata ?? [], ['reversal_transaction_id' => $reversal->id]),
             ]);
 
             return $reversal;
         });
     }
-
 
     private function apply(string $direction, int $accountId, float|int|string $amount, array $attrs): Transaction
     {
@@ -165,7 +159,7 @@ class AccountBalanceService
         return DB::transaction(function () use ($direction, $accountId, $cents, $attrs) {
             $account = Account::whereKey($accountId)->lockForUpdate()->firstOrFail();
 
-            if (!empty($attrs['idempotency_key'])) {
+            if (! empty($attrs['idempotency_key'])) {
                 $existing = Transaction::where('idempotency_key', $attrs['idempotency_key'])->first();
                 if ($existing) {
                     return $existing;
@@ -177,26 +171,26 @@ class AccountBalanceService
             $postedAt = isset($attrs['posted_at']) ? Carbon::parse($attrs['posted_at']) : now();
 
             $transaction = Transaction::create([
-                'transaction_id'    => $this->newTransactionId(),
-                'account_id'        => $account->id,
-                'member_id'         => $account->member_id,
-                'transaction_type'  => $attrs['transaction_type'] ?? ($direction === 'credit' ? 'deposit' : 'withdrawal'),
-                'amount'            => $cents / 100,
-                'balance_before'    => $before / 100,
-                'balance_after'     => $after / 100,
-                'description'       => $attrs['description'] ?? ucfirst($direction),
-                'reference_number'  => $attrs['reference_number'] ?? null,
-                'payment_method'    => $attrs['payment_method'] ?? null,
+                'transaction_id' => $this->newTransactionId(),
+                'account_id' => $account->id,
+                'member_id' => $account->member_id,
+                'transaction_type' => $attrs['transaction_type'] ?? ($direction === 'credit' ? 'deposit' : 'withdrawal'),
+                'amount' => $cents / 100,
+                'balance_before' => $before / 100,
+                'balance_after' => $after / 100,
+                'description' => $attrs['description'] ?? ucfirst($direction),
+                'reference_number' => $attrs['reference_number'] ?? null,
+                'payment_method' => $attrs['payment_method'] ?? null,
                 'payment_reference' => $attrs['payment_reference'] ?? null,
-                'status'            => 'completed',
-                'processed_by'      => $attrs['processed_by'] ?? Auth::id(),
-                'processed_at'      => $postedAt,
-                'created_by'        => $attrs['created_by'] ?? Auth::id(),
-                'approved_by'       => $attrs['approved_by'] ?? null,
-                'approved_at'       => isset($attrs['approved_by']) ? now() : null,
-                'idempotency_key'   => $attrs['idempotency_key'] ?? null,
-                'reversal_of_id'    => $attrs['reversal_of_id'] ?? null,
-                'metadata'          => $attrs['metadata'] ?? null,
+                'status' => 'completed',
+                'processed_by' => $attrs['processed_by'] ?? Auth::id(),
+                'processed_at' => $postedAt,
+                'created_by' => $attrs['created_by'] ?? Auth::id(),
+                'approved_by' => $attrs['approved_by'] ?? null,
+                'approved_at' => isset($attrs['approved_by']) ? now() : null,
+                'idempotency_key' => $attrs['idempotency_key'] ?? null,
+                'reversal_of_id' => $attrs['reversal_of_id'] ?? null,
+                'metadata' => $attrs['metadata'] ?? null,
             ]);
 
             if (isset($attrs['posted_at'])) {
@@ -207,17 +201,16 @@ class AccountBalanceService
         });
     }
 
-
     private function move(string $direction, Account $account, int $cents): array
     {
-        if (!$account->is_active) {
+        if (! $account->is_active) {
             throw new DomainException('This account is not active.');
         }
 
         $isLoanAccount = $account->account_type === 'loan_outstanding';
-        $before    = $this->toCents($account->balance);
+        $before = $this->toCents($account->balance);
         $available = $this->toCents($account->available_balance);
-        $delta     = $direction === 'credit' ? $cents : -$cents;
+        $delta = $direction === 'credit' ? $cents : -$cents;
 
         if ($direction === 'debit') {
             $spendable = $isLoanAccount ? $before : $available;
@@ -234,7 +227,7 @@ class AccountBalanceService
         $after = $before + $delta;
 
         $account->balance = $after / 100;
-        if (!$isLoanAccount) {
+        if (! $isLoanAccount) {
             $account->available_balance = ($available + $delta) / 100;
         }
         $account->last_transaction_at = now();
@@ -246,7 +239,7 @@ class AccountBalanceService
     // Stops the person who made a transaction from approving it when maker-checker is on.
     private function assertMakerChecker(Transaction $tx, User $approver): void
     {
-        if (!config('sepu.maker_checker')) {
+        if (! config('sepu.maker_checker')) {
             return;
         }
 
@@ -260,7 +253,7 @@ class AccountBalanceService
     // Stops a user reversing a transaction they created, processed or approved when maker-checker is on.
     private function assertReversalAllowed(Transaction $original, User $user): void
     {
-        if (!config('sepu.maker_checker')) {
+        if (! config('sepu.maker_checker')) {
             return;
         }
 
@@ -271,8 +264,8 @@ class AccountBalanceService
         }
     }
 
-    //Posts the journal entry for a transaction created through credit or debit once
-    public function postLedgerFor(Transaction $transaction, ?int $userId =  null): ?int
+    // Posts the journal entry for a transaction created through credit or debit once
+    public function postLedgerFor(Transaction $transaction, ?int $userId = null): ?int
     {
         if ($transaction->journal_entry_id) {
             return (int) $transaction->journal_entry_id;
@@ -280,11 +273,11 @@ class AccountBalanceService
 
         $direction = self::DIRECTION[$transaction->transaction_type] ?? null;
 
-        if (!$direction) {
+        if (! $direction) {
             return null;
         }
 
-        $account =  Account::findOrFail($transaction->account_id);
+        $account = Account::findOrFail($transaction->account_id);
         $entryId = $this->postLedger($transaction, $account, $direction, $userId);
 
         if ($entryId) {
@@ -298,7 +291,7 @@ class AccountBalanceService
     {
         $role = self::LEDGER_ROLE[$account->account_type] ?? null;
 
-        if (!$role || !in_array($tx->transaction_type, ['deposit', 'share_capital_contribution', 'withdrawal', 'share_sale'], true)) {
+        if (! $role || ! in_array($tx->transaction_type, ['deposit', 'share_capital_contribution', 'withdrawal', 'share_sale'], true)) {
             throw new DomainException("No ledger rule for a {$tx->transaction_type} on a {$account->account_type} account, so it was not posted.");
         }
 
@@ -333,12 +326,11 @@ class AccountBalanceService
     private function newTransactionId(): string
     {
         do {
-            $id = 'TXN' . date('Ymd') . strtoupper(Str::random(6));
+            $id = 'TXN'.date('Ymd').strtoupper(Str::random(6));
         } while (Transaction::where('transaction_id', $id)->exists());
 
         return $id;
     }
-
 
     public function hold(int $accountId, float|int|string $amount): void
     {
@@ -351,7 +343,7 @@ class AccountBalanceService
         DB::transaction(function () use ($accountId, $cents) {
             $account = Account::whereKey($accountId)->lockForUpdate()->firstOrFail();
 
-            if (!$account->is_active) {
+            if (! $account->is_active) {
                 throw new DomainException('This account is not active.');
             }
 
@@ -359,8 +351,8 @@ class AccountBalanceService
 
             if ($cents > $available) {
                 throw new DomainException(
-                    'Not enough available deposits: KES ' . number_format($available / 100, 2) .
-                        ' is available, KES ' . number_format($cents / 100, 2) . ' is needed.'
+                    'Not enough available deposits: KES '.number_format($available / 100, 2).
+                        ' is available, KES '.number_format($cents / 100, 2).' is needed.'
                 );
             }
 
@@ -376,7 +368,7 @@ class AccountBalanceService
         DB::transaction(function () use ($accountId, $cents) {
             $account = Account::whereKey($accountId)->lockForUpdate()->firstOrFail();
 
-            $balance   = $this->toCents($account->balance);
+            $balance = $this->toCents($account->balance);
             $available = $this->toCents($account->available_balance);
 
             $account->available_balance = min($balance, $available + $cents) / 100;
@@ -384,12 +376,11 @@ class AccountBalanceService
         });
     }
 
-
     public function requestPending(int $accountId, string $type, float|int|string $amount, array $attrs, User $by): Transaction
     {
         $direction = self::DIRECTION[$type] ?? null;
 
-        if (!$direction) {
+        if (! $direction) {
             throw new DomainException("Transactions of type '{$type}' cannot be requested here.");
         }
 
@@ -401,30 +392,30 @@ class AccountBalanceService
 
         $account = Account::findOrFail($accountId);
 
-        if (!$account->is_active) {
+        if (! $account->is_active) {
             throw new DomainException('This account is not active.');
         }
 
         if ($direction === 'debit' && $cents > $this->toCents($account->available_balance)) {
             throw new DomainException(
-                'Insufficient available balance. KES ' . number_format($account->available_balance, 2) .
+                'Insufficient available balance. KES '.number_format($account->available_balance, 2).
                     ' can be withdrawn (amounts locked as loan guarantees cannot be withdrawn).'
             );
         }
 
         return Transaction::create([
-            'transaction_id'    => $this->newTransactionId(),
-            'account_id'        => $account->id,
-            'member_id'         => $account->member_id,
-            'transaction_type'  => $type,
-            'amount'            => $cents / 100,
-            'balance_before'    => $account->balance,
-            'balance_after'     => $account->balance,
-            'description'       => $attrs['description'] ?? ucfirst($type),
-            'payment_method'    => $attrs['payment_method'] ?? null,
+            'transaction_id' => $this->newTransactionId(),
+            'account_id' => $account->id,
+            'member_id' => $account->member_id,
+            'transaction_type' => $type,
+            'amount' => $cents / 100,
+            'balance_before' => $account->balance,
+            'balance_after' => $account->balance,
+            'description' => $attrs['description'] ?? ucfirst($type),
+            'payment_method' => $attrs['payment_method'] ?? null,
             'payment_reference' => $attrs['payment_reference'] ?? null,
-            'status'            => 'pending',
-            'created_by'        => $by->id,
+            'status' => 'pending',
+            'created_by' => $by->id,
         ]);
     }
 }

@@ -1,5 +1,7 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Loan Products', href: route('loan-products.index') }, { title: loanProduct.name }]">
+    <AppLayout
+        :breadcrumbs="[{ title: 'Loan Products', href: route('loan-products.index') }, { title: loanProduct.name }]"
+    >
         <!-- Flash Message -->
         <transition
             enter-active-class="transition ease-out duration-300"
@@ -41,12 +43,19 @@
                     <Button
                         @click="toggleStatus(loanProduct)"
                         class="rounded-xl px-5 py-2.5 font-medium text-white shadow"
-                        :class="loanProduct.is_active ? 'bg-orange-500 hover:bg-orange-600' : 'bg-green-600 hover:bg-green-700'"
+                        :class="
+                            loanProduct.is_active
+                                ? 'bg-orange-500 hover:bg-orange-600'
+                                : 'bg-green-600 hover:bg-green-700'
+                        "
                     >
                         {{ loanProduct.is_active ? 'Deactivate' : 'Activate' }}
                     </Button>
 
-                    <Button @click="confirmDelete" class="rounded-xl bg-red-600 px-5 py-2.5 font-medium text-white shadow hover:bg-red-700">
+                    <Button
+                        @click="confirmDelete"
+                        class="rounded-xl bg-red-600 px-5 py-2.5 font-medium text-white shadow hover:bg-red-700"
+                    >
                         Delete
                     </Button>
                 </div>
@@ -76,21 +85,43 @@
 
                 <!-- Eligibility Section -->
                 <div class="mt-10">
-                    <h2 class="mb-3 border-l-4 border-orange-500 pl-2 text-lg font-semibold text-[#0B2B40]">Eligibility Criteria</h2>
+                    <h2 class="mb-3 border-l-4 border-orange-500 pl-2 text-lg font-semibold text-[#0B2B40]">
+                        Eligibility Criteria
+                    </h2>
                     <ul class="list-inside list-disc space-y-1 text-gray-700">
-                        <li>Minimum Membership Months: {{ loanProduct.eligibility_criteria.minimum_membership_months }}</li>
+                        <li>
+                            Minimum Membership Months: {{ loanProduct.eligibility_criteria.minimum_membership_months }}
+                        </li>
                         <li>Minimum Shares Balance: {{ loanProduct.eligibility_criteria.minimum_shares_balance }}</li>
-                        <li>Max Loan to Shares Ratio: {{ loanProduct.eligibility_criteria.maximum_loan_to_shares_ratio }}</li>
-                        <li>Max Salary Deduction Ratio: {{ loanProduct.eligibility_criteria.maximum_salary_deduction_ratio }}</li>
+                        <li>
+                            Max Loan to Shares Ratio:
+                            {{ loanProduct.eligibility_criteria.maximum_loan_to_shares_ratio }}
+                        </li>
+                        <li>
+                            Max Salary Deduction Ratio:
+                            {{ loanProduct.eligibility_criteria.maximum_salary_deduction_ratio }}
+                        </li>
                         <li>
                             Clean Credit History:
-                            <span :class="loanProduct.eligibility_criteria.clean_credit_history ? 'text-green-600' : 'text-red-600'">
+                            <span
+                                :class="
+                                    loanProduct.eligibility_criteria.clean_credit_history
+                                        ? 'text-green-600'
+                                        : 'text-red-600'
+                                "
+                            >
                                 {{ loanProduct.eligibility_criteria.clean_credit_history ? 'Yes' : 'No' }}
                             </span>
                         </li>
                         <li>
                             Regular Deposits Required:
-                            <span :class="loanProduct.eligibility_criteria.regular_deposits_required ? 'text-green-600' : 'text-red-600'">
+                            <span
+                                :class="
+                                    loanProduct.eligibility_criteria.regular_deposits_required
+                                        ? 'text-green-600'
+                                        : 'text-red-600'
+                                "
+                            >
                                 {{ loanProduct.eligibility_criteria.regular_deposits_required ? 'Yes' : 'No' }}
                             </span>
                         </li>
@@ -99,7 +130,9 @@
 
                 <!-- Documents -->
                 <div class="mt-10">
-                    <h2 class="mb-3 border-l-4 border-orange-500 pl-2 text-lg font-semibold text-[#0B2B40]">Required Documents</h2>
+                    <h2 class="mb-3 border-l-4 border-orange-500 pl-2 text-lg font-semibold text-[#0B2B40]">
+                        Required Documents
+                    </h2>
                     <ul class="list-inside list-disc space-y-1 text-gray-700">
                         <li v-for="doc in loanProduct.required_documents" :key="doc">{{ doc }}</li>
                     </ul>
@@ -107,14 +140,18 @@
 
                 <!-- Guarantor -->
                 <div class="mt-10">
-                    <h2 class="mb-3 border-l-4 border-orange-500 pl-2 text-lg font-semibold text-[#0B2B40]">Guarantor Requirements</h2>
+                    <h2 class="mb-3 border-l-4 border-orange-500 pl-2 text-lg font-semibold text-[#0B2B40]">
+                        Guarantor Requirements
+                    </h2>
                     <p>
                         Requires Guarantor:
                         <span :class="loanProduct.requires_guarantor ? 'text-green-600' : 'text-red-600'">
                             {{ loanProduct.requires_guarantor ? 'Yes' : 'No' }}
                         </span>
                     </p>
-                    <p v-if="loanProduct.requires_guarantor" class="text-gray-700">Minimum Guarantors: {{ loanProduct.min_guarantors }}</p>
+                    <p v-if="loanProduct.requires_guarantor" class="text-gray-700">
+                        Minimum Guarantors: {{ loanProduct.min_guarantors }}
+                    </p>
                 </div>
             </CardContent>
         </Card>
@@ -126,21 +163,32 @@
                     <h3 class="mb-3 text-lg font-semibold text-[#0B2B40]">Confirm Status Change</h3>
                     <p class="mb-6 text-gray-600">
                         Are you sure you want to
-                        <span :class="loanProduct.is_active ? 'font-semibold text-orange-600' : 'font-semibold text-green-600'">
+                        <span
+                            :class="
+                                loanProduct.is_active ? 'font-semibold text-orange-600' : 'font-semibold text-green-600'
+                            "
+                        >
                             {{ loanProduct.is_active ? 'Deactivate' : 'Activate' }}
                         </span>
                         this loan product?
                     </p>
 
                     <div class="flex justify-end gap-3">
-                        <button @click="showStatusModal = false" class="rounded-xl bg-gray-200 px-4 py-2 text-gray-700 transition hover:bg-gray-300">
+                        <button
+                            @click="showStatusModal = false"
+                            class="rounded-xl bg-gray-200 px-4 py-2 text-gray-700 transition hover:bg-gray-300"
+                        >
                             Cancel
                         </button>
 
                         <button
                             @click="confirmToggleStatus"
                             class="flex items-center justify-center gap-2 rounded-xl px-4 py-2 font-medium text-white shadow transition"
-                            :class="loanProduct.is_active ? 'bg-orange-600 hover:bg-orange-700' : 'bg-green-600 hover:bg-green-700'"
+                            :class="
+                                loanProduct.is_active
+                                    ? 'bg-orange-600 hover:bg-orange-700'
+                                    : 'bg-green-600 hover:bg-green-700'
+                            "
                             :disabled="toggling"
                         >
                             <span
@@ -158,7 +206,12 @@
                     </div>
 
                     <!-- Close Icon -->
-                    <button @click="showStatusModal = false" class="absolute top-2 right-3 text-gray-400 hover:text-gray-600">✕</button>
+                    <button
+                        @click="showStatusModal = false"
+                        class="absolute top-2 right-3 text-gray-400 hover:text-gray-600"
+                    >
+                        ✕
+                    </button>
                 </div>
             </div>
         </transition>
@@ -193,7 +246,12 @@
                     </div>
 
                     <!-- Close Icon -->
-                    <button @click="showDeleteModal = false" class="absolute top-2 right-3 text-gray-400 hover:text-gray-600">✕</button>
+                    <button
+                        @click="showDeleteModal = false"
+                        class="absolute top-2 right-3 text-gray-400 hover:text-gray-600"
+                    >
+                        ✕
+                    </button>
                 </div>
             </div>
         </transition>

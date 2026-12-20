@@ -82,11 +82,11 @@ class LegacyDepositImportService
     private function readSheet(string $path): array
     {
         $sheet = IOFactory::load($path)->getActiveSheet();
-        $rows = $sheet->rangeToArray('A1:' . $sheet->getHighestDataColumn() . $sheet->getHighestDataRow());
+        $rows = $sheet->rangeToArray('A1:'.$sheet->getHighestDataColumn().$sheet->getHighestDataRow());
 
         $headers = array_map(fn ($header) => trim(strtolower(str_replace(' ', '_', (string) $header))), array_shift($rows));
 
-        $rows = array_filter($rows, fn ($row) => !empty(array_filter($row, fn ($cell) => !is_null($cell) && trim((string) $cell) !== '')));
+        $rows = array_filter($rows, fn ($row) => ! empty(array_filter($row, fn ($cell) => ! is_null($cell) && trim((string) $cell) !== '')));
 
         return [$headers, $rows];
     }
@@ -131,7 +131,7 @@ class LegacyDepositImportService
         $shares = array_search('shares', $headers, true);
         $membershipId = array_search('membership_id', $headers, true);
 
-        if (!$months && $shares === false) {
+        if (! $months && $shares === false) {
             throw new DomainException('No shares or month (JAN to DEC) columns found in spreadsheet');
         }
 
@@ -222,7 +222,7 @@ class LegacyDepositImportService
             $depositAccount = $this->account($member, 'share_deposits', 'D');
             $recorded = ['shares' => 0, 'deposits' => 0];
 
-            if ($shares && !$this->shareOpeningExists($shareAccount)) {
+            if ($shares && ! $this->shareOpeningExists($shareAccount)) {
                 $this->record($shareAccount, $shares, 'share_capital_contribution', "Initial share capital - Opening balance {$year}", Carbon::create($year, 1, 1), "import:{$year}:shares:{$shareAccount->id}", $by);
                 $recorded['shares'] = 1;
             }
@@ -234,7 +234,7 @@ class LegacyDepositImportService
 
                 $date = Carbon::create($year, $month, 1);
 
-                $this->record($depositAccount, $amount, 'deposit', 'Monthly deposit - ' . strtoupper($date->format('M')) . " {$year}", $date, "import:{$year}:{$month}:deposit:{$depositAccount->id}", $by);
+                $this->record($depositAccount, $amount, 'deposit', 'Monthly deposit - '.strtoupper($date->format('M'))." {$year}", $date, "import:{$year}:{$month}:deposit:{$depositAccount->id}", $by);
                 $recorded['deposits']++;
             }
 
@@ -278,7 +278,7 @@ class LegacyDepositImportService
             ->max('processed_at');
 
         if ($latest && Carbon::parse($latest)->gt($date)) {
-            throw new DomainException('This account already has transactions after ' . $date->toDateString() . '; import older years first.');
+            throw new DomainException('This account already has transactions after '.$date->toDateString().'; import older years first.');
         }
 
         $transaction = $this->balances->credit($account->id, $amount, [

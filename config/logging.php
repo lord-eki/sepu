@@ -128,11 +128,11 @@ return [
         ],
 
         'mpesa' => [
-        'driver' => 'daily',
-        'path' => storage_path('logs/mpesa.log'),
-        'level' => env('MPESA_LOG_LEVEL', 'info'),
-        'days' => 14,
-    ],
+            'driver' => 'daily',
+            'path' => storage_path('logs/mpesa.log'),
+            'level' => env('MPESA_LOG_LEVEL', 'info'),
+            'days' => 14,
+        ],
 
     ],
 

@@ -25,21 +25,29 @@ const breadcrumbItems: BreadcrumbItem[] = [
         <SettingsLayout>
             <div class="mx-auto max-w-5xl space-y-8">
                 <!-- Hero -->
-                <div class="overflow-hidden rounded-3xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 p-4 text-white shadow-xl">
+                <div
+                    class="overflow-hidden rounded-3xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 p-4 text-white shadow-xl"
+                >
                     <div class="flex items-center gap-5">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-3xl bg-white/20 backdrop-blur sm:h-16 sm:w-16">
+                        <div
+                            class="flex h-14 w-14 items-center justify-center rounded-3xl bg-white/20 backdrop-blur sm:h-16 sm:w-16"
+                        >
                             <Moon class="h-6 w-6 sm:h-8 sm:w-8" />
                         </div>
 
                         <div>
                             <h1 class="text-xl font-bold sm:text-2xl">Appearance Settings</h1>
 
-                            <p class="mt-2 text-sm text-orange-100">Personalize the application's appearance to suit your preference.</p>
+                            <p class="mt-2 text-sm text-orange-100">
+                                Personalize the application's appearance to suit your preference.
+                            </p>
                         </div>
                     </div>
                 </div>
                 <!-- Appearance Card -->
-                <div class="rounded-3xl border border-gray-200 bg-white p-8 shadow-lg transition-all dark:border-gray-700 dark:bg-gray-900">
+                <div
+                    class="rounded-3xl border border-gray-200 bg-white p-8 shadow-lg transition-all dark:border-gray-700 dark:bg-gray-900"
+                >
                     <HeadingSmall title="Theme Preferences" description="Switch between Light, Dark, or System mode." />
 
                     <div class="mt-8">

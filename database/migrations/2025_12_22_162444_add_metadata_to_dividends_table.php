@@ -11,11 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-         Schema::table('member_dividends', function (Blueprint $table) {
+        Schema::table('member_dividends', function (Blueprint $table) {
             $table->json('metadata')->nullable()->after('transaction_id');
         });
 
-        
         DB::statement('ALTER TABLE dividends MODIFY notes JSON NULL');
     }
 

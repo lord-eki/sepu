@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class LoanRepayment extends Model
 {
@@ -13,7 +13,7 @@ class LoanRepayment extends Model
         'loan_id', 'transaction_id', 'due_date', 'expected_amount',
         'principal_amount', 'interest_amount', 'penalty_amount',
         'paid_amount', 'outstanding_amount', 'status', 'payment_date',
-        'days_late'
+        'days_late',
     ];
 
     protected $casts = [
@@ -45,6 +45,6 @@ class LoanRepayment extends Model
     public function scopeDueToday($query)
     {
         return $query->where('due_date', now()->toDateString())
-                    ->where('status', 'pending');
+            ->where('status', 'pending');
     }
 }

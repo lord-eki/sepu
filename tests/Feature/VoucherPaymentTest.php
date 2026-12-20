@@ -16,7 +16,7 @@ beforeEach(function () {
 // Returns the miscellaneous expense account, creating it when the test chart lacks it.
 function miscExpense(): ChartOfAccount
 {
-    $account = ChartOfAccount::where('account_code', '51500')->first() ?? (new ChartOfAccount())->forceFill([
+    $account = ChartOfAccount::where('account_code', '51500')->first() ?? (new ChartOfAccount)->forceFill([
         'account_code' => '51500',
         'account_name' => 'Miscellaneous Expenses',
         'account_type' => 'expense',
@@ -32,7 +32,7 @@ function miscExpense(): ChartOfAccount
 function approvedVoucher(array $overrides = []): PaymentVoucher
 {
     return PaymentVoucher::create(array_merge([
-        'voucher_number' => 'PV-' . uniqid(),
+        'voucher_number' => 'PV-'.uniqid(),
         'voucher_type' => 'operational_expense',
         'payee_name' => 'Stationers Ltd',
         'amount' => 1500,

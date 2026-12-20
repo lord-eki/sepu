@@ -55,12 +55,12 @@ class LoanMigrationSpreadsheet
     // Streams an import template with the headings the importer expects and one example row.
     public function template(): StreamedResponse
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $this->writeRow($sheet, 1, $this->headings());
         $this->writeRow($sheet, 2, $this->example());
-        $sheet->getStyle('A1:' . $sheet->getHighestColumn() . '1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:'.$sheet->getHighestColumn().'1')->getFont()->setBold(true);
 
         return $this->download($spreadsheet, 'loan-migration-template.xlsx');
     }
@@ -68,11 +68,11 @@ class LoanMigrationSpreadsheet
     // Streams every record of a batch with its guarantors and its validation and processing result.
     public function export(LoanMigrationBatch $batch): StreamedResponse
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $this->writeRow($sheet, 1, array_merge($this->headings(), ['validation_status', 'validation_errors', 'processing_status', 'created_loan_number']));
-        $sheet->getStyle('A1:' . $sheet->getHighestColumn() . '1')->getFont()->setBold(true);
+        $sheet->getStyle('A1:'.$sheet->getHighestColumn().'1')->getFont()->setBold(true);
 
         $row = 2;
 
@@ -158,7 +158,7 @@ class LoanMigrationSpreadsheet
             return '';
         }
 
-        return collect($errors)->map(fn($messages, $field) => $field . ': ' . implode(' ', (array) $messages))->implode(' | ');
+        return collect($errors)->map(fn ($messages, $field) => $field.': '.implode(' ', (array) $messages))->implode(' | ');
     }
 
     // Streams the spreadsheet to the browser as an xlsx download.

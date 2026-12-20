@@ -57,7 +57,10 @@ const hasData = computed(() => props.repayments && props.repayments.length > 0);
                 </div>
 
                 <div class="flex gap-2">
-                    <button onclick="window.print()" class="flex items-center gap-2 rounded-xl border bg-white px-4 py-2 shadow hover:bg-gray-50">
+                    <button
+                        onclick="window.print()"
+                        class="flex items-center gap-2 rounded-xl border bg-white px-4 py-2 shadow hover:bg-gray-50"
+                    >
                         <Printer class="h-4 w-4" />
                         Print
                     </button>
@@ -102,7 +105,9 @@ const hasData = computed(() => props.repayments && props.repayments.length > 0);
 
             <!-- TABLE -->
             <div class="overflow-hidden rounded-2xl bg-white shadow">
-                <div class="border-b bg-gradient-to-r from-blue-900 to-orange-500 px-4 py-3 font-semibold text-white">Full Loan Schedule</div>
+                <div class="border-b bg-gradient-to-r from-blue-900 to-orange-500 px-4 py-3 font-semibold text-white">
+                    Full Loan Schedule
+                </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
@@ -120,7 +125,11 @@ const hasData = computed(() => props.repayments && props.repayments.length > 0);
                         </thead>
 
                         <tbody>
-                            <tr v-for="row in repayments" :key="row.payment_number" class="border-b transition hover:bg-gray-50">
+                            <tr
+                                v-for="row in repayments"
+                                :key="row.payment_number"
+                                class="border-b transition hover:bg-gray-50"
+                            >
                                 <td class="px-4 py-3 font-medium">
                                     {{ row.payment_number }}
                                 </td>
@@ -150,7 +159,10 @@ const hasData = computed(() => props.repayments && props.repayments.length > 0);
                                 </td>
 
                                 <td class="px-4 py-3 text-center">
-                                    <span class="rounded-full px-2 py-1 text-xs font-semibold" :class="statusClass(row.status)">
+                                    <span
+                                        class="rounded-full px-2 py-1 text-xs font-semibold"
+                                        :class="statusClass(row.status)"
+                                    >
                                         {{ row.status ?? 'pending' }}
                                     </span>
                                 </td>

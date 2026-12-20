@@ -56,7 +56,9 @@ const saveSettings = () => {
                 <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                     <div>
                         <h2 class="font-medium text-gray-700">System Alerts</h2>
-                        <p class="text-sm text-gray-500">Show notifications directly inside the SACCO system dashboard.</p>
+                        <p class="text-sm text-gray-500">
+                            Show notifications directly inside the SACCO system dashboard.
+                        </p>
                     </div>
                     <input
                         type="checkbox"

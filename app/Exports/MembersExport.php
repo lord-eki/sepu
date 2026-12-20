@@ -3,7 +3,6 @@
 namespace App\Exports;
 
 use App\Models\Member;
-use Maatwebsite\Excel\Excel;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Color;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
@@ -20,14 +19,14 @@ class MembersExport
 
     public function download($filename = null)
     {
-        $filename = $filename ?? 'members_export_' . now()->format('Y_m_d_H_i_s') . '.xlsx';
+        $filename = $filename ?? 'members_export_'.now()->format('Y_m_d_H_i_s').'.xlsx';
 
         $members = Member::whereIn('id', $this->memberIds)
             ->with('user', 'accounts')
             ->orderBy('gender', 'asc')
             ->get();
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $headings = [
@@ -47,32 +46,32 @@ class MembersExport
 
         $row = 2;
         foreach ($members as $member) {
-            $sheet->setCellValue('A' . $row, $member->first_name);
-            $sheet->setCellValue('B' . $row, $member->middle_name);
-            $sheet->setCellValue('C' . $row, $member->last_name);
-            $sheet->setCellValue('D' . $row, $member->user->username ?? '');
-            $sheet->setCellValue('E' . $row, $member->user->email ?? '');
-            $sheet->setCellValue('F' . $row, $member->user->phone ?? '');
-            $sheet->setCellValue('G' . $row, $member->id_number);
-            $sheet->setCellValue('H' . $row, $member->id_type);
-            $sheet->setCellValue('I' . $row, optional($member->date_of_birth)->format('Y-m-d'));
-            $sheet->setCellValue('J' . $row, $member->gender);
-            $sheet->setCellValue('K' . $row, $member->marital_status);
-            $sheet->setCellValue('L' . $row, $member->occupation);
-            $sheet->setCellValue('M' . $row, $member->employer);
-            $sheet->setCellValue('N' . $row, $member->monthly_income);
-            $sheet->setCellValue('O' . $row, $member->physical_address);
-            $sheet->setCellValue('P' . $row, $member->postal_address);
-            $sheet->setCellValue('Q' . $row, $member->city);
-            $sheet->setCellValue('R' . $row, $member->county);
-            $sheet->setCellValue('S' . $row, $member->country);
-            $sheet->setCellValue('T' . $row, $member->emergency_contact_name);
-            $sheet->setCellValue('U' . $row, $member->emergency_contact_phone);
-            $sheet->setCellValue('V' . $row, $member->emergency_contact_relationship);
-            $sheet->setCellValue('W' . $row, $member->membership_id);
-            $sheet->setCellValue('X' . $row, $member->membership_status);
-            $sheet->setCellValue('Y' . $row, $member->accounts->count());
-            $sheet->setCellValue('Z' . $row, optional($member->membership_date)->format('Y-m-d'));
+            $sheet->setCellValue('A'.$row, $member->first_name);
+            $sheet->setCellValue('B'.$row, $member->middle_name);
+            $sheet->setCellValue('C'.$row, $member->last_name);
+            $sheet->setCellValue('D'.$row, $member->user->username ?? '');
+            $sheet->setCellValue('E'.$row, $member->user->email ?? '');
+            $sheet->setCellValue('F'.$row, $member->user->phone ?? '');
+            $sheet->setCellValue('G'.$row, $member->id_number);
+            $sheet->setCellValue('H'.$row, $member->id_type);
+            $sheet->setCellValue('I'.$row, optional($member->date_of_birth)->format('Y-m-d'));
+            $sheet->setCellValue('J'.$row, $member->gender);
+            $sheet->setCellValue('K'.$row, $member->marital_status);
+            $sheet->setCellValue('L'.$row, $member->occupation);
+            $sheet->setCellValue('M'.$row, $member->employer);
+            $sheet->setCellValue('N'.$row, $member->monthly_income);
+            $sheet->setCellValue('O'.$row, $member->physical_address);
+            $sheet->setCellValue('P'.$row, $member->postal_address);
+            $sheet->setCellValue('Q'.$row, $member->city);
+            $sheet->setCellValue('R'.$row, $member->county);
+            $sheet->setCellValue('S'.$row, $member->country);
+            $sheet->setCellValue('T'.$row, $member->emergency_contact_name);
+            $sheet->setCellValue('U'.$row, $member->emergency_contact_phone);
+            $sheet->setCellValue('V'.$row, $member->emergency_contact_relationship);
+            $sheet->setCellValue('W'.$row, $member->membership_id);
+            $sheet->setCellValue('X'.$row, $member->membership_status);
+            $sheet->setCellValue('Y'.$row, $member->accounts->count());
+            $sheet->setCellValue('Z'.$row, optional($member->membership_date)->format('Y-m-d'));
             $row++;
         }
 

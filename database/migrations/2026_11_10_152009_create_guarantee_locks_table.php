@@ -27,5 +27,4 @@ return new class extends Migration
             $table->index(['account_id', 'status']);
         });
     }
-
 };

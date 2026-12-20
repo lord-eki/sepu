@@ -76,7 +76,9 @@ const reportCards = ref([
                     />
 
                     <!-- Icon -->
-                    <div class="relative mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 dark:bg-orange-500/10">
+                    <div
+                        class="relative mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 dark:bg-orange-500/10"
+                    >
                         <component :is="card.icon" class="h-7 w-7 text-orange-600 dark:text-orange-400" />
                     </div>
 
@@ -94,7 +96,11 @@ const reportCards = ref([
                     </div>
 
                     <!-- Arrow -->
-                    <span class="absolute right-5 bottom-5 text-gray-300 transition group-hover:text-orange-500 dark:text-gray-600"> → </span>
+                    <span
+                        class="absolute right-5 bottom-5 text-gray-300 transition group-hover:text-orange-500 dark:text-gray-600"
+                    >
+                        →
+                    </span>
                 </Link>
             </div>
         </div>

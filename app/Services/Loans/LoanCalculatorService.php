@@ -6,7 +6,6 @@ use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use DomainException;
 
-
 class LoanCalculatorService
 {
     public function toCents(float|int|string $amount): int
@@ -40,10 +39,10 @@ class LoanCalculatorService
         int $months,
         CarbonInterface|string|null $firstDueDate = null,
     ): array {
-        $balance     = $this->toCents($principal);
+        $balance = $this->toCents($principal);
         $installment = $this->installmentCents($balance, $annualRatePercent, $months);
-        $r           = $annualRatePercent / 100 / 12;
-        $first       = $firstDueDate
+        $r = $annualRatePercent / 100 / 12;
+        $first = $firstDueDate
             ? Carbon::parse($firstDueDate)->startOfDay()
             : now()->startOfDay()->addMonthNoOverflow();
 
@@ -55,7 +54,7 @@ class LoanCalculatorService
             $interest = (int) round($balance * $r);
 
             if ($i === $months) {
-                $principalPart = $balance;                    
+                $principalPart = $balance;
             } else {
                 $principalPart = min($installment - $interest, $balance);
             }
@@ -63,18 +62,18 @@ class LoanCalculatorService
             $payment = $principalPart + $interest;
             $closing = $balance - $principalPart;
 
-            $cumInterest  += $interest;
+            $cumInterest += $interest;
             $cumPrincipal += $principalPart;
 
             $rows[] = [
-                'payment_number'       => $i,
-                'payment_date'         => $first->copy()->addMonthsNoOverflow($i - 1)->toDateString(),
-                'opening_balance'      => $balance / 100,
-                'principal_amount'     => $principalPart / 100,
-                'interest_amount'      => $interest / 100,
-                'payment_amount'       => $payment / 100,
-                'closing_balance'      => $closing / 100,
-                'cumulative_interest'  => $cumInterest / 100,
+                'payment_number' => $i,
+                'payment_date' => $first->copy()->addMonthsNoOverflow($i - 1)->toDateString(),
+                'opening_balance' => $balance / 100,
+                'principal_amount' => $principalPart / 100,
+                'interest_amount' => $interest / 100,
+                'payment_amount' => $payment / 100,
+                'closing_balance' => $closing / 100,
+                'cumulative_interest' => $cumInterest / 100,
                 'cumulative_principal' => $cumPrincipal / 100,
             ];
 
@@ -98,20 +97,20 @@ class LoanCalculatorService
         $schedule = $this->schedule($principal, $annualRatePercent, $months, $firstDueDate);
 
         $principalAmount = round((float) $principal, 2);
-        $totalInterest   = round(array_sum(array_column($schedule, 'interest_amount')), 2);
-        $processingFee   = round($principalAmount * $processingFeeRatePercent / 100, 2);
-        $insuranceFee    = round($principalAmount * $insuranceRatePercent / 100, 2);
-        $totalFees       = round($processingFee + $insuranceFee, 2);
+        $totalInterest = round(array_sum(array_column($schedule, 'interest_amount')), 2);
+        $processingFee = round($principalAmount * $processingFeeRatePercent / 100, 2);
+        $insuranceFee = round($principalAmount * $insuranceRatePercent / 100, 2);
+        $totalFees = round($processingFee + $insuranceFee, 2);
 
         return [
-            'monthly_payment'  => $schedule[0]['payment_amount'],
-            'total_interest'   => $totalInterest,
-            'total_repayable'  => round($principalAmount + $totalInterest, 2),
-            'processing_fee'   => $processingFee,
-            'insurance_fee'    => $insuranceFee,
-            'total_fees'       => $totalFees,
+            'monthly_payment' => $schedule[0]['payment_amount'],
+            'total_interest' => $totalInterest,
+            'total_repayable' => round($principalAmount + $totalInterest, 2),
+            'processing_fee' => $processingFee,
+            'insurance_fee' => $insuranceFee,
+            'total_fees' => $totalFees,
             'net_disbursement' => round($principalAmount - $totalFees, 2),
-            'schedule'         => $schedule,
+            'schedule' => $schedule,
         ];
     }
 }

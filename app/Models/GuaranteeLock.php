@@ -6,9 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class GuaranteeLock extends Model
 {
-
-
-
     protected $fillable = [
         'loan_id',
         'loan_guarantor_id',
@@ -18,13 +15,13 @@ class GuaranteeLock extends Model
         'carried_amount',
         'status',
         'released_at',
-        'release_reason'
+        'release_reason',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'released_at' => 'datetime',
-        'carried_amount' => 'decimal:2'
+        'carried_amount' => 'decimal:2',
     ];
 
     public function loan()

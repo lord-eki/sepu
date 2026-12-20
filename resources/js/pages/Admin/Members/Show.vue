@@ -1,5 +1,10 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Members', href: route('members.index') }, { title: `${member.first_name} ${member.last_name}` }]">
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Members', href: route('members.index') },
+            { title: `${member.first_name} ${member.last_name}` },
+        ]"
+    >
         <!-- Flash Messages -->
         <div ref="flashBox" class="mx-auto mt-4 max-w-3xl px-4">
             <transition
@@ -22,7 +27,11 @@
                     <component
                         :is="flashType === 'success' ? CheckCircle : AlertCircle"
                         class="h-5 w-5"
-                        :class="flashType === 'success' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'"
+                        :class="
+                            flashType === 'success'
+                                ? 'text-green-600 dark:text-green-400'
+                                : 'text-red-600 dark:text-red-400'
+                        "
                     />
                     <div class="flex items-center gap-2">
                         <p class="ml-3 text-sm">{{ flashMessage }}</p>
@@ -112,14 +121,19 @@
                                 Activate Member
                             </button>
                             <button
-                                v-if="member.membership_status === 'active' && member.user.id !== $page.props.auth.user.id"
+                                v-if="
+                                    member.membership_status === 'active' && member.user.id !== $page.props.auth.user.id
+                                "
                                 @click="openConfirm('deactivate')"
                                 class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-blue-50 dark:text-gray-300 dark:hover:bg-blue-900/20"
                             >
                                 Deactivate Member
                             </button>
                             <button
-                                v-if="member.membership_status !== 'suspended' && member.user.id !== $page.props.auth.user.id"
+                                v-if="
+                                    member.membership_status !== 'suspended' &&
+                                    member.user.id !== $page.props.auth.user.id
+                                "
                                 @click="openConfirm('suspend')"
                                 class="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-blue-50 dark:text-gray-300 dark:hover:bg-blue-900/20"
                             >
@@ -134,9 +148,16 @@
                         </template>
 
                         <!-- CONFIRMATION MODAL -->
-                        <div v-if="showConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
-                            <div class="w-96 rounded-lg border border-gray-200 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-900">
-                                <h3 class="mb-4 text-lg font-semibold text-gray-800 dark:text-gray-100">Confirm Action</h3>
+                        <div
+                            v-if="showConfirmModal"
+                            class="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+                        >
+                            <div
+                                class="w-96 rounded-lg border border-gray-200 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+                            >
+                                <h3 class="mb-4 text-lg font-semibold text-gray-800 dark:text-gray-100">
+                                    Confirm Action
+                                </h3>
                                 <p class="mb-6 text-gray-600 dark:text-gray-300">
                                     <template v-if="actionType === 'delete'">
                                         <strong class="text-red-600 dark:text-red-400">Warning:</strong>
@@ -146,7 +167,9 @@
                                     </template>
                                     <template v-else>
                                         Are you sure you want to
-                                        <span class="font-semibold text-orange-600 dark:text-orange-400">{{ actionType }}</span>
+                                        <span class="font-semibold text-orange-600 dark:text-orange-400">{{
+                                            actionType
+                                        }}</span>
                                         this member?
                                     </template>
                                 </p>
@@ -195,12 +218,17 @@
                             alt="profile"
                             class="h-24 w-24 rounded-full border-2 border-orange-500 object-cover"
                         />
-                        <div v-else class="flex h-24 w-24 items-center justify-center rounded-full border-2 border-orange-500 bg-gray-200">
+                        <div
+                            v-else
+                            class="flex h-24 w-24 items-center justify-center rounded-full border-2 border-orange-500 bg-gray-200"
+                        >
                             <User class="h-10 w-10 text-gray-600" />
                         </div>
                     </div>
                     <div class="flex-1">
-                        <h3 class="text-lg font-semibold text-[#0a2342]">{{ member.first_name }} {{ member.last_name }}</h3>
+                        <h3 class="text-lg font-semibold text-[#0a2342]">
+                            {{ member.first_name }} {{ member.last_name }}
+                        </h3>
                         <p class="text-sm text-gray-500">{{ member.membership_id }}</p>
                         <div class="mt-2 flex items-center gap-3">
                             <span
@@ -229,19 +257,27 @@
                 <!-- Stats -->
                 <div class="grid grid-cols-2 gap-4 p-6 sm:grid-cols-4">
                     <div class="rounded-xl bg-blue-50 p-4 text-center">
-                        <p class="text-lg font-semibold text-[#0a2342] sm:text-xl">{{ formatCurrency(stats.total_savings) }}</p>
+                        <p class="text-lg font-semibold text-[#0a2342] sm:text-xl">
+                            {{ formatCurrency(stats.total_savings) }}
+                        </p>
                         <p class="text-sm text-gray-600">Total Share Deposits</p>
                     </div>
                     <div class="rounded-xl bg-blue-50 p-4 text-center">
-                        <p class="text-lg font-semibold text-[#0a2342] sm:text-xl">{{ formatCurrency(stats.total_shares) }}</p>
+                        <p class="text-lg font-semibold text-[#0a2342] sm:text-xl">
+                            {{ formatCurrency(stats.total_shares) }}
+                        </p>
                         <p class="text-sm text-gray-600">Total Shares Capital</p>
                     </div>
                     <div class="rounded-xl bg-blue-50 p-4 text-center">
-                        <p class="text-lg font-semibold text-[#0a2342] sm:text-xl">{{ formatCurrency(stats.total_loans) }}</p>
+                        <p class="text-lg font-semibold text-[#0a2342] sm:text-xl">
+                            {{ formatCurrency(stats.total_loans) }}
+                        </p>
                         <p class="text-sm text-gray-600">Active Loans</p>
                     </div>
                     <div class="rounded-xl bg-blue-50 p-4 text-center">
-                        <p class="text-lg font-semibold text-[#0a2342] sm:text-xl">{{ formatCurrency(stats.total_dividends) }}</p>
+                        <p class="text-lg font-semibold text-[#0a2342] sm:text-xl">
+                            {{ formatCurrency(stats.total_dividends) }}
+                        </p>
                         <p class="text-sm text-gray-600">Total Dividends</p>
                     </div>
                 </div>
@@ -256,7 +292,9 @@
                         @click="activeTab = tab.id"
                         :class="[
                             'rounded-xl px-4 py-2 text-sm font-medium transition-all',
-                            activeTab === tab.id ? 'bg-blue-950 text-white shadow-sm' : 'text-gray-600 hover:bg-blue-50 hover:text-[#0a2342]',
+                            activeTab === tab.id
+                                ? 'bg-blue-950 text-white shadow-sm'
+                                : 'text-gray-600 hover:bg-blue-50 hover:text-[#0a2342]',
                         ]"
                     >
                         {{ tab.name }}
@@ -346,7 +384,9 @@
                                 <dl class="space-y-3">
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500">ID Type</dt>
-                                        <dd class="text-sm text-gray-900">{{ capitalize(member.id_type?.replace('_', ' ')) }}</dd>
+                                        <dd class="text-sm text-gray-900">
+                                            {{ capitalize(member.id_type?.replace('_', ' ')) }}
+                                        </dd>
                                     </div>
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500">ID Number</dt>
@@ -367,7 +407,9 @@
                                     </div>
                                     <div v-if="member.monthly_income">
                                         <dt class="text-sm font-medium text-gray-500">Monthly Income</dt>
-                                        <dd class="text-sm text-gray-900">{{ formatCurrency(member.monthly_income) }}</dd>
+                                        <dd class="text-sm text-gray-900">
+                                            {{ formatCurrency(member.monthly_income) }}
+                                        </dd>
                                     </div>
                                     <div v-if="member.employee_number">
                                         <dt class="text-sm font-medium text-gray-500">Employee Number</dt>
@@ -381,18 +423,29 @@
                     <!-- Accounts Tab -->
                     <div v-if="activeTab === 'accounts'">
                         <div class="space-y-4">
-                            <div v-for="account in member.accounts" :key="account.id" class="rounded-lg border border-gray-200 p-4">
+                            <div
+                                v-for="account in member.accounts"
+                                :key="account.id"
+                                class="rounded-lg border border-gray-200 p-4"
+                            >
                                 <div class="flex items-start justify-between">
                                     <div>
-                                        <h4 class="text-base font-medium text-gray-900">{{ capitalize(account.account_type) }} Account</h4>
+                                        <h4 class="text-base font-medium text-gray-900">
+                                            {{ capitalize(account.account_type) }} Account
+                                        </h4>
                                         <p class="text-sm text-gray-500">{{ account.account_number }}</p>
                                         <div class="mt-2">
-                                            <span class="text-lg font-medium text-gray-900 sm:text-xl">{{ formatCurrency(account.balance) }}</span>
+                                            <span class="text-lg font-medium text-gray-900 sm:text-xl">{{
+                                                formatCurrency(account.balance)
+                                            }}</span>
                                             <span class="ml-2 text-sm text-gray-500">Available Balance</span>
                                         </div>
                                     </div>
                                     <div class="flex space-x-2">
-                                        <Link :href="route('accounts.show', account.id)" class="text-sm text-indigo-600 hover:text-indigo-500">
+                                        <Link
+                                            :href="route('accounts.show', account.id)"
+                                            class="text-sm text-indigo-600 hover:text-indigo-500"
+                                        >
                                             View Details
                                         </Link>
                                     </div>
@@ -404,19 +457,29 @@
                     <!-- Loans Tab -->
                     <div v-if="activeTab === 'loans'">
                         <div v-if="member.loans.length > 0" class="space-y-4">
-                            <div v-for="loan in member.loans" :key="loan.id" class="rounded-lg border border-gray-200 p-4">
+                            <div
+                                v-for="loan in member.loans"
+                                :key="loan.id"
+                                class="rounded-lg border border-gray-200 p-4"
+                            >
                                 <div class="flex items-start justify-between">
                                     <div>
-                                        <h4 class="text-lg font-medium text-gray-900">{{ loan.loan_product?.name || 'Loan' }}</h4>
+                                        <h4 class="text-lg font-medium text-gray-900">
+                                            {{ loan.loan_product?.name || 'Loan' }}
+                                        </h4>
                                         <p class="text-sm text-gray-500">Loan #{{ loan.id }}</p>
                                         <div class="mt-2 grid grid-cols-3 gap-4">
                                             <div>
                                                 <span class="text-sm text-gray-500">Principal</span>
-                                                <div class="font-semibold">{{ formatCurrency(loan.principal_amount) }}</div>
+                                                <div class="font-semibold">
+                                                    {{ formatCurrency(loan.principal_amount) }}
+                                                </div>
                                             </div>
                                             <div>
                                                 <span class="text-sm text-gray-500">Outstanding</span>
-                                                <div class="font-semibold text-red-600">{{ formatCurrency(loan.outstanding_balance) }}</div>
+                                                <div class="font-semibold text-red-600">
+                                                    {{ formatCurrency(loan.outstanding_balance) }}
+                                                </div>
                                             </div>
                                             <div>
                                                 <span class="text-sm text-gray-500">Status</span>
@@ -435,7 +498,10 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <Link :href="route('loans.show', loan.id)" class="text-sm text-indigo-600 hover:text-indigo-500">
+                                    <Link
+                                        :href="route('loans.show', loan.id)"
+                                        class="text-sm text-indigo-600 hover:text-indigo-500"
+                                    >
                                         View Details
                                     </Link>
                                 </div>
@@ -453,11 +519,23 @@
                                 <table class="min-w-full divide-y divide-gray-200">
                                     <thead class="bg-gray-50">
                                         <tr>
-                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
-                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Account</th>
-                                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Amount</th>
-                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                Date
+                                            </th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                Type
+                                            </th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                Account
+                                            </th>
+                                            <th
+                                                class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase"
+                                            >
+                                                Amount
+                                            </th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                                                Status
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-gray-200 bg-white">
@@ -470,16 +548,23 @@
                                             </td>
                                             <td
                                                 class="px-6 py-4 text-right text-sm font-medium whitespace-nowrap"
-                                                :class="transaction.transaction_type === 'credit' ? 'text-green-600' : 'text-red-600'"
+                                                :class="
+                                                    transaction.transaction_type === 'credit'
+                                                        ? 'text-green-600'
+                                                        : 'text-red-600'
+                                                "
                                             >
-                                                {{ transaction.transaction_type === 'credit' ? '+' : '-' }}{{ formatCurrency(transaction.amount) }}
+                                                {{ transaction.transaction_type === 'credit' ? '+' : '-'
+                                                }}{{ formatCurrency(transaction.amount) }}
                                             </td>
                                             <td class="px-6 py-4 text-sm whitespace-nowrap">
                                                 <span
                                                     :class="{
                                                         'inline-flex rounded-full px-2 py-1 text-xs font-semibold': true,
-                                                        'bg-green-100 text-green-800': transaction.status === 'completed',
-                                                        'bg-yellow-100 text-yellow-800': transaction.status === 'pending',
+                                                        'bg-green-100 text-green-800':
+                                                            transaction.status === 'completed',
+                                                        'bg-yellow-100 text-yellow-800':
+                                                            transaction.status === 'pending',
                                                         'bg-red-100 text-red-800': transaction.status === 'failed',
                                                     }"
                                                     >{{ transaction.status }}</span
@@ -490,7 +575,10 @@
                                 </table>
                             </div>
                             <div class="mt-4">
-                                <Link :href="route('members.transactions', member.id)" class="text-sm text-indigo-600 hover:text-indigo-500">
+                                <Link
+                                    :href="route('members.transactions', member.id)"
+                                    class="text-sm text-indigo-600 hover:text-indigo-500"
+                                >
                                     View All Transactions
                                 </Link>
                             </div>
@@ -507,8 +595,8 @@
                         <div>
                             <h3 class="text-lg font-semibold text-gray-900">Financial Configuration</h3>
                             <p class="text-sm text-gray-500">
-                                Configure how this member participates in contributions, loans, and dividends. These settings are used during
-                                scheduled system runs.
+                                Configure how this member participates in contributions, loans, and dividends. These
+                                settings are used during scheduled system runs.
                             </p>
                         </div>
 
@@ -520,7 +608,11 @@
                                     <h4 class="font-semibold text-[#0a2342]">Monthly Contributions</h4>
                                     <span
                                         class="rounded-full px-2 py-1 text-xs"
-                                        :class="memberConfig?.contribution_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'"
+                                        :class="
+                                            memberConfig?.contribution_active
+                                                ? 'bg-green-100 text-green-700'
+                                                : 'bg-gray-100 text-gray-500'
+                                        "
                                     >
                                         {{ memberConfig?.contribution_active ? 'Active' : 'Inactive' }}
                                     </span>
@@ -530,7 +622,9 @@
                                     <p class="text-lg font-semibold text-gray-900">
                                         {{ formatCurrency(memberConfig?.monthly_contribution || 0) }}
                                     </p>
-                                    <p class="text-xs text-gray-400">Account: {{ memberConfig?.contribution_account?.account_number || '—' }}</p>
+                                    <p class="text-xs text-gray-400">
+                                        Account: {{ memberConfig?.contribution_account?.account_number || '—' }}
+                                    </p>
                                     <p class="pt-1 text-xs text-gray-500">Auto-credited monthly during schedule run</p>
                                 </div>
                                 <button
@@ -547,7 +641,11 @@
                                     <h4 class="font-semibold text-[#0a2342]">Loan Repayments</h4>
                                     <span
                                         class="rounded-full px-2 py-1 text-xs"
-                                        :class="memberConfig?.loan_auto_deduct ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'"
+                                        :class="
+                                            memberConfig?.loan_auto_deduct
+                                                ? 'bg-blue-100 text-blue-700'
+                                                : 'bg-gray-100 text-gray-500'
+                                        "
                                     >
                                         {{ memberConfig?.loan_auto_deduct ? 'Auto Deduct' : 'Manual' }}
                                     </span>
@@ -561,7 +659,12 @@
                                     </p>
                                     <p>
                                         Monthly Deduction:
-                                        <span class="font-semibold" :class="memberConfig?.loan_deduction_amount ? 'text-blue-700' : 'text-gray-400'">
+                                        <span
+                                            class="font-semibold"
+                                            :class="
+                                                memberConfig?.loan_deduction_amount ? 'text-blue-700' : 'text-gray-400'
+                                            "
+                                        >
                                             {{
                                                 memberConfig?.loan_deduction_amount
                                                     ? formatCurrency(memberConfig.loan_deduction_amount)
@@ -569,7 +672,9 @@
                                             }}
                                         </span>
                                     </p>
-                                    <p class="text-xs text-gray-500">Repayments processed automatically during schedule run.</p>
+                                    <p class="text-xs text-gray-500">
+                                        Repayments processed automatically during schedule run.
+                                    </p>
                                 </div>
                                 <button
                                     @click="openModal('loan')"
@@ -586,7 +691,9 @@
                                     <span
                                         class="rounded-full px-2 py-1 text-xs"
                                         :class="
-                                            memberConfig?.dividend_eligible !== false ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                                            memberConfig?.dividend_eligible !== false
+                                                ? 'bg-green-100 text-green-700'
+                                                : 'bg-gray-100 text-gray-500'
                                         "
                                     >
                                         {{ memberConfig?.dividend_eligible !== false ? 'Eligible' : 'Not Eligible' }}
@@ -595,7 +702,9 @@
                                 <div class="space-y-2 text-sm text-gray-600">
                                     <p>
                                         Share Capital:
-                                        <span class="font-semibold text-gray-900">{{ formatCurrency(stats.total_shares) }}</span>
+                                        <span class="font-semibold text-gray-900">{{
+                                            formatCurrency(stats.total_shares)
+                                        }}</span>
                                     </p>
                                     <p>
                                         Payout Account:
@@ -603,7 +712,9 @@
                                             {{ memberConfig?.dividend_account?.account_number || 'Default (FOSA)' }}
                                         </span>
                                     </p>
-                                    <p class="text-xs text-gray-500">Dividends calculated from shares and deposits during annual distribution.</p>
+                                    <p class="text-xs text-gray-500">
+                                        Dividends calculated from shares and deposits during annual distribution.
+                                    </p>
                                 </div>
                                 <button
                                     @click="openModal('dividend')"
@@ -619,10 +730,13 @@
                             <strong>System Note:</strong><br />
                             During scheduled execution:
                             <ul class="mt-2 ml-5 list-disc space-y-1">
-                                <li>Monthly contributions are credited automatically (only if contribution is active and amount &gt; 0)</li>
                                 <li>
-                                    Loan repayments are processed for members with auto-deduct enabled (uses fixed amount if set, otherwise full
-                                    instalment)
+                                    Monthly contributions are credited automatically (only if contribution is active and
+                                    amount &gt; 0)
+                                </li>
+                                <li>
+                                    Loan repayments are processed for members with auto-deduct enabled (uses fixed
+                                    amount if set, otherwise full instalment)
                                 </li>
                                 <li>Dividend eligibility is considered during the annual distribution run</li>
                             </ul>
@@ -632,7 +746,11 @@
                     <!-- Next of Kin Tab -->
                     <div v-if="activeTab === 'next-of-kin'">
                         <div v-if="member.next_of_kin && member.next_of_kin.length > 0" class="space-y-4">
-                            <div v-for="kin in member.next_of_kin" :key="kin.id" class="rounded-lg border border-gray-200 p-4">
+                            <div
+                                v-for="kin in member.next_of_kin"
+                                :key="kin.id"
+                                class="rounded-lg border border-gray-200 p-4"
+                            >
                                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                                     <div>
                                         <h4 class="text-lg font-medium text-gray-900">{{ kin.name }}</h4>
@@ -652,7 +770,10 @@
                         <div v-else class="py-8 text-center">
                             <p class="text-gray-500">No next of kin information available</p>
                         </div>
-                        <Link :href="route('members.next-of-kin', member.id)" class="text-sm text-indigo-600 hover:text-indigo-500">
+                        <Link
+                            :href="route('members.next-of-kin', member.id)"
+                            class="text-sm text-indigo-600 hover:text-indigo-500"
+                        >
                             Manage Next of Kin
                         </Link>
                     </div>
@@ -660,25 +781,40 @@
                     <!-- Documents Tab -->
                     <div v-if="activeTab === 'documents'">
                         <div v-if="memberDocuments.length > 0" class="space-y-4">
-                            <div v-for="(doc, index) in memberDocuments" :key="index" class="rounded-lg border border-gray-200 p-4">
+                            <div
+                                v-for="(doc, index) in memberDocuments"
+                                :key="index"
+                                class="rounded-lg border border-gray-200 p-4"
+                            >
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center">
                                         <File class="mr-3 h-8 w-8 text-gray-400" />
                                         <div>
                                             <h4 class="text-sm font-medium text-gray-900">{{ doc.name }}</h4>
                                             <p class="text-sm text-gray-500">
-                                                {{ formatFileSize(doc.size) }} • {{ doc.type }} • Uploaded {{ formatDate(doc.uploaded_at) }}
+                                                {{ formatFileSize(doc.size) }} • {{ doc.type }} • Uploaded
+                                                {{ formatDate(doc.uploaded_at) }}
                                             </p>
                                         </div>
                                     </div>
                                     <div class="flex space-x-2">
-                                        <a :href="`/storage/${doc.path}`" target="_blank" class="text-sm text-indigo-600 hover:text-indigo-500"
+                                        <a
+                                            :href="`/storage/${doc.path}`"
+                                            target="_blank"
+                                            class="text-sm text-indigo-600 hover:text-indigo-500"
                                             >View</a
                                         >
-                                        <a :href="`/storage/${doc.path}`" :download="doc.name" class="text-sm text-green-600 hover:text-green-500"
+                                        <a
+                                            :href="`/storage/${doc.path}`"
+                                            :download="doc.name"
+                                            class="text-sm text-green-600 hover:text-green-500"
                                             >Download</a
                                         >
-                                        <button v-if="canEdit" @click="deleteDocument(index)" class="text-sm text-red-600 hover:text-red-500">
+                                        <button
+                                            v-if="canEdit"
+                                            @click="deleteDocument(index)"
+                                            class="text-sm text-red-600 hover:text-red-500"
+                                        >
                                             Delete
                                         </button>
                                     </div>
@@ -721,13 +857,23 @@
             leave-from-class="opacity-100"
             leave-to-class="opacity-0"
         >
-            <div v-if="showFinanceModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-                <div class="w-full max-w-lg rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900" @click.stop>
+            <div
+                v-if="showFinanceModal"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+            >
+                <div
+                    class="w-full max-w-lg rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900"
+                    @click.stop
+                >
                     <!-- Modal Header -->
-                    <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-700">
+                    <div
+                        class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-700"
+                    >
                         <div>
                             <h3 class="text-lg font-semibold text-[#0a2342] dark:text-white">{{ modalTitle }}</h3>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">{{ member.first_name }} {{ member.last_name }}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                {{ member.first_name }} {{ member.last_name }}
+                            </p>
                         </div>
                         <button
                             @click="showFinanceModal = false"
@@ -743,10 +889,16 @@
                         <template v-if="activeModalSection === 'deposit'">
                             <div class="space-y-4">
                                 <!-- Active toggle -->
-                                <div class="flex items-center justify-between rounded-xl bg-gray-50 p-3 dark:bg-gray-800">
+                                <div
+                                    class="flex items-center justify-between rounded-xl bg-gray-50 p-3 dark:bg-gray-800"
+                                >
                                     <div>
-                                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Enable Auto Contribution</p>
-                                        <p class="text-xs text-gray-500 dark:text-gray-400">Include this member in the monthly deposit schedule</p>
+                                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                            Enable Auto Contribution
+                                        </p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                                            Include this member in the monthly deposit schedule
+                                        </p>
                                     </div>
                                     <button
                                         type="button"
@@ -779,7 +931,9 @@
 
                                 <!-- Account selector -->
                                 <div>
-                                    <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"> Credit To Account </label>
+                                    <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                        Credit To Account
+                                    </label>
                                     <select
                                         v-model="form.contribution_account_id"
                                         :disabled="!form.contribution_active"
@@ -787,14 +941,19 @@
                                     >
                                         <option value="">— Select account —</option>
                                         <option v-for="acc in member.accounts" :key="acc.id" :value="acc.id">
-                                            {{ acc.account_type.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()) }}
+                                            {{
+                                                acc.account_type
+                                                    .replace(/_/g, ' ')
+                                                    .replace(/\b\w/g, (l) => l.toUpperCase())
+                                            }}
                                             – {{ acc.account_number }} ({{ formatCurrency(acc.balance) }})
                                         </option>
                                     </select>
                                 </div>
 
                                 <p class="text-xs text-gray-400 dark:text-gray-500">
-                                    The chosen amount will be posted to the selected account each time the Monthly Deposits schedule is run.
+                                    The chosen amount will be posted to the selected account each time the Monthly
+                                    Deposits schedule is run.
                                 </p>
                             </div>
                         </template>
@@ -803,9 +962,13 @@
                         <template v-if="activeModalSection === 'loan'">
                             <div class="space-y-4">
                                 <!-- Auto deduct toggle -->
-                                <div class="flex items-center justify-between rounded-xl bg-gray-50 p-3 dark:bg-gray-800">
+                                <div
+                                    class="flex items-center justify-between rounded-xl bg-gray-50 p-3 dark:bg-gray-800"
+                                >
                                     <div>
-                                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Enable Auto Deduction</p>
+                                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                            Enable Auto Deduction
+                                        </p>
                                         <p class="text-xs text-gray-500 dark:text-gray-400">
                                             Include this member's loans in the automated repayment schedule
                                         </p>
@@ -839,8 +1002,8 @@
                                         class="w-full rounded-xl border border-gray-300 px-4 py-2.5 text-sm outline-none focus:border-transparent focus:ring-2 focus:ring-[#0a2342] disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 dark:disabled:bg-gray-800"
                                     />
                                     <p class="mt-1 text-xs text-gray-400">
-                                        If set, this fixed amount is deducted each month (capped at the outstanding instalment). Leave blank to always
-                                        deduct the full instalment.
+                                        If set, this fixed amount is deducted each month (capped at the outstanding
+                                        instalment). Leave blank to always deduct the full instalment.
                                     </p>
                                 </div>
 
@@ -854,10 +1017,14 @@
                                             class="flex justify-between text-sm text-blue-700 dark:text-blue-300"
                                         >
                                             <span>{{ loan.loan_product?.name || 'Loan #' + loan.id }}</span>
-                                            <span class="font-semibold">{{ formatCurrency(loan.outstanding_balance) }} outstanding</span>
+                                            <span class="font-semibold"
+                                                >{{ formatCurrency(loan.outstanding_balance) }} outstanding</span
+                                            >
                                         </div>
                                     </template>
-                                    <p v-else class="text-sm text-blue-600 dark:text-blue-400">No active loans at this time.</p>
+                                    <p v-else class="text-sm text-blue-600 dark:text-blue-400">
+                                        No active loans at this time.
+                                    </p>
                                 </div>
                             </div>
                         </template>
@@ -866,10 +1033,16 @@
                         <template v-if="activeModalSection === 'dividend'">
                             <div class="space-y-4">
                                 <!-- Eligibility toggle -->
-                                <div class="flex items-center justify-between rounded-xl bg-gray-50 p-3 dark:bg-gray-800">
+                                <div
+                                    class="flex items-center justify-between rounded-xl bg-gray-50 p-3 dark:bg-gray-800"
+                                >
                                     <div>
-                                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Dividend Eligible</p>
-                                        <p class="text-xs text-gray-500 dark:text-gray-400">Include this member in the annual dividend payment run</p>
+                                        <p class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                            Dividend Eligible
+                                        </p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                                            Include this member in the annual dividend payment run
+                                        </p>
                                     </div>
                                     <button
                                         type="button"
@@ -897,7 +1070,11 @@
                                     >
                                         <option value="">— Default (FOSA) —</option>
                                         <option v-for="acc in member.accounts" :key="acc.id" :value="acc.id">
-                                            {{ acc.account_type.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()) }}
+                                            {{
+                                                acc.account_type
+                                                    .replace(/_/g, ' ')
+                                                    .replace(/\b\w/g, (l) => l.toUpperCase())
+                                            }}
                                             – {{ acc.account_number }} ({{ formatCurrency(acc.balance) }})
                                         </option>
                                     </select>
@@ -905,7 +1082,9 @@
 
                                 <!-- Share summary -->
                                 <div class="space-y-2 rounded-xl bg-green-50 p-4 dark:bg-green-900/20">
-                                    <p class="text-sm font-medium text-green-800 dark:text-green-300">Member Share Summary</p>
+                                    <p class="text-sm font-medium text-green-800 dark:text-green-300">
+                                        Member Share Summary
+                                    </p>
                                     <div class="flex justify-between text-sm text-green-700 dark:text-green-300">
                                         <span>Share Capital</span>
                                         <span class="font-semibold">{{ formatCurrency(stats.total_shares) }}</span>
@@ -917,8 +1096,8 @@
                                 </div>
 
                                 <p class="text-xs text-gray-400 dark:text-gray-500">
-                                    Dividends are computed using share capital and monthly deposit balances. Disabling eligibility excludes this
-                                    member from all dividend schedule runs.
+                                    Dividends are computed using share capital and monthly deposit balances. Disabling
+                                    eligibility excludes this member from all dividend schedule runs.
                                 </p>
                             </div>
                         </template>
@@ -951,7 +1130,9 @@
 
         <!-- ================= RESET PASSWORD MODAL ================= -->
         <div v-if="showResetModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-            <div class="w-full max-w-md rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-900">
+            <div
+                class="w-full max-w-md rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-900"
+            >
                 <!-- Header -->
                 <div class="border-b border-gray-100 px-6 py-4 dark:border-gray-700">
                     <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Reset Password</h3>
@@ -962,16 +1143,24 @@
                 <div class="space-y-4 p-6">
                     <!-- Password Type -->
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> Password Option </label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Password Option
+                        </label>
 
-                        <select v-model="resetForm.password_type" class="w-full rounded-xl border px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
+                        <select
+                            v-model="resetForm.password_type"
+                            class="w-full rounded-xl border px-3 py-2 dark:border-gray-700 dark:bg-gray-800"
+                        >
                             <option value="default">Use ID Number</option>
                             <option value="custom">Set Custom Password</option>
                         </select>
                     </div>
 
                     <!-- Default Password -->
-                    <div v-if="resetForm.password_type === 'default'" class="rounded-xl bg-blue-50 p-4 dark:bg-blue-900/20">
+                    <div
+                        v-if="resetForm.password_type === 'default'"
+                        class="rounded-xl bg-blue-50 p-4 dark:bg-blue-900/20"
+                    >
                         <p class="text-sm font-medium text-blue-800">Default Password</p>
 
                         <p class="text-xl font-bold text-[#0a2342] dark:text-white">
@@ -981,7 +1170,9 @@
 
                     <!-- Custom Password -->
                     <div v-if="resetForm.password_type === 'custom'">
-                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"> New Password </label>
+                        <label class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            New Password
+                        </label>
 
                         <input
                             type="password"
@@ -993,9 +1184,15 @@
 
                     <!-- Force change -->
                     <label class="flex items-start gap-3">
-                        <input type="checkbox" v-model="resetForm.must_change_password" class="mt-1 rounded border-gray-300" />
+                        <input
+                            type="checkbox"
+                            v-model="resetForm.must_change_password"
+                            class="mt-1 rounded border-gray-300"
+                        />
 
-                        <span class="text-sm text-gray-700 dark:text-gray-300"> Force password change on next login </span>
+                        <span class="text-sm text-gray-700 dark:text-gray-300">
+                            Force password change on next login
+                        </span>
                     </label>
                 </div>
 
@@ -1048,7 +1245,11 @@
                         :disabled="isLoading"
                         class="flex items-center gap-2 rounded-lg bg-indigo-500 px-4 py-2 text-white disabled:opacity-60"
                     >
-                        <span v-if="isLoading" class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"> </span>
+                        <span
+                            v-if="isLoading"
+                            class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                        >
+                        </span>
 
                         {{ isLoading ? 'Saving...' : 'Save' }}
                     </button>
@@ -1157,7 +1358,8 @@ const submitResetPassword = () => {
             },
 
             onError: (errors) => {
-                flashMessage.value = errors?.custom_password || errors?.password_type || errors?.message || 'Failed to reset password';
+                flashMessage.value =
+                    errors?.custom_password || errors?.password_type || errors?.message || 'Failed to reset password';
 
                 flashType.value = 'error';
             },
@@ -1398,7 +1600,8 @@ const saveConfig = () => {
 
 const formatDate = (date) => new Date(date).toLocaleDateString();
 
-const formatCurrency = (amount) => new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount || 0);
+const formatCurrency = (amount) =>
+    new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES' }).format(amount || 0);
 
 const formatFileSize = (bytes) => {
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];

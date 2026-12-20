@@ -51,7 +51,7 @@ class UpdateSecuritySettingRequest extends FormRequest
             'encrypt_sensitive_data' => ['boolean'],
             'backup_encryption_enabled' => ['boolean'],
             'file_upload_scan_enabled' => ['boolean'],
-            'max_file_upload_size' => ['nullable', 'integer', 'min:1']
+            'max_file_upload_size' => ['nullable', 'integer', 'min:1'],
         ];
     }
 }

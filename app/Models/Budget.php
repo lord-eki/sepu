@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Budget extends Model
 {
@@ -11,7 +11,7 @@ class Budget extends Model
 
     protected $fillable = [
         'budget_year', 'title', 'description', 'total_budget', 'status',
-        'start_date', 'end_date', 'created_by', 'approved_by', 'approval_date'
+        'start_date', 'end_date', 'created_by', 'approved_by', 'approval_date',
     ];
 
     protected $casts = [

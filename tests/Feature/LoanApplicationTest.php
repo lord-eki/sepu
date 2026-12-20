@@ -2,8 +2,8 @@
 
 use App\Models\AuditLog;
 use App\Models\Loan;
-use App\Models\LoanProduct;
 use App\Models\LoanGuarantor;
+use App\Models\LoanProduct;
 use App\Services\LoanEligibilityService;
 use App\Services\Loans\LoanRepaymentService;
 use Carbon\Carbon;

@@ -9,11 +9,11 @@ class ScheduleExecutionLog extends Model
 {
     protected $fillable = [
 
-    'schedule_type','processing_month',
-    'processing_year','executed_by','execution_date',
-    'total_records_processed','total_records_failed',
-    'total_amount_posted','status','error_log'
-    
+        'schedule_type', 'processing_month',
+        'processing_year', 'executed_by', 'execution_date',
+        'total_records_processed', 'total_records_failed',
+        'total_amount_posted', 'status', 'error_log',
+
     ];
 
     protected $casts = [
@@ -31,19 +31,17 @@ class ScheduleExecutionLog extends Model
         return $this->belongsTo(User::class, 'executed_by');
     }
 
-    
-    public static function alreadyRun(string $type,int $year, ?int $month = null) : bool
+    public static function alreadyRun(string $type, int $year, ?int $month = null): bool
     {
         return static::where('schedule_type', $type)->where('processing_year', $year)
-        ->when($month != null , fn($q) =>  $q->where('processing_month', $month))
-        ->whereIn('status', ['completed', 'partial'])
-        ->exists();
+            ->when($month != null, fn ($q) => $q->where('processing_month', $month))
+            ->whereIn('status', ['completed', 'partial'])
+            ->exists();
     }
 
-    public function getScheduleTypeLabelAttribute() : string
+    public function getScheduleTypeLabelAttribute(): string
     {
-        return match($this->schedule_type)
-        {
+        return match ($this->schedule_type) {
             'monthly_deposits' => 'Monthly Deposits',
             'loan_repayments' => 'Loan Repayments',
             'loan_disbursements' => 'Loan Disbursements',
@@ -52,14 +50,14 @@ class ScheduleExecutionLog extends Model
         };
     }
 
-    public function getPeriodLabelAttribute():string
+    public function getPeriodLabelAttribute(): string
     {
-        if($this->processing_month)
-            {
-                $monthName = Carbon::create(null, $this->processing_month)->format('F');
-                return "$monthName {$this->processing_year}";
-            }
+        if ($this->processing_month) {
+            $monthName = Carbon::create(null, $this->processing_month)->format('F');
 
-            return (string) $this->processing_year;
+            return "$monthName {$this->processing_year}";
+        }
+
+        return (string) $this->processing_year;
     }
 }

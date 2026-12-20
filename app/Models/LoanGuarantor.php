@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class LoanGuarantor extends Model
 {
@@ -15,7 +15,7 @@ class LoanGuarantor extends Model
         'guaranteed_amount',
         'status',
         'response_date',
-        'comments'
+        'comments',
     ];
 
     protected $casts = [
@@ -40,6 +40,6 @@ class LoanGuarantor extends Model
 
     public function lock()
     {
-        return $this->hasOne(GuaranteeLock::class,'loan_guarantor_id');
+        return $this->hasOne(GuaranteeLock::class, 'loan_guarantor_id');
     }
 }

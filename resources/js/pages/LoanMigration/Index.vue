@@ -211,13 +211,17 @@ const goToPage = (url: string | null) => {
     >
         <Head title="Loan Migration Dashboard" />
 
-        <div class="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 sm:px-6 lg:px-8 dark:bg-slate-950 dark:text-slate-100">
+        <div
+            class="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 sm:px-6 lg:px-8 dark:bg-slate-950 dark:text-slate-100"
+        >
             <div class="mx-auto max-w-7xl space-y-6">
                 <!-- Header -->
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div class="flex items-center gap-2">
-                            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/20">
+                            <div
+                                class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/20"
+                            >
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
                                         stroke-linecap="round"
@@ -231,7 +235,9 @@ const goToPage = (url: string | null) => {
                             <div>
                                 <h1 class="text-xl font-bold tracking-tight sm:text-2xl">Loan Migration</h1>
 
-                                <p class="text-xs text-slate-500 sm:text-sm dark:text-slate-400">Digitize and manage existing loan records.</p>
+                                <p class="text-xs text-slate-500 sm:text-sm dark:text-slate-400">
+                                    Digitize and manage existing loan records.
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -251,7 +257,9 @@ const goToPage = (url: string | null) => {
                 <!-- Statistics -->
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8">
                     <!-- Total Batches -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="mb-3 flex items-center justify-between">
                             <span class="text-xs font-medium text-slate-500 dark:text-slate-400"> Total Batches </span>
 
@@ -273,11 +281,15 @@ const goToPage = (url: string | null) => {
                     </div>
 
                     <!-- Draft -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="mb-3 flex items-center justify-between">
                             <span class="text-xs font-medium text-slate-500 dark:text-slate-400"> Draft </span>
 
-                            <div class="rounded-lg bg-slate-100 p-2 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            <div
+                                class="rounded-lg bg-slate-100 p-2 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                            >
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
                                         stroke-linecap="round"
@@ -295,7 +307,9 @@ const goToPage = (url: string | null) => {
                     </div>
 
                     <!-- Validation Failed -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="mb-3 flex items-center justify-between">
                             <span class="text-xs font-medium text-slate-500 dark:text-slate-400"> Failed </span>
 
@@ -317,13 +331,20 @@ const goToPage = (url: string | null) => {
                     </div>
 
                     <!-- Submitted -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="mb-3 flex items-center justify-between">
                             <span class="text-xs font-medium text-slate-500 dark:text-slate-400"> Submitted </span>
 
                             <div class="rounded-lg bg-blue-50 p-2 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                                    />
                                 </svg>
                             </div>
                         </div>
@@ -334,11 +355,15 @@ const goToPage = (url: string | null) => {
                     </div>
 
                     <!-- Verified -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="mb-3 flex items-center justify-between">
                             <span class="text-xs font-medium text-slate-500 dark:text-slate-400"> Verified </span>
 
-                            <div class="rounded-lg bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
+                            <div
+                                class="rounded-lg bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400"
+                            >
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
                                         stroke-linecap="round"
@@ -356,13 +381,22 @@ const goToPage = (url: string | null) => {
                     </div>
 
                     <!-- Approved -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="mb-3 flex items-center justify-between">
                             <span class="text-xs font-medium text-slate-500 dark:text-slate-400"> Approved </span>
 
-                            <div class="rounded-lg bg-emerald-50 p-2 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+                            <div
+                                class="rounded-lg bg-emerald-50 p-2 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
+                            >
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M5 13l4 4L19 7"
+                                    />
                                 </svg>
                             </div>
                         </div>
@@ -373,13 +407,22 @@ const goToPage = (url: string | null) => {
                     </div>
 
                     <!-- Processed -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="mb-3 flex items-center justify-between">
                             <span class="text-xs font-medium text-slate-500 dark:text-slate-400"> Processed </span>
 
-                            <div class="rounded-lg bg-purple-50 p-2 text-purple-600 dark:bg-purple-950/40 dark:text-purple-400">
+                            <div
+                                class="rounded-lg bg-purple-50 p-2 text-purple-600 dark:bg-purple-950/40 dark:text-purple-400"
+                            >
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M5 13l4 4L19 7"
+                                    />
                                 </svg>
                             </div>
                         </div>
@@ -390,11 +433,15 @@ const goToPage = (url: string | null) => {
                     </div>
 
                     <!-- Records -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="mb-3 flex items-center justify-between">
                             <span class="text-xs font-medium text-slate-500 dark:text-slate-400"> Loan Records </span>
 
-                            <div class="rounded-lg bg-amber-50 p-2 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400">
+                            <div
+                                class="rounded-lg bg-amber-50 p-2 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400"
+                            >
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
                                         stroke-linecap="round"
@@ -418,7 +465,9 @@ const goToPage = (url: string | null) => {
                 >
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/20">
+                            <div
+                                class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-600/20"
+                            >
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
                                         stroke-linecap="round"
@@ -430,9 +479,13 @@ const goToPage = (url: string | null) => {
                             </div>
 
                             <div>
-                                <p class="text-sm font-medium text-blue-700 dark:text-blue-300">Total Outstanding Loan Balance</p>
+                                <p class="text-sm font-medium text-blue-700 dark:text-blue-300">
+                                    Total Outstanding Loan Balance
+                                </p>
 
-                                <p class="mt-0.5 text-xs text-blue-600/70 dark:text-blue-400/70">Across all migration batches</p>
+                                <p class="mt-0.5 text-xs text-blue-600/70 dark:text-blue-400/70">
+                                    Across all migration batches
+                                </p>
                             </div>
                         </div>
 
@@ -443,14 +496,18 @@ const goToPage = (url: string | null) => {
                 </div>
 
                 <!-- Batches Section -->
-                <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <!-- Section Header -->
                     <div class="border-b border-slate-200 p-4 sm:p-5 dark:border-slate-800">
                         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                             <div>
                                 <h2 class="text-base font-bold sm:text-lg">Migration Batches</h2>
 
-                                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Manage and monitor imported loan records.</p>
+                                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                    Manage and monitor imported loan records.
+                                </p>
                             </div>
 
                             <div class="flex flex-wrap gap-2">
@@ -483,7 +540,12 @@ const goToPage = (url: string | null) => {
                                     class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
                                 >
                                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M12 4v16m8-8H4"
+                                        />
                                     </svg>
 
                                     New Batch
@@ -598,7 +660,12 @@ const goToPage = (url: string | null) => {
                             class="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700"
                         >
                             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M12 4v16m8-8H4"
+                                />
                             </svg>
 
                             Create Migration Batch
@@ -631,7 +698,11 @@ const goToPage = (url: string | null) => {
                             </thead>
 
                             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                                <tr v-for="batch in batches.data" :key="batch.id" class="transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                                <tr
+                                    v-for="batch in batches.data"
+                                    :key="batch.id"
+                                    class="transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                                >
                                     <td class="px-5 py-4">
                                         <div>
                                             <Link
@@ -702,8 +773,18 @@ const goToPage = (url: string | null) => {
                                         >
                                             View
 
-                                            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                            <svg
+                                                class="h-3.5 w-3.5"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                viewBox="0 0 24 24"
+                                            >
+                                                <path
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    stroke-width="2"
+                                                    d="M9 5l7 7-7 7"
+                                                />
                                             </svg>
                                         </Link>
                                     </td>
@@ -717,16 +798,25 @@ const goToPage = (url: string | null) => {
                         <div v-for="batch in batches.data" :key="batch.id" class="p-4">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0">
-                                    <Link :href="route('loan-migration.show', batch.id)" class="text-sm font-bold text-blue-600 dark:text-blue-400">
+                                    <Link
+                                        :href="route('loan-migration.show', batch.id)"
+                                        class="text-sm font-bold text-blue-600 dark:text-blue-400"
+                                    >
                                         {{ batch.batch_number }}
                                     </Link>
 
-                                    <p v-if="batch.description" class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">
+                                    <p
+                                        v-if="batch.description"
+                                        class="mt-1 truncate text-xs text-slate-500 dark:text-slate-400"
+                                    >
                                         {{ batch.description }}
                                     </p>
                                 </div>
 
-                                <span class="shrink-0 rounded-full px-2 py-1 text-[9px] font-bold" :class="getStatusClasses(batch.status)">
+                                <span
+                                    class="shrink-0 rounded-full px-2 py-1 text-[9px] font-bold"
+                                    :class="getStatusClasses(batch.status)"
+                                >
                                     {{ getStatusLabel(batch.status) }}
                                 </span>
                             </div>
@@ -767,7 +857,9 @@ const goToPage = (url: string | null) => {
 
                             <div class="mt-4 flex items-center justify-between">
                                 <div>
-                                    <p class="text-[10px] text-slate-400">Created by {{ batch.creator?.name ?? 'Unknown' }}</p>
+                                    <p class="text-[10px] text-slate-400">
+                                        Created by {{ batch.creator?.name ?? 'Unknown' }}
+                                    </p>
 
                                     <p class="mt-0.5 text-[10px] text-slate-400">
                                         {{ formatDate(batch.created_at) }}
@@ -781,7 +873,12 @@ const goToPage = (url: string | null) => {
                                     View Batch
 
                                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M9 5l7 7-7 7"
+                                        />
                                     </svg>
                                 </Link>
                             </div>

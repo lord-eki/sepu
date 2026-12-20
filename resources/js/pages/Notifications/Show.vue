@@ -46,14 +46,18 @@ const deleteNotification = () => {
                     <h1 class="text-2xl font-semibold text-gray-800">
                         {{ notification.title }}
                     </h1>
-                    <p class="mt-1 text-sm text-gray-500">Sent on {{ new Date(notification.created_at).toLocaleString() }}</p>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Sent on {{ new Date(notification.created_at).toLocaleString() }}
+                    </p>
                 </div>
 
                 <div class="flex items-center gap-3">
                     <span
                         :class="[
                             'rounded-full px-2 py-1 text-xs font-medium',
-                            notification.status === 'read' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700',
+                            notification.status === 'read'
+                                ? 'bg-green-100 text-green-700'
+                                : 'bg-yellow-100 text-yellow-700',
                         ]"
                     >
                         {{ notification.status }}
@@ -71,7 +75,10 @@ const deleteNotification = () => {
             </div>
 
             <div class="flex items-center justify-end gap-3">
-                <Link :href="route('notifications.index')" class="text-sm font-medium text-blue-600 hover:text-blue-700">
+                <Link
+                    :href="route('notifications.index')"
+                    class="text-sm font-medium text-blue-600 hover:text-blue-700"
+                >
                     ← Back to Notifications
                 </Link>
 

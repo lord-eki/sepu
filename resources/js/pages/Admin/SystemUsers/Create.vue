@@ -36,11 +36,15 @@
         </div>
 
         <!-- FORM CARD -->
-        <div class="mx-auto max-w-3xl rounded-2xl border border-gray-100 bg-white p-8 shadow-lg dark:border-gray-700 dark:bg-[#0B1F3A]">
+        <div
+            class="mx-auto max-w-3xl rounded-2xl border border-gray-100 bg-white p-8 shadow-lg dark:border-gray-700 dark:bg-[#0B1F3A]"
+        >
             <form @submit.prevent="submit" class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <!-- MEMBER SELECT -->
                 <div class="md:col-span-2">
-                    <label class="mb-1 block text-sm font-medium text-gray-600 dark:text-gray-300"> Select Member </label>
+                    <label class="mb-1 block text-sm font-medium text-gray-600 dark:text-gray-300">
+                        Select Member
+                    </label>
 
                     <Combobox v-model="form.user_id">
                         <div class="relative">
@@ -63,7 +67,9 @@
                                     {{ member.full_name }} — {{ member.membership_id }}
                                 </ComboboxOption>
 
-                                <div v-if="!filteredMembers.length" class="px-4 py-2 text-sm text-gray-500">No member found</div>
+                                <div v-if="!filteredMembers.length" class="px-4 py-2 text-sm text-gray-500">
+                                    No member found
+                                </div>
                             </ComboboxOptions>
                         </div>
                     </Combobox>
@@ -163,7 +169,9 @@ const query = ref('');
 const filteredMembers = computed(() => {
     if (!query.value) return props.members;
     return props.members.filter(
-        (m) => m.full_name.toLowerCase().includes(query.value.toLowerCase()) || m.membership_id.toLowerCase().includes(query.value.toLowerCase()),
+        (m) =>
+            m.full_name.toLowerCase().includes(query.value.toLowerCase()) ||
+            m.membership_id.toLowerCase().includes(query.value.toLowerCase()),
     );
 });
 

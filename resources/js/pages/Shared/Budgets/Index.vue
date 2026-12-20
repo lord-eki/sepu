@@ -5,14 +5,18 @@
         <div class="min-h-screen bg-[#F8FAFC] p-4 md:p-6">
             <div class="mx-auto max-w-7xl space-y-6">
                 <!-- Header -->
-                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0B1F3A] via-[#133263] to-orange-500 p-6 shadow-xl">
+                <div
+                    class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0B1F3A] via-[#133263] to-orange-500 p-6 shadow-xl"
+                >
                     <div class="absolute top-0 right-0 h-40 w-40 rounded-full bg-white/10 blur-3xl"></div>
                     <div class="absolute bottom-0 left-1/3 h-28 w-28 rounded-full bg-orange-300/20 blur-2xl"></div>
 
                     <div class="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                         <div>
                             <h1 class="text-2xl font-bold text-white md:text-3xl">Budget Management</h1>
-                            <p class="mt-1 text-sm text-blue-100">Manage, monitor and control budget allocations across the organization</p>
+                            <p class="mt-1 text-sm text-blue-100">
+                                Manage, monitor and control budget allocations across the organization
+                            </p>
                         </div>
 
                         <Link
@@ -20,7 +24,12 @@
                             class="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-[#0B1F3A] shadow-lg transition hover:bg-orange-50"
                         >
                             <svg class="h-5 w-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M12 4v16m8-8H4"
+                                />
                             </svg>
                             New Budget
                         </Link>
@@ -34,12 +43,22 @@
                         :key="card.label"
                         class="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                     >
-                        <div class="absolute top-0 right-0 h-24 w-24 rounded-full bg-slate-100 opacity-60 blur-2xl"></div>
+                        <div
+                            class="absolute top-0 right-0 h-24 w-24 rounded-full bg-slate-100 opacity-60 blur-2xl"
+                        ></div>
 
                         <div class="relative flex items-center gap-4">
-                            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br shadow-md" :class="card.color">
+                            <div
+                                class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br shadow-md"
+                                :class="card.color"
+                            >
                                 <svg class="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="card.icon" />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        :d="card.icon"
+                                    />
                                 </svg>
                             </div>
 
@@ -69,7 +88,12 @@
                                     @input="filterBudgets"
                                 />
                                 <div class="absolute inset-y-0 left-0 flex items-center pl-4">
-                                    <svg class="h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg
+                                        class="h-5 w-5 text-slate-400"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
                                         <path
                                             stroke-linecap="round"
                                             stroke-linejoin="round"
@@ -126,7 +150,11 @@
                             </thead>
 
                             <tbody class="divide-y divide-slate-100">
-                                <tr v-for="budget in budgets.data" :key="budget.id" class="transition hover:bg-slate-50">
+                                <tr
+                                    v-for="budget in budgets.data"
+                                    :key="budget.id"
+                                    class="transition hover:bg-slate-50"
+                                >
                                     <td class="px-6 py-4">
                                         <div class="font-semibold text-[#0B1F3A]">{{ budget.title }}</div>
                                         <div v-if="budget.description" class="mt-1 text-xs text-slate-500">
@@ -143,12 +171,17 @@
                                     </td>
 
                                     <td class="px-6 py-4">
-                                        <span :class="getStatusClass(budget.status)" class="rounded-full px-3 py-1 text-xs font-semibold">
+                                        <span
+                                            :class="getStatusClass(budget.status)"
+                                            class="rounded-full px-3 py-1 text-xs font-semibold"
+                                        >
                                             {{ getStatusLabel(budget.status) }}
                                         </span>
                                     </td>
 
-                                    <td class="px-6 py-4 text-slate-500">{{ formatDate(budget.start_date) }} - {{ formatDate(budget.end_date) }}</td>
+                                    <td class="px-6 py-4 text-slate-500">
+                                        {{ formatDate(budget.start_date) }} - {{ formatDate(budget.end_date) }}
+                                    </td>
 
                                     <td class="px-6 py-4">
                                         <div class="font-medium text-slate-700">
@@ -180,7 +213,9 @@
                                 </tr>
 
                                 <tr v-if="!budgets.data.length">
-                                    <td colspan="7" class="px-6 py-10 text-center text-sm text-slate-400">No budgets found</td>
+                                    <td colspan="7" class="px-6 py-10 text-center text-sm text-slate-400">
+                                        No budgets found
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>

@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class PaymentVoucher extends Model
 {
@@ -28,7 +28,7 @@ class PaymentVoucher extends Model
         'payment_date',
         'approval_notes',
         'rejection_reason',
-        'supporting_documents'
+        'supporting_documents',
     ];
 
     protected $casts = [
@@ -90,8 +90,6 @@ class PaymentVoucher extends Model
 
     public function payeeMember()
     {
-        return $this->belongsTo(Member::class, 'member_id'); 
+        return $this->belongsTo(Member::class, 'member_id');
     }
-
-
 }

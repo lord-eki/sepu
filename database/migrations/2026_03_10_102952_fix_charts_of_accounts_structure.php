@@ -2,24 +2,24 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
         //  Add normal_balance column if it doesn't exist
-        if (!Schema::hasColumn('charts_of_accounts', 'normal_balance')) {
+        if (! Schema::hasColumn('charts_of_accounts', 'normal_balance')) {
             Schema::table('charts_of_accounts', function (Blueprint $table) {
                 $table->enum('normal_balance', ['debit', 'credit'])
-                      ->default('debit')
-                      ->after('account_category');
+                    ->default('debit')
+                    ->after('account_category');
             });
         }
 
         //  Widen account_type to include 'header' and 'contra_asset'
-       
+
         DB::statement("
             ALTER TABLE `charts_of_accounts`
             MODIFY COLUMN `account_type`

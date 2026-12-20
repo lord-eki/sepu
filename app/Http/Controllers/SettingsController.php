@@ -7,11 +7,13 @@ use App\Http\Requests\StoreSettingsRequest;
 use App\Http\Requests\UpdateLoanSettingsRequest;
 use App\Http\Requests\UpdateNotificationSettingRequest;
 use App\Http\Requests\UpdateSecuritySettingRequest;
-use Illuminate\Support\Facades\{DB, Storage, Auth};
-use Inertia\Inertia;
-use App\Models\{SystemSetting, AuditLog};
+use App\Models\AuditLog;
+use App\Models\SystemSetting;
 use Carbon\Carbon;
-
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
 class SettingsController extends Controller
 {
@@ -26,7 +28,7 @@ class SettingsController extends Controller
             'settings' => $settings,
             'lastBackup' => $this->getLastBackupInfo(),
             'systemInfo' => $this->getSystemInfo(),
-            'recentActivity' => $this->getRecentActivity()
+            'recentActivity' => $this->getRecentActivity(),
         ]);
     }
 
@@ -44,11 +46,9 @@ class SettingsController extends Controller
             'settings' => $settings,
             'currencies' => $this->getCurrencies(),
             'timezones' => $this->getTimezones(),
-            'languages' => $this->getLanguages()
+            'languages' => $this->getLanguages(),
         ]);
     }
-
-
 
     // Saves the general settings and replaces the logo or favicon when a new file is uploaded.
     public function updateGeneral(StoreSettingsRequest $request)
@@ -81,7 +81,7 @@ class SettingsController extends Controller
 
                 $existing = SystemSetting::where('key', $key)->first();
 
-                if (!$existing || $existing->value != $value) {
+                if (! $existing || $existing->value != $value) {
                     $this->updateSetting($key, $value, 'general');
                 }
             }
@@ -95,7 +95,7 @@ class SettingsController extends Controller
     // Stores a newly uploaded settings image and deletes the one it replaces.
     private function replaceUploadedSetting(StoreSettingsRequest $request, string $key): void
     {
-        if (!$request->hasFile($key)) {
+        if (! $request->hasFile($key)) {
             return;
         }
 
@@ -120,7 +120,7 @@ class SettingsController extends Controller
         return Inertia::render('Admin/Settings/Financial', [
             'settings' => $settings,
             'accountTypes' => $this->getAccountTypes(),
-            'interestCalculationMethods' => $this->getInterestCalculationMethods()
+            'interestCalculationMethods' => $this->getInterestCalculationMethods(),
         ]);
     }
 
@@ -154,7 +154,7 @@ class SettingsController extends Controller
         return Inertia::render('Admin/Settings/Loan', [
             'settings' => $settings,
             'loanStatuses' => $this->getLoanStatuses(),
-            'repaymentFrequencies' => $this->getRepaymentFrequencies()
+            'repaymentFrequencies' => $this->getRepaymentFrequencies(),
         ]);
     }
 
@@ -188,7 +188,7 @@ class SettingsController extends Controller
         return Inertia::render('Admin/Settings/Notification', [
             'settings' => $settings,
             'notificationChannels' => $this->getNotificationChannels(),
-            'notificationTypes' => $this->getNotificationTypes()
+            'notificationTypes' => $this->getNotificationTypes(),
         ]);
     }
 
@@ -223,7 +223,7 @@ class SettingsController extends Controller
             'settings' => $settings,
             'sessionLifetime' => config('session.lifetime'),
             'recentSessions' => $this->getRecentSessions(),
-            'loginAttempts' => $this->getRecentLoginAttempts()
+            'loginAttempts' => $this->getRecentLoginAttempts(),
         ]);
     }
 
@@ -259,11 +259,9 @@ class SettingsController extends Controller
             'settings' => $settings,
             'backups' => $backups,
             'diskSpace' => $this->getDiskSpace(),
-            'backupSize' => $this->getBackupSize()
+            'backupSize' => $this->getBackupSize(),
         ]);
     }
-
-
 
     /**
      * Helper method to update system settings
@@ -278,7 +276,7 @@ class SettingsController extends Controller
                 'value' => $type === 'json' ? json_encode($value) : $value,
                 'type' => $type,
                 'group' => $group,
-                'is_public' => $this->isPublicSetting($key)
+                'is_public' => $this->isPublicSetting($key),
             ]
         );
     }
@@ -313,7 +311,7 @@ class SettingsController extends Controller
             'api_secret',
             'email_password',
             'sms_api_secret',
-            'push_vapid_private_key'
+            'push_vapid_private_key',
         ];
 
         foreach ($privateSetting as $private) {
@@ -351,7 +349,7 @@ class SettingsController extends Controller
             'old_values' => null,
             'new_values' => json_encode($metadata),
             'ip_address' => request()->ip(),
-            'user_agent' => request()->userAgent()
+            'user_agent' => request()->userAgent(),
         ]);
     }
 
@@ -367,7 +365,7 @@ class SettingsController extends Controller
             'disk_space' => $this->getDiskSpace(),
             'memory_usage' => memory_get_usage(true),
             'memory_limit' => ini_get('memory_limit'),
-            'max_execution_time' => ini_get('max_execution_time')
+            'max_execution_time' => ini_get('max_execution_time'),
         ];
     }
 
@@ -389,6 +387,7 @@ class SettingsController extends Controller
     private function getLastBackupInfo()
     {
         $backups = $this->getBackupHistory();
+
         return $backups->first();
     }
 
@@ -399,21 +398,22 @@ class SettingsController extends Controller
     {
         $backupPath = storage_path('app/backups');
 
-        if (!is_dir($backupPath)) {
+        if (! is_dir($backupPath)) {
             return collect([]);
         }
 
         return collect(scandir($backupPath))
             ->filter(function ($file) {
-                return !in_array($file, ['.', '..']) && pathinfo($file, PATHINFO_EXTENSION) === 'zip';
+                return ! in_array($file, ['.', '..']) && pathinfo($file, PATHINFO_EXTENSION) === 'zip';
             })
             ->map(function ($file) use ($backupPath) {
-                $fullPath = $backupPath . '/' . $file;
+                $fullPath = $backupPath.'/'.$file;
+
                 return [
                     'name' => $file,
                     'size' => filesize($fullPath),
                     'created_at' => Carbon::createFromTimestamp(filemtime($fullPath)),
-                    'path' => $fullPath
+                    'path' => $fullPath,
                 ];
             })
             ->sortByDesc('created_at');
@@ -432,7 +432,7 @@ class SettingsController extends Controller
             'free' => $free,
             'total' => $total,
             'used' => $used,
-            'percentage' => round(($used / $total) * 100, 2)
+            'percentage' => round(($used / $total) * 100, 2),
         ];
     }
 
@@ -447,7 +447,7 @@ class SettingsController extends Controller
         if (is_dir($backupPath)) {
             foreach (scandir($backupPath) as $file) {
                 if ($file !== '.' && $file !== '..') {
-                    $size += filesize($backupPath . '/' . $file);
+                    $size += filesize($backupPath.'/'.$file);
                 }
             }
         }
@@ -469,7 +469,7 @@ class SettingsController extends Controller
             'TZS' => 'Tanzanian Shilling',
             'NGN' => 'Nigerian Naira',
             'GHS' => 'Ghanaian Cedi',
-            'ZAR' => 'South African Rand'
+            'ZAR' => 'South African Rand',
         ];
     }
 
@@ -486,7 +486,7 @@ class SettingsController extends Controller
             'UTC' => 'Coordinated Universal Time (UTC)',
             'America/New_York' => 'Eastern Standard Time (EST)',
             'Europe/London' => 'Greenwich Mean Time (GMT)',
-            'Asia/Dubai' => 'Gulf Standard Time (GST)'
+            'Asia/Dubai' => 'Gulf Standard Time (GST)',
         ];
     }
 
@@ -501,7 +501,7 @@ class SettingsController extends Controller
             'fr' => 'French',
             'ar' => 'Arabic',
             'es' => 'Spanish',
-            'pt' => 'Portuguese'
+            'pt' => 'Portuguese',
         ];
     }
 
@@ -513,7 +513,7 @@ class SettingsController extends Controller
         return [
             'savings' => 'Savings Account',
             'shares' => 'Shares Account',
-            'deposits' => 'Fixed Deposits'
+            'deposits' => 'Fixed Deposits',
         ];
     }
 
@@ -526,7 +526,7 @@ class SettingsController extends Controller
             'daily' => 'Daily Compounding',
             'monthly' => 'Monthly Compounding',
             'quarterly' => 'Quarterly Compounding',
-            'annually' => 'Annual Compounding'
+            'annually' => 'Annual Compounding',
         ];
     }
 
@@ -544,7 +544,7 @@ class SettingsController extends Controller
             'completed' => 'Completed',
             'defaulted' => 'Defaulted',
             'written_off' => 'Written Off',
-            'rejected' => 'Rejected'
+            'rejected' => 'Rejected',
         ];
     }
 
@@ -557,7 +557,7 @@ class SettingsController extends Controller
             'weekly' => 'Weekly',
             'bi_weekly' => 'Bi-Weekly',
             'monthly' => 'Monthly',
-            'quarterly' => 'Quarterly'
+            'quarterly' => 'Quarterly',
         ];
     }
 
@@ -570,7 +570,7 @@ class SettingsController extends Controller
             'sms' => 'SMS',
             'email' => 'Email',
             'push' => 'Push Notifications',
-            'system' => 'System Notifications'
+            'system' => 'System Notifications',
         ];
     }
 
@@ -584,7 +584,7 @@ class SettingsController extends Controller
             'loan' => 'Loan Notifications',
             'dividend' => 'Dividend Notifications',
             'general' => 'General Notifications',
-            'system' => 'System Notifications'
+            'system' => 'System Notifications',
         ];
     }
 

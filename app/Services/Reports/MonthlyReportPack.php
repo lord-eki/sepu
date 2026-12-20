@@ -34,7 +34,7 @@ class MonthlyReportPack
     {
         $from = Carbon::instance($month)->startOfMonth();
         $to = $from->copy()->endOfMonth();
-        $path = 'reports/monthly/' . $from->format('Y-m') . '.xlsx';
+        $path = 'reports/monthly/'.$from->format('Y-m').'.xlsx';
 
         try {
             $contents = $this->workbook($from, $to);
@@ -68,7 +68,7 @@ class MonthlyReportPack
     // Assembles the seven sheets and returns the xlsx file contents.
     private function workbook(Carbon $from, Carbon $to): string
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
 
         $sheets = [
             'Trial Balance' => $this->trialBalanceRows($to),
@@ -98,7 +98,7 @@ class MonthlyReportPack
     private function trialBalanceRows(Carbon $to): array
     {
         $report = $this->ledger->trialBalance($to);
-        $rows = [$this->heading(['Trial balance as at ' . $report['as_of']]), $this->heading(['Code', 'Account', 'Debit', 'Credit'])];
+        $rows = [$this->heading(['Trial balance as at '.$report['as_of']]), $this->heading(['Code', 'Account', 'Debit', 'Credit'])];
 
         foreach ($report['accounts'] as $account) {
             $rows[] = ['values' => [$account['account_code'], $account['account_name'], $account['debit'], $account['credit']]];
@@ -115,7 +115,7 @@ class MonthlyReportPack
         $report = $this->ledger->incomeStatement($from, $to);
 
         return array_merge(
-            [$this->heading(['Income statement ' . $report['start_date'] . ' to ' . $report['end_date']])],
+            [$this->heading(['Income statement '.$report['start_date'].' to '.$report['end_date']])],
             $this->sectionRows('Revenue', $report['revenue']),
             [$this->heading(['Total revenue', $report['totals']['revenue']])],
             $this->sectionRows('Expenses', $report['expenses']),
@@ -129,7 +129,7 @@ class MonthlyReportPack
         $report = $this->ledger->balanceSheet($to);
 
         return array_merge(
-            [$this->heading(['Balance sheet as at ' . $report['as_of']])],
+            [$this->heading(['Balance sheet as at '.$report['as_of']])],
             $this->sectionRows('Assets', $report['assets']),
             [$this->heading(['Total assets', $report['totals']['assets']])],
             $this->sectionRows('Liabilities', $report['liabilities']),
@@ -148,7 +148,7 @@ class MonthlyReportPack
     private function cashRows(Carbon $from, Carbon $to): array
     {
         $report = $this->ledger->cashMovements($from, $to);
-        $rows = [$this->heading(['Cash and bank ' . $report['start_date'] . ' to ' . $report['end_date']]), $this->heading(['Code', 'Account', 'Opening', 'Receipts', 'Payments', 'Closing'])];
+        $rows = [$this->heading(['Cash and bank '.$report['start_date'].' to '.$report['end_date']]), $this->heading(['Code', 'Account', 'Opening', 'Receipts', 'Payments', 'Closing'])];
 
         foreach ($report['accounts'] as $account) {
             $rows[] = ['values' => [$account['account_code'], $account['account_name'], $account['opening'], $account['receipts'], $account['payments'], $account['closing']]];
@@ -175,7 +175,7 @@ class MonthlyReportPack
         $report = $this->operations->loanPortfolio($from, $to);
 
         return [
-            $this->heading(['Loan portfolio ' . $from->toDateString() . ' to ' . $to->toDateString()]),
+            $this->heading(['Loan portfolio '.$from->toDateString().' to '.$to->toDateString()]),
             ['values' => ['Running loans', $report['running_loans']]],
             ['values' => ['Defaulted loans', $report['defaulted_loans']]],
             ['values' => ['Loans in arrears', $report['loans_in_arrears']]],
@@ -193,7 +193,7 @@ class MonthlyReportPack
         $report = $this->operations->memberActivity($from, $to);
 
         return [
-            $this->heading(['Member activity ' . $from->toDateString() . ' to ' . $to->toDateString()]),
+            $this->heading(['Member activity '.$from->toDateString().' to '.$to->toDateString()]),
             ['values' => ['Active members', $report['active_members']]],
             ['values' => ['New members in the month', $report['new_members']]],
             ['values' => ['Members who transacted', $report['members_transacting']]],
@@ -205,7 +205,7 @@ class MonthlyReportPack
     private function transactionRows(Carbon $from, Carbon $to): array
     {
         $report = $this->operations->transactionSummary($from, $to);
-        $rows = [$this->heading(['Transactions ' . $from->toDateString() . ' to ' . $to->toDateString()]), $this->heading(['Type', 'Count', 'Amount'])];
+        $rows = [$this->heading(['Transactions '.$from->toDateString().' to '.$to->toDateString()]), $this->heading(['Type', 'Count', 'Amount'])];
 
         foreach ($report['rows'] as $row) {
             $rows[] = ['values' => [$row['type'], $row['count'], $row['amount']]];
@@ -222,7 +222,7 @@ class MonthlyReportPack
         $rows = [$this->heading([$title])];
 
         foreach ($section['groups'] as $group) {
-            $rows[] = $this->heading(['  ' . ucwords(str_replace('_', ' ', $group['category'])), $group['total']]);
+            $rows[] = $this->heading(['  '.ucwords(str_replace('_', ' ', $group['category'])), $group['total']]);
 
             foreach ($group['accounts'] as $account) {
                 $rows[] = ['values' => ["    {$account['account_code']} {$account['account_name']}", $account['amount']]];

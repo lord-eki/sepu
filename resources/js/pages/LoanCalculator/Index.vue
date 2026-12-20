@@ -11,7 +11,9 @@
 
                 <div class="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                     <div>
-                        <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-orange-500/90 px-3 py-1 backdrop-blur">
+                        <div
+                            class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-orange-500/90 px-3 py-1 backdrop-blur"
+                        >
                             <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
 
                             <span class="text-xs text-white"> SEPU SACCO </span>
@@ -19,10 +21,15 @@
 
                         <h1 class="mt-4 text-3xl font-bold tracking-tight text-white">Loan Calculator</h1>
 
-                        <p class="mt-2 text-sm text-slate-300">Calculate your loan repayments instantly before applying.</p>
+                        <p class="mt-2 text-sm text-slate-300">
+                            Calculate your loan repayments instantly before applying.
+                        </p>
                     </div>
 
-                    <div v-if="isAdmin" class="rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white backdrop-blur-xl">
+                    <div
+                        v-if="isAdmin"
+                        class="rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm text-white backdrop-blur-xl"
+                    >
                         Viewing as Admin
                     </div>
                 </div>
@@ -36,7 +43,9 @@
                         <button
                             :class="[
                                 'rounded-xl px-5 py-2 text-sm font-medium transition-all',
-                                activeTab === 'calculator' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-slate-500 hover:text-slate-700',
+                                activeTab === 'calculator'
+                                    ? 'bg-white text-[#0F172A] shadow-sm'
+                                    : 'text-slate-500 hover:text-slate-700',
                             ]"
                             @click="activeTab = 'calculator'"
                         >
@@ -47,7 +56,9 @@
                             v-if="isAdmin"
                             :class="[
                                 'rounded-xl px-5 py-2 text-sm font-medium transition-all',
-                                activeTab === 'setup' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-700',
+                                activeTab === 'setup'
+                                    ? 'bg-white text-orange-600 shadow-sm'
+                                    : 'text-slate-500 hover:text-slate-700',
                             ]"
                             @click="activeTab = 'setup'"
                         >
@@ -63,7 +74,9 @@
                             <!-- LEFT SIDE -->
                             <div class="xl:sticky xl:top-6 xl:w-[420px] xl:flex-shrink-0">
                                 <!-- FORM -->
-                                <div class="max-h-[calc(100vh-4rem)] overflow-y-auto rounded-[28px] border border-slate-200 bg-white shadow-sm">
+                                <div
+                                    class="max-h-[calc(100vh-4rem)] overflow-y-auto rounded-[28px] border border-slate-200 bg-white shadow-sm"
+                                >
                                     <div class="border-b border-slate-100 p-6">
                                         <h3 class="text-xl font-bold text-slate-900">Loan Details</h3>
 
@@ -73,7 +86,9 @@
                                     <form @submit.prevent="calculateLoan" class="space-y-6 p-6">
                                         <!-- PRODUCT -->
                                         <div>
-                                            <label class="mb-2 block text-sm font-medium text-slate-700"> Loan Product </label>
+                                            <label class="mb-2 block text-sm font-medium text-slate-700">
+                                                Loan Product
+                                            </label>
 
                                             <select
                                                 v-model="form.loan_product_id"
@@ -82,27 +97,38 @@
                                             >
                                                 <option value="">Select loan product</option>
 
-                                                <option v-for="product in loanProducts" :key="product.id" :value="product.id">
+                                                <option
+                                                    v-for="product in loanProducts"
+                                                    :key="product.id"
+                                                    :value="product.id"
+                                                >
                                                     {{ product.name }}
                                                 </option>
                                             </select>
                                         </div>
 
                                         <!-- PRODUCT INFO -->
-                                        <div v-if="selectedProduct" class="rounded-2xl border border-blue-100 bg-blue-50 p-5">
+                                        <div
+                                            v-if="selectedProduct"
+                                            class="rounded-2xl border border-blue-100 bg-blue-50 p-5"
+                                        >
                                             <h4 class="font-semibold text-[#0F172A]">Product Details</h4>
 
                                             <div class="mt-4 grid grid-cols-2 gap-4 text-sm">
                                                 <div>
                                                     <p class="text-slate-500">Interest Rate</p>
 
-                                                    <p class="font-semibold text-slate-800">{{ selectedProduct.interest_rate }}%</p>
+                                                    <p class="font-semibold text-slate-800">
+                                                        {{ selectedProduct.interest_rate }}%
+                                                    </p>
                                                 </div>
 
                                                 <div>
                                                     <p class="text-slate-500">Processing Fee</p>
 
-                                                    <p class="font-semibold text-slate-800">{{ selectedProduct.processing_fee_rate }}%</p>
+                                                    <p class="font-semibold text-slate-800">
+                                                        {{ selectedProduct.processing_fee_rate }}%
+                                                    </p>
                                                 </div>
 
                                                 <div class="col-span-2">
@@ -120,7 +146,9 @@
 
                                         <!-- AMOUNT -->
                                         <div>
-                                            <label class="mb-2 block text-sm font-medium text-slate-700"> Loan Amount </label>
+                                            <label class="mb-2 block text-sm font-medium text-slate-700">
+                                                Loan Amount
+                                            </label>
 
                                             <input
                                                 type="number"
@@ -132,7 +160,9 @@
 
                                         <!-- TERM -->
                                         <div>
-                                            <label class="mb-2 block text-sm font-medium text-slate-700"> Repayment Period </label>
+                                            <label class="mb-2 block text-sm font-medium text-slate-700">
+                                                Repayment Period
+                                            </label>
 
                                             <input
                                                 type="number"
@@ -155,9 +185,20 @@
                                                 fill="none"
                                                 viewBox="0 0 24 24"
                                             >
-                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                                <circle
+                                                    class="opacity-25"
+                                                    cx="12"
+                                                    cy="12"
+                                                    r="10"
+                                                    stroke="currentColor"
+                                                    stroke-width="4"
+                                                ></circle>
 
-                                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                                                <path
+                                                    class="opacity-75"
+                                                    fill="currentColor"
+                                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                                                ></path>
                                             </svg>
 
                                             {{ loading ? 'Calculating...' : 'Calculate Loan' }}
@@ -186,7 +227,9 @@
 
                                     <div class="p-6">
                                         <!-- BIG CARD -->
-                                        <div class="rounded-[28px] bg-gradient-to-br from-blue-500 to-green-600 p-6 text-white shadow-xl">
+                                        <div
+                                            class="rounded-[28px] bg-gradient-to-br from-blue-500 to-green-600 p-6 text-white shadow-xl"
+                                        >
                                             <p class="text-sm text-white/80">Monthly Installment</p>
 
                                             <h2 class="mt-2 text-2xl font-bold tracking-tight">
@@ -256,7 +299,9 @@
                                     v-else
                                     class="flex min-h-[450px] flex-col items-center justify-center rounded-[30px] border border-dashed border-slate-300 bg-white p-10 text-center"
                                 >
-                                    <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100">💰</div>
+                                    <div class="flex h-20 w-20 items-center justify-center rounded-full bg-slate-100">
+                                        💰
+                                    </div>
 
                                     <h3 class="mt-5 text-xl font-bold text-slate-900">Loan Calculator</h3>
 
@@ -361,7 +406,10 @@
                                 <div>
                                     <label class="mb-2 block text-sm font-medium text-slate-700"> Scope </label>
 
-                                    <select v-model="setupScope" class="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4">
+                                    <select
+                                        v-model="setupScope"
+                                        class="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4"
+                                    >
                                         <option value="global">Global Defaults</option>
 
                                         <option value="product">Specific Product</option>
@@ -406,7 +454,9 @@
                                 </div>
 
                                 <div>
-                                    <label class="mb-2 block text-sm font-medium text-slate-700"> Processing Fee </label>
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                                        Processing Fee
+                                    </label>
 
                                     <input
                                         v-model.number="adminForm.processing_fee_rate"
@@ -426,7 +476,9 @@
                                 </div>
 
                                 <div>
-                                    <label class="mb-2 block text-sm font-medium text-slate-700"> Processing Flat </label>
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                                        Processing Flat
+                                    </label>
 
                                     <input
                                         v-model.number="adminForm.processing_fee_flat"

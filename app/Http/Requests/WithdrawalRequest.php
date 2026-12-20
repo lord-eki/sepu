@@ -2,8 +2,4 @@
 
 namespace App\Http\Requests;
 
-
-class WithdrawalRequest extends MoneyMovementRequest
-{
-   
-}
+class WithdrawalRequest extends MoneyMovementRequest {}

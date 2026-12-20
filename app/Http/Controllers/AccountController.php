@@ -2,39 +2,37 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DeactivateAccountRequest;
+use App\Http\Requests\DepositRequest;
+use App\Http\Requests\ShareTransferRequest;
+use App\Http\Requests\StoreAccountRequest;
+use App\Http\Requests\UpdateAccountRequest;
+use App\Http\Requests\WithdrawalRequest;
 use App\Models\Account;
 use App\Models\Member;
 use App\Models\Transaction;
-use App\Http\Requests\StoreAccountRequest;
-use App\Http\Requests\UpdateAccountRequest;
-use App\Http\Requests\ShareTransferRequest;
-use App\Http\Requests\DepositRequest;
-use App\Http\Requests\WithdrawalRequest;
 use App\Services\Accounts\AccountBalanceService;
+use App\Services\Accounts\AccountStatusService;
 use App\Support\ErrorMessage;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use Closure;
+use DomainException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\RedirectResponse;
-use Barryvdh\DomPDF\Facade\Pdf;
-use App\Http\Requests\DeactivateAccountRequest;
-use App\Services\Accounts\AccountStatusService;
-use Closure;
-use DomainException;
-
-use Carbon\Carbon;
 use Throwable;
 
 class AccountController extends Controller
 {
-
     public array $paymentMethods = [
         'cash' => 'Cash',
         'mobile_money' => 'Mobile Money',
         'bank_transfer' => 'Bank Transfer',
-        'cheque' => 'Cheque'
+        'cheque' => 'Cheque',
     ];
 
     /**
@@ -82,11 +80,11 @@ class AccountController extends Controller
                 'share_deposits_balance' => Account::where('account_type', 'share_deposits')->sum('balance'),
             ],
             'accountTypes' => [
-                'share_capital'   => 'Share Capital',
-                'share_deposits'  => 'Share Deposits',
-                'dividend'        => 'Dividend Payout',
-                'loan_outstanding' => 'Loan Outstanding'
-            ]
+                'share_capital' => 'Share Capital',
+                'share_deposits' => 'Share Deposits',
+                'dividend' => 'Dividend Payout',
+                'loan_outstanding' => 'Loan Outstanding',
+            ],
         ]);
     }
 
@@ -102,17 +100,17 @@ class AccountController extends Controller
                 ->map(function ($member) {
                     return [
                         'id' => $member->id,
-                        'name' => $member->first_name . ' ' . $member->last_name,
+                        'name' => $member->first_name.' '.$member->last_name,
                         'membership_id' => $member->membership_id,
                         'email' => $member->user->email,
                     ];
                 }),
             'accountTypes' => [
-                'share_capital'   => 'Share Capital',
-                'share_deposits'  => 'Share Deposits',
-                'dividend'        => 'Dividend Payout',
-                'loan_outstanding' => 'Loan Outstanding'
-            ]
+                'share_capital' => 'Share Capital',
+                'share_deposits' => 'Share Deposits',
+                'dividend' => 'Dividend Payout',
+                'loan_outstanding' => 'Loan Outstanding',
+            ],
         ]);
     }
 
@@ -161,7 +159,8 @@ class AccountController extends Controller
                 ->with('success', 'Account created successfully');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Failed to create account: ' . ErrorMessage::from($e)]);
+
+            return back()->withErrors(['error' => 'Failed to create account: '.ErrorMessage::from($e)]);
         }
     }
 
@@ -174,7 +173,7 @@ class AccountController extends Controller
             'member.user',
             'transactions' => function ($query) {
                 $query->with('processedBy')->latest()->limit(20);
-            }
+            },
         ]);
 
         return Inertia::render('Accounts/Show', [
@@ -191,7 +190,7 @@ class AccountController extends Controller
                     ->sum('amount'),
                 'transaction_count' => $account->transactions()->count(),
                 'last_transaction' => $account->last_transaction_at,
-            ]
+            ],
         ]);
     }
 
@@ -205,10 +204,10 @@ class AccountController extends Controller
         return Inertia::render('Accounts/Edit', [
             'account' => $account,
             'accountTypes' => [
-                'share_capital'   => 'Share Capital',
-                'share_deposits'  => 'Share Deposits',
-                'loan_outstanding' => 'Loan Outstanding'
-            ]
+                'share_capital' => 'Share Capital',
+                'share_deposits' => 'Share Deposits',
+                'loan_outstanding' => 'Loan Outstanding',
+            ],
         ]);
     }
 
@@ -223,7 +222,7 @@ class AccountController extends Controller
             return redirect()->route('accounts.show', $account)
                 ->with('success', 'Account updated successfully');
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Failed to update account: ' . ErrorMessage::from($e)]);
+            return back()->withErrors(['error' => 'Failed to update account: '.ErrorMessage::from($e)]);
         }
     }
 
@@ -265,7 +264,8 @@ class AccountController extends Controller
                 ->with('success', 'Account closed successfully');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Failed to close account: ' . ErrorMessage::from($e)]);
+
+            return back()->withErrors(['error' => 'Failed to close account: '.ErrorMessage::from($e)]);
         }
     }
 
@@ -276,7 +276,7 @@ class AccountController extends Controller
     {
         return Inertia::render('Accounts/Deposit', [
             'account' => $account->load('member.user'),
-            'paymentMethods' => $this->paymentMethods
+            'paymentMethods' => $this->paymentMethods,
         ]);
     }
 
@@ -284,7 +284,7 @@ class AccountController extends Controller
     public function deactivate(DeactivateAccountRequest $request, Account $account, AccountStatusService $statuses): RedirectResponse
     {
         return $this->changeStatus(
-            fn() => $statuses->deactivate($account, Auth::user(), $request->validated('reason')),
+            fn () => $statuses->deactivate($account, Auth::user(), $request->validated('reason')),
             'The account was deactivated.'
         );
     }
@@ -292,7 +292,7 @@ class AccountController extends Controller
     // Reactivates an inactive account.
     public function activate(Account $account, AccountStatusService $statuses): RedirectResponse
     {
-        return $this->changeStatus(fn() => $statuses->activate($account, Auth::user()), 'The account was activated.');
+        return $this->changeStatus(fn () => $statuses->activate($account, Auth::user()), 'The account was activated.');
     }
 
     // Runs an account status change and returns its message, or the domain error it raised.
@@ -314,9 +314,9 @@ class AccountController extends Controller
     {
         try {
 
-            if (!in_array($account->account_type, ['share_deposits', 'share_capital'])) {
+            if (! in_array($account->account_type, ['share_deposits', 'share_capital'])) {
                 return back()->withErrors([
-                    'error' => 'Deposits are only allowed for Share Deposits or Share Capital accounts'
+                    'error' => 'Deposits are only allowed for Share Deposits or Share Capital accounts',
                 ]);
             }
 
@@ -341,7 +341,7 @@ class AccountController extends Controller
                 'status' => 'pending',
                 'processed_by' => null,
                 'processed_at' => null,
-                'created_by' => Auth::id()
+                'created_by' => Auth::id(),
             ]);
 
             DB::commit();
@@ -354,12 +354,10 @@ class AccountController extends Controller
             DB::rollBack();
 
             return back()->withErrors([
-                'error' => 'Failed to submit deposit: ' . ErrorMessage::from($e)
+                'error' => 'Failed to submit deposit: '.ErrorMessage::from($e),
             ]);
         }
     }
-
-
 
     /**
      * Show withdrawal form
@@ -368,10 +366,9 @@ class AccountController extends Controller
     {
         return Inertia::render('Accounts/Withdrawal', [
             'account' => $account->load('member.user'),
-            'paymentMethods' => $this->paymentMethods
+            'paymentMethods' => $this->paymentMethods,
         ]);
     }
-
 
     /**
      * Process withdrawal
@@ -382,15 +379,15 @@ class AccountController extends Controller
             $type = $account->account_type === 'share_capital' ? 'share_sale' : 'withdrawal';
 
             $balances->requestPending($account->id, $type, $request->amount, [
-                'description'       => $request->description ?? "Withdrawal from {$account->account_type} account",
-                'payment_method'    => $request->payment_method,
+                'description' => $request->description ?? "Withdrawal from {$account->account_type} account",
+                'payment_method' => $request->payment_method,
                 'payment_reference' => $request->payment_reference,
             ], Auth::user());
 
             return redirect()->route('accounts.show', $account)->with('success', 'Withdrawal submitted for approval.');
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return back()->withErrors(['amount' => $e->getMessage()]);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
 
             return back()->withErrors(['error' => 'Failed to submit withdrawal. Please try again or contact support.']);
@@ -416,13 +413,12 @@ class AccountController extends Controller
                 ->map(function ($member) {
                     return [
                         'id' => $member->id,
-                        'name' => $member->first_name . ' ' . $member->last_name,
+                        'name' => $member->first_name.' '.$member->last_name,
                         'membership_id' => $member->membership_id,
                     ];
-                })
+                }),
         ]);
     }
-
 
     // Moves share capital to another active member through the balance service.
     public function shareTransfer(ShareTransferRequest $request, Account $account, AccountBalanceService $balances): RedirectResponse
@@ -468,7 +464,7 @@ class AccountController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return back()->withErrors(['error' => 'Failed to process share transfer: ' . ErrorMessage::from($e)]);
+            return back()->withErrors(['error' => 'Failed to process share transfer: '.ErrorMessage::from($e)]);
         }
     }
 
@@ -481,7 +477,7 @@ class AccountController extends Controller
 
         return Inertia::render('Accounts/Statement', [
             'account' => $account,
-            'transactions' => $account->transactions
+            'transactions' => $account->transactions,
         ]);
     }
 
@@ -495,14 +491,14 @@ class AccountController extends Controller
         }
 
         $from = request()->query('from') ?? Carbon::now()->subDays(30)->toDateString();
-        $to   = request()->query('to') ?? Carbon::now()->toDateString();
+        $to = request()->query('to') ?? Carbon::now()->toDateString();
 
         $account = Account::where('id', $accountId)
             ->where('member_id', $memberId)
             ->with(['member', 'transactions' => function ($query) use ($from, $to) {
                 $query->whereBetween('created_at', [
-                    $from . ' 00:00:00',
-                    $to . ' 23:59:59'
+                    $from.' 00:00:00',
+                    $to.' 23:59:59',
                 ])->orderBy('created_at', 'desc');
             }])->firstOrFail();
 
@@ -512,7 +508,7 @@ class AccountController extends Controller
             'period' => [
                 'from' => $from,
                 'to' => $to,
-            ]
+            ],
         ]);
     }
 
@@ -534,7 +530,7 @@ class AccountController extends Controller
         $account = Account::where('id', $accountId)
             ->where('member_id', $memberId)
             ->with(['member', 'transactions' => function ($q) use ($from, $to) {
-                $q->whereBetween('created_at', [$from . ' 00:00:00', $to . ' 23:59:59'])
+                $q->whereBetween('created_at', [$from.' 00:00:00', $to.' 23:59:59'])
                     ->orderBy('created_at', 'desc');
             }])->firstOrFail();
 
@@ -548,6 +544,7 @@ class AccountController extends Controller
 
         return $pdf->stream("statement-{$account->account_number}.pdf");
     }
+
     /**
      * Get account transactions
      */
@@ -589,7 +586,7 @@ class AccountController extends Controller
                 'completed' => 'Completed',
                 'failed' => 'Failed',
                 'reversed' => 'Reversed',
-            ]
+            ],
         ]);
     }
 
@@ -605,7 +602,7 @@ class AccountController extends Controller
         };
 
         do {
-            $number = $prefix . str_pad(rand(1000000, 9999999), 7, '0', STR_PAD_LEFT);
+            $number = $prefix.str_pad(rand(1000000, 9999999), 7, '0', STR_PAD_LEFT);
         } while (Account::where('account_number', $number)->exists());
 
         return $number;
@@ -617,7 +614,7 @@ class AccountController extends Controller
     private function generateTransactionId(): string
     {
         do {
-            $id = 'TXN' . date('Ymd') . str_pad(rand(100000, 999999), 6, '0', STR_PAD_LEFT);
+            $id = 'TXN'.date('Ymd').str_pad(rand(100000, 999999), 6, '0', STR_PAD_LEFT);
         } while (Transaction::where('transaction_id', $id)->exists());
 
         return $id;

@@ -2,33 +2,39 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Account, AuditLog, Loan, LoanGuarantor, LoanProduct, LoanRepayment, Member, PaymentVoucher, Transaction};
+use App\Exceptions\LoanApplicationRejected;
+use App\Http\Requests\RecordLoanRepaymentRequest;
+use App\Http\Requests\ReverseLoanRepaymentRequest;
+use App\Http\Requests\StoreLoanApplicationRequest;
+use App\Models\Account;
+use App\Models\AuditLog;
+use App\Models\Loan;
+use App\Models\LoanGuarantor;
+use App\Models\LoanProduct;
+use App\Models\LoanRepayment;
+use App\Models\Member;
 use App\Services\LoanEligibilityService;
 use App\Services\Loans\GuaranteeService;
+use App\Services\Loans\LoanApplicationService;
 use App\Services\Loans\LoanCalculatorService;
+use App\Services\Loans\LoanRepaymentReversalService;
+use App\Services\Loans\LoanRepaymentService;
 use App\Services\Loans\LoanService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
+use App\Services\Loans\LoanStatementService;
+use App\Services\Loans\TopUpEligibilityService;
 use App\Services\NotificationService;
 use App\Support\ErrorMessage;
 use Carbon\Carbon;
+use DomainException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
-use App\Http\Requests\RecordLoanRepaymentRequest;
-use App\Services\Loans\LoanRepaymentService;
-use App\Services\Loans\LoanStatementService;
-use DomainException;
-use App\Exceptions\LoanApplicationRejected;
-use App\Http\Requests\ReverseLoanRepaymentRequest;
-use App\Http\Requests\StoreLoanApplicationRequest;
-use App\Services\Loans\LoanApplicationService;
-use App\Services\Loans\LoanRepaymentReversalService;
-use App\Services\Loans\TopUpEligibilityService;
-use Illuminate\Http\JsonResponse;
 use Throwable;
 
 class LoanController extends Controller
@@ -47,7 +53,7 @@ class LoanController extends Controller
         }
 
         $query = Loan::with(['member', 'loanProduct', 'approvedBy', 'disbursedBy'])
-            ->when($scopeMemberId, fn($q) => $q->where('member_id', $scopeMemberId));
+            ->when($scopeMemberId, fn ($q) => $q->where('member_id', $scopeMemberId));
 
         if ($request->has('status') && $request->status !== '') {
             $query->where('status', $request->status);
@@ -69,7 +75,6 @@ class LoanController extends Controller
             $query->whereDate('application_date', '<=', $request->date_to);
         }
 
-
         if ($request->has('search') && $request->search !== '') {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
@@ -85,7 +90,7 @@ class LoanController extends Controller
         $loans = $query->orderBy('application_date', 'desc')->paginate(20);
 
         return Inertia::render('Shared/Loans/Index', [
-            'loans'   => $loans,
+            'loans' => $loans,
             'summary' => $this->getLoansSummary($scopeMemberId),
             'filters' => $request->only(['status', 'search', 'member_id', 'loan_product_id', 'date_from', 'date_to']),
         ]);
@@ -111,8 +116,8 @@ class LoanController extends Controller
             return back()->with('success', 'This repayment was already recorded.');
         }
 
-        $message = 'Repayment of KES ' . number_format($result['amount'], 2) . ' recorded.'
-            . ($result['completed'] ? ' The loan is now fully repaid.' : '');
+        $message = 'Repayment of KES '.number_format($result['amount'], 2).' recorded.'
+            .($result['completed'] ? ' The loan is now fully repaid.' : '');
 
         return back()->with('success', $message);
     }
@@ -126,7 +131,7 @@ class LoanController extends Controller
             return back()->withErrors(['reason' => $e->getMessage()]);
         }
 
-        $message = 'Repayment of KES ' . number_format($result['amount'], 2) . ' reversed.';
+        $message = 'Repayment of KES '.number_format($result['amount'], 2).' reversed.';
 
         if ($result['reopened']) {
             $message .= ' The loan was re-opened and its guarantors\' deposits are locked again.';
@@ -152,13 +157,13 @@ class LoanController extends Controller
 
         $loanProducts = LoanProduct::where('is_active', true)->get();
         $members = Member::where('membership_status', 'active')
-            ->when($user->role === 'member', fn($q) => $q->where('id', $user->member?->id))
+            ->when($user->role === 'member', fn ($q) => $q->where('id', $user->member?->id))
             ->get();
 
         return Inertia::render('Shared/Loans/Create', [
             'loanProducts' => $loanProducts,
-            'members'      => $members,
-            'auth'         => ['user' => $user],
+            'members' => $members,
+            'auth' => ['user' => $user],
         ]);
     }
 
@@ -200,7 +205,6 @@ class LoanController extends Controller
         ]);
     }
 
-
     // Submits a loan or top-up application and answers in the JSON shape the application form reads.
     public function store(StoreLoanApplicationRequest $request, LoanApplicationService $applications): JsonResponse
     {
@@ -227,7 +231,6 @@ class LoanController extends Controller
         return response()->json($topUps->check($loan));
     }
 
- 
     // Shows one loan and, for admins, the repayment that could be reversed next.
     public function show(int $id, LoanRepaymentReversalService $reversals)
     {
@@ -322,8 +325,7 @@ class LoanController extends Controller
 
             $oldValues = $loan->toArray();
 
-
-            $principal  = $request->applied_amount ?? $loan->applied_amount;
+            $principal = $request->applied_amount ?? $loan->applied_amount;
             $termMonths = $request->term_months ?? $loan->term_months;
 
             $loan->update([
@@ -334,22 +336,22 @@ class LoanController extends Controller
             $loan->load('loanProduct');
             $loanProduct = $loan->loanProduct;
             $processingFee = ($principal * $loanProduct->processing_fee_rate) / 100;
-            $insuranceFee  = ($principal * $loanProduct->insurance_fee_rate) / 100;
+            $insuranceFee = ($principal * $loanProduct->insurance_fee_rate) / 100;
             $monthlyRate = $loanProduct->interest_rate / 100;
             $totalInterest = $principal * $monthlyRate * ($termMonths + 1) / 2;
             $principalPerMonth = $principal / $termMonths;
             $monthlyInterest = $totalInterest / $termMonths;
             $monthlyRepayment = $principalPerMonth + $monthlyInterest;
-            $totalRepayable   = $monthlyRepayment * $termMonths;
+            $totalRepayable = $monthlyRepayment * $termMonths;
 
             $loan->update([
-                'monthly_repayment'   => round($monthlyRepayment, 2),
-                'total_repayable'     => round($totalRepayable, 2),
-                'processing_fee'      => round($processingFee, 2),
-                'insurance_fee'       => round($insuranceFee, 2),
+                'monthly_repayment' => round($monthlyRepayment, 2),
+                'total_repayable' => round($totalRepayable, 2),
+                'processing_fee' => round($processingFee, 2),
+                'insurance_fee' => round($insuranceFee, 2),
                 'outstanding_balance' => round($totalRepayable, 2),
-                'principal_balance'   => round($principal, 2),
-                'interest_balance'    => round($totalInterest, 2),
+                'principal_balance' => round($principal, 2),
+                'interest_balance' => round($totalInterest, 2),
             ]);
 
             AuditLog::create([
@@ -375,11 +377,10 @@ class LoanController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Error updating loan: ' . ErrorMessage::from($e),
+                'message' => 'Error updating loan: '.ErrorMessage::from($e),
             ], 500);
         }
     }
-
 
     /**
      * Approve a loan application
@@ -388,14 +389,14 @@ class LoanController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'approved_amount' => 'required|numeric|min:1',
-            'approval_notes'  => 'nullable|string|max:1000',
+            'approval_notes' => 'nullable|string|max:1000',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed, check all fields',
-                'errors'  => $validator->errors(),
+                'errors' => $validator->errors(),
             ], 422);
         }
 
@@ -405,11 +406,11 @@ class LoanController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Loan approved successfully',
-                'data'    => $loan->load(['member', 'loanProduct']),
+                'data' => $loan->load(['member', 'loanProduct']),
             ]);
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
 
             return response()->json(['success' => false, 'message' => 'Error approving loan. Please try again or contact support.'], 500);
@@ -428,28 +429,28 @@ class LoanController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed',
-                'errors'  => $validator->errors(),
+                'errors' => $validator->errors(),
             ], 422);
         }
 
         try {
             $loan = DB::transaction(function () use ($request, $id, $guarantees) {
                 $loan = Loan::whereKey($id)->lockForUpdate()->firstOrFail();
-                $old  = $loan->toArray();
+                $old = $loan->toArray();
 
                 $loan->transitionTo('rejected', [
                     'rejection_reason' => $request->rejection_reason,
-                    'approved_by'      => Auth::id(),
-                    'approval_date'    => now(),
+                    'approved_by' => Auth::id(),
+                    'approval_date' => now(),
                 ]);
 
                 $guarantees->releaseForLoan($loan, 'Loan rejected');
 
                 AuditLog::create([
-                    'user_id'    => Auth::id(),
-                    'action'     => 'loan_rejected',
+                    'user_id' => Auth::id(),
+                    'action' => 'loan_rejected',
                     'model_type' => Loan::class,
-                    'model_id'   => $loan->id,
+                    'model_id' => $loan->id,
                     'old_values' => $old,
                     'new_values' => $loan->fresh()->toArray(),
                     'ip_address' => $request->ip(),
@@ -462,23 +463,22 @@ class LoanController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Loan rejected successfully',
-                'data'    => $loan->load(['member', 'loanProduct']),
+                'data' => $loan->load(['member', 'loanProduct']),
             ]);
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
 
             return response()->json(['success' => false, 'message' => 'Error rejecting loan. Please try again or contact support.'], 500);
         }
     }
 
-
     // Disburse an approved loan
     public function disburse(Request $request, int $id, LoanService $loans)
     {
         $validator = Validator::make($request->all(), [
-            'disbursement_method'    => 'required|in:cash,mobile_money,bank_transfer,account',
+            'disbursement_method' => 'required|in:cash,mobile_money,bank_transfer,account',
             'disbursement_reference' => 'nullable|string|max:100',
         ]);
 
@@ -486,7 +486,7 @@ class LoanController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed',
-                'errors'  => $validator->errors(),
+                'errors' => $validator->errors(),
             ], 422);
         }
 
@@ -501,54 +501,51 @@ class LoanController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Loan disbursed successfully',
-                'data'    => [
-                    'loan'             => $result['loan']->load(['member', 'loanProduct']),
-                    'transaction'      => $result['transaction'],
+                'data' => [
+                    'loan' => $result['loan']->load(['member', 'loanProduct']),
+                    'transaction' => $result['transaction'],
                     'net_disbursement' => $result['net_disbursement'],
                 ],
             ]);
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             report($e);
 
             return response()->json(['success' => false, 'message' => 'Error disbursing loan. Please try again or contact support.'], 500);
         }
     }
+
     // Get loan statistics and summary
     private function getLoansSummary(?int $memberId = null)
     {
-        $loans = fn() => Loan::query()->when($memberId, fn($q) => $q->where('member_id', $memberId));
+        $loans = fn () => Loan::query()->when($memberId, fn ($q) => $q->where('member_id', $memberId));
 
         return [
-            'total_loans'               => $loans()->count(),
-            'pending_loans'             => $loans()->where('status', 'pending')->count(),
-            'approved_loans'            => $loans()->where('status', 'approved')->count(),
-            'disbursed_loans'           => $loans()->whereIn('status', Loan::RUNNING_STATUSES)->count(),
+            'total_loans' => $loans()->count(),
+            'pending_loans' => $loans()->where('status', 'pending')->count(),
+            'approved_loans' => $loans()->where('status', 'approved')->count(),
+            'disbursed_loans' => $loans()->whereIn('status', Loan::RUNNING_STATUSES)->count(),
             'total_outstanding_balance' => $loans()->whereIn('status', Loan::RUNNING_STATUSES)->sum('outstanding_balance'),
-            'completed_loans'           => $loans()->where('status', 'completed')->count(),
-            'total_applied_amount'      => $loans()->sum('applied_amount'),
-            'total_approved_amount'     => $loans()->whereNotNull('approved_amount')->sum('approved_amount'),
-            'total_disbursed_amount'    => $loans()->whereNotNull('disbursed_amount')->sum('disbursed_amount'),
-            'overdue_loans'             => $loans()->where('days_in_arrears', '>', 0)->count(),
-            'this_month_applications'   => $loans()->whereMonth('application_date', now()->month)->count(),
-            'this_month_disbursements'  => $loans()->whereMonth('disbursement_date', now()->month)->count(),
+            'completed_loans' => $loans()->where('status', 'completed')->count(),
+            'total_applied_amount' => $loans()->sum('applied_amount'),
+            'total_approved_amount' => $loans()->whereNotNull('approved_amount')->sum('approved_amount'),
+            'total_disbursed_amount' => $loans()->whereNotNull('disbursed_amount')->sum('disbursed_amount'),
+            'overdue_loans' => $loans()->where('days_in_arrears', '>', 0)->count(),
+            'this_month_applications' => $loans()->whereMonth('application_date', now()->month)->count(),
+            'this_month_disbursements' => $loans()->whereMonth('disbursement_date', now()->month)->count(),
         ];
     }
-
-
 
     // Generate unique account number
     private function generateAccountNumber()
     {
         do {
-            $accountNumber = '01' . str_pad(rand(1, 999999), 6, '0', STR_PAD_LEFT);
+            $accountNumber = '01'.str_pad(rand(1, 999999), 6, '0', STR_PAD_LEFT);
         } while (Account::where('account_number', $accountNumber)->exists());
 
         return $accountNumber;
     }
-
-
 
     // Loan Schedule
     public function schedule(int $id)
@@ -565,26 +562,26 @@ class LoanController extends Controller
                 ->map(function ($r, $i) use (&$openingBalance) {
 
                     $principal = (float) $r->principal_amount;
-                    $interest  = (float) $r->interest_amount;
+                    $interest = (float) $r->interest_amount;
 
                     $expected = (float) ($r->expected_amount ?? ($principal + $interest));
 
                     $closing = $openingBalance - $principal;
 
                     $data = [
-                        'payment_number'   => $i + 1,
+                        'payment_number' => $i + 1,
 
-                        'payment_date'     => $r->payment_date
+                        'payment_date' => $r->payment_date
                             ?? $r->due_date
                             ?? null,
 
-                        'opening_balance'  => round($openingBalance, 2),
+                        'opening_balance' => round($openingBalance, 2),
                         'principal_amount' => round($principal, 2),
-                        'interest_amount'  => round($interest, 2),
-                        'payment_amount'   => round($expected, 2),
-                        'closing_balance'  => round(max(0, $closing), 2),
-                        'expected_amount'  => $r->expected_amount,
-                        'status'           => $r->status,
+                        'interest_amount' => round($interest, 2),
+                        'payment_amount' => round($expected, 2),
+                        'closing_balance' => round(max(0, $closing), 2),
+                        'expected_amount' => $r->expected_amount,
+                        'status' => $r->status,
                     ];
 
                     $openingBalance = $closing;
@@ -598,20 +595,19 @@ class LoanController extends Controller
 
         $totals = [
             'principal' => round($repayments->sum('principal_amount'), 2),
-            'interest'  => round($repayments->sum('interest_amount'), 2),
-            'total'     => round($repayments->sum('payment_amount'), 2),
+            'interest' => round($repayments->sum('interest_amount'), 2),
+            'total' => round($repayments->sum('payment_amount'), 2),
         ];
 
         return Inertia::render('Shared/Loans/Schedule', [
-            'loan'       => $loan,
+            'loan' => $loan,
             'repayments' => $repayments,
-            'totals'     => $totals,
-            'message'    => $repayments->isEmpty()
+            'totals' => $totals,
+            'message' => $repayments->isEmpty()
                 ? 'No repayment schedule generated for this loan yet.'
                 : null,
         ]);
     }
-
 
     public function myGuarantees()
     {
@@ -623,7 +619,7 @@ class LoanController extends Controller
             ->get();
 
         return Inertia::render('Shared/Loans/MyGuarantees', [
-            'guarantees' => $guarantees
+            'guarantees' => $guarantees,
         ]);
     }
 
@@ -640,7 +636,7 @@ class LoanController extends Controller
             })
             ->first();
 
-        if (!$guarantor) {
+        if (! $guarantor) {
             abort(403, 'You are not a guarantor for this loan');
         }
 
@@ -650,13 +646,11 @@ class LoanController extends Controller
         ]);
     }
 
-
-
     public function allGuarantees(Request $request)
     {
         $query = LoanGuarantor::with([
             'loan.member',
-            'guarantorMember'
+            'guarantorMember',
         ]);
 
         if ($request->filled('status')) {
@@ -687,7 +681,6 @@ class LoanController extends Controller
         ]);
     }
 
-
     public function acceptGuarantee(Loan $loan, GuaranteeService $guarantees)
     {
         $member = Auth::user()->member;
@@ -698,9 +691,9 @@ class LoanController extends Controller
 
             return redirect()->back()->with(
                 'success',
-                'Guarantee accepted. KES ' . number_format($g->guaranteed_amount, 2) . ' of your deposits is now locked until the loan is cleared.'
+                'Guarantee accepted. KES '.number_format($g->guaranteed_amount, 2).' of your deposits is now locked until the loan is cleared.'
             );
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
@@ -718,7 +711,7 @@ class LoanController extends Controller
                 app(NotificationService::class)->create(
                     $loan->member->user->id,
                     'Guarantor declined',
-                    trim($member->first_name . ' ' . $member->last_name) .
+                    trim($member->first_name.' '.$member->last_name).
                         " declined to guarantee loan {$loan->loan_number}. Please add another guarantor.",
                     'guarantor_rejected',
                     'system',
@@ -727,7 +720,7 @@ class LoanController extends Controller
             }
 
             return redirect()->back()->with('error', 'You declined this guarantor request.');
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
@@ -746,7 +739,7 @@ class LoanController extends Controller
         Gate::authorize('manageGuarantors', $loan);
 
         $data = $request->validate([
-            'member_id'         => 'required|exists:members,id',
+            'member_id' => 'required|exists:members,id',
             'guaranteed_amount' => 'required|numeric|min:1',
         ]);
 
@@ -758,7 +751,7 @@ class LoanController extends Controller
                 app(NotificationService::class)->create(
                     $g->guarantorMember->user->id,
                     'Guarantor Request',
-                    'You have been requested to guarantee a loan of KES ' . number_format($g->guaranteed_amount),
+                    'You have been requested to guarantee a loan of KES '.number_format($g->guaranteed_amount),
                     'guarantor_request',
                     'system',
                     ['loan_id' => $loan->id, 'loan_number' => $loan->loan_number]
@@ -766,7 +759,7 @@ class LoanController extends Controller
             }
 
             return back()->with('success', 'Guarantor request sent.');
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
     }
@@ -779,7 +772,7 @@ class LoanController extends Controller
             $guarantees->remove($loan, $guarantor);
 
             return back()->with('success', 'Guarantor removed.');
-        } catch (\DomainException $e) {
+        } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }
     }
@@ -789,11 +782,11 @@ class LoanController extends Controller
         Gate::authorize('view', $loan);
 
         $doc = $loan->documents[$index] ?? null;
-        abort_unless($doc && !empty($doc['path']), 404);
+        abort_unless($doc && ! empty($doc['path']), 404);
 
         $path = $doc['path'];
 
-        abort_if(!str_starts_with($path, 'loan-documents/') || str_contains($path, '..'), 404);
+        abort_if(! str_starts_with($path, 'loan-documents/') || str_contains($path, '..'), 404);
 
         $disk = Storage::disk('local')->exists($path) ? 'local' : 'public';
         abort_unless(Storage::disk($disk)->exists($path), 404);
@@ -805,7 +798,7 @@ class LoanController extends Controller
             : Storage::disk($disk)->response($path, $name);
     }
 
-    // Stored schedule once disbursed 
+    // Stored schedule once disbursed
     private function scheduleFor(Loan $loan): Collection
     {
         $stored = LoanRepayment::where('loan_id', $loan->id)->orderBy('due_date')->get();
@@ -817,16 +810,16 @@ class LoanController extends Controller
                 $principal = (float) $r->principal_amount;
 
                 $row = [
-                    'payment_number'   => $i + 1,
-                    'payment_date'     => Carbon::parse($r->due_date)->toDateString(),
-                    'opening_balance'  => round($opening, 2),
+                    'payment_number' => $i + 1,
+                    'payment_date' => Carbon::parse($r->due_date)->toDateString(),
+                    'opening_balance' => round($opening, 2),
                     'principal_amount' => round($principal, 2),
-                    'interest_amount'  => round((float) $r->interest_amount, 2),
-                    'payment_amount'   => round((float) $r->expected_amount, 2),
-                    'closing_balance'  => round(max(0, $opening - $principal), 2),
-                    'expected_amount'  => $r->expected_amount,
-                    'paid_amount'      => $r->paid_amount,
-                    'status'           => $r->status,
+                    'interest_amount' => round((float) $r->interest_amount, 2),
+                    'payment_amount' => round((float) $r->expected_amount, 2),
+                    'closing_balance' => round(max(0, $opening - $principal), 2),
+                    'expected_amount' => $r->expected_amount,
+                    'paid_amount' => $r->paid_amount,
+                    'status' => $r->status,
                 ];
 
                 $opening -= $principal;

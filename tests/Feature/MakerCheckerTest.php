@@ -46,7 +46,7 @@ it('treats the processor of an older pending row as its maker', function () {
     $maker = Scenario::user('accountant');
     $account = Scenario::account(Scenario::member(), 'share_deposits', 0);
 
-    $legacy = (new Transaction())->forceFill([
+    $legacy = (new Transaction)->forceFill([
         'transaction_id' => 'TXNLEGACY0001',
         'account_id' => $account->id,
         'member_id' => $account->member_id,
@@ -61,7 +61,7 @@ it('treats the processor of an older pending row as its maker', function () {
     ]);
     $legacy->save();
 
-    expect(fn() => app(AccountBalanceService::class)->settlePending($legacy, $maker))->toThrow(DomainException::class);
+    expect(fn () => app(AccountBalanceService::class)->settlePending($legacy, $maker))->toThrow(DomainException::class);
 })->group('maker-checker');
 
 it('makes whoever edits a pending transaction its maker', function () {
@@ -87,7 +87,7 @@ it('stops a user reversing a transaction they were involved in', function () {
 
     $transaction = $service->credit($account->id, 400, ['processed_by' => $maker->id, 'created_by' => $maker->id]);
 
-    expect(fn() => $service->reverse($transaction, 'mistake', $maker))->toThrow(DomainException::class);
+    expect(fn () => $service->reverse($transaction, 'mistake', $maker))->toThrow(DomainException::class);
 
     $service->reverse($transaction, 'mistake', $other);
 

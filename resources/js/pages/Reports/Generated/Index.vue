@@ -7,12 +7,16 @@
 
             <div>
                 <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">Monthly report packs</h1>
-                <p class="mt-1 text-sm text-gray-500">Excel workbooks with the month's financial reports. They are prepared in the background.</p>
+                <p class="mt-1 text-sm text-gray-500">
+                    Excel workbooks with the month's financial reports. They are prepared in the background.
+                </p>
             </div>
 
             <div :class="[wrapClass, 'flex flex-wrap items-end gap-3 p-4']">
                 <div>
-                    <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200" for="month">Month</label>
+                    <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200" for="month"
+                        >Month</label
+                    >
                     <input
                         id="month"
                         v-model="month"
@@ -47,16 +51,30 @@
                         <tr v-if="!reports.length">
                             <td colspan="5" class="px-4 py-8 text-center text-gray-500">No report packs yet.</td>
                         </tr>
-                        <tr v-for="report in reports" :key="report.id" class="border-t border-gray-100 align-top dark:border-gray-800">
+                        <tr
+                            v-for="report in reports"
+                            :key="report.id"
+                            class="border-t border-gray-100 align-top dark:border-gray-800"
+                        >
                             <td :class="cellClass">{{ String(report.period_start).slice(0, 7) }}</td>
                             <td :class="cellClass">
-                                <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="statusClass(report.status)">{{
-                                    statusText(report.status)
-                                }}</span>
-                                <p v-if="report.error" class="mt-1 max-w-xs text-xs text-rose-600">{{ report.error }}</p>
+                                <span
+                                    class="rounded-full px-2 py-0.5 text-xs font-medium"
+                                    :class="statusClass(report.status)"
+                                    >{{ statusText(report.status) }}</span
+                                >
+                                <p v-if="report.error" class="mt-1 max-w-xs text-xs text-rose-600">
+                                    {{ report.error }}
+                                </p>
                             </td>
                             <td :class="cellClass">{{ report.file_size ? size(report.file_size) : '—' }}</td>
-                            <td :class="cellClass">{{ report.generated_at ? String(report.generated_at).slice(0, 16).replace('T', ' ') : '—' }}</td>
+                            <td :class="cellClass">
+                                {{
+                                    report.generated_at
+                                        ? String(report.generated_at).slice(0, 16).replace('T', ' ')
+                                        : '—'
+                                }}
+                            </td>
                             <td :class="cellClass">
                                 <a
                                     v-if="report.status === 'completed'"
@@ -115,7 +133,11 @@ function size(bytes: number) {
 
 function generate() {
     generating.value = true;
-    router.post(route('reports.generated.generate'), { month: month.value }, { preserveScroll: true, onFinish: () => (generating.value = false) });
+    router.post(
+        route('reports.generated.generate'),
+        { month: month.value },
+        { preserveScroll: true, onFinish: () => (generating.value = false) },
+    );
 }
 
 onMounted(() => {

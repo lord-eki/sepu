@@ -78,7 +78,9 @@ const submit = () => {
 
             <!-- Login -->
             <div class="space-y-1.5">
-                <Label for="login" class="text-sm font-medium text-gray-700 dark:text-gray-200"> Username or Email </Label>
+                <Label for="login" class="text-sm font-medium text-gray-700 dark:text-gray-200">
+                    Username or Email
+                </Label>
                 <Input
                     id="login"
                     type="text"
@@ -96,7 +98,9 @@ const submit = () => {
             <!-- Password -->
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
-                    <Label for="password" class="text-sm font-medium text-gray-700 dark:text-gray-200"> Password </Label>
+                    <Label for="password" class="text-sm font-medium text-gray-700 dark:text-gray-200">
+                        Password
+                    </Label>
 
                     <TextLink
                         v-if="canResetPassword"
@@ -155,7 +159,12 @@ const submit = () => {
             <!-- Sign Up -->
             <div class="pt-3 text-center text-sm text-gray-500 sm:text-base dark:text-gray-400">
                 Don’t have an account?
-                <TextLink :href="route('register')" class="font-medium text-blue-600 hover:underline dark:text-blue-400"> Sign up </TextLink>
+                <TextLink
+                    :href="route('register')"
+                    class="font-medium text-blue-600 hover:underline dark:text-blue-400"
+                >
+                    Sign up
+                </TextLink>
             </div>
         </form>
     </AuthBase>

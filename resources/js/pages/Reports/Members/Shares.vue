@@ -3,7 +3,10 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { format } from 'date-fns';
 
-const breadcrumbs = [{ title: 'Member Reports', href: route('reports.membersReport.index') }, { title: 'Member Shares' }];
+const breadcrumbs = [
+    { title: 'Member Reports', href: route('reports.membersReport.index') },
+    { title: 'Member Shares' },
+];
 
 function formatCurrency(value: number) {
     return new Intl.NumberFormat('en-KE', {
@@ -52,7 +55,9 @@ function formatDate(date: string | null) {
                 </p>
             </div>
 
-            <div class="rounded-xl border border-blue-200 bg-white p-6 shadow-sm transition hover:shadow-md dark:border-blue-900 dark:bg-[#0a2342]">
+            <div
+                class="rounded-xl border border-blue-200 bg-white p-6 shadow-sm transition hover:shadow-md dark:border-blue-900 dark:bg-[#0a2342]"
+            >
                 <p class="text-sm text-gray-500 dark:text-gray-400">Average Shares</p>
                 <p class="mt-3 text-2xl font-bold text-[#0a2342] dark:text-white">
                     {{ formatCurrency(summary.average_shares) }}
@@ -70,7 +75,9 @@ function formatDate(date: string | null) {
         </div>
 
         <!-- TABLE -->
-        <div class="mx-8 mb-12 overflow-hidden rounded-xl border border-blue-100 bg-white shadow-sm dark:border-blue-900 dark:bg-[#0a2342]">
+        <div
+            class="mx-8 mb-12 overflow-hidden rounded-xl border border-blue-100 bg-white shadow-sm dark:border-blue-900 dark:bg-[#0a2342]"
+        >
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
                     <!-- TABLE HEADER -->
@@ -88,11 +95,17 @@ function formatDate(date: string | null) {
                     <tbody class="divide-y divide-gray-100 dark:divide-blue-900">
                         <!-- EMPTY STATE -->
                         <tr v-if="members.length === 0">
-                            <td colspan="5" class="px-6 py-8 text-center text-gray-500 dark:text-gray-300">No member shares found.</td>
+                            <td colspan="5" class="px-6 py-8 text-center text-gray-500 dark:text-gray-300">
+                                No member shares found.
+                            </td>
                         </tr>
 
                         <!-- DATA ROWS -->
-                        <tr v-for="member in members" :key="member.member_id" class="transition hover:bg-orange-50 dark:hover:bg-blue-950">
+                        <tr
+                            v-for="member in members"
+                            :key="member.member_id"
+                            class="transition hover:bg-orange-50 dark:hover:bg-blue-950"
+                        >
                             <td class="px-6 py-4 font-medium text-[#0a2342] dark:text-white">
                                 {{ member.name }}
                             </td>

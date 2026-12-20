@@ -20,7 +20,7 @@ return new class extends Migration
             $table->boolean('is_used')->default(false);
             $table->timestamp('used_at')->nullable();
             $table->timestamps();
-            
+
             $table->index(['identifier', 'type']);
             $table->index(['expires_at']);
         });

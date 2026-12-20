@@ -83,7 +83,10 @@ const totalSelectedAmount = computed(() => {
 });
 
 const allSelected = computed(() => {
-    return selectableRows.value.length > 0 && selectableRows.value.every((row) => selectedRows.value.includes(row.member_id));
+    return (
+        selectableRows.value.length > 0 &&
+        selectableRows.value.every((row) => selectedRows.value.includes(row.member_id))
+    );
 });
 
 const toggleSelectAll = () => {
@@ -140,7 +143,9 @@ const refreshPage = () => {
     >
         <Head title="Monthly Deposits" />
 
-        <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div
+            class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
+        >
             <!-- HERO -->
             <section
                 class="relative overflow-hidden rounded-2xl border-b border-slate-200 bg-gradient-to-br from-blue-950 via-blue-900 to-orange-500 dark:border-slate-800"
@@ -148,11 +153,13 @@ const refreshPage = () => {
                 <div class="px-6 py-8 lg:px-10">
                     <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                         <div>
-                            <h1 class="text-3xl font-bold tracking-tight text-white dark:text-white">Monthly Deposit Schedule</h1>
+                            <h1 class="text-3xl font-bold tracking-tight text-white dark:text-white">
+                                Monthly Deposit Schedule
+                            </h1>
 
                             <p class="mt-3 max-w-3xl text-sm leading-7 text-orange-300 dark:text-slate-400">
-                                Process recurring member monthly contributions, share deposits, and scheduled savings collections with automatic
-                                posting and audit tracking.
+                                Process recurring member monthly contributions, share deposits, and scheduled savings
+                                collections with automatic posting and audit tracking.
                             </p>
                         </div>
 
@@ -180,15 +187,17 @@ const refreshPage = () => {
 
             <!-- ALERT -->
             <section v-if="alreadyRun" class="px-6 pt-6 lg:px-10">
-                <div class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-500/20 dark:bg-amber-500/10">
+                <div
+                    class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-500/20 dark:bg-amber-500/10"
+                >
                     <AlertTriangle class="mt-0.5 h-5 w-5 text-amber-600 dark:text-amber-400" />
 
                     <div>
                         <h3 class="font-semibold text-amber-800 dark:text-amber-300">Schedule Already Processed</h3>
 
                         <p class="mt-1 text-sm text-amber-700 dark:text-amber-400">
-                            Monthly deposits for this selected period have already been processed. Duplicate execution has been blocked for financial
-                            integrity.
+                            Monthly deposits for this selected period have already been processed. Duplicate execution
+                            has been blocked for financial integrity.
                         </p>
                     </div>
                 </div>
@@ -197,7 +206,9 @@ const refreshPage = () => {
             <!-- SUMMARY -->
             <section class="px-6 py-8 lg:px-10">
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Eligible</p>
@@ -213,7 +224,9 @@ const refreshPage = () => {
                         </div>
                     </div>
 
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Pending Processing</p>
@@ -229,7 +242,9 @@ const refreshPage = () => {
                         </div>
                     </div>
 
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Already Posted</p>
@@ -245,7 +260,9 @@ const refreshPage = () => {
                         </div>
                     </div>
 
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Pending Amount</p>
@@ -265,14 +282,20 @@ const refreshPage = () => {
 
             <!-- TABLE -->
             <section class="px-6 pb-10 lg:px-10">
-                <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <!-- HEADER -->
                     <div class="border-b border-slate-200 px-6 py-5 dark:border-slate-800">
                         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                             <div>
-                                <h2 class="text-xl font-bold text-slate-900 dark:text-white">Scheduled Member Contributions</h2>
+                                <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+                                    Scheduled Member Contributions
+                                </h2>
 
-                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Review and process recurring member monthly deposits.</p>
+                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                    Review and process recurring member monthly deposits.
+                                </p>
                             </div>
 
                             <div class="flex flex-col gap-3 md:flex-row md:items-center">
@@ -309,7 +332,9 @@ const refreshPage = () => {
                                     @change="toggleSelectAll"
                                 />
 
-                                <span class="text-sm font-medium text-slate-700 dark:text-slate-300"> Select All Pending </span>
+                                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Select All Pending
+                                </span>
                             </label>
                         </div>
 
@@ -333,20 +358,44 @@ const refreshPage = () => {
                                 <tr>
                                     <th class="px-6 py-4"></th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Member</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                    >
+                                        Member
+                                    </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Account</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                    >
+                                        Account
+                                    </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Balance</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                    >
+                                        Balance
+                                    </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Contribution</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                    >
+                                        Contribution
+                                    </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Status</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                    >
+                                        Status
+                                    </th>
                                 </tr>
                             </thead>
 
                             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                                <tr v-for="row in filteredRows" :key="row.member_id" class="transition hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <tr
+                                    v-for="row in filteredRows"
+                                    :key="row.member_id"
+                                    class="transition hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                                >
                                     <td class="px-6 py-5">
                                         <input
                                             :disabled="row.already_deposited_this_month"
@@ -412,11 +461,15 @@ const refreshPage = () => {
                                 <tr v-if="filteredRows.length === 0">
                                     <td colspan="6" class="px-6 py-16 text-center">
                                         <div class="flex flex-col items-center justify-center">
-                                            <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+                                            <div
+                                                class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800"
+                                            >
                                                 <Wallet class="h-8 w-8 text-slate-400" />
                                             </div>
 
-                                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">No Records Found</h3>
+                                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                                                No Records Found
+                                            </h3>
 
                                             <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
                                                 No matching member contribution schedules found.
@@ -432,8 +485,12 @@ const refreshPage = () => {
 
             <!-- MODAL -->
             <div v-if="showConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                <div class="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-                    <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-100 dark:bg-blue-500/10">
+                <div
+                    class="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+                >
+                    <div
+                        class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-100 dark:bg-blue-500/10"
+                    >
                         <ShieldCheck class="h-8 w-8 text-blue-600 dark:text-blue-400" />
                     </div>
 
@@ -443,7 +500,9 @@ const refreshPage = () => {
                         You are about to process monthly member deposits for the selected financial period.
                     </p>
 
-                    <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800">
+                    <div
+                        class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800"
+                    >
                         <div class="space-y-3 text-sm">
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-500 dark:text-slate-400"> Selected Members </span>
@@ -456,7 +515,9 @@ const refreshPage = () => {
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-500 dark:text-slate-400"> Total Posting Amount </span>
 
-                                <strong class="text-emerald-600 dark:text-emerald-400"> KES {{ totalSelectedAmount.toLocaleString() }} </strong>
+                                <strong class="text-emerald-600 dark:text-emerald-400">
+                                    KES {{ totalSelectedAmount.toLocaleString() }}
+                                </strong>
                             </div>
                         </div>
                     </div>

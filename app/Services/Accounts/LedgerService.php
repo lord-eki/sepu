@@ -17,23 +17,23 @@ class LedgerService
     {
         $code = config("sepu_ledger.accounts.{$role}");
 
-        if (!$code) {
+        if (! $code) {
             throw new DomainException("Ledger role '{$role}' is not configured.");
         }
 
         $id = ChartOfAccount::where('account_code', $code)->value('id');
 
-        if (!$id) {
+        if (! $id) {
             throw new DomainException("Ledger account {$code} ('{$role}') does not exist in the chart of accounts.");
         }
 
         return (int) $id;
     }
 
+    public function post(array $lines, string $description, ?Model $reference = null, ?string $idempotencyKey = null, ?int $userId = null, ?string $date = null): JournalEntry
+    {
 
-    public function post(array $lines,string $description,?Model $reference = null,?string $idempotencyKey = null,?int $userId = null,?string $date = null,): JournalEntry {
-       
-    $normalized = [];
+        $normalized = [];
         $debitCents = 0;
         $creditCents = 0;
 
@@ -43,7 +43,7 @@ class LedgerService
             if ($cents <= 0) {
                 throw new DomainException('Journal line amounts must be greater than zero.');
             }
-            if (!in_array($line['type'], ['debit', 'credit'], true)) {
+            if (! in_array($line['type'], ['debit', 'credit'], true)) {
                 throw new DomainException("Invalid journal line type '{$line['type']}'.");
             }
 
@@ -52,9 +52,9 @@ class LedgerService
                 : $this->accountId((string) $line['account']);
 
             $normalized[] = [
-                'account_id'  => $accountId,
-                'type'        => $line['type'],
-                'cents'       => $cents,
+                'account_id' => $accountId,
+                'type' => $line['type'],
+                'cents' => $cents,
                 'description' => $line['description'] ?? null,
             ];
 
@@ -79,7 +79,7 @@ class LedgerService
             foreach ($ids as $id) {
                 $account = $accounts->get($id);
 
-                if (!$account || !$account->is_active) {
+                if (! $account || ! $account->is_active) {
                     throw new DomainException("Ledger account #{$id} does not exist or is inactive.");
                 }
                 if ($account->account_type === 'header') {
@@ -90,29 +90,29 @@ class LedgerService
             $actor = $userId ?? Auth::id();
 
             $entry = JournalEntry::create([
-                'entry_number'    => 'TMP-' . Str::uuid(),
-                'entry_date'      => $date ?? now()->toDateString(),
-                'reference_type'  => $reference ? get_class($reference) : null,
-                'reference_id'    => $reference?->getKey(),
-                'description'     => $description,
-                'total_debit'     => $debitCents / 100,
-                'total_credit'    => $creditCents / 100,
-                'status'          => 'posted',
-                'created_by'      => $actor,
-                'posted_by'       => $actor,
-                'posted_at'       => now(),
+                'entry_number' => 'TMP-'.Str::uuid(),
+                'entry_date' => $date ?? now()->toDateString(),
+                'reference_type' => $reference ? get_class($reference) : null,
+                'reference_id' => $reference?->getKey(),
+                'description' => $description,
+                'total_debit' => $debitCents / 100,
+                'total_credit' => $creditCents / 100,
+                'status' => 'posted',
+                'created_by' => $actor,
+                'posted_by' => $actor,
+                'posted_at' => now(),
                 'idempotency_key' => $idempotencyKey,
             ]);
 
-            $entry->update(['entry_number' => 'JE-' . str_pad((string) $entry->id, 8, '0', STR_PAD_LEFT)]);
+            $entry->update(['entry_number' => 'JE-'.str_pad((string) $entry->id, 8, '0', STR_PAD_LEFT)]);
 
             foreach ($normalized as $line) {
                 JournalEntryLine::create([
                     'journal_entry_id' => $entry->id,
-                    'account_id'       => $line['account_id'],
-                    'entry_type'       => $line['type'],
-                    'amount'           => $line['cents'] / 100,
-                    'description'      => $line['description'],
+                    'account_id' => $line['account_id'],
+                    'entry_type' => $line['type'],
+                    'amount' => $line['cents'] / 100,
+                    'description' => $line['description'],
                 ]);
 
                 $account = $accounts->get($line['account_id']);
@@ -126,7 +126,7 @@ class LedgerService
     }
 
     /**
-     * Reverse a posted entry by posting its mirror image. 
+     * Reverse a posted entry by posting its mirror image.
      */
     public function reverse(JournalEntry $entry, string $reason, ?int $userId = null, ?string $idempotencyKey = null): JournalEntry
     {
@@ -141,10 +141,10 @@ class LedgerService
             }
 
             $mirror = $original->lines()->get()->map(fn ($l) => [
-                'account'     => (int) $l->account_id,
-                'type'        => $l->entry_type === 'debit' ? 'credit' : 'debit',
-                'amount'      => $l->amount,
-                'description' => 'Reversal: ' . ($l->description ?? $original->entry_number),
+                'account' => (int) $l->account_id,
+                'type' => $l->entry_type === 'debit' ? 'credit' : 'debit',
+                'amount' => $l->amount,
+                'description' => 'Reversal: '.($l->description ?? $original->entry_number),
             ])->all();
 
             $reversal = $this->post(
@@ -158,7 +158,7 @@ class LedgerService
             $reversal->update([
                 'reversal_of_id' => $original->id,
                 'reference_type' => $original->reference_type,
-                'reference_id'   => $original->reference_id,
+                'reference_id' => $original->reference_id,
             ]);
 
             $original->update(['status' => 'reversed']);

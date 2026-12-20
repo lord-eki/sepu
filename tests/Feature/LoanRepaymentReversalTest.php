@@ -89,7 +89,7 @@ it('reverses a scheduled repayment and clears the instalment link', function () 
 it('stops the person who recorded the repayment from reversing it', function () {
     $this->repay->record($this->loan, 1100, 'cash', (string) Str::uuid(), $this->recorder);
 
-    expect(fn() => $this->reverser->reverseLatest($this->loan, 'Posted to the wrong loan', $this->recorder))
+    expect(fn () => $this->reverser->reverseLatest($this->loan, 'Posted to the wrong loan', $this->recorder))
         ->toThrow(DomainException::class, 'another admin');
 })->group('reversal');
 
@@ -125,7 +125,7 @@ it('changes nothing when a guarantor can no longer cover the lock', function () 
     $this->repay->record($loan, 1100, 'cash', (string) Str::uuid(), $this->recorder);
     $guarantorDeposits->fresh()->forceFill(['available_balance' => 500])->save();
 
-    expect(fn() => $this->reverser->reverseLatest($loan, 'Posted to the wrong loan', $this->reviewer))
+    expect(fn () => $this->reverser->reverseLatest($loan, 'Posted to the wrong loan', $this->reviewer))
         ->toThrow(DomainException::class, 'Not enough available deposits');
 
     expect($loan->fresh()->status)->toBe('completed')
@@ -137,7 +137,7 @@ it('refuses a payment that has no recorded allocations', function () {
     $this->repay->record($this->loan, 1100, 'cash', (string) Str::uuid(), $this->recorder);
     LoanPaymentAllocation::query()->delete();
 
-    expect(fn() => $this->reverser->reverseLatest($this->loan, 'Posted to the wrong loan', $this->reviewer))
+    expect(fn () => $this->reverser->reverseLatest($this->loan, 'Posted to the wrong loan', $this->reviewer))
         ->toThrow(DomainException::class, 'no repayment that can be reversed');
 })->group('reversal');
 

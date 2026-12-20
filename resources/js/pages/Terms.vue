@@ -62,7 +62,9 @@ const sections = [
             class="relative overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-950 dark:to-gray-900"
         >
             <!-- Soft Background Accent -->
-            <div class="absolute -top-40 -right-40 h-[500px] w-[500px] rounded-full bg-blue-200 opacity-30 blur-[120px] dark:bg-blue-800/30"></div>
+            <div
+                class="absolute -top-40 -right-40 h-[500px] w-[500px] rounded-full bg-blue-200 opacity-30 blur-[120px] dark:bg-blue-800/30"
+            ></div>
             <div
                 class="absolute bottom-0 -left-40 h-[500px] w-[500px] rounded-full bg-orange-200 opacity-30 blur-[120px] dark:bg-orange-700/30"
             ></div>
@@ -80,8 +82,8 @@ const sections = [
                     </h1>
 
                     <p class="mx-auto max-w-3xl leading-relaxed text-gray-600 sm:text-lg dark:text-gray-300">
-                        These terms govern your use of SEPU SACCO’s services. Please review them carefully to understand your rights and obligations
-                        as a member.
+                        These terms govern your use of SEPU SACCO’s services. Please review them carefully to understand
+                        your rights and obligations as a member.
                     </p>
                 </section>
 
@@ -90,8 +92,9 @@ const sections = [
                     class="rounded-3xl border border-gray-200 bg-white/80 p-10 leading-relaxed text-gray-600 shadow-xl backdrop-blur-xl dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-300"
                 >
                     <p>
-                        By joining SEPU SACCO and using our services, you agree to abide by the following terms and conditions. These provisions are
-                        designed to protect both our members and the SACCO as a whole. If you do not agree, you may choose not to use our services.
+                        By joining SEPU SACCO and using our services, you agree to abide by the following terms and
+                        conditions. These provisions are designed to protect both our members and the SACCO as a whole.
+                        If you do not agree, you may choose not to use our services.
                     </p>
                 </section>
 
@@ -103,7 +106,10 @@ const sections = [
                         class="group rounded-3xl border border-gray-200 bg-white/80 p-8 shadow-md backdrop-blur-lg transition-all duration-500 hover:-translate-y-1 hover:shadow-xl dark:border-gray-700 dark:bg-gray-800/60"
                     >
                         <div class="mb-4 flex items-center gap-3">
-                            <component :is="item.icon" class="h-6 w-6 text-orange-500 transition group-hover:scale-110" />
+                            <component
+                                :is="item.icon"
+                                class="h-6 w-6 text-orange-500 transition group-hover:scale-110"
+                            />
                             <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
                                 {{ item.title }}
                             </h2>
@@ -125,7 +131,9 @@ const sections = [
                 <section
                     class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-900 to-blue-800 p-12 text-white shadow-2xl dark:from-blue-800 dark:to-blue-700"
                 >
-                    <div class="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-orange-400 opacity-20 blur-3xl dark:bg-orange-600/30"></div>
+                    <div
+                        class="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-orange-400 opacity-20 blur-3xl dark:bg-orange-600/30"
+                    ></div>
 
                     <div class="relative space-y-6 text-center">
                         <div class="flex items-center justify-center gap-2">
@@ -134,13 +142,17 @@ const sections = [
                         </div>
 
                         <p class="mx-auto max-w-2xl text-gray-200">
-                            If you have any questions regarding these terms, please contact us through the details below.
+                            If you have any questions regarding these terms, please contact us through the details
+                            below.
                         </p>
 
                         <div class="space-y-2 text-sm text-gray-200 sm:text-base">
                             <p>
                                 Email:
-                                <a href="mailto:support@sepusacco.co.ke" class="text-orange-400 underline hover:text-orange-300">
+                                <a
+                                    href="mailto:support@sepusacco.co.ke"
+                                    class="text-orange-400 underline hover:text-orange-300"
+                                >
                                     support@sepusacco.co.ke
                                 </a>
                             </p>

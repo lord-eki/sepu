@@ -5,18 +5,31 @@
         <div class="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 print:max-w-none print:p-0">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">Loan statement · {{ loan.loan_number }}</h1>
-                    <p class="mt-1 text-sm text-gray-500">{{ loan.member_name }} ({{ loan.membership_id }}) · {{ loan.product }}</p>
+                    <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">
+                        Loan statement · {{ loan.loan_number }}
+                    </h1>
+                    <p class="mt-1 text-sm text-gray-500">
+                        {{ loan.member_name }} ({{ loan.membership_id }}) · {{ loan.product }}
+                    </p>
                     <p class="text-sm text-gray-500">
-                        {{ loan.interest_rate }}% a year · {{ loan.term_months }} months · disbursed {{ loan.disbursement_date ?? '—' }} · matures
+                        {{ loan.interest_rate }}% a year · {{ loan.term_months }} months · disbursed
+                        {{ loan.disbursement_date ?? '—' }} · matures
                         {{ loan.maturity_date ?? '—' }}
                     </p>
                 </div>
                 <div class="flex gap-3 print:hidden">
-                    <button type="button" class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700" @click="exportCsv">
+                    <button
+                        type="button"
+                        class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700"
+                        @click="exportCsv"
+                    >
                         Download CSV
                     </button>
-                    <button type="button" class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800" @click="printPage">
+                    <button
+                        type="button"
+                        class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800"
+                        @click="printPage"
+                    >
                         Print
                     </button>
                 </div>
@@ -25,7 +38,9 @@
             <div class="grid grid-cols-2 gap-4 lg:grid-cols-5">
                 <div v-for="card in cards" :key="card.label" :class="[wrapClass, 'p-4']">
                     <p class="text-xs text-gray-500">{{ card.label }}</p>
-                    <p class="mt-1 text-lg font-bold text-gray-900 tabular-nums dark:text-white">{{ money(card.value) }}</p>
+                    <p class="mt-1 text-lg font-bold text-gray-900 tabular-nums dark:text-white">
+                        {{ money(card.value) }}
+                    </p>
                 </div>
             </div>
 
@@ -57,7 +72,10 @@
                             <td :class="cellClass">{{ entry.date }}</td>
                             <td :class="cellClass">
                                 {{ entry.description }}
-                                <span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 no-underline">{{ entry.type }}</span>
+                                <span
+                                    class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 no-underline"
+                                    >{{ entry.type }}</span
+                                >
                             </td>
                             <td :class="numClass">{{ entry.disbursed ? money(entry.disbursed) : '' }}</td>
                             <td :class="numClass">{{ entry.principal ? money(entry.principal) : '' }}</td>
@@ -86,7 +104,11 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="instalment in instalments" :key="instalment.id" class="border-t border-gray-100 dark:border-gray-800">
+                        <tr
+                            v-for="instalment in instalments"
+                            :key="instalment.id"
+                            class="border-t border-gray-100 dark:border-gray-800"
+                        >
                             <td :class="cellClass">{{ String(instalment.due_date).slice(0, 10) }}</td>
                             <td :class="numClass">{{ money(instalment.expected_amount) }}</td>
                             <td :class="numClass">{{ money(instalment.principal_amount) }}</td>
@@ -95,9 +117,11 @@
                             <td :class="numClass">{{ money(instalment.paid_amount) }}</td>
                             <td :class="numClass">{{ money(instalment.outstanding_amount) }}</td>
                             <td :class="cellClass">
-                                <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="statusClass(instalment.status)">{{
-                                    instalment.status
-                                }}</span>
+                                <span
+                                    class="rounded-full px-2 py-0.5 text-xs font-medium"
+                                    :class="statusClass(instalment.status)"
+                                    >{{ instalment.status }}</span
+                                >
                             </td>
                         </tr>
                     </tbody>
@@ -148,7 +172,19 @@ function printPage() {
 
 function exportCsv() {
     downloadCsv(`loan-statement-${props.loan.loan_number}.csv`, [
-        ['Date', 'Entry', 'Description', 'Type', 'Status', 'Disbursed', 'Principal', 'Interest', 'Penalty', 'Fees', 'Balance'],
+        [
+            'Date',
+            'Entry',
+            'Description',
+            'Type',
+            'Status',
+            'Disbursed',
+            'Principal',
+            'Interest',
+            'Penalty',
+            'Fees',
+            'Balance',
+        ],
         ...props.entries.map((e) => [
             e.date,
             e.entry_number,

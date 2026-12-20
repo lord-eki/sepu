@@ -11,7 +11,9 @@ const isActive = (url: string) => page.url === url;
 <template>
     <div class="flex min-h-screen flex-col bg-[#f8fafc] dark:bg-[#020617]">
         <!-- NAVBAR -->
-        <header class="fixed top-0 right-0 left-0 z-50 border-b border-white/10 bg-white/70 backdrop-blur-2xl dark:bg-slate-950/70">
+        <header
+            class="fixed top-0 right-0 left-0 z-50 border-b border-white/10 bg-white/70 backdrop-blur-2xl dark:bg-slate-950/70"
+        >
             <div class="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8">
                 <!-- Logo -->
                 <Link href="/" class="group flex items-center gap-4">
@@ -22,9 +24,13 @@ const isActive = (url: string) => page.url === url;
                     />
 
                     <div class="leading-tight">
-                        <h1 class="text-lg font-black tracking-tight text-slate-900 md:text-xl dark:text-white">SEPU SACCO</h1>
+                        <h1 class="text-lg font-black tracking-tight text-slate-900 md:text-xl dark:text-white">
+                            SEPU SACCO
+                        </h1>
 
-                        <p class="hidden text-xs text-slate-500 sm:block dark:text-slate-400">Smart Cooperative Banking</p>
+                        <p class="hidden text-xs text-slate-500 sm:block dark:text-slate-400">
+                            Smart Cooperative Banking
+                        </p>
                     </div>
                 </Link>
 
@@ -43,7 +49,9 @@ const isActive = (url: string) => page.url === url;
                     <Link
                         href="/about"
                         :class="[
-                            isActive('/about') ? 'text-blue-800 dark:text-blue-400' : 'text-slate-600 dark:text-slate-300',
+                            isActive('/about')
+                                ? 'text-blue-800 dark:text-blue-400'
+                                : 'text-slate-600 dark:text-slate-300',
                             'font-medium transition hover:text-blue-900',
                         ]"
                     >
@@ -53,7 +61,9 @@ const isActive = (url: string) => page.url === url;
                     <Link
                         href="/terms"
                         :class="[
-                            isActive('/terms') ? 'text-blue-800 dark:text-blue-400' : 'text-slate-600 dark:text-slate-300',
+                            isActive('/terms')
+                                ? 'text-blue-800 dark:text-blue-400'
+                                : 'text-slate-600 dark:text-slate-300',
                             'font-medium transition hover:text-blue-900',
                         ]"
                     >
@@ -63,7 +73,9 @@ const isActive = (url: string) => page.url === url;
                     <Link
                         href="/contact"
                         :class="[
-                            isActive('/contact') ? 'text-blue-800 dark:text-blue-400' : 'text-slate-600 dark:text-slate-300',
+                            isActive('/contact')
+                                ? 'text-blue-800 dark:text-blue-400'
+                                : 'text-slate-600 dark:text-slate-300',
                             'font-medium transition hover:text-blue-900',
                         ]"
                     >
@@ -90,7 +102,10 @@ const isActive = (url: string) => page.url === url;
                     </Link>
                 </div>
                 <!-- Mobile Toggle -->
-                <button @click="menuOpen = !menuOpen" class="rounded-xl p-2 transition hover:bg-slate-100 md:hidden dark:hover:bg-slate-800">
+                <button
+                    @click="menuOpen = !menuOpen"
+                    class="rounded-xl p-2 transition hover:bg-slate-100 md:hidden dark:hover:bg-slate-800"
+                >
                     <svg
                         v-if="!menuOpen"
                         xmlns="http://www.w3.org/2000/svg"
@@ -99,7 +114,12 @@ const isActive = (url: string) => page.url === url;
                         viewBox="0 0 24 24"
                         stroke="currentColor"
                     >
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16"
+                        />
                     </svg>
 
                     <svg
@@ -110,7 +130,12 @@ const isActive = (url: string) => page.url === url;
                         viewBox="0 0 24 24"
                         stroke="currentColor"
                     >
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12"
+                        />
                     </svg>
                 </button>
             </div>
@@ -118,7 +143,9 @@ const isActive = (url: string) => page.url === url;
             <!-- Mobile Menu -->
             <transition name="fade-slide">
                 <div v-if="menuOpen" class="px-6 pb-6 md:hidden">
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <nav class="flex flex-col gap-5">
                             <Link href="/">Home</Link>
                             <Link href="/about">About</Link>
@@ -154,12 +181,18 @@ const isActive = (url: string) => page.url === url;
         </main>
 
         <!-- FOOTER -->
-        <footer class="border-t border-slate-200 bg-white/70 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/70">
-            <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-6 py-8 md:flex-row lg:px-8">
+        <footer
+            class="border-t border-slate-200 bg-white/70 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/70"
+        >
+            <div
+                class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-6 py-8 md:flex-row lg:px-8"
+            >
                 <div>
                     <h3 class="font-bold text-slate-900 dark:text-white">SEPU SACCO</h3>
 
-                    <p class="text-sm text-slate-500 dark:text-slate-400">© {{ new Date().getFullYear() }} All rights reserved.</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">
+                        © {{ new Date().getFullYear() }} All rights reserved.
+                    </p>
                 </div>
 
                 <div class="flex items-center gap-6 text-sm text-slate-500 dark:text-slate-400">

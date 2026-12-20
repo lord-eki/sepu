@@ -2,19 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class JournalEntry extends Model
 {
-     use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'entry_number', 'idempotency_key','reversal_of_id',
-        'entry_date','reference_type','reference_id',
-        'description','total_debit','total_credit','status',
-        'created_by','posted_by','posted_at',
+        'entry_number', 'idempotency_key', 'reversal_of_id',
+        'entry_date', 'reference_type', 'reference_id',
+        'description', 'total_debit', 'total_credit', 'status',
+        'created_by', 'posted_by', 'posted_at',
     ];
 
     protected $casts = [
@@ -43,5 +43,4 @@ class JournalEntry extends Model
     {
         return round($this->total_debit, 2) == round($this->total_credit, 2);
     }
-
 }

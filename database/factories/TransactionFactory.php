@@ -2,14 +2,14 @@
 
 namespace Database\Factories;
 
-use App\Models\Transaction;
 use App\Models\Account;
 use App\Models\Member;
+use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Transaction>
+ * @extends Factory<Transaction>
  */
 class TransactionFactory extends Factory
 {
@@ -30,7 +30,7 @@ class TransactionFactory extends Factory
         $transactionTypes = [
             'deposit', 'withdrawal', 'share_purchase', 'share_sale',
             'share_transfer_in', 'share_transfer_out', 'loan_disbursement',
-            'loan_repayment', 'dividend_payment', 'account_opening', 'account_closure'
+            'loan_repayment', 'dividend_payment', 'account_opening', 'account_closure',
         ];
 
         $amount = $this->faker->randomFloat(2, 10, 10000);
@@ -38,7 +38,7 @@ class TransactionFactory extends Factory
         $balanceAfter = $balanceBefore + $amount;
 
         return [
-            'transaction_id' => 'TXN' . date('Ymd') . str_pad($this->faker->unique()->numberBetween(100000, 999999), 6, '0', STR_PAD_LEFT),
+            'transaction_id' => 'TXN'.date('Ymd').str_pad($this->faker->unique()->numberBetween(100000, 999999), 6, '0', STR_PAD_LEFT),
             'account_id' => Account::factory(),
             'member_id' => Member::factory(),
             'transaction_type' => $this->faker->randomElement($transactionTypes),

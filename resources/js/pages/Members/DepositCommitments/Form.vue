@@ -34,9 +34,13 @@ watch(
 
 function submit() {
     if (props.editing) {
-        router.put(route('members.deposit-commitments.update', [props.member.id, props.editing.id]), form.value, { onSuccess: () => emit('close') });
+        router.put(route('members.deposit-commitments.update', [props.member.id, props.editing.id]), form.value, {
+            onSuccess: () => emit('close'),
+        });
     } else {
-        router.post(route('members.deposit-commitments.store', props.member.id), form.value, { onSuccess: () => emit('close') });
+        router.post(route('members.deposit-commitments.store', props.member.id), form.value, {
+            onSuccess: () => emit('close'),
+        });
     }
 }
 </script>
@@ -51,7 +55,9 @@ function submit() {
             <!-- Account -->
             <select v-model="form.account_id" class="w-full border p-2">
                 <option value="">Select Account</option>
-                <option v-for="a in accounts" :key="a.id" :value="a.id">{{ a.account_number }} ({{ a.account_type }})</option>
+                <option v-for="a in accounts" :key="a.id" :value="a.id">
+                    {{ a.account_number }} ({{ a.account_type }})
+                </option>
             </select>
 
             <!-- Account Type -->

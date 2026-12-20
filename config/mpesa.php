@@ -14,13 +14,13 @@ return [
         'production' => 'https://api.safaricom.co.ke',
     ],
 
-'callback_urls' => [
-    'stk_push' => env('MPESA_STK_CALLBACK_URL', '/api/mpesa/callback/stk'),
-    'b2c_result' => env('MPESA_B2C_RESULT_URL', '/api/mpesa/callback/b2c/result'),
-    'b2c_timeout' => env('MPESA_B2C_TIMEOUT_URL', '/api/mpesa/callback/b2c/timeout'),
-    'transaction_status' => env('MPESA_STATUS_CALLBACK_URL', '/api/mpesa/callback/status'),
-    'account_balance' => env('MPESA_BALANCE_CALLBACK_URL', '/api/mpesa/callback/balance'),
-],
+    'callback_urls' => [
+        'stk_push' => env('MPESA_STK_CALLBACK_URL', '/api/mpesa/callback/stk'),
+        'b2c_result' => env('MPESA_B2C_RESULT_URL', '/api/mpesa/callback/b2c/result'),
+        'b2c_timeout' => env('MPESA_B2C_TIMEOUT_URL', '/api/mpesa/callback/b2c/timeout'),
+        'transaction_status' => env('MPESA_STATUS_CALLBACK_URL', '/api/mpesa/callback/status'),
+        'account_balance' => env('MPESA_BALANCE_CALLBACK_URL', '/api/mpesa/callback/balance'),
+    ],
 
     'transaction_limits' => [
         'deposit' => [
@@ -59,7 +59,6 @@ return [
         'delay' => env('MPESA_RETRY_DELAY', 5), // seconds
     ],
 
-
     'logging' => [
         'enabled' => env('MPESA_LOGGING_ENABLED', true),
         'channel' => env('MPESA_LOG_CHANNEL', 'mpesa'),
@@ -81,7 +80,6 @@ return [
         'rate_limiting' => env('MPESA_RATE_LIMITING', true),
         'webhook_validation' => env('MPESA_WEBHOOK_VALIDATION', true),
     ],
-
 
     'queue' => [
         'enabled' => env('MPESA_QUEUE_ENABLED', true),
@@ -105,7 +103,6 @@ return [
         'validate_callbacks' => env('MPESA_VALIDATE_CALLBACKS', true),
         'allowed_ips' => env('MPESA_ALLOWED_IPS', ''),
     ],
-
 
     'cache' => [
         'enabled' => env('MPESA_CACHE_ENABLED', true),

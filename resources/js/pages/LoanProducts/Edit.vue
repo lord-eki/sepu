@@ -1,5 +1,7 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Loan Products', href: route('loan-products.index') }, { title: 'Edit Product' }]">
+    <AppLayout
+        :breadcrumbs="[{ title: 'Loan Products', href: route('loan-products.index') }, { title: 'Edit Product' }]"
+    >
         <!-- Flash Messages -->
         <transition
             enter-active-class="transition ease-out duration-300"
@@ -18,7 +20,13 @@
                     {{ flash.success || flash.error }}
                 </div>
 
-                <button @click="showFlash = false" class="absolute top-2 right-3 text-lg text-current hover:opacity-70" aria-label="Close">X</button>
+                <button
+                    @click="showFlash = false"
+                    class="absolute top-2 right-3 text-lg text-current hover:opacity-70"
+                    aria-label="Close"
+                >
+                    X
+                </button>
             </div>
         </transition>
 
@@ -30,13 +38,18 @@
                     Update details for <strong>{{ form.name }}</strong>
                 </p>
             </div>
-            <Link :href="route('loan-products.index')" class="rounded-lg bg-orange-500 px-4 py-2 text-white transition hover:bg-orange-600">
+            <Link
+                :href="route('loan-products.index')"
+                class="rounded-lg bg-orange-500 px-4 py-2 text-white transition hover:bg-orange-600"
+            >
                 <span class="max-sm:hidden">←</span> Back
             </Link>
         </div>
 
         <!-- Status Banner -->
-        <div class="mx-4 mb-6 flex items-center justify-between rounded-lg border border-blue-100 bg-blue-50 p-4 text-[#0B2B40]">
+        <div
+            class="mx-4 mb-6 flex items-center justify-between rounded-lg border border-blue-100 bg-blue-50 p-4 text-[#0B2B40]"
+        >
             <p class="text-sm">
                 Status:
                 <span
@@ -52,17 +65,29 @@
         <form @submit.prevent="submit" class="space-y-6 rounded-xl bg-white p-6 shadow-sm">
             <!-- GENERAL INFO -->
             <details class="overflow-hidden rounded-lg border" open>
-                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">General Information</summary>
+                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">
+                    General Information
+                </summary>
                 <div class="grid gap-4 p-4 sm:grid-cols-2">
                     <div>
                         <label class="label">Product Name</label>
-                        <input v-model="form.name" type="text" class="input" :class="{ 'border-red-500 bg-red-50': form.errors.name }" />
+                        <input
+                            v-model="form.name"
+                            type="text"
+                            class="input"
+                            :class="{ 'border-red-500 bg-red-50': form.errors.name }"
+                        />
                         <p v-if="form.errors.name" class="error">{{ form.errors.name }}</p>
                     </div>
 
                     <div>
                         <label class="label">Code</label>
-                        <input v-model="form.code" type="text" class="input" :class="{ 'border-red-500 bg-red-50': form.errors.code }" />
+                        <input
+                            v-model="form.code"
+                            type="text"
+                            class="input"
+                            :class="{ 'border-red-500 bg-red-50': form.errors.code }"
+                        />
                         <p v-if="form.errors.code" class="error">{{ form.errors.code }}</p>
                     </div>
 
@@ -81,7 +106,9 @@
 
             <!-- LIMITS & RATES -->
             <details class="overflow-hidden rounded-lg border">
-                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">Loan Limits & Rates</summary>
+                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">
+                    Loan Limits & Rates
+                </summary>
                 <div class="grid gap-4 p-4 sm:grid-cols-2">
                     <div v-for="field in limitsAndRates" :key="field.key">
                         <label class="label">{{ field.label }}</label>
@@ -107,11 +134,18 @@
 
             <!-- ELIGIBILITY -->
             <details class="overflow-hidden rounded-lg border">
-                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">Eligibility Criteria</summary>
+                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">
+                    Eligibility Criteria
+                </summary>
                 <div class="grid gap-4 p-4 sm:grid-cols-2">
                     <div v-for="field in eligibilityFields" :key="field.key">
                         <label class="label">{{ field.label }}</label>
-                        <input v-model.number="form.eligibility_criteria[field.key]" type="number" step="any" class="input" />
+                        <input
+                            v-model.number="form.eligibility_criteria[field.key]"
+                            type="number"
+                            step="any"
+                            class="input"
+                        />
                     </div>
 
                     <div>
@@ -134,7 +168,9 @@
 
             <!-- REQUIRED DOCUMENTS -->
             <details class="overflow-hidden rounded-lg border">
-                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">Required Documents</summary>
+                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">
+                    Required Documents
+                </summary>
                 <div class="p-4">
                     <textarea v-model="form.required_documents" rows="3" class="input"></textarea>
                 </div>
@@ -142,7 +178,9 @@
 
             <!-- OTHER SETTINGS -->
             <details class="overflow-hidden rounded-lg border">
-                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">Other Settings</summary>
+                <summary class="cursor-pointer bg-blue-50 px-4 py-3 font-semibold text-[#0B2B40]">
+                    Other Settings
+                </summary>
                 <div class="grid gap-4 p-4 sm:grid-cols-2">
                     <div>
                         <label class="label">Requires Guarantor?</label>

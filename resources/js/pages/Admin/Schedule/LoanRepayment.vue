@@ -108,7 +108,10 @@ const totalSelectedPenalty = computed(() => {
 });
 
 const allSelected = computed(() => {
-    return selectableRows.value.length > 0 && selectableRows.value.every((row) => selectedRows.value.includes(row.repayment_id));
+    return (
+        selectableRows.value.length > 0 &&
+        selectableRows.value.every((row) => selectedRows.value.includes(row.repayment_id))
+    );
 });
 
 const toggleSelectAll = () => {
@@ -182,7 +185,9 @@ const statusClasses = (status: string) => {
     >
         <Head title="Loan Repayments" />
 
-        <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div
+            class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
+        >
             <!-- HERO -->
             <section
                 class="relative overflow-hidden rounded-2xl border-b border-slate-200 bg-gradient-to-br from-blue-950 via-blue-900 to-orange-500 dark:border-slate-800"
@@ -190,10 +195,13 @@ const statusClasses = (status: string) => {
                 <div class="px-6 py-8 lg:px-10">
                     <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                         <div>
-                            <h1 class="text-3xl font-bold tracking-tight text-white dark:text-white">Loan Repayment Schedule</h1>
+                            <h1 class="text-3xl font-bold tracking-tight text-white dark:text-white">
+                                Loan Repayment Schedule
+                            </h1>
 
                             <p class="mt-3 max-w-3xl text-sm leading-7 text-orange-300 dark:text-slate-400">
-                                Process automatic loan deductions, overdue recoveries, principal reductions, and scheduled repayment collections.
+                                Process automatic loan deductions, overdue recoveries, principal reductions, and
+                                scheduled repayment collections.
                             </p>
                         </div>
 
@@ -221,7 +229,9 @@ const statusClasses = (status: string) => {
 
             <!-- WARNING -->
             <section v-if="alreadyRun" class="px-6 pt-6 lg:px-10">
-                <div class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-500/20 dark:bg-amber-500/10">
+                <div
+                    class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-500/20 dark:bg-amber-500/10"
+                >
                     <AlertTriangle class="mt-0.5 h-5 w-5 text-amber-600 dark:text-amber-400" />
 
                     <div>
@@ -237,7 +247,9 @@ const statusClasses = (status: string) => {
             <!-- SUMMARY -->
             <section class="px-6 py-8 lg:px-10">
                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm text-slate-500 dark:text-slate-400">Total Repayments</p>
@@ -253,7 +265,9 @@ const statusClasses = (status: string) => {
                         </div>
                     </div>
 
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm text-slate-500 dark:text-slate-400">Deductable Amount</p>
@@ -270,7 +284,9 @@ const statusClasses = (status: string) => {
                         </div>
                     </div>
 
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm text-slate-500 dark:text-slate-400">Outstanding Balance</p>
@@ -287,7 +303,9 @@ const statusClasses = (status: string) => {
                         </div>
                     </div>
 
-                    <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="flex items-center justify-between">
                             <div>
                                 <p class="text-sm text-slate-500 dark:text-slate-400">Overdue Loans</p>
@@ -307,14 +325,20 @@ const statusClasses = (status: string) => {
 
             <!-- TABLE -->
             <section class="px-6 pb-10 lg:px-10">
-                <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div
+                    class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <!-- TOP -->
                     <div class="border-b border-slate-200 px-6 py-5 dark:border-slate-800">
                         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                             <div>
-                                <h2 class="text-xl font-bold text-slate-900 dark:text-white">Scheduled Loan Recoveries</h2>
+                                <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+                                    Scheduled Loan Recoveries
+                                </h2>
 
-                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Process due loan repayments and automatic deductions.</p>
+                                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                    Process due loan repayments and automatic deductions.
+                                </p>
                             </div>
 
                             <div class="flex flex-col gap-3 md:flex-row">
@@ -350,7 +374,9 @@ const statusClasses = (status: string) => {
                                 @change="toggleSelectAll"
                             />
 
-                            <span class="text-sm font-medium text-slate-700 dark:text-slate-300"> Select All Pending </span>
+                            <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                Select All Pending
+                            </span>
                         </label>
 
                         <div class="flex flex-wrap items-center gap-4 text-sm font-medium">
@@ -375,17 +401,41 @@ const statusClasses = (status: string) => {
                                 <tr>
                                     <th class="px-6 py-4"></th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Member</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                    >
+                                        Member
+                                    </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Loan</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                    >
+                                        Loan
+                                    </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Due Date</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                    >
+                                        Due Date
+                                    </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Breakdown</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                    >
+                                        Breakdown
+                                    </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Deduction</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                    >
+                                        Deduction
+                                    </th>
 
-                                    <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Status</th>
+                                    <th
+                                        class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                    >
+                                        Status
+                                    </th>
                                 </tr>
                             </thead>
 
@@ -434,7 +484,9 @@ const statusClasses = (status: string) => {
                                             {{ row.due_date }}
                                         </div>
 
-                                        <div v-if="row.days_late > 0" class="mt-1 text-xs text-red-500">{{ row.days_late }} days late</div>
+                                        <div v-if="row.days_late > 0" class="mt-1 text-xs text-red-500">
+                                            {{ row.days_late }} days late
+                                        </div>
                                     </td>
 
                                     <td class="px-6 py-5">
@@ -504,13 +556,19 @@ const statusClasses = (status: string) => {
                                 <tr v-if="filteredRows.length === 0">
                                     <td colspan="7" class="px-6 py-16 text-center">
                                         <div class="flex flex-col items-center">
-                                            <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+                                            <div
+                                                class="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800"
+                                            >
                                                 <Landmark class="h-8 w-8 text-slate-400" />
                                             </div>
 
-                                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">No Repayment Records Found</h3>
+                                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">
+                                                No Repayment Records Found
+                                            </h3>
 
-                                            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">No matching loan repayment schedules found.</p>
+                                            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                                                No matching loan repayment schedules found.
+                                            </p>
                                         </div>
                                     </td>
                                 </tr>
@@ -522,8 +580,12 @@ const statusClasses = (status: string) => {
 
             <!-- MODAL -->
             <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                <div class="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-                    <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-100 dark:bg-orange-500/10">
+                <div
+                    class="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+                >
+                    <div
+                        class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-100 dark:bg-orange-500/10"
+                    >
                         <ShieldCheck class="h-8 w-8 text-orange-600 dark:text-orange-400" />
                     </div>
 
@@ -533,7 +595,9 @@ const statusClasses = (status: string) => {
                         You are about to process scheduled loan deductions and repayments for selected members.
                     </p>
 
-                    <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800">
+                    <div
+                        class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800"
+                    >
                         <div class="space-y-3 text-sm">
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-500"> Selected Repayments </span>
@@ -570,7 +634,9 @@ const statusClasses = (status: string) => {
 
                             <div class="border-t border-slate-200 pt-3 dark:border-slate-700">
                                 <div class="flex items-center justify-between">
-                                    <span class="font-semibold text-slate-700 dark:text-slate-300"> Total Deduction </span>
+                                    <span class="font-semibold text-slate-700 dark:text-slate-300">
+                                        Total Deduction
+                                    </span>
 
                                     <strong class="text-lg text-emerald-600 dark:text-emerald-400">
                                         KES

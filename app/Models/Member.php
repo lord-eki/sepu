@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Member extends Model
@@ -20,12 +20,11 @@ class Member extends Model
     ];
 
     protected $casts = [
-        'date_of_birth'   => 'date',
+        'date_of_birth' => 'date',
         'membership_date' => 'date',
-        'monthly_income'  => 'decimal:2',
-        'documents'       => 'array',
+        'monthly_income' => 'decimal:2',
+        'documents' => 'array',
     ];
-
 
     public function user()
     {
@@ -46,7 +45,7 @@ class Member extends Model
     {
         return $this->hasOne(MemberFinanceConfig::class);
     }
-    
+
     public function loans()
     {
         return $this->hasMany(Loan::class);
@@ -67,32 +66,28 @@ class Member extends Model
         return $this->hasMany(MemberNextOfKin::class);
     }
 
-    
     public function depositCommitments()
     {
         return $this->hasMany(MemberDepositCommitment::class);
     }
 
-   
     public function activeDepositCommitments()
     {
         $today = now()->toDateString();
 
         return $this->hasMany(MemberDepositCommitment::class)
-                    ->where('is_active', true)
-                    ->where('effective_from', '<=', $today)
-                    ->where(function ($q) use ($today) {
-                        $q->whereNull('effective_to')
-                          ->orWhere('effective_to', '>=', $today);
-                    });
+            ->where('is_active', true)
+            ->where('effective_from', '<=', $today)
+            ->where(function ($q) use ($today) {
+                $q->whereNull('effective_to')
+                    ->orWhere('effective_to', '>=', $today);
+            });
     }
-
 
     public function getFullNameAttribute(): string
     {
-        return trim($this->first_name . ' ' . $this->middle_name . ' ' . $this->last_name);
+        return trim($this->first_name.' '.$this->middle_name.' '.$this->last_name);
     }
-
 
     public function scopeActive($query)
     {

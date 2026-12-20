@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 class SecureLoanDocuments extends Command
 {
     protected $signature = 'sepu:secure-loan-documents';
+
     protected $description = 'Move existing loan documents from the public disk to the private disk';
 
     public function handle(): int
@@ -22,7 +23,7 @@ class SecureLoanDocuments extends Command
 
                 foreach ($docs as &$doc) {
                     $path = $doc['path'] ?? null;
-                    if (!$path || !str_starts_with($path, 'loan-documents/')) {
+                    if (! $path || ! str_starts_with($path, 'loan-documents/')) {
                         continue;
                     }
 
@@ -48,6 +49,7 @@ class SecureLoanDocuments extends Command
         });
 
         $this->info("Moved {$moved} file(s) to private storage.");
+
         return self::SUCCESS;
     }
 }

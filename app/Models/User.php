@@ -3,17 +3,17 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable,HasApiTokens;
+    /** @use HasFactory<UserFactory> */
+    use HasApiTokens, HasFactory,Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -21,9 +21,9 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name','role','username',
-        'email','phone',
-        'password','is_active',
+        'name', 'role', 'username',
+        'email', 'phone',
+        'password', 'is_active',
     ];
 
     /**
@@ -54,21 +54,19 @@ class User extends Authenticatable
 
     public static function generateUsername(string $name): string
     {
-        $username =  Str::slug(Str::lower($name),'');
+        $username = Str::slug(Str::lower($name), '');
 
         $originalUsername = $username;
         $counter = 1;
         while (self::where('username', $username)->exists()) {
-            $username = $originalUsername . $counter;
+            $username = $originalUsername.$counter;
             $counter++;
+        }
+
+        return $username;
     }
 
-    return $username;
-}
-
-   
-
-     // Relationships
+    // Relationships
     public function member()
     {
         return $this->hasOne(Member::class);
@@ -123,15 +121,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Dividend::class, 'approved_by');
     }
+
     public function loans()
     {
         return $this->hasMany(Loan::class, 'member_id');
     }
+
     public function transactions()
     {
         return $this->hasMany(Transaction::class, 'member_id');
     }
-
-
-
 }

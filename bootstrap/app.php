@@ -29,7 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'force.password.change' => ForcePasswordChange::class,
-            'member.owner' => EnsureMemberAccess::class
+            'member.owner' => EnsureMemberAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

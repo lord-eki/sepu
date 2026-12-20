@@ -7,7 +7,8 @@
                 <div>
                     <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">{{ title }}</h1>
                     <p class="mt-1 text-sm text-gray-500">
-                        {{ vouchers.length }} voucher{{ vouchers.length === 1 ? '' : 's' }} · KES {{ money(totalAmount) }}
+                        {{ vouchers.length }} voucher{{ vouchers.length === 1 ? '' : 's' }} · KES
+                        {{ money(totalAmount) }}
                     </p>
                 </div>
 
@@ -33,10 +34,18 @@
                     >
                         {{ link.label }}
                     </Link>
-                    <button type="button" class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700" @click="exportCsv">
+                    <button
+                        type="button"
+                        class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700"
+                        @click="exportCsv"
+                    >
                         Download CSV
                     </button>
-                    <button type="button" class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800" @click="printPage">
+                    <button
+                        type="button"
+                        class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800"
+                        @click="printPage"
+                    >
                         Print
                     </button>
                 </div>
@@ -61,11 +70,17 @@
                         <tr v-if="!vouchers.length">
                             <td colspan="9" class="px-4 py-8 text-center text-gray-500">No vouchers in this report.</td>
                         </tr>
-                        <tr v-for="voucher in vouchers" :key="voucher.id" class="border-t border-gray-100 dark:border-gray-800">
+                        <tr
+                            v-for="voucher in vouchers"
+                            :key="voucher.id"
+                            class="border-t border-gray-100 dark:border-gray-800"
+                        >
                             <td :class="cellClass">
-                                <Link :href="route('vouchers.show', voucher.id)" class="text-blue-700 hover:underline dark:text-blue-300">{{
-                                    voucher.voucher_number
-                                }}</Link>
+                                <Link
+                                    :href="route('vouchers.show', voucher.id)"
+                                    class="text-blue-700 hover:underline dark:text-blue-300"
+                                    >{{ voucher.voucher_number }}</Link
+                                >
                             </td>
                             <td :class="cellClass">{{ voucher.payee_name }}</td>
                             <td :class="cellClass">{{ label(voucher.voucher_type) }}</td>
@@ -92,7 +107,16 @@
 
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { cellClass, downloadCsv, headClass, label, money, numClass, totalRowClass, wrapClass } from '@/lib/reportFormat';
+import {
+    cellClass,
+    downloadCsv,
+    headClass,
+    label,
+    money,
+    numClass,
+    totalRowClass,
+    wrapClass,
+} from '@/lib/reportFormat';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -112,13 +136,23 @@ const dateHeadings = { pending: 'Created', approved: 'Approved on', paid: 'Paid 
 const title = computed(() => titles[props.type]);
 const dateHeading = computed(() => dateHeadings[props.type]);
 const otherReports = computed(() =>
-    (['pending', 'approved', 'paid'] as const).filter((type) => type !== props.type).map((type) => ({ type, label: titles[type] })),
+    (['pending', 'approved', 'paid'] as const)
+        .filter((type) => type !== props.type)
+        .map((type) => ({ type, label: titles[type] })),
 );
 
-const breadcrumbs = computed(() => [{ title: 'Payment Vouchers', href: route('vouchers.index') }, { title: title.value }]);
+const breadcrumbs = computed(() => [
+    { title: 'Payment Vouchers', href: route('vouchers.index') },
+    { title: title.value },
+]);
 
 function dateOf(voucher: any): string {
-    const value = props.type === 'paid' ? voucher.payment_date : props.type === 'approved' ? voucher.approval_date : voucher.created_at;
+    const value =
+        props.type === 'paid'
+            ? voucher.payment_date
+            : props.type === 'approved'
+              ? voucher.approval_date
+              : voucher.created_at;
 
     return value ? String(value).slice(0, 10) : '—';
 }
@@ -137,7 +171,17 @@ function printPage() {
 
 function exportCsv() {
     downloadCsv(`vouchers-${props.type}.csv`, [
-        ['Voucher', 'Payee', 'Type', 'Budget line', 'Amount', 'Created by', 'Approved by', 'Paid by', dateHeading.value],
+        [
+            'Voucher',
+            'Payee',
+            'Type',
+            'Budget line',
+            'Amount',
+            'Created by',
+            'Approved by',
+            'Paid by',
+            dateHeading.value,
+        ],
         ...props.vouchers.map((v) => [
             v.voucher_number,
             v.payee_name,

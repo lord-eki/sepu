@@ -14,9 +14,9 @@ return new class extends Migration
             $table->date('effective_from')->nullable();
 
             $table->foreign('member_id')
-                  ->references('id')
-                  ->on('members')
-                  ->onDelete('cascade');
+                ->references('id')
+                ->on('members')
+                ->onDelete('cascade');
         });
     }
 

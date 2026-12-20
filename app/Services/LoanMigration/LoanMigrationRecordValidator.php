@@ -104,15 +104,15 @@ class LoanMigrationRecordValidator
             $pledged = $this->pledgedElsewhere($record, $member->id);
 
             if ((float) $guarantor->amount + $pledged > $available + 0.005) {
-                $errors['guarantors'][] = "Guarantor {$label} has only KES " . number_format($available, 2)
-                    . ' of free deposits (KES ' . number_format($pledged, 2) . ' is already pledged to other loans in this batch).';
+                $errors['guarantors'][] = "Guarantor {$label} has only KES ".number_format($available, 2)
+                    .' of free deposits (KES '.number_format($pledged, 2).' is already pledged to other loans in this batch).';
             }
         }
 
         $total = round((float) $guarantors->sum('amount'), 2);
 
         if ($total > round((float) $record->outstanding_balance, 2) + 0.005) {
-            $errors['guarantors'][] = 'Guarantees total KES ' . number_format($total, 2) . ', which is more than the outstanding balance.';
+            $errors['guarantors'][] = 'Guarantees total KES '.number_format($total, 2).', which is more than the outstanding balance.';
         }
 
         return $errors;
@@ -122,7 +122,7 @@ class LoanMigrationRecordValidator
     private function pledgedElsewhere(LoanMigrationRecord $record, int $memberId): float
     {
         return (float) LoanMigrationGuarantor::where('guarantor_member_id', $memberId)
-            ->whereHas('record', fn($query) => $query
+            ->whereHas('record', fn ($query) => $query
                 ->where('batch_id', $record->batch_id)
                 ->where('id', '!=', $record->id)
                 ->whereIn('processing_status', [LoanMigrationProcessingStatus::PENDING->value, LoanMigrationProcessingStatus::FAILED->value]))

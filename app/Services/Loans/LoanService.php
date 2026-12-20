@@ -24,7 +24,7 @@ class LoanService
         private LoanSettlementService $settlements,
     ) {}
 
-    //  Approval 
+    //  Approval
 
     public function approve(int $loanId, float $approvedAmount, User $approver, ?string $notes = null): Loan
     {
@@ -35,9 +35,9 @@ class LoanService
                 throw new DomainException('Only pending loans can be approved.');
             }
 
-            $member  = $loan->member;
+            $member = $loan->member;
             $product = $loan->loanProduct;
-            $amount  = round($approvedAmount, 2);
+            $amount = round($approvedAmount, 2);
 
             if ((int) $member->user_id === (int) $approver->id) {
                 throw new DomainException('You cannot approve your own loan.');
@@ -46,12 +46,12 @@ class LoanService
                 throw new DomainException('Approved amount must be greater than zero.');
             }
             if ($amount > round((float) $loan->applied_amount, 2)) {
-                throw new DomainException('Approved amount cannot exceed the amount applied for (KES ' . number_format($loan->applied_amount, 2) . ').');
+                throw new DomainException('Approved amount cannot exceed the amount applied for (KES '.number_format($loan->applied_amount, 2).').');
             }
             if ($amount < (float) $product->min_amount || $amount > (float) $product->max_amount) {
                 throw new DomainException(
-                    'Approved amount must be between KES ' . number_format($product->min_amount, 2) .
-                        ' and KES ' . number_format($product->max_amount, 2) . ' for this product.'
+                    'Approved amount must be between KES '.number_format($product->min_amount, 2).
+                        ' and KES '.number_format($product->max_amount, 2).' for this product.'
                 );
             }
 
@@ -60,15 +60,15 @@ class LoanService
 
                 if ($accepted + 0.005 < $amount) {
                     throw new DomainException(
-                        'Accepted guarantees (KES ' . number_format($accepted, 2) . ') do not cover the approved amount.'
+                        'Accepted guarantees (KES '.number_format($accepted, 2).') do not cover the approved amount.'
                     );
                 }
             }
 
             $check = $this->eligibility->checkEligibility($member, $product, $amount);
-            if (!$check['eligible']) {
+            if (! $check['eligible']) {
                 $reasons = collect($check['messages'])->flatten()->filter()->implode(' ');
-                throw new DomainException('Member is not eligible for this amount. ' . $reasons);
+                throw new DomainException('Member is not eligible for this amount. '.$reasons);
             }
 
             $calc = $this->calculator->summary(
@@ -82,14 +82,14 @@ class LoanService
             $old = $loan->toArray();
 
             $loan->transitionTo('approved', [
-                'approved_amount'   => $amount,
-                'approval_date'     => now()->toDateString(),
-                'approved_by'       => $approver->id,
-                'approval_notes'    => $notes,
+                'approved_amount' => $amount,
+                'approval_date' => now()->toDateString(),
+                'approved_by' => $approver->id,
+                'approval_notes' => $notes,
                 'monthly_repayment' => $calc['monthly_payment'],
-                'total_repayable'   => $calc['total_repayable'],
-                'processing_fee'    => $calc['processing_fee'],
-                'insurance_fee'     => $calc['insurance_fee'],
+                'total_repayable' => $calc['total_repayable'],
+                'processing_fee' => $calc['processing_fee'],
+                'insurance_fee' => $calc['insurance_fee'],
             ]);
 
             $this->audit($approver, 'loan_approved', $loan, $old);
@@ -98,12 +98,11 @@ class LoanService
         });
     }
 
-    //  Disbursement 
-
+    //  Disbursement
 
     public function disburse(int $loanId, string $method, ?string $reference, User $by): array
     {
-        if (!in_array($method, ['cash', 'mobile_money', 'bank_transfer', 'account'], true)) {
+        if (! in_array($method, ['cash', 'mobile_money', 'bank_transfer', 'account'], true)) {
             throw new DomainException('Invalid disbursement method.');
         }
         if (in_array($method, ['mobile_money', 'bank_transfer'], true) && blank($reference)) {
@@ -123,18 +122,18 @@ class LoanService
                 throw new DomainException('The person who approved a loan cannot also disburse it. Another authorised user must do this.');
             }
 
-            $gross         = round((float) $loan->approved_amount, 2);
+            $gross = round((float) $loan->approved_amount, 2);
             $processingFee = round((float) $loan->processing_fee, 2);
-            $insuranceFee  = round((float) $loan->insurance_fee, 2);
-            $quote         = $this->settlements->quoteForTopUp($loan);
-            $settlement    = $quote['total'] ?? 0.0;
-            $net           = round($gross - $processingFee - $insuranceFee - $settlement, 2);
+            $insuranceFee = round((float) $loan->insurance_fee, 2);
+            $quote = $this->settlements->quoteForTopUp($loan);
+            $settlement = $quote['total'] ?? 0.0;
+            $net = round($gross - $processingFee - $insuranceFee - $settlement, 2);
 
             if ($net <= 0) {
                 throw new DomainException('Net disbursement cannot be zero or negative.');
             }
 
-            $now      = now();
+            $now = now();
             $graceDays = (int) ($loan->loanProduct->grace_period_days ?? 0);
             $firstDue = $now->copy()->addDays($graceDays)->addMonthNoOverflow();
 
@@ -146,23 +145,23 @@ class LoanService
             $loanAccount = $this->loanAccountFor($loan->member_id);
 
             $transaction = $this->balances->credit($loanAccount->id, $gross, [
-                'transaction_type'  => 'loan_disbursement',
-                'description'       => "Loan disbursement for loan {$loan->loan_number}",
-                'reference_number'  => $loan->loan_number,
-                'payment_method'    => $method === 'account' ? 'system_transfer' : $method,
+                'transaction_type' => 'loan_disbursement',
+                'description' => "Loan disbursement for loan {$loan->loan_number}",
+                'reference_number' => $loan->loan_number,
+                'payment_method' => $method === 'account' ? 'system_transfer' : $method,
                 'payment_reference' => $reference,
-                'processed_by'      => $by->id,
-                'created_by'        => $by->id,
-                'approved_by'       => $loan->approved_by,
-                'idempotency_key'   => "loan:{$loan->id}:disbursement",
-                'metadata'          => [
-                    'loan_id'              => $loan->id,
-                    'loan_number'          => $loan->loan_number,
-                    'gross_amount'         => $gross,
-                    'processing_fee'       => $processingFee,
-                    'insurance_fee'        => $insuranceFee,
-                    'net_amount'           => $net,
-                    'disbursement_method'  => $method,
+                'processed_by' => $by->id,
+                'created_by' => $by->id,
+                'approved_by' => $loan->approved_by,
+                'idempotency_key' => "loan:{$loan->id}:disbursement",
+                'metadata' => [
+                    'loan_id' => $loan->id,
+                    'loan_number' => $loan->loan_number,
+                    'gross_amount' => $gross,
+                    'processing_fee' => $processingFee,
+                    'insurance_fee' => $insuranceFee,
+                    'net_amount' => $net,
+                    'disbursement_method' => $method,
                 ],
             ]);
 
@@ -172,29 +171,29 @@ class LoanService
                     ->where('is_active', true)
                     ->first();
 
-                if (!$deposits) {
+                if (! $deposits) {
                     throw new DomainException('Member has no active share deposits account to receive the proceeds.');
                 }
 
                 $this->balances->credit($deposits->id, $net, [
                     'transaction_type' => 'loan_disbursement',
-                    'description'      => "Loan proceeds for loan {$loan->loan_number}",
+                    'description' => "Loan proceeds for loan {$loan->loan_number}",
                     'reference_number' => $loan->loan_number,
-                    'payment_method'   => 'system_transfer',
-                    'processed_by'     => $by->id,
-                    'created_by'       => $by->id,
-                    'idempotency_key'  => "loan:{$loan->id}:proceeds",
-                    'metadata'         => ['loan_id' => $loan->id, 'net_amount' => $net],
+                    'payment_method' => 'system_transfer',
+                    'processed_by' => $by->id,
+                    'created_by' => $by->id,
+                    'idempotency_key' => "loan:{$loan->id}:proceeds",
+                    'metadata' => ['loan_id' => $loan->id, 'net_amount' => $net],
                 ]);
             }
 
             $payoutRole = match ($method) {
-                'cash'                          => 'cash',
+                'cash' => 'cash',
                 'mobile_money', 'bank_transfer' => 'bank',
-                'account'                       => 'member_deposits',
+                'account' => 'member_deposits',
             };
 
-            $desc  = "Loan disbursement {$loan->loan_number}";
+            $desc = "Loan disbursement {$loan->loan_number}";
             $lines = [
                 ['account' => 'loans_performing', 'type' => 'debit',  'amount' => $gross, 'description' => $desc],
                 ['account' => $payoutRole,        'type' => 'credit', 'amount' => $net,   'description' => $desc],
@@ -214,7 +213,7 @@ class LoanService
             $entry = $this->ledger->post($lines, $desc, $loan, "loan:{$loan->id}:disbursement", $by->id, $now->toDateString());
             $transaction->update(['journal_entry_id' => $entry->id]);
 
-             if ($quote) {
+            if ($quote) {
                 $this->settlements->settle($quote['parent'], $loan, $quote, $by);
             }
 
@@ -222,66 +221,66 @@ class LoanService
 
             foreach ($schedule as $row) {
                 LoanRepayment::create([
-                    'loan_id'            => $loan->id,
-                    'transaction_id'     => null,
-                    'due_date'           => $row['payment_date'],
-                    'expected_amount'    => $row['payment_amount'],
-                    'principal_amount'   => $row['principal_amount'],
-                    'interest_amount'    => $row['interest_amount'],
-                    'penalty_amount'     => 0,
-                    'paid_amount'        => 0,
+                    'loan_id' => $loan->id,
+                    'transaction_id' => null,
+                    'due_date' => $row['payment_date'],
+                    'expected_amount' => $row['payment_amount'],
+                    'principal_amount' => $row['principal_amount'],
+                    'interest_amount' => $row['interest_amount'],
+                    'penalty_amount' => 0,
+                    'paid_amount' => 0,
                     'outstanding_amount' => $row['payment_amount'],
-                    'status'             => 'pending',
-                    'payment_date'       => null,
-                    'days_late'          => 0,
+                    'status' => 'pending',
+                    'payment_date' => null,
+                    'days_late' => 0,
                 ]);
             }
 
             $loan->transitionTo('active', [
-                'disbursed_amount'     => $net,
-                'disbursed_by'         => $by->id,
-                'disbursement_date'    => $now->toDateString(),
+                'disbursed_amount' => $net,
+                'disbursed_by' => $by->id,
+                'disbursement_date' => $now->toDateString(),
                 'first_repayment_date' => $schedule[0]['payment_date'],
-                'maturity_date'        => end($schedule)['payment_date'],
-                'monthly_repayment'    => $calc['monthly_payment'],
-                'total_repayable'      => $calc['total_repayable'],
-                'principal_balance'    => $gross,
-                'interest_balance'     => $calc['total_interest'],
-                'penalty_balance'      => 0,
-                'outstanding_balance'  => $calc['total_repayable'],
-                'days_in_arrears'      => 0,
+                'maturity_date' => end($schedule)['payment_date'],
+                'monthly_repayment' => $calc['monthly_payment'],
+                'total_repayable' => $calc['total_repayable'],
+                'principal_balance' => $gross,
+                'interest_balance' => $calc['total_interest'],
+                'penalty_balance' => 0,
+                'outstanding_balance' => $calc['total_repayable'],
+                'days_in_arrears' => 0,
                 'top_up_settlement_amount' => $settlement,
             ]);
 
             $member = $loan->member;
             PaymentVoucher::create([
-                'voucher_number' => 'VOU' . date('YmdHis') . str_pad((string) random_int(1, 999), 3, '0', STR_PAD_LEFT),
-                'voucher_type'   => 'loan_disbursement',
-                'payee_name'     => trim($member->first_name . ' ' . $member->last_name),
-                'payee_phone'    => $member->user->phone ?? null,
-                'amount'         => $net,
-                'purpose'        => 'Loan disbursement',
-                'description'    => "Disbursement for loan {$loan->loan_number} via {$method}" . ($reference ? " ({$reference})" : ''),
-                'loan_id'        => $loan->id,
-                'status'         => 'paid',
-                'created_by'     => $by->id,
-                'approved_by'    => $loan->approved_by ?? $by->id,
-                'paid_by'        => $by->id,
-                'approval_date'  => $now,
-                'payment_date'   => $now,
+                'voucher_number' => 'VOU'.date('YmdHis').str_pad((string) random_int(1, 999), 3, '0', STR_PAD_LEFT),
+                'voucher_type' => 'loan_disbursement',
+                'payee_name' => trim($member->first_name.' '.$member->last_name),
+                'payee_phone' => $member->user->phone ?? null,
+                'amount' => $net,
+                'purpose' => 'Loan disbursement',
+                'description' => "Disbursement for loan {$loan->loan_number} via {$method}".($reference ? " ({$reference})" : ''),
+                'loan_id' => $loan->id,
+                'status' => 'paid',
+                'created_by' => $by->id,
+                'approved_by' => $loan->approved_by ?? $by->id,
+                'paid_by' => $by->id,
+                'approval_date' => $now,
+                'payment_date' => $now,
             ]);
 
             $this->audit($by, 'loan_disbursed', $loan, $old);
 
             return [
-                'loan'             => $loan->fresh(['member', 'loanProduct']),
-                'transaction'      => $transaction,
+                'loan' => $loan->fresh(['member', 'loanProduct']),
+                'transaction' => $transaction,
                 'net_disbursement' => $net,
             ];
         });
     }
 
-    //  Helpers 
+    //  Helpers
 
     private function loanAccountFor(int $memberId): Account
     {
@@ -292,26 +291,26 @@ class LoanService
         }
 
         do {
-            $number = '01' . str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT);
+            $number = '01'.str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT);
         } while (Account::where('account_number', $number)->exists());
 
         return Account::create([
-            'member_id'         => $memberId,
-            'account_number'    => $number,
-            'account_type'      => 'loan_outstanding',
-            'balance'           => 0,
+            'member_id' => $memberId,
+            'account_number' => $number,
+            'account_type' => 'loan_outstanding',
+            'balance' => 0,
             'available_balance' => 0,
-            'is_active'         => true,
+            'is_active' => true,
         ]);
     }
 
     private function audit(User $user, string $action, Loan $loan, array $old): void
     {
         AuditLog::create([
-            'user_id'    => $user->id,
-            'action'     => $action,
+            'user_id' => $user->id,
+            'action' => $action,
             'model_type' => Loan::class,
-            'model_id'   => $loan->id,
+            'model_id' => $loan->id,
             'old_values' => $old,
             'new_values' => $loan->fresh()->toArray(),
             'ip_address' => request()->ip(),

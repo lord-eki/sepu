@@ -14,7 +14,9 @@
             <div v-if="toast.visible" class="fixed top-5 left-1/2 z-50 w-full max-w-md -translate-x-1/2 px-4">
                 <div
                     :class="
-                        toast.type === 'success' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-rose-200 bg-rose-50 text-rose-700'
+                        toast.type === 'success'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : 'border-rose-200 bg-rose-50 text-rose-700'
                     "
                     class="flex items-start gap-3 rounded-2xl border px-5 py-4 shadow-2xl backdrop-blur-xl"
                 >
@@ -33,7 +35,9 @@
                     <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                         <div>
                             <h1 class="text-2xl font-bold text-white md:text-3xl">System Users</h1>
-                            <p class="mt-1 text-sm text-blue-100">Manage system access, permissions, roles and account status</p>
+                            <p class="mt-1 text-sm text-blue-100">
+                                Manage system access, permissions, roles and account status
+                            </p>
                         </div>
 
                         <div class="flex flex-wrap gap-3">
@@ -54,7 +58,9 @@
                         :key="key"
                         class="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                     >
-                        <div class="absolute top-0 right-0 h-24 w-24 rounded-full bg-orange-100 opacity-40 blur-2xl"></div>
+                        <div
+                            class="absolute top-0 right-0 h-24 w-24 rounded-full bg-orange-100 opacity-40 blur-2xl"
+                        ></div>
                         <div class="relative">
                             <p class="text-xs font-medium tracking-wide text-slate-500 uppercase">
                                 {{ value.label }}
@@ -70,7 +76,9 @@
                 <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                     <form @submit.prevent="applyFilters" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
                         <div>
-                            <label class="mb-2 block text-xs font-semibold tracking-wide text-slate-500 uppercase"> Search </label>
+                            <label class="mb-2 block text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                                Search
+                            </label>
                             <input
                                 v-model="filters.search"
                                 type="text"
@@ -80,7 +88,9 @@
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-xs font-semibold tracking-wide text-slate-500 uppercase"> Role </label>
+                            <label class="mb-2 block text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                                Role
+                            </label>
                             <select
                                 v-model="filters.role"
                                 class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm transition outline-none focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100"
@@ -94,7 +104,9 @@
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-xs font-semibold tracking-wide text-slate-500 uppercase"> Status </label>
+                            <label class="mb-2 block text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                                Status
+                            </label>
                             <select
                                 v-model="filters.status"
                                 class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm transition outline-none focus:border-orange-400 focus:bg-white focus:ring-4 focus:ring-orange-100"
@@ -177,21 +189,29 @@
 
                                     <td class="px-4 py-4">
                                         <div class="font-semibold text-slate-900">{{ user.name }}</div>
-                                        <div v-if="auth.user.id === user.id" class="text-xs text-orange-500">Current User</div>
+                                        <div v-if="auth.user.id === user.id" class="text-xs text-orange-500">
+                                            Current User
+                                        </div>
                                     </td>
 
                                     <td class="px-4 py-4 text-slate-600">{{ user.email }}</td>
                                     <td class="px-4 py-4 text-slate-600">{{ user.phone }}</td>
 
                                     <td class="px-4 py-4">
-                                        <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 capitalize">
+                                        <span
+                                            class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 capitalize"
+                                        >
                                             {{ user.role.replace('_', ' ') }}
                                         </span>
                                     </td>
 
                                     <td class="px-4 py-4">
                                         <span
-                                            :class="user.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
+                                            :class="
+                                                user.is_active
+                                                    ? 'bg-emerald-100 text-emerald-700'
+                                                    : 'bg-rose-100 text-rose-700'
+                                            "
                                             class="rounded-full px-3 py-1 text-xs font-semibold"
                                         >
                                             {{ user.is_active ? 'Active' : 'Inactive' }}
@@ -219,7 +239,9 @@
                                 </tr>
 
                                 <tr v-if="!users.data.length">
-                                    <td colspan="7" class="px-4 py-10 text-center text-sm text-slate-400">No users found</td>
+                                    <td colspan="7" class="px-4 py-10 text-center text-sm text-slate-400">
+                                        No users found
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>

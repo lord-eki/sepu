@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,21 +27,20 @@ class RegisteredUserController extends Controller
     /**
      * Handle an incoming registration request.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
-       
+
         $phone = ltrim($request->phone, '0');
-        $fullPhone = $request->country_code . $phone;
+        $fullPhone = $request->country_code.$phone;
 
         //  Merge normalized phone back into request for validation
         $request->merge(['phone' => $fullPhone]);
 
-        
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:' . User::class,
+            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
             'phone' => 'required|string|max:15|unique:users,phone',
             'country_code' => 'required|string|max:5',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
@@ -67,4 +67,3 @@ class RegisteredUserController extends Controller
         // return redirect()->route('verification.notice');
     }
 }
-

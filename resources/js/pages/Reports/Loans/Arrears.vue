@@ -96,27 +96,41 @@ const breadcrumbs = [{ title: 'Loan Reports', href: route('reports.loansReport.i
         </div>
 
         <!-- LOAN DETAILS TABLE -->
-        <div class="mx-6 mb-10 overflow-x-auto rounded-2xl border border-orange-200 bg-white shadow-sm dark:border-[#1f3a63] dark:bg-[#0B1F3A]">
+        <div
+            class="mx-6 mb-10 overflow-x-auto rounded-2xl border border-orange-200 bg-white shadow-sm dark:border-[#1f3a63] dark:bg-[#0B1F3A]"
+        >
             <table class="min-w-full text-sm">
                 <!-- TABLE HEAD -->
                 <thead class="border-b border-orange-200 bg-orange-50 dark:border-[#1f3a63] dark:bg-[#122C4F]">
                     <tr>
-                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Loan Number</th>
+                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">
+                            Loan Number
+                        </th>
                         <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Member</th>
                         <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Disbursed</th>
-                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Outstanding</th>
-                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">Days in Arrears</th>
+                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">
+                            Outstanding
+                        </th>
+                        <th class="px-6 py-4 text-left font-semibold text-[#0B1F3A] dark:text-orange-300">
+                            Days in Arrears
+                        </th>
                     </tr>
                 </thead>
 
                 <!-- TABLE BODY -->
                 <tbody class="divide-y divide-orange-100 dark:divide-[#1f3a63]">
-                    <tr v-for="loan in loans" :key="loan.id" class="transition hover:bg-orange-50 dark:hover:bg-[#122C4F]">
+                    <tr
+                        v-for="loan in loans"
+                        :key="loan.id"
+                        class="transition hover:bg-orange-50 dark:hover:bg-[#122C4F]"
+                    >
                         <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">
                             {{ loan.loan_number }}
                         </td>
 
-                        <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">{{ loan.member.first_name }} {{ loan.member.last_name }}</td>
+                        <td class="px-6 py-4 text-[#0B1F3A] dark:text-orange-200">
+                            {{ loan.member.first_name }} {{ loan.member.last_name }}
+                        </td>
 
                         <td class="px-6 py-4 font-semibold text-green-600">
                             {{ money(loan.disbursed_amount) }}
@@ -132,7 +146,9 @@ const breadcrumbs = [{ title: 'Loan Reports', href: route('reports.loansReport.i
                     </tr>
 
                     <tr v-if="loans.length === 0">
-                        <td colspan="5" class="py-6 text-center text-gray-500 dark:text-gray-400">No loans in arrears</td>
+                        <td colspan="5" class="py-6 text-center text-gray-500 dark:text-gray-400">
+                            No loans in arrears
+                        </td>
                     </tr>
                 </tbody>
             </table>

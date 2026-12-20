@@ -43,7 +43,7 @@ class LoanMigrationProcessor
 
         foreach ($this->pendingRecords($batch) as $record) {
             try {
-                DB::transaction(fn() => $this->createLoan($record, $batch, $by));
+                DB::transaction(fn () => $this->createLoan($record, $batch, $by));
                 $created++;
             } catch (Throwable $e) {
                 $record->markAsProcessingFailed(ErrorMessage::from($e));

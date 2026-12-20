@@ -24,7 +24,7 @@ return new class extends Migration
             $table->foreignId('approved_by')->nullable()->constrained('users');
             $table->date('approval_date')->nullable();
             $table->timestamps();
-            
+
             $table->unique(['budget_year']);
         });
     }

@@ -1,5 +1,7 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Budgets', href: route('budgets.index') }, { title: `Budget Items - ${budget.title}` }]">
+    <AppLayout
+        :breadcrumbs="[{ title: 'Budgets', href: route('budgets.index') }, { title: `Budget Items - ${budget.title}` }]"
+    >
         <Head :title="`Budget Items - ${budget.title}`" />
 
         <div class="min-h-screen bg-slate-50 dark:bg-[#020817]">
@@ -30,8 +32,19 @@
                                         : 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300'
                                 "
                             >
-                                <svg v-if="flashType === 'success'" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                <svg
+                                    v-if="flashType === 'success'"
+                                    class="h-4 w-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M5 13l4 4L19 7"
+                                    />
                                 </svg>
                                 <svg v-else class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path
@@ -47,7 +60,9 @@
                             <p class="font-semibold">{{ flashType === 'success' ? 'Success' : 'Error' }}</p>
                             <p class="mt-0.5 text-sm">{{ flashMessage }}</p>
                         </div>
-                        <button @click="flashMessage = null" class="text-current/70 transition hover:text-current">✕</button>
+                        <button @click="flashMessage = null" class="text-current/70 transition hover:text-current">
+                            ✕
+                        </button>
                     </div>
                 </div>
             </transition>
@@ -68,14 +83,22 @@
                                 class="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white transition hover:bg-white/10"
                             >
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M15 19l-7-7 7-7"
+                                    />
                                 </svg>
                             </Link>
 
                             <div>
-                                <h1 class="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">Budget Items - {{ budget.title }}</h1>
+                                <h1 class="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                                    Budget Items - {{ budget.title }}
+                                </h1>
                                 <p class="mt-1 text-sm text-slate-300">
-                                    Manage categories, allocations, utilization and item-level budget control for {{ budget.budget_year }}.
+                                    Manage categories, allocations, utilization and item-level budget control for
+                                    {{ budget.budget_year }}.
                                 </p>
                             </div>
                         </div>
@@ -107,13 +130,25 @@
                     >
                         <div class="flex items-start justify-between">
                             <div>
-                                <p class="text-xs font-medium tracking-[0.2em] text-slate-500 uppercase dark:text-slate-400">{{ card.label }}</p>
+                                <p
+                                    class="text-xs font-medium tracking-[0.2em] text-slate-500 uppercase dark:text-slate-400"
+                                >
+                                    {{ card.label }}
+                                </p>
                                 <p class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">{{ card.value }}</p>
                                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ card.meta }}</p>
                             </div>
-                            <div :class="card.iconWrap" class="flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-lg">
+                            <div
+                                :class="card.iconWrap"
+                                class="flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-lg"
+                            >
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="card.icon" />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        :d="card.icon"
+                                    />
                                 </svg>
                             </div>
                         </div>
@@ -121,7 +156,9 @@
                 </section>
 
                 <!-- Filters -->
-                <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <section
+                    class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                >
                     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div class="grid flex-1 grid-cols-1 gap-3 md:grid-cols-2">
                             <div class="relative">
@@ -156,8 +193,8 @@
                         </div>
 
                         <div class="text-sm text-slate-500 dark:text-slate-400">
-                            {{ totalItems }} item{{ totalItems !== 1 ? 's' : '' }} across {{ Object.keys(filteredCategories).length }} visible
-                            categories
+                            {{ totalItems }} item{{ totalItems !== 1 ? 's' : '' }} across
+                            {{ Object.keys(filteredCategories).length }} visible categories
                         </div>
                     </div>
                 </section>
@@ -169,32 +206,55 @@
                 >
                     <div class="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
                         <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Add New Budget Item</h3>
-                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Create and assign a new item to a budget category.</p>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Create and assign a new item to a budget category.
+                        </p>
                     </div>
 
                     <form @submit.prevent="addNewItem" class="space-y-5 p-6">
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                             <div>
-                                <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Category</label>
+                                <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                    >Category</label
+                                >
                                 <select v-model="newItemForm.category" required class="input-modern">
                                     <option value="">Select category</option>
-                                    <option v-for="category in availableCategories" :key="category" :value="category">{{ category }}</option>
+                                    <option v-for="category in availableCategories" :key="category" :value="category">
+                                        {{ category }}
+                                    </option>
                                 </select>
                             </div>
 
                             <div>
-                                <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Item Name</label>
+                                <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                    >Item Name</label
+                                >
                                 <input v-model="newItemForm.item_name" type="text" required class="input-modern" />
                             </div>
 
                             <div class="md:col-span-2">
-                                <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Description</label>
-                                <textarea v-model="newItemForm.description" rows="3" class="input-modern resize-none"></textarea>
+                                <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                    >Description</label
+                                >
+                                <textarea
+                                    v-model="newItemForm.description"
+                                    rows="3"
+                                    class="input-modern resize-none"
+                                ></textarea>
                             </div>
 
                             <div>
-                                <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Budgeted Amount (KES)</label>
-                                <input v-model="newItemForm.budgeted_amount" type="number" min="0" step="0.01" required class="input-modern" />
+                                <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                    >Budgeted Amount (KES)</label
+                                >
+                                <input
+                                    v-model="newItemForm.budgeted_amount"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    required
+                                    class="input-modern"
+                                />
                             </div>
                         </div>
 
@@ -213,7 +273,9 @@
                     :key="category"
                     class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
                 >
-                    <div class="border-b border-slate-200 bg-slate-50 px-6 py-5 dark:border-slate-800 dark:bg-slate-800/60">
+                    <div
+                        class="border-b border-slate-200 bg-slate-50 px-6 py-5 dark:border-slate-800 dark:bg-slate-800/60"
+                    >
                         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                             <div>
                                 <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{{ category }}</h3>
@@ -225,7 +287,9 @@
                             </div>
 
                             <div class="w-full max-w-xs">
-                                <div class="mb-2 flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+                                <div
+                                    class="mb-2 flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400"
+                                >
                                     <span>Utilization</span>
                                     <span>{{ getCategoryUtilization(items).toFixed(1) }}%</span>
                                 </div>
@@ -249,7 +313,9 @@
                     <div class="overflow-x-auto">
                         <table class="min-w-full text-sm">
                             <thead class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-                                <tr class="text-left text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase dark:text-slate-400">
+                                <tr
+                                    class="text-left text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase dark:text-slate-400"
+                                >
                                     <th class="px-6 py-4">Item</th>
                                     <th class="px-6 py-4 text-right">Budgeted</th>
                                     <th class="px-6 py-4 text-right">Spent</th>
@@ -260,10 +326,19 @@
                             </thead>
 
                             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                                <tr v-for="item in items" :key="item.id" class="transition hover:bg-orange-50/60 dark:hover:bg-slate-800/60">
+                                <tr
+                                    v-for="item in items"
+                                    :key="item.id"
+                                    class="transition hover:bg-orange-50/60 dark:hover:bg-slate-800/60"
+                                >
                                     <td class="px-6 py-4">
                                         <p class="font-medium text-slate-900 dark:text-white">{{ item.item_name }}</p>
-                                        <p v-if="item.description" class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ item.description }}</p>
+                                        <p
+                                            v-if="item.description"
+                                            class="mt-1 text-xs text-slate-500 dark:text-slate-400"
+                                        >
+                                            {{ item.description }}
+                                        </p>
                                     </td>
 
                                     <td class="px-6 py-4 text-right font-medium text-slate-700 dark:text-slate-200">
@@ -289,7 +364,9 @@
 
                                     <td class="px-6 py-4">
                                         <div class="mx-auto flex max-w-[120px] items-center gap-2">
-                                            <div class="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                                            <div
+                                                class="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
+                                            >
                                                 <div
                                                     class="h-2 rounded-full transition-all duration-500"
                                                     :class="
@@ -310,7 +387,10 @@
 
                                     <td v-if="can_edit" class="px-6 py-4 text-right">
                                         <div class="flex justify-end gap-4">
-                                            <button @click="editItem(item)" class="font-medium text-blue-700 hover:text-blue-900 dark:text-blue-400">
+                                            <button
+                                                @click="editItem(item)"
+                                                class="font-medium text-blue-700 hover:text-blue-900 dark:text-blue-400"
+                                            >
                                                 Edit
                                             </button>
                                             <button
@@ -333,7 +413,9 @@
                     v-if="Object.keys(items_by_category).length === 0"
                     class="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900"
                 >
-                    <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+                    <div
+                        class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800"
+                    >
                         <svg class="h-8 w-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path
                                 stroke-linecap="round"
@@ -344,7 +426,9 @@
                         </svg>
                     </div>
                     <h3 class="mt-5 text-lg font-semibold text-slate-900 dark:text-white">No Budget Items Yet</h3>
-                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Start by creating your first budget item for this allocation plan.</p>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                        Start by creating your first budget item for this allocation plan.
+                    </p>
                 </section>
             </div>
         </div>

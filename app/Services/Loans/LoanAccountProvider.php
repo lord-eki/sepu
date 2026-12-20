@@ -16,7 +16,7 @@ class LoanAccountProvider
         }
 
         do {
-            $number = '01' . str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT);
+            $number = '01'.str_pad((string) random_int(1, 999999), 6, '0', STR_PAD_LEFT);
         } while (Account::where('account_number', $number)->exists());
 
         return Account::create([

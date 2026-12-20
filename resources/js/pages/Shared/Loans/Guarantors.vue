@@ -61,7 +61,9 @@ const statusColor = (status) =>
 
 <template>
     <AppLayout :breadcrumbs="[{ title: isAdmin ? 'Admin' : 'Loans', href: '/' }, { title: 'Guarantors' }]">
-        <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 p-6 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
+        <div
+            class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 p-6 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950"
+        >
             <!-- HEADER -->
             <div class="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
@@ -114,7 +116,9 @@ const statusColor = (status) =>
                     <!-- LEFT CONTENT -->
                     <div class="space-y-2">
                         <!-- Borrower -->
-                        <p class="font-semibold text-gray-900 dark:text-white">{{ g.loan?.member?.first_name }} {{ g.loan?.member?.last_name }}</p>
+                        <p class="font-semibold text-gray-900 dark:text-white">
+                            {{ g.loan?.member?.first_name }} {{ g.loan?.member?.last_name }}
+                        </p>
 
                         <!-- Loan -->
                         <p class="text-sm text-gray-500 dark:text-gray-400">
@@ -127,7 +131,9 @@ const statusColor = (status) =>
                         <!-- Amount -->
                         <p class="text-sm text-gray-600 dark:text-gray-300">
                             Guaranteed Amount:
-                            <span class="font-semibold text-orange-600"> KES {{ Number(g.guaranteed_amount).toLocaleString() }} </span>
+                            <span class="font-semibold text-orange-600">
+                                KES {{ Number(g.guaranteed_amount).toLocaleString() }}
+                            </span>
                         </p>
 
                         <!-- Guarantor (Admin only) -->
@@ -140,7 +146,10 @@ const statusColor = (status) =>
                     <!-- RIGHT ACTIONS -->
                     <div class="flex flex-col items-end gap-3">
                         <!-- STATUS -->
-                        <span class="rounded-full border px-3 py-1 text-xs font-semibold" :class="statusColor(g.status)">
+                        <span
+                            class="rounded-full border px-3 py-1 text-xs font-semibold"
+                            :class="statusColor(g.status)"
+                        >
                             {{ g.status }}
                         </span>
 

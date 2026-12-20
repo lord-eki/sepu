@@ -11,10 +11,10 @@ return new class extends Migration
     public function up(): void
     {
         // Temporarily remove the ENUM restriction
-        DB::statement("
+        DB::statement('
             ALTER TABLE loans
             MODIFY COLUMN status VARCHAR(255)
-        ");
+        ');
 
         // Add 'active' to the allowed loan statuses
         DB::statement("
@@ -39,10 +39,10 @@ return new class extends Migration
     public function down(): void
     {
         // Change active loans back to disbursed
-        DB::statement("
+        DB::statement('
             ALTER TABLE loans
             MODIFY COLUMN status VARCHAR(255)
-        ");
+        ');
 
         DB::statement("
             UPDATE loans

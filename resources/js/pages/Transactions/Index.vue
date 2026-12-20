@@ -47,14 +47,19 @@
                 <section
                     class="relative overflow-hidden rounded-3xl border border-slate-200/70 bg-gradient-to-br from-[#071C3B] via-[#0B2C5F] to-[#123C7A] p-6 text-white shadow-2xl sm:p-8"
                 >
-                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(249,115,22,0.18),transparent_28%)]"></div>
-                    <div class="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.08),transparent_30%)]"></div>
+                    <div
+                        class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(249,115,22,0.18),transparent_28%)]"
+                    ></div>
+                    <div
+                        class="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.08),transparent_30%)]"
+                    ></div>
 
                     <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                         <div>
                             <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Transactions Management</h1>
                             <p class="mt-2 max-w-2xl text-sm text-blue-100 sm:text-base">
-                                Monitor, approve, reverse, and track all system transactions with full operational visibility.
+                                Monitor, approve, reverse, and track all system transactions with full operational
+                                visibility.
                             </p>
                         </div>
 
@@ -90,7 +95,10 @@
                                 <p class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{{ card.value }}</p>
                             </div>
 
-                            <div class="flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-lg" :class="card.iconBg">
+                            <div
+                                class="flex h-10 w-10 items-center justify-center rounded-2xl text-white shadow-lg"
+                                :class="card.iconBg"
+                            >
                                 <component :is="card.icon" class="h-5 w-5" />
                             </div>
                         </div>
@@ -98,11 +106,15 @@
                 </section>
 
                 <!-- Filters -->
-                <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+                <section
+                    class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900"
+                >
                     <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Filter Transactions</h3>
-                            <p class="text-sm text-slate-500 dark:text-slate-400">Search, refine and narrow transaction results.</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">
+                                Search, refine and narrow transaction results.
+                            </p>
                         </div>
 
                         <button
@@ -116,7 +128,9 @@
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-6">
                         <div class="xl:col-span-2">
-                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Search</label>
+                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                >Search</label
+                            >
                             <div class="relative">
                                 <Search class="absolute top-3.5 left-3 h-4 w-4 text-slate-400" />
                                 <input
@@ -130,7 +144,9 @@
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Type</label>
+                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                >Type</label
+                            >
                             <select v-model="filters.transaction_type" class="input-modern">
                                 <option value="">All Types</option>
                                 <option v-for="(label, key) in transactionTypes" :key="key" :value="key">
@@ -140,7 +156,9 @@
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Status</label>
+                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                >Status</label
+                            >
                             <select v-model="filters.status" class="input-modern">
                                 <option value="">All Status</option>
                                 <option value="pending">Pending</option>
@@ -151,12 +169,16 @@
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">Start Date</label>
+                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                >Start Date</label
+                            >
                             <input type="date" v-model="filters.start_date" class="input-modern" />
                         </div>
 
                         <div>
-                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">End Date</label>
+                            <label class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300"
+                                >End Date</label
+                            >
                             <input type="date" v-model="filters.end_date" class="input-modern" />
                         </div>
                     </div>
@@ -195,9 +217,17 @@
                             </thead>
 
                             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                                <tr v-for="(t, idx) in pageData" :key="t.id" class="transition hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                                <tr
+                                    v-for="(t, idx) in pageData"
+                                    :key="t.id"
+                                    class="transition hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                                >
                                     <td class="px-5 py-4 text-slate-500">
-                                        {{ idx + 1 + ((meta?.current_page ?? 1) - 1) * (meta?.per_page ?? pageData.length) }}
+                                        {{
+                                            idx +
+                                            1 +
+                                            ((meta?.current_page ?? 1) - 1) * (meta?.per_page ?? pageData.length)
+                                        }}
                                     </td>
 
                                     <td class="px-5 py-4 font-semibold text-[#0B2C5F] dark:text-blue-300">
@@ -209,7 +239,11 @@
                                             <div
                                                 class="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 font-semibold text-orange-600"
                                             >
-                                                {{ getInitials(`${t.member?.first_name || ''} ${t.member?.last_name || ''}`) }}
+                                                {{
+                                                    getInitials(
+                                                        `${t.member?.first_name || ''} ${t.member?.last_name || ''}`,
+                                                    )
+                                                }}
                                             </div>
                                             <div>
                                                 <p class="font-medium text-slate-900 dark:text-white">
@@ -225,7 +259,12 @@
                                     </td>
 
                                     <td class="px-5 py-4">
-                                        <span :class="['rounded-xl px-2.5 py-1 text-xs font-semibold', typeBadge(t.transaction_type)]">
+                                        <span
+                                            :class="[
+                                                'rounded-xl px-2.5 py-1 text-xs font-semibold',
+                                                typeBadge(t.transaction_type),
+                                            ]"
+                                        >
                                             {{ transactionTypes[t.transaction_type] ?? t.transaction_type }}
                                         </span>
                                     </td>
@@ -235,7 +274,12 @@
                                     </td>
 
                                     <td class="px-5 py-4">
-                                        <span :class="['rounded-xl px-2.5 py-1 text-xs font-semibold', statusBadge(t.status)]">
+                                        <span
+                                            :class="[
+                                                'rounded-xl px-2.5 py-1 text-xs font-semibold',
+                                                statusBadge(t.status),
+                                            ]"
+                                        >
                                             {{ capitalize(t.status) }}
                                         </span>
                                     </td>
@@ -246,14 +290,28 @@
 
                                     <td class="px-5 py-4">
                                         <div class="flex flex-wrap items-center justify-center gap-2">
-                                            <button @click="viewTransaction(t.id)" class="action-btn text-blue-600">View</button>
-                                            <button v-if="t.status === 'pending'" @click="openApproveModal(t)" class="action-btn text-emerald-600">
+                                            <button @click="viewTransaction(t.id)" class="action-btn text-blue-600">
+                                                View
+                                            </button>
+                                            <button
+                                                v-if="t.status === 'pending'"
+                                                @click="openApproveModal(t)"
+                                                class="action-btn text-emerald-600"
+                                            >
                                                 Approve
                                             </button>
-                                            <button v-if="t.status === 'pending'" @click="openRejectModal(t)" class="action-btn text-rose-600">
+                                            <button
+                                                v-if="t.status === 'pending'"
+                                                @click="openRejectModal(t)"
+                                                class="action-btn text-rose-600"
+                                            >
                                                 Reject
                                             </button>
-                                            <button v-if="t.status === 'completed'" @click="openReverseModal(t)" class="action-btn text-orange-600">
+                                            <button
+                                                v-if="t.status === 'completed'"
+                                                @click="openReverseModal(t)"
+                                                class="action-btn text-orange-600"
+                                            >
                                                 Reverse
                                             </button>
                                         </div>
@@ -261,7 +319,9 @@
                                 </tr>
 
                                 <tr v-if="pageData.length === 0">
-                                    <td colspan="9" class="px-4 py-10 text-center text-slate-400">No transactions found</td>
+                                    <td colspan="9" class="px-4 py-10 text-center text-slate-400">
+                                        No transactions found
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -293,32 +353,53 @@
                         <div class="mt-4 space-y-2 text-sm">
                             <div class="flex justify-between gap-3">
                                 <span class="text-slate-500">Member</span>
-                                <span class="font-medium text-slate-900 dark:text-white"> {{ t.member?.first_name }} {{ t.member?.last_name }} </span>
+                                <span class="font-medium text-slate-900 dark:text-white">
+                                    {{ t.member?.first_name }} {{ t.member?.last_name }}
+                                </span>
                             </div>
 
                             <div class="flex justify-between gap-3">
                                 <span class="text-slate-500">Account</span>
-                                <span class="font-medium text-slate-900 dark:text-white">{{ t.account?.account_number ?? '-' }}</span>
+                                <span class="font-medium text-slate-900 dark:text-white">{{
+                                    t.account?.account_number ?? '-'
+                                }}</span>
                             </div>
 
                             <div class="flex justify-between gap-3">
                                 <span class="text-slate-500">Type</span>
-                                <span :class="['rounded-lg px-2 py-1 text-xs font-semibold', typeBadge(t.transaction_type)]">
+                                <span
+                                    :class="[
+                                        'rounded-lg px-2 py-1 text-xs font-semibold',
+                                        typeBadge(t.transaction_type),
+                                    ]"
+                                >
                                     {{ transactionTypes[t.transaction_type] ?? t.transaction_type }}
                                 </span>
                             </div>
 
                             <div class="flex justify-between gap-3">
                                 <span class="text-slate-500">Amount</span>
-                                <span class="font-semibold text-slate-900 dark:text-white">KSh {{ formattedNumber(t.amount) }}</span>
+                                <span class="font-semibold text-slate-900 dark:text-white"
+                                    >KSh {{ formattedNumber(t.amount) }}</span
+                                >
                             </div>
                         </div>
 
                         <div class="mt-4 flex flex-wrap gap-3 text-sm font-medium">
                             <button @click="viewTransaction(t.id)" class="text-blue-600">View</button>
-                            <button v-if="t.status === 'pending'" @click="openApproveModal(t)" class="text-emerald-600">Approve</button>
-                            <button v-if="t.status === 'pending'" @click="openRejectModal(t)" class="text-rose-600">Reject</button>
-                            <button v-if="t.status === 'completed'" @click="openReverseModal(t)" class="text-orange-600">Reverse</button>
+                            <button v-if="t.status === 'pending'" @click="openApproveModal(t)" class="text-emerald-600">
+                                Approve
+                            </button>
+                            <button v-if="t.status === 'pending'" @click="openRejectModal(t)" class="text-rose-600">
+                                Reject
+                            </button>
+                            <button
+                                v-if="t.status === 'completed'"
+                                @click="openReverseModal(t)"
+                                class="text-orange-600"
+                            >
+                                Reverse
+                            </button>
                         </div>
                     </div>
 
@@ -332,14 +413,25 @@
             v-if="modals.approve || modals.reject || modals.reverse"
             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
         >
-            <div class="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+            <div
+                class="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+            >
                 <div class="mb-5 flex items-start justify-between gap-4">
                     <div>
                         <h3 class="text-xl font-bold text-slate-900 dark:text-white">
-                            {{ modals.approve ? 'Approve Transaction' : modals.reject ? 'Reject Transaction' : 'Reverse Transaction' }}
+                            {{
+                                modals.approve
+                                    ? 'Approve Transaction'
+                                    : modals.reject
+                                      ? 'Reject Transaction'
+                                      : 'Reverse Transaction'
+                            }}
                         </h3>
                         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Transaction: <span class="font-medium text-slate-800 dark:text-slate-200">{{ currentTxn.transaction_id }}</span>
+                            Transaction:
+                            <span class="font-medium text-slate-800 dark:text-slate-200">{{
+                                currentTxn.transaction_id
+                            }}</span>
                         </p>
                     </div>
 
@@ -351,7 +443,9 @@
                     </button>
                 </div>
 
-                <p v-if="modals.approve" class="mb-4 text-sm text-slate-600 dark:text-slate-300">Confirm approval for this transaction.</p>
+                <p v-if="modals.approve" class="mb-4 text-sm text-slate-600 dark:text-slate-300">
+                    Confirm approval for this transaction.
+                </p>
 
                 <textarea
                     v-if="modals.reject"
@@ -378,7 +472,13 @@
                     </button>
 
                     <button
-                        @click="modals.approve ? approveTransaction() : modals.reject ? rejectTransaction() : reverseTransaction()"
+                        @click="
+                            modals.approve
+                                ? approveTransaction()
+                                : modals.reject
+                                  ? rejectTransaction()
+                                  : reverseTransaction()
+                        "
                         class="rounded-2xl bg-orange-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600"
                         :disabled="loading"
                     >

@@ -9,7 +9,7 @@ use Tests\Support\Scenario;
 
 beforeEach(function () {
     Scenario::chart();
-    (new ChartOfAccount())->forceFill([
+    (new ChartOfAccount)->forceFill([
         'account_code' => '51000',
         'account_name' => 'Staff Costs',
         'account_type' => 'expense',

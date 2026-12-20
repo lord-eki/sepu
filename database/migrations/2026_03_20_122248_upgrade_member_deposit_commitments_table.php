@@ -19,27 +19,27 @@ return new class extends Migration
             }
 
             // Add missing columns required by controller
-            if (!Schema::hasColumn('member_deposit_commitments', 'account_id')) {
+            if (! Schema::hasColumn('member_deposit_commitments', 'account_id')) {
                 $table->unsignedBigInteger('account_id')->nullable()->after('member_id');
             }
 
-            if (!Schema::hasColumn('member_deposit_commitments', 'account_type')) {
+            if (! Schema::hasColumn('member_deposit_commitments', 'account_type')) {
                 $table->string('account_type')->after('account_id');
             }
 
-            if (!Schema::hasColumn('member_deposit_commitments', 'deduction_day')) {
+            if (! Schema::hasColumn('member_deposit_commitments', 'deduction_day')) {
                 $table->integer('deduction_day')->default(1);
             }
 
-            if (!Schema::hasColumn('member_deposit_commitments', 'effective_to')) {
+            if (! Schema::hasColumn('member_deposit_commitments', 'effective_to')) {
                 $table->date('effective_to')->nullable();
             }
 
-            if (!Schema::hasColumn('member_deposit_commitments', 'is_active')) {
+            if (! Schema::hasColumn('member_deposit_commitments', 'is_active')) {
                 $table->boolean('is_active')->default(true);
             }
 
-            if (!Schema::hasColumn('member_deposit_commitments', 'notes')) {
+            if (! Schema::hasColumn('member_deposit_commitments', 'notes')) {
                 $table->text('notes')->nullable();
             }
         });

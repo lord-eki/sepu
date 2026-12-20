@@ -2,22 +2,27 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Cache;
-use App\Models\Transaction;
-use App\Models\Member;
 use App\Models\Account;
+use App\Models\Member;
+use App\Models\Transaction;
 use Carbon\Carbon;
 use DomainException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class MpesaService
 {
     private $baseUrl;
+
     private $consumerKey;
+
     private $consumerSecret;
+
     private $passkey;
+
     private $shortcode;
+
     private $environment;
 
     public function __construct()
@@ -49,12 +54,12 @@ class MpesaService
             return Cache::get($cacheKey);
         }
 
-        $credentials = base64_encode($this->consumerKey . ':' . $this->consumerSecret);
+        $credentials = base64_encode($this->consumerKey.':'.$this->consumerSecret);
 
         $response = Http::withHeaders([
-            'Authorization' => 'Basic ' . $credentials,
+            'Authorization' => 'Basic '.$credentials,
             'Content-Type' => 'application/json',
-        ])->get($this->baseUrl . '/oauth/v1/generate?grant_type=client_credentials');
+        ])->get($this->baseUrl.'/oauth/v1/generate?grant_type=client_credentials');
 
         if ($response->successful()) {
             $token = $response->json()['access_token'];
@@ -65,7 +70,7 @@ class MpesaService
             return $token;
         }
 
-        throw new \Exception('Failed to generate M-Pesa access token: ' . $response->body());
+        throw new \Exception('Failed to generate M-Pesa access token: '.$response->body());
     }
 
     /**
@@ -75,7 +80,7 @@ class MpesaService
     {
         $token = $this->generateAccessToken();
         $timestamp = Carbon::now()->format('YmdHis');
-        $password = base64_encode($this->shortcode . $this->passkey . $timestamp);
+        $password = base64_encode($this->shortcode.$this->passkey.$timestamp);
 
         $phoneNumber = $this->formatPhoneNumber($phoneNumber);
 
@@ -90,13 +95,13 @@ class MpesaService
             'PhoneNumber' => $phoneNumber,
             'CallBackURL' => route('mpesa.callback.stk'),
             'AccountReference' => $accountReference,
-            'TransactionDesc' => $description
+            'TransactionDesc' => $description,
         ];
 
         $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
             'Content-Type' => 'application/json',
-        ])->post($this->baseUrl . '/mpesa/stkpush/v1/processrequest', $payload);
+        ])->post($this->baseUrl.'/mpesa/stkpush/v1/processrequest', $payload);
 
         if ($response->successful()) {
             $responseData = $response->json();
@@ -108,13 +113,13 @@ class MpesaService
                 'amount' => $amount,
                 'account_reference' => $accountReference,
                 'transaction_type' => 'STK_PUSH',
-                'status' => 'PENDING'
+                'status' => 'PENDING',
             ]);
 
             return $responseData;
         }
 
-        throw new \Exception('STK Push failed: ' . $response->body());
+        throw new \Exception('STK Push failed: '.$response->body());
     }
 
     /**
@@ -137,13 +142,13 @@ class MpesaService
             'Remarks' => $remarks,
             'QueueTimeOutURL' => route('mpesa.callback.b2c.timeout'),
             'ResultURL' => route('mpesa.callback.b2c.result'),
-            'Occasion' => $occasion
+            'Occasion' => $occasion,
         ];
 
         $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
             'Content-Type' => 'application/json',
-        ])->post($this->baseUrl . '/mpesa/b2c/v3/paymentrequest', $payload);
+        ])->post($this->baseUrl.'/mpesa/b2c/v3/paymentrequest', $payload);
 
         if ($response->successful()) {
             $responseData = $response->json();
@@ -155,13 +160,13 @@ class MpesaService
                 'amount' => $amount,
                 'transaction_type' => 'B2C_PAYMENT',
                 'status' => 'PENDING',
-                'remarks' => $remarks
+                'remarks' => $remarks,
             ]);
 
             return $responseData;
         }
 
-        throw new \Exception('B2C Payment failed: ' . $response->body());
+        throw new \Exception('B2C Payment failed: '.$response->body());
     }
 
     /**
@@ -182,13 +187,13 @@ class MpesaService
             'ResultURL' => route('mpesa.callback.status'),
             'QueueTimeOutURL' => route('mpesa.callback.timeout'),
             'Remarks' => 'Transaction Status Query',
-            'Occasion' => 'Status Check'
+            'Occasion' => 'Status Check',
         ];
 
         $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
             'Content-Type' => 'application/json',
-        ])->post($this->baseUrl . '/mpesa/transactionstatus/v1/query', $payload);
+        ])->post($this->baseUrl.'/mpesa/transactionstatus/v1/query', $payload);
 
         return $response->json();
     }
@@ -209,13 +214,13 @@ class MpesaService
             'IdentifierType' => '4',
             'ResultURL' => route('mpesa.callback.balance'),
             'QueueTimeOutURL' => route('mpesa.callback.timeout'),
-            'Remarks' => 'Account Balance Query'
+            'Remarks' => 'Account Balance Query',
         ];
 
         $response = Http::withHeaders([
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '.$token,
             'Content-Type' => 'application/json',
-        ])->post($this->baseUrl . '/mpesa/accountbalance/v1/query', $payload);
+        ])->post($this->baseUrl.'/mpesa/accountbalance/v1/query', $payload);
 
         return $response->json();
     }
@@ -258,12 +263,12 @@ class MpesaService
             if ($member) {
                 $account = Account::firstOrCreate([
                     'member_id' => $member->id,
-                    'account_type' => 'share_deposits'
+                    'account_type' => 'share_deposits',
                 ], [
                     'account_number' => $this->generateAccountNumber(),
                     'balance' => 0,
                     'available_balance' => 0,
-                    'status' => 'active'
+                    'status' => 'active',
                 ]);
 
                 $transaction = Transaction::create([
@@ -282,14 +287,14 @@ class MpesaService
                     'metadata' => json_encode([
                         'checkout_request_id' => $checkoutRequestId,
                         'phone_number' => $phoneNumber,
-                        'mpesa_receipt' => $mpesaReceiptNumber
-                    ])
+                        'mpesa_receipt' => $mpesaReceiptNumber,
+                    ]),
                 ]);
 
                 $account->update([
                     'balance' => $account->balance + $amount,
                     'available_balance' => $account->available_balance + $amount,
-                    'last_transaction_date' => now()
+                    'last_transaction_date' => now(),
                 ]);
 
                 $this->sendTransactionNotification($member, $transaction);
@@ -354,7 +359,7 @@ class MpesaService
         $publicKey = config('mpesa.certificate_path');
         $initiatorPassword = config('mpesa.initiator_password');
 
-        if (!file_exists($publicKey)) {
+        if (! file_exists($publicKey)) {
             throw new \Exception('M-Pesa certificate not found');
         }
 
@@ -372,11 +377,11 @@ class MpesaService
         $phoneNumber = preg_replace('/\D/', '', $phoneNumber);
 
         if (strlen($phoneNumber) == 10 && substr($phoneNumber, 0, 1) == '0') {
-            return '254' . substr($phoneNumber, 1);
+            return '254'.substr($phoneNumber, 1);
         }
 
         if (strlen($phoneNumber) == 9) {
-            return '254' . $phoneNumber;
+            return '254'.$phoneNumber;
         }
 
         if (strlen($phoneNumber) == 12 && substr($phoneNumber, 0, 3) == '254') {
@@ -392,7 +397,7 @@ class MpesaService
     private function generateAccountNumber()
     {
         do {
-            $accountNumber = 'SAV' . str_pad(rand(0, 9999999), 7, '0', STR_PAD_LEFT);
+            $accountNumber = 'SAV'.str_pad(rand(0, 9999999), 7, '0', STR_PAD_LEFT);
         } while (Account::where('account_number', $accountNumber)->exists());
 
         return $accountNumber;

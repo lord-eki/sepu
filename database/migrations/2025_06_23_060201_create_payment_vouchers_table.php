@@ -33,7 +33,7 @@ return new class extends Migration
             $table->text('rejection_reason')->nullable();
             $table->json('supporting_documents')->nullable();
             $table->timestamps();
-            
+
             $table->index(['status', 'created_at']);
             $table->index(['voucher_type']);
         });

@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-
 class DividendSetting extends Model
 {
     protected $fillable = [
@@ -23,7 +22,6 @@ class DividendSetting extends Model
         return static::pluck('value', 'key')->toArray();
     }
 
-   
     public static function set(string $key, float $value): static
     {
         return static::updateOrCreate(

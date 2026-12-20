@@ -81,7 +81,9 @@ const formatDateTime = (date: string) => new Date(date).toLocaleString('en-KE');
         <div
             class="min-h-screen space-y-8 bg-gradient-to-br from-slate-50 via-white to-slate-100 p-6 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
         >
-            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-[#0B2B40] to-orange-600 shadow-2xl">
+            <div
+                class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-[#0B2B40] to-orange-600 shadow-2xl"
+            >
                 <div class="absolute -top-20 -right-16 h-64 w-64 rounded-full bg-orange-400/20 blur-3xl"></div>
                 <div class="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-blue-500/20 blur-3xl"></div>
 
@@ -90,7 +92,9 @@ const formatDateTime = (date: string) => new Date(date).toLocaleString('en-KE');
                         <!-- Left -->
                         <div class="flex items-start gap-5">
                             <!-- Icon -->
-                            <div class="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/10 backdrop-blur-xl">
+                            <div
+                                class="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/10 backdrop-blur-xl"
+                            >
                                 <ReceiptText class="h-8 w-8 text-orange-300" />
                             </div>
 
@@ -100,7 +104,8 @@ const formatDateTime = (date: string) => new Date(date).toLocaleString('en-KE');
                                 </div>
 
                                 <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-200">
-                                    View deposits, withdrawals, transfers and generate detailed account statements for any selected period.
+                                    View deposits, withdrawals, transfers and generate detailed account statements for
+                                    any selected period.
                                 </p>
                             </div>
                         </div>
@@ -109,7 +114,9 @@ const formatDateTime = (date: string) => new Date(date).toLocaleString('en-KE');
                         <div class="flex flex-col gap-4 lg:flex-row lg:items-end">
                             <!-- Date Filters -->
                             <div class="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-xl">
-                                <p class="mb-3 text-xs font-semibold tracking-wider text-slate-300 uppercase">Statement Period</p>
+                                <p class="mb-3 text-xs font-semibold tracking-wider text-slate-300 uppercase">
+                                    Statement Period
+                                </p>
 
                                 <div class="flex flex-col gap-3 sm:flex-row">
                                     <input
@@ -144,9 +151,13 @@ const formatDateTime = (date: string) => new Date(date).toLocaleString('en-KE');
                     class="rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-700 dark:bg-slate-900"
                 >
                     <CardContent class="p-6">
-                        <p class="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">Total Amount</p>
+                        <p class="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">
+                            Total Amount
+                        </p>
 
-                        <p class="mt-3 text-2xl font-bold text-[#0B2B40] dark:text-white">KES {{ formatCurrency(totalAmount) }}</p>
+                        <p class="mt-3 text-2xl font-bold text-[#0B2B40] dark:text-white">
+                            KES {{ formatCurrency(totalAmount) }}
+                        </p>
 
                         <p class="mt-2 text-sm text-emerald-600">Total value of displayed transactions</p>
                     </CardContent>
@@ -156,7 +167,9 @@ const formatDateTime = (date: string) => new Date(date).toLocaleString('en-KE');
                     class="rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-700 dark:bg-slate-900"
                 >
                     <CardContent class="p-6">
-                        <p class="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">Transactions</p>
+                        <p class="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">
+                            Transactions
+                        </p>
 
                         <p class="mt-3 text-3xl font-bold text-[#0B2B40] dark:text-white">
                             {{ totalTransactions }}
@@ -170,14 +183,18 @@ const formatDateTime = (date: string) => new Date(date).toLocaleString('en-KE');
                     class="rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-700 dark:bg-slate-900"
                 >
                     <CardContent class="p-6">
-                        <p class="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">Last Activity</p>
+                        <p class="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">
+                            Last Activity
+                        </p>
 
                         <div v-if="lastTransaction" class="mt-3 space-y-1">
                             <p class="font-semibold text-slate-900 dark:text-white">
                                 {{ lastTransaction.transaction_type }}
                             </p>
 
-                            <p class="text-lg font-bold text-orange-600">KES {{ formatCurrency(lastTransaction.amount) }}</p>
+                            <p class="text-lg font-bold text-orange-600">
+                                KES {{ formatCurrency(lastTransaction.amount) }}
+                            </p>
                         </div>
 
                         <p v-else class="mt-3 text-sm text-slate-400">No recent activity.</p>
@@ -303,7 +320,9 @@ const formatDateTime = (date: string) => new Date(date).toLocaleString('en-KE');
             </div>
 
             <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
-                <p class="text-sm text-gray-600">Showing {{ props.transactions.data.length }} of {{ props.transactions.total }}</p>
+                <p class="text-sm text-gray-600">
+                    Showing {{ props.transactions.data.length }} of {{ props.transactions.total }}
+                </p>
 
                 <div class="flex flex-wrap gap-2">
                     <Link
@@ -323,7 +342,9 @@ const formatDateTime = (date: string) => new Date(date).toLocaleString('en-KE');
 
             <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
                 <div class="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-                    <button @click="closeModal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">✕</button>
+                    <button @click="closeModal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800">
+                        ✕
+                    </button>
 
                     <h2 class="mb-4 text-lg font-semibold">Transaction Details</h2>
 

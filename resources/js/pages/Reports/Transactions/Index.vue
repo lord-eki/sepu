@@ -41,7 +41,9 @@ const breadcrumbs = [{ title: 'Reports', href: route('reports.index') }, { title
         <!-- Header -->
         <div class="mx-5 mt-5 mb-8">
             <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100">Transaction Reports</h2>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Analyze daily, monthly, and annual transaction performance</p>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                Analyze daily, monthly, and annual transaction performance
+            </p>
         </div>
 
         <!-- Summary Cards -->
@@ -97,7 +99,9 @@ const breadcrumbs = [{ title: 'Reports', href: route('reports.index') }, { title
                     <div>
                         <CalendarDays class="mb-3 h-8 w-8 text-orange-500" />
                         <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Daily Transactions</h3>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">View all transactions for a selected day</p>
+                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                            View all transactions for a selected day
+                        </p>
                     </div>
                 </div>
             </Link>

@@ -1,5 +1,10 @@
 <template>
-    <AppLayout :breadcrumbs="[{ title: 'Transactions', href: '/transactions' }, { title: transaction.transaction_id ?? 'Transaction' }]">
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Transactions', href: '/transactions' },
+            { title: transaction.transaction_id ?? 'Transaction' },
+        ]"
+    >
         <Head :title="transaction.transaction_id ?? 'Transaction'" />
 
         <div ref="flashBox" class="mx-auto mt-4 max-w-4xl px-4">
@@ -15,7 +20,9 @@
                     v-if="flashMessage"
                     :class="[
                         'flex items-center gap-3 rounded-lg border p-4 text-sm shadow',
-                        flashType === 'success' ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800',
+                        flashType === 'success'
+                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                            : 'border-rose-300 bg-rose-50 text-rose-800',
                     ]"
                 >
                     <span>{{ flashMessage }}</span>
@@ -28,7 +35,9 @@
             <!-- HEADER -->
             <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div>
-                    <button @click="goBack" class="mb-3 text-lg text-blue-600 hover:underline">← Back to Transactions</button>
+                    <button @click="goBack" class="mb-3 text-lg text-blue-600 hover:underline">
+                        ← Back to Transactions
+                    </button>
 
                     <h1 class="text-xl font-bold text-slate-900">Transaction {{ transaction.transaction_id }}</h1>
                     <p class="mt-1 text-sm text-slate-500">Reference: {{ transaction.reference_number ?? 'N/A' }}</p>
@@ -60,7 +69,9 @@
                         Reverse
                     </button>
 
-                    <button @click="deleteTxn" class="rounded-lg border border-slate-300 px-6 py-2 hover:bg-slate-100">Delete</button>
+                    <button @click="deleteTxn" class="rounded-lg border border-slate-300 px-6 py-2 hover:bg-slate-100">
+                        Delete
+                    </button>
                 </div>
             </div>
 
@@ -70,7 +81,9 @@
                     <div class="flex justify-between">
                         <div>
                             <p class="text-sm text-slate-400">Amount</p>
-                            <p class="text-xl font-bold text-slate-900">KSh {{ formattedNumber(transaction.amount) }}</p>
+                            <p class="text-xl font-bold text-slate-900">
+                                KSh {{ formattedNumber(transaction.amount) }}
+                            </p>
                         </div>
                         <span :class="['h-fit rounded-full px-3 py-1 text-sm', statusBadge(transaction.status)]">
                             {{ capitalize(transaction.status) }}
@@ -85,23 +98,46 @@
 
                 <div class="rounded-2xl bg-white p-6 shadow-lg">
                     <h3 class="mb-3 font-semibold">Balance Flow</h3>
-                    <p>KSh {{ formattedNumber(transaction.balance_before) }} → KSh {{ formattedNumber(transaction.balance_after) }}</p>
+                    <p>
+                        KSh {{ formattedNumber(transaction.balance_before) }} → KSh
+                        {{ formattedNumber(transaction.balance_after) }}
+                    </p>
                 </div>
             </div>
         </div>
 
-        <div v-if="modals.approve || modals.reject || modals.reverse" class="fixed inset-0 flex items-center justify-center bg-black/40">
+        <div
+            v-if="modals.approve || modals.reject || modals.reverse"
+            class="fixed inset-0 flex items-center justify-center bg-black/40"
+        >
             <div class="w-full max-w-md rounded-xl bg-white p-6">
                 <h3 class="mb-4 font-semibold">
-                    {{ modals.approve ? 'Approve Transaction' : modals.reject ? 'Reject Transaction' : 'Reverse Transaction' }}
+                    {{
+                        modals.approve
+                            ? 'Approve Transaction'
+                            : modals.reject
+                              ? 'Reject Transaction'
+                              : 'Reverse Transaction'
+                    }}
                 </h3>
 
-                <p v-if="modals.approve" class="mb-4 text-sm text-gray-600">Are you sure you want to approve this transaction?</p>
+                <p v-if="modals.approve" class="mb-4 text-sm text-gray-600">
+                    Are you sure you want to approve this transaction?
+                </p>
 
-                <textarea v-if="modals.reject" v-model="payload.reason" class="mb-4 w-full rounded border p-2" placeholder="Enter rejection reason" />
+                <textarea
+                    v-if="modals.reject"
+                    v-model="payload.reason"
+                    class="mb-4 w-full rounded border p-2"
+                    placeholder="Enter rejection reason"
+                />
 
                 <div v-if="modals.reverse">
-                    <textarea v-model="payload.reason" class="mb-2 w-full rounded border p-2" placeholder="Enter reversal reason" />
+                    <textarea
+                        v-model="payload.reason"
+                        class="mb-2 w-full rounded border p-2"
+                        placeholder="Enter reversal reason"
+                    />
                     <p v-if="!payload.reason.trim()" class="text-xs text-red-500">Reason is required</p>
                 </div>
 

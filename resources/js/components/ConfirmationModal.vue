@@ -1,6 +1,12 @@
 <!-- resources/js/components/ConfirmationModal.vue -->
 <template>
-    <div v-if="show" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div
+        v-if="show"
+        class="fixed inset-0 z-50 overflow-y-auto"
+        aria-labelledby="modal-title"
+        role="dialog"
+        aria-modal="true"
+    >
         <!-- Overlay -->
         <div class="bg-opacity-75 fixed inset-0 bg-gray-500 transition-opacity"></div>
 

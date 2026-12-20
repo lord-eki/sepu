@@ -2,7 +2,10 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head } from '@inertiajs/vue3';
 
-const breadcrumbs = [{ title: 'Member Reports', href: route('reports.membersReport.index') }, { title: 'Member Loans' }];
+const breadcrumbs = [
+    { title: 'Member Reports', href: route('reports.membersReport.index') },
+    { title: 'Member Loans' },
+];
 
 function formatCurrency(value: number) {
     return new Intl.NumberFormat('en-KE', {
@@ -25,7 +28,9 @@ function formatCurrency(value: number) {
         <!-- Summary Cards -->
         <div class="mt-6 mb-10 grid grid-cols-1 gap-6 px-6 sm:grid-cols-2 xl:grid-cols-4">
             <!-- Members -->
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]">
+            <div
+                class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]"
+            >
                 <p class="text-sm text-slate-500">Members with Loans</p>
                 <p class="mt-2 text-2xl font-bold text-[#0f172a] dark:text-white">
                     {{ summary.total_members }}
@@ -33,7 +38,9 @@ function formatCurrency(value: number) {
             </div>
 
             <!-- Total Loans -->
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]">
+            <div
+                class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]"
+            >
                 <p class="text-sm text-slate-500">Total Loans</p>
                 <p class="mt-2 text-2xl font-bold text-[#ea580c]">
                     {{ summary.total_loans }}
@@ -41,7 +48,9 @@ function formatCurrency(value: number) {
             </div>
 
             <!-- Disbursed -->
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]">
+            <div
+                class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]"
+            >
                 <p class="text-sm text-slate-500">Total Disbursed</p>
                 <p class="mt-2 text-2xl font-bold text-green-600">
                     {{ formatCurrency(summary.total_disbursed) }}
@@ -49,7 +58,9 @@ function formatCurrency(value: number) {
             </div>
 
             <!-- Outstanding -->
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]">
+            <div
+                class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]"
+            >
                 <p class="text-sm text-slate-500">Total Outstanding</p>
                 <p class="mt-2 text-2xl font-bold text-[#ea580c]">
                     {{ formatCurrency(summary.total_outstanding) }}
@@ -59,7 +70,9 @@ function formatCurrency(value: number) {
 
         <!-- Table Wrapper -->
         <div class="px-6 pb-10">
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-[#0f172a]">
+            <div
+                class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-[#0f172a]"
+            >
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
                         <!-- Table Head -->
@@ -80,7 +93,11 @@ function formatCurrency(value: number) {
                                 <td colspan="6" class="px-6 py-8 text-center text-slate-500">No member loans found.</td>
                             </tr>
 
-                            <tr v-for="member in members" :key="member.member_id" class="transition hover:bg-slate-50 dark:hover:bg-slate-800">
+                            <tr
+                                v-for="member in members"
+                                :key="member.member_id"
+                                class="transition hover:bg-slate-50 dark:hover:bg-slate-800"
+                            >
                                 <td class="px-6 py-5 font-semibold text-[#0f172a] dark:text-white">
                                     {{ member.name }}
                                 </td>
@@ -142,7 +159,10 @@ function formatCurrency(value: number) {
                                                     {{ loan.status.toUpperCase() }}
                                                 </span>
 
-                                                <span v-if="loan.days_in_arrears > 0" class="text-[10px] font-semibold text-red-600">
+                                                <span
+                                                    v-if="loan.days_in_arrears > 0"
+                                                    class="text-[10px] font-semibold text-red-600"
+                                                >
                                                     {{ loan.days_in_arrears }} days arrears
                                                 </span>
                                             </div>

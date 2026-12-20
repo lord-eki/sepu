@@ -10,7 +10,10 @@ const props = defineProps<{
     end_date: string;
 }>();
 
-const breadcrumbs = [{ title: 'Regulatory Reports', href: route('reports.regulatoryReport.index') }, { title: 'Compliance Reports' }];
+const breadcrumbs = [
+    { title: 'Regulatory Reports', href: route('reports.regulatoryReport.index') },
+    { title: 'Compliance Reports' },
+];
 
 const submitFilter = (e: Event) => {
     e.preventDefault();
@@ -92,7 +95,9 @@ const scoreColor = () => {
             <div>
                 <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Compliance Reports</h1>
 
-                <p class="text-sm text-gray-500 dark:text-gray-400">Regulatory compliance monitoring, audit readiness, and risk assessment</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Regulatory compliance monitoring, audit readiness, and risk assessment
+                </p>
             </div>
 
             <!-- Filters -->

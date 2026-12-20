@@ -20,7 +20,7 @@ return new class extends Migration
                 'deposit',
                 'withdrawal',
                 'loan_disbursement',
-                'loan_repayment'
+                'loan_repayment',
             ])->change();
         });
     }

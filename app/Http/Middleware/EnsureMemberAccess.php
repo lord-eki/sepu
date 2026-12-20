@@ -23,9 +23,9 @@ class EnsureMemberAccess
         }
 
         if ($user->role === 'member') {
-            $param    = $request->route('member');
+            $param = $request->route('member');
             $memberId = $param instanceof Member ? (int) $param->id : (int) $param;
-            $ownId    = $user->member?->id;
+            $ownId = $user->member?->id;
 
             if ($ownId && $memberId === (int) $ownId) {
                 return $next($request);

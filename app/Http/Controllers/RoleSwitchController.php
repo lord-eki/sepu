@@ -18,7 +18,7 @@ class RoleSwitchController extends Controller
 
         $allowedRoles = [$user->role, 'member'];
 
-        if (!in_array($requestedRole, $allowedRoles)) {
+        if (! in_array($requestedRole, $allowedRoles)) {
             return back()->with('error', 'You are not allowed to switch to this role.');
         }
 

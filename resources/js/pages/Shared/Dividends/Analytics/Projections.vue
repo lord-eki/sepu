@@ -7,7 +7,8 @@
                 <div>
                     <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">Dividend projections</h1>
                     <p class="mt-1 text-sm text-gray-500">
-                        Estimates for the next {{ projectionYears }} years, from your last {{ historicalData.length }} dividends
+                        Estimates for the next {{ projectionYears }} years, from your last
+                        {{ historicalData.length }} dividends
                     </p>
                 </div>
                 <div class="flex items-center gap-3">
@@ -31,8 +32,9 @@
             <div
                 class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
             >
-                These are rough estimates that extend past years' trends. They assume average past profit growth, 10% more members a year and 5% more
-                share capital a year. They are not a forecast of the surplus you will actually certify.
+                These are rough estimates that extend past years' trends. They assume average past profit growth, 10%
+                more members a year and 5% more share capital a year. They are not a forecast of the surplus you will
+                actually certify.
             </div>
 
             <div v-if="!projections.length" :class="[wrapClass, 'p-6 text-sm text-gray-500']">
@@ -55,7 +57,11 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="row in projections" :key="row.year" class="border-t border-gray-100 dark:border-gray-800">
+                        <tr
+                            v-for="row in projections"
+                            :key="row.year"
+                            class="border-t border-gray-100 dark:border-gray-800"
+                        >
                             <td :class="cellClass">{{ row.year }}</td>
                             <td :class="numClass">{{ money(row.projected_profit) }}</td>
                             <td :class="numClass">{{ row.projected_dividend_rate }}%</td>
@@ -90,6 +96,10 @@ const selected = ref(Number(props.projectionYears));
 const breadcrumbs = [{ title: 'Dividends', href: route('dividends.index') }, { title: 'Projections' }];
 
 function apply() {
-    router.get(route('dividends.analytics.projections'), { projection_years: selected.value }, { preserveState: true, replace: true });
+    router.get(
+        route('dividends.analytics.projections'),
+        { projection_years: selected.value },
+        { preserveState: true, replace: true },
+    );
 }
 </script>

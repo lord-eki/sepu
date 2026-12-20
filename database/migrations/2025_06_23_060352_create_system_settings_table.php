@@ -13,14 +13,14 @@ return new class extends Migration
     {
         Schema::create('system_settings', function (Blueprint $table) {
             $table->id();
-             $table->string('key')->unique();
+            $table->string('key')->unique();
             $table->text('value')->nullable();
             $table->string('type')->default('string'); // string, number, boolean, json
             $table->text('description')->nullable();
             $table->string('group')->default('general');
             $table->boolean('is_public')->default(false);
             $table->timestamps();
-            
+
             $table->index(['group']);
         });
     }

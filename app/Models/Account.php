@@ -2,16 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Account extends Model
 {
-     use HasFactory;
+    use HasFactory;
 
     protected $fillable = [
         'member_id', 'account_number', 'account_type', 'balance',
-        'available_balance', 'is_active', 'last_transaction_at'
+        'available_balance', 'is_active', 'last_transaction_at',
     ];
 
     protected $casts = [

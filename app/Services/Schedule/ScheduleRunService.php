@@ -48,7 +48,7 @@ class ScheduleRunService
             ->where('transaction_type', 'deposit')
             ->where('status', 'completed')
             ->where(function ($query) use ($month, $start, $end) {
-                $query->where('idempotency_key', 'like', 'sched:deposit:%:' . $month . '%')
+                $query->where('idempotency_key', 'like', 'sched:deposit:%:'.$month.'%')
                     ->orWhere(function ($legacy) use ($start, $end) {
                         $legacy->where('transaction_id', 'like', 'DEP-SCH-%')
                             ->whereBetween('processed_at', [$start, $end]);
@@ -63,7 +63,7 @@ class ScheduleRunService
     public function repaymentIdsRunForMonth(iterable $repaymentIds, string $month): array
     {
         $keys = collect($repaymentIds)->mapWithKeys(
-            fn($id) => [self::repaymentKey((int) $id, $month) => (int) $id]
+            fn ($id) => [self::repaymentKey((int) $id, $month) => (int) $id]
         );
 
         if ($keys->isEmpty()) {
@@ -72,7 +72,7 @@ class ScheduleRunService
 
         return Transaction::whereIn('idempotency_key', $keys->keys()->all())
             ->pluck('idempotency_key')
-            ->map(fn($key) => $keys[$key])
+            ->map(fn ($key) => $keys[$key])
             ->all();
     }
 
@@ -80,7 +80,7 @@ class ScheduleRunService
     public function repaymentRunCount(string $month): int
     {
         return Transaction::where('transaction_type', 'loan_repayment')
-            ->where('idempotency_key', 'like', 'sched:repay:%:' . $month)
+            ->where('idempotency_key', 'like', 'sched:repay:%:'.$month)
             ->count();
     }
 
@@ -97,7 +97,7 @@ class ScheduleRunService
 
             $transaction = $this->balances->credit($config->contributionAccount->id, $amount, [
                 'transaction_type' => 'deposit',
-                'description' => 'Schedule: Monthly deposit - ' . $this->monthLabel($month),
+                'description' => 'Schedule: Monthly deposit - '.$this->monthLabel($month),
                 'payment_method' => config('sepu.schedule_deposit_method') ?: 'bank_transfer',
                 'processed_by' => $by->id,
                 'created_by' => $by->id,
@@ -130,13 +130,13 @@ class ScheduleRunService
 
             if ($amount <= 0) {
                 throw new DomainException(
-                    'Insufficient available deposits (KES ' . number_format((float) $deposits->available_balance, 2) .
+                    'Insufficient available deposits (KES '.number_format((float) $deposits->available_balance, 2).
                         '). Amounts locked as guarantees cannot be deducted.'
                 );
             }
 
             $split = $this->allocate($repayment, $amount, $loan);
-            $description = "Schedule: Loan repayment - {$loan->loan_number} (" . $this->monthLabel($month) . ')';
+            $description = "Schedule: Loan repayment - {$loan->loan_number} (".$this->monthLabel($month).')';
             $metadata = array_merge($split, ['loan_id' => $loan->id, 'repayment_id' => $repayment->id, 'month' => $month]);
 
             $depositTransaction = $this->debitDeposits($deposits, $amount, $loan, $description, $key, $metadata, $by);
@@ -174,7 +174,7 @@ class ScheduleRunService
     private function freshDepositKey(int $memberId, string $month): string
     {
         $base = self::depositKey($memberId, $month);
-        $used = Transaction::where('idempotency_key', 'like', $base . '%')->count();
+        $used = Transaction::where('idempotency_key', 'like', $base.'%')->count();
 
         return $used === 0 ? $base : "{$base}:r{$used}";
     }
@@ -279,7 +279,7 @@ class ScheduleRunService
         ]);
     }
 
-     // Posts Dr member deposits against Cr loans, interest income and penalty income, and returns the entry.
+    // Posts Dr member deposits against Cr loans, interest income and penalty income, and returns the entry.
     private function postRepaymentJournal(Transaction $transaction, Loan $loan, float $amount, array $split, string $description, string $key, User $by): JournalEntry
     {
         $lines = [['account' => 'member_deposits', 'type' => 'debit', 'amount' => $amount, 'description' => $description]];

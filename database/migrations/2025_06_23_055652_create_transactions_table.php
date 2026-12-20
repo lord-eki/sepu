@@ -29,7 +29,7 @@ return new class extends Migration
             $table->timestamp('processed_at')->nullable();
             $table->json('metadata')->nullable(); // Store additional transaction details
             $table->timestamps();
-            
+
             $table->index(['member_id', 'transaction_type']);
             $table->index(['created_at']);
             $table->index(['status']);

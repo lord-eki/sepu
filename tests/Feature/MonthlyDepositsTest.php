@@ -79,7 +79,7 @@ it('records a journal entry for each scheduled deposit', function () {
 it('skips a member who already has a deposit from the old schedule code', function () {
     [$member, $account] = contributor();
 
-    (new Transaction())->forceFill([
+    (new Transaction)->forceFill([
         'transaction_id' => 'DEP-SCH-LEGACY1',
         'account_id' => $account->id,
         'member_id' => $member->id,

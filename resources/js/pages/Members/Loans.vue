@@ -39,7 +39,9 @@ const checkEligibility = async () => {
         isEligible.value = data.eligible;
         reasons.value = data.messages || [];
         alertType.value = data.eligible ? 'success' : 'error';
-        alertMessage.value = data.eligible ? 'You are eligible for a new loan.' : 'You are currently not eligible for a loan.';
+        alertMessage.value = data.eligible
+            ? 'You are eligible for a new loan.'
+            : 'You are currently not eligible for a loan.';
     } catch (e) {
         console.error('Eligibility check failed:', e);
         isEligible.value = false;
@@ -64,16 +66,21 @@ const getNextRepaymentDate = (loan: any) => {
     return nextDate;
 };
 
-const formatDate = (date: Date | null) => (date ? date.toLocaleDateString('en-KE', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A');
+const formatDate = (date: Date | null) =>
+    date ? date.toLocaleDateString('en-KE', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A';
 
 const totalAmount = computed(() =>
-    props.loans.filter((l) => ['active', 'disbursed'].includes(l.status)).reduce((sum, loan) => sum + Number(loan.outstanding_balance || 0), 0),
+    props.loans
+        .filter((l) => ['active', 'disbursed'].includes(l.status))
+        .reduce((sum, loan) => sum + Number(loan.outstanding_balance || 0), 0),
 );
 
 const activeLoans = computed(() => props.loans.filter((l) => ['active', 'disbursed'].includes(l.status)));
 
 const formattedTotalAmount = computed(() => Number(totalAmount.value).toLocaleString());
-const canApplyLoan = computed(() => !props.loans.length || props.loans.every((l) => ['completed', 'rejected'].includes(l.status)));
+const canApplyLoan = computed(
+    () => !props.loans.length || props.loans.every((l) => ['completed', 'rejected'].includes(l.status)),
+);
 
 // Determine most recent or relevant loan status
 const currentLoanStatus = computed(() => {
@@ -125,7 +132,9 @@ const currentLoanMessage = computed(() => {
 
                 <div class="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                     <div>
-                        <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-orange-500/90 px-3 py-1 backdrop-blur">
+                        <div
+                            class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-orange-500/90 px-3 py-1 backdrop-blur"
+                        >
                             <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
 
                             <span class="text-xs text-white"> SEPU SACCO </span>
@@ -186,7 +195,9 @@ const currentLoanMessage = computed(() => {
                         </li>
                     </ul>
 
-                    <p v-else-if="isEligible" class="mt-2 text-sm opacity-80">NB: Only applicable if you have no active unpaid loans.</p>
+                    <p v-else-if="isEligible" class="mt-2 text-sm opacity-80">
+                        NB: Only applicable if you have no active unpaid loans.
+                    </p>
                 </div>
             </transition>
 
@@ -231,7 +242,9 @@ const currentLoanMessage = computed(() => {
                             <div>
                                 <p class="text-sm text-slate-500 dark:text-slate-400">Total Balance Due</p>
 
-                                <h3 class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">KES {{ formattedTotalAmount }}</h3>
+                                <h3 class="mt-3 text-2xl font-bold text-slate-900 dark:text-white">
+                                    KES {{ formattedTotalAmount }}
+                                </h3>
                             </div>
 
                             <div
@@ -255,7 +268,8 @@ const currentLoanMessage = computed(() => {
                                 <h3
                                     class="mt-3 text-sm font-semibold capitalize"
                                     :class="{
-                                        'text-green-700 dark:text-green-400': currentLoanStatus === 'completed' || currentLoanStatus === 'approved',
+                                        'text-green-700 dark:text-green-400':
+                                            currentLoanStatus === 'completed' || currentLoanStatus === 'approved',
 
                                         'text-orange-600 dark:text-orange-400': currentLoanStatus === 'active',
 
@@ -264,7 +278,8 @@ const currentLoanMessage = computed(() => {
                                         'text-yellow-600 dark:text-yellow-400':
                                             currentLoanStatus === 'pending' || currentLoanStatus === 'under_review',
 
-                                        'text-red-600 dark:text-red-400': currentLoanStatus === 'rejected' || currentLoanStatus === 'defaulted',
+                                        'text-red-600 dark:text-red-400':
+                                            currentLoanStatus === 'rejected' || currentLoanStatus === 'defaulted',
 
                                         'text-slate-500 dark:text-slate-400': !currentLoanStatus,
                                     }"
@@ -292,7 +307,9 @@ const currentLoanMessage = computed(() => {
                     <div>
                         <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Loan History</h2>
 
-                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">All your loan applications and repayments.</p>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            All your loan applications and repayments.
+                        </p>
                     </div>
                 </div>
 
@@ -344,7 +361,11 @@ const currentLoanMessage = computed(() => {
                                 <!-- Balance -->
                                 <td class="px-6 py-5 font-semibold text-slate-900 dark:text-white">
                                     KES
-                                    {{ ['active', 'disbursed'].includes(loan.status) ? Number(loan.outstanding_balance).toLocaleString() : '0' }}
+                                    {{
+                                        ['active', 'disbursed'].includes(loan.status)
+                                            ? Number(loan.outstanding_balance).toLocaleString()
+                                            : '0'
+                                    }}
                                 </td>
 
                                 <!-- Next Repayment -->
@@ -362,18 +383,20 @@ const currentLoanMessage = computed(() => {
                                                 'approved',
                                             ].includes(loan.status),
 
-                                            'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300': [
-                                                'active',
-                                                'under_review',
-                                            ].includes(loan.status),
+                                            'bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300':
+                                                ['active', 'under_review'].includes(loan.status),
 
-                                            'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300': loan.status === 'pending',
+                                            'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300':
+                                                loan.status === 'pending',
 
-                                            'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300': loan.status === 'rejected',
+                                            'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300':
+                                                loan.status === 'rejected',
 
-                                            'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300': loan.status === 'defaulted',
+                                            'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300':
+                                                loan.status === 'defaulted',
 
-                                            'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300': loan.status === 'disbursed',
+                                            'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300':
+                                                loan.status === 'disbursed',
                                         }"
                                     >
                                         {{ loan.status }}
@@ -394,11 +417,15 @@ const currentLoanMessage = computed(() => {
                             <!-- EMPTY -->
                             <tr v-if="!props.loans.length">
                                 <td colspan="7" class="px-6 py-16 text-center">
-                                    <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+                                    <div
+                                        class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800"
+                                    >
                                         <Plus class="h-8 w-8 text-slate-400 dark:text-slate-500" />
                                     </div>
 
-                                    <h3 class="mt-5 text-lg font-semibold text-slate-800 dark:text-white">No Loans Found</h3>
+                                    <h3 class="mt-5 text-lg font-semibold text-slate-800 dark:text-white">
+                                        No Loans Found
+                                    </h3>
 
                                     <p class="mx-auto mt-2 max-w-md text-sm text-slate-500 dark:text-slate-400">
                                         Once you apply for a loan, it will appear here.

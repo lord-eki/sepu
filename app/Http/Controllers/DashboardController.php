@@ -2,24 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use Inertia\Inertia;
-use App\Models\Member;
 use App\Models\Account;
-use App\Models\Loan;
-use App\Models\Transaction;
-use App\Models\PaymentVoucher;
-use App\Models\Notification;
-use Carbon\Carbon;
 use App\Models\Budget;
+use App\Models\Loan;
+use App\Models\Member;
+use App\Models\Notification;
+use App\Models\PaymentVoucher;
+use App\Models\Transaction;
 use App\Support\ErrorMessage;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
     /**
-     * Main dashboard 
+     * Main dashboard
      */
     public function index()
     {
@@ -36,7 +36,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Admin Dashboard 
+     * Admin Dashboard
      */
     private function adminDashboard()
     {
@@ -60,14 +60,12 @@ class DashboardController extends Controller
                 'today' => Transaction::whereDate('created_at', today())->count(),
                 'this_week' => Transaction::whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
                 'this_month' => Transaction::whereMonth('created_at', now()->month)->count(),
-            ]
+            ],
         ];
 
         $recentActivities = $this->getRecentActivities();
         $pendingApprovals = $this->getPendingApprovals();
         $systemHealth = $this->getSystemHealth();
-
-
 
         return Inertia::render('Admin/Dashboard', [
             'stats' => $stats,
@@ -76,8 +74,6 @@ class DashboardController extends Controller
             'systemHealth' => $systemHealth,
         ]);
     }
-
-
 
     public function pendingMembers()
     {
@@ -118,25 +114,22 @@ class DashboardController extends Controller
                 ->latest()
                 ->get();
 
-
             return response()->json([
                 'pending' => $pendingMembers,
                 'approvedAwaitingActivation' => $approvedAwaitingActivation,
                 'approvedButUnpaid' => $approvedButUnpaid,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error fetching members: ' . ErrorMessage::from($e));
+            Log::error('Error fetching members: '.ErrorMessage::from($e));
+
             return response()->json(['error' => 'Error fetching members'], 500);
         }
     }
-
-
 
     public function pendingMembersPage()
     {
         return Inertia::render('Admin/PendingMembers');
     }
-
 
     /**
      * Management Dashboard - Strategic overview
@@ -164,7 +157,7 @@ class DashboardController extends Controller
                     ->where('created_at', '<', now()->subDays(7))
                     ->count(),
                 'pending_reviews' => Loan::where('status', 'under_review')->count(),
-            ]
+            ],
         ];
 
         $monthlyTrends = $this->getMonthlyTrends();
@@ -178,7 +171,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Accountant Dashboard 
+     * Accountant Dashboard
      */
     private function accountantDashboard()
     {
@@ -196,7 +189,7 @@ class DashboardController extends Controller
                 'pending_approval' => PaymentVoucher::where('status', 'pending')->count(),
                 'approved_unpaid' => PaymentVoucher::where('status', 'approved')->count(),
                 'total_pending_amount' => PaymentVoucher::where('status', 'approved')->sum('amount'),
-            ]
+            ],
         ];
 
         $pendingTransactions = Transaction::where('status', 'pending')
@@ -216,7 +209,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Loan Officer Dashboard 
+     * Loan Officer Dashboard
      */
     private function loanOfficerDashboard()
     {
@@ -238,7 +231,7 @@ class DashboardController extends Controller
                     ->whereMonth('disbursement_date', now()->month)
                     ->whereYear('disbursement_date', now()->year)
                     ->sum('disbursed_amount'),
-            ]
+            ],
         ];
 
         $pendingApplications = Loan::where('status', 'pending')
@@ -248,7 +241,6 @@ class DashboardController extends Controller
             ->with('member')->orderBy('days_in_arrears', 'desc')->take(10)->get();
 
         $loanPerformanceMetrics = $this->getLoanPerformanceMetrics();
-
 
         return Inertia::render('Officer/Dashboard', [
             'stats' => $stats,
@@ -266,7 +258,7 @@ class DashboardController extends Controller
         $user = Auth::user();
         $member = $user->member;
 
-        if (!$member) {
+        if (! $member) {
             return redirect()->route('profile.complete');
         }
 
@@ -279,14 +271,17 @@ class DashboardController extends Controller
 
             case 'inactive':
                 Auth::logout();
+
                 return redirect()->route('login')->with('error', 'Your membership is inactive. Please contact support.');
 
             case 'suspended':
                 Auth::logout();
+
                 return redirect()->route('login')->with('error', 'Your membership has been suspended. Contact the SACCO administration for assistance.');
 
             case 'rejected':
                 Auth::logout();
+
                 return redirect()->route('login')->with('error', 'Your membership application was rejected. Please reach out to admin for clarification.');
 
             case 'active':
@@ -294,9 +289,9 @@ class DashboardController extends Controller
 
             default:
                 Auth::logout();
+
                 return redirect()->route('login')->with('error', 'Your membership status is invalid. Please contact support.');
         }
-
 
         $accounts = Account::where('member_id', $member->id)->get()->keyBy('account_type');
 
@@ -315,7 +310,7 @@ class DashboardController extends Controller
                 'next_payment_due' => Loan::where('member_id', $member->id)
                     ->where('status', 'active')
                     ->min('first_repayment_date'),
-            ]
+            ],
         ];
 
         $recentTransactions = Transaction::where('member_id', $member->id)
@@ -346,7 +341,7 @@ class DashboardController extends Controller
                 ->latest()
                 ->take(5)
                 ->get()
-                ->map(fn($t) => [
+                ->map(fn ($t) => [
                     'type' => 'transaction',
                     'id' => $t->id,
                     'description' => "{$t->member->first_name} {$t->member->last_name} - {$t->transaction_type}",
@@ -363,7 +358,7 @@ class DashboardController extends Controller
                 ->latest()
                 ->take(3)
                 ->get()
-                ->map(fn($l) => [
+                ->map(fn ($l) => [
                     'type' => 'loan_application',
                     'id' => $l->id,
                     'description' => "{$l->member->first_name} {$l->member->last_name} - Loan Application",
@@ -377,7 +372,7 @@ class DashboardController extends Controller
                 ->latest()
                 ->take(3)
                 ->get()
-                ->map(fn($m) => [
+                ->map(fn ($m) => [
                     'type' => 'member',
                     'id' => $m->id,
                     'description' => "{$m->first_name} {$m->last_name} - Membership Application",
@@ -391,7 +386,6 @@ class DashboardController extends Controller
             ->take(10)
             ->values();
     }
-
 
     private function getPendingApprovals()
     {

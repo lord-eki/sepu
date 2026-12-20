@@ -23,7 +23,7 @@ class UpdateFinancialSettingsRequest extends FormRequest
     public function rules(): array
     {
         return [
-             'min_savings_balance' => ['required', 'numeric', 'min:0'],
+            'min_savings_balance' => ['required', 'numeric', 'min:0'],
             'max_savings_balance' => ['nullable', 'numeric', 'min:0'],
             'savings_interest_rate' => ['required', 'numeric', 'min:0', 'max:100'],
             'savings_interest_calculation' => ['required', 'in:daily,monthly,quarterly,annually'],
@@ -51,7 +51,7 @@ class UpdateFinancialSettingsRequest extends FormRequest
             'dividend_processing_fee' => ['nullable', 'numeric', 'min:0'],
             'budget_variance_threshold' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'budget_approval_required' => ['boolean'],
-            'budget_over_expenditure_allowed' => ['boolean']
+            'budget_over_expenditure_allowed' => ['boolean'],
         ];
     }
 }

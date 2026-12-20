@@ -19,7 +19,7 @@ use Tests\Support\Scenario;
 beforeEach(function () {
     Storage::fake('local');
     Scenario::chart();
-    (new ChartOfAccount())->forceFill([
+    (new ChartOfAccount)->forceFill([
         'account_code' => '51000', 'account_name' => 'Staff Costs', 'account_type' => 'expense',
         'account_category' => 'operating_expenses', 'normal_balance' => 'debit',
     ])->save();
@@ -71,7 +71,7 @@ function labelRow(Worksheet $sheet, string $label): ?int
 // Reads the number beside a label in column B.
 function valueBeside(Worksheet $sheet, string $label): mixed
 {
-    return $sheet->getCell('B' . labelRow($sheet, $label))->getValue();
+    return $sheet->getCell('B'.labelRow($sheet, $label))->getValue();
 }
 
 // Creates a completed transaction for a member in a given date.
@@ -79,8 +79,8 @@ function packTransaction($test, Member $member, Account $account, string $type, 
 {
     static $n = 0;
 
-    (new Transaction())->forceFill([
-        'transaction_id' => 'PACK-' . ++$n,
+    (new Transaction)->forceFill([
+        'transaction_id' => 'PACK-'.++$n,
         'account_id' => $account->id,
         'member_id' => $member->id,
         'transaction_type' => $type,
@@ -89,7 +89,7 @@ function packTransaction($test, Member $member, Account $account, string $type, 
         'balance_after' => $amount,
         'description' => 'Test',
         'status' => $status,
-        'processed_at' => $date . ' 10:00:00',
+        'processed_at' => $date.' 10:00:00',
     ])->save();
 }
 

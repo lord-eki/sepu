@@ -4,19 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTransactionRequest;
 use App\Http\Requests\UpdateTransactionRequest;
-use App\Models\Transaction;
 use App\Models\Account;
 use App\Models\Member;
+use App\Models\Transaction;
 use App\Services\Accounts\AccountBalanceService;
 use App\Support\ErrorMessage;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
-use Exception;
-use Inertia\Inertia;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use DomainException;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
 
 class TransactionController extends Controller
 {
@@ -156,7 +156,7 @@ class TransactionController extends Controller
             ->findOrFail($id);
 
         return Inertia::render('Transactions/Show', [
-            'transaction' => $transaction
+            'transaction' => $transaction,
         ]);
     }
 
@@ -171,7 +171,7 @@ class TransactionController extends Controller
         if ($transaction->status !== 'pending') {
             return response()->json([
                 'success' => false,
-                'message' => 'Only pending transactions can be edited'
+                'message' => 'Only pending transactions can be edited',
             ], 400);
         }
 
@@ -183,7 +183,7 @@ class TransactionController extends Controller
                 'transaction' => $transaction,
                 'transactionTypes' => $this->getManualTransactionTypes(),
                 'paymentMethods' => array_diff_key($this->getPaymentMethods(), ['system_transfer' => true]),
-            ]
+            ],
         ]);
     }
 
@@ -199,7 +199,7 @@ class TransactionController extends Controller
         try {
             $transaction->update(array_merge($request->validated(), ['created_by' => Auth::id()]));
         } catch (Exception $e) {
-            return $this->updateFailed($request, 'Transaction update failed: ' . ErrorMessage::from($e), 400);
+            return $this->updateFailed($request, 'Transaction update failed: '.ErrorMessage::from($e), 400);
         }
 
         if ($request->wantsJson()) {
@@ -233,7 +233,7 @@ class TransactionController extends Controller
         if ($transaction->status !== 'pending') {
             return response()->json([
                 'success' => false,
-                'message' => 'Only pending transactions can be deleted'
+                'message' => 'Only pending transactions can be deleted',
             ], 400);
         }
 
@@ -246,14 +246,14 @@ class TransactionController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Transaction deleted successfully'
+                'message' => 'Transaction deleted successfully',
             ]);
         } catch (Exception $e) {
             DB::rollback();
 
             return response()->json([
                 'success' => false,
-                'message' => 'Transaction deletion failed: ' . ErrorMessage::from($e)
+                'message' => 'Transaction deletion failed: '.ErrorMessage::from($e),
             ], 400);
         }
     }
@@ -276,9 +276,9 @@ class TransactionController extends Controller
             return redirect()
                 ->route('transactions.index')
                 ->with('success', 'Transaction approved successfully.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return back()->withErrors([
-                'general' => 'Transaction approval failed: ' . ErrorMessage::from($e),
+                'general' => 'Transaction approval failed: '.ErrorMessage::from($e),
             ]);
         }
     }
@@ -297,15 +297,15 @@ class TransactionController extends Controller
                 $transaction = Transaction::whereKey($id)->lockForUpdate()->firstOrFail();
 
                 if ($transaction->status !== 'pending') {
-                    throw new \DomainException('Only pending transactions can be rejected.');
+                    throw new DomainException('Only pending transactions can be rejected.');
                 }
 
                 $transaction->update([
-                    'status'   => 'failed',
+                    'status' => 'failed',
                     'metadata' => array_merge($transaction->metadata ?? [], [
                         'rejection_reason' => $request->rejection_reason,
-                        'rejected_by'      => Auth::id(),
-                        'rejected_at'      => now()->toDateTimeString(),
+                        'rejected_by' => Auth::id(),
+                        'rejected_at' => now()->toDateTimeString(),
                     ]),
                 ]);
             });
@@ -313,9 +313,9 @@ class TransactionController extends Controller
             return redirect()
                 ->route('transactions.index')
                 ->with('success', 'Transaction rejected successfully.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return back()->withErrors([
-                'general' => 'Transaction rejection failed: ' . ErrorMessage::from($e),
+                'general' => 'Transaction rejection failed: '.ErrorMessage::from($e),
             ]);
         }
     }
@@ -341,14 +341,12 @@ class TransactionController extends Controller
             return redirect()
                 ->route('transactions.index')
                 ->with('success', 'Transaction reversed successfully.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return back()->withErrors([
-                'general' => 'Transaction reversal failed: ' . ErrorMessage::from($e),
+                'general' => 'Transaction reversal failed: '.ErrorMessage::from($e),
             ]);
         }
     }
-
-
 
     public function myStatement(Request $request)
     {
@@ -382,11 +380,10 @@ class TransactionController extends Controller
             'closing_balance' => $closingBalance,
             'period' => [
                 'from' => $from->toDateString(),
-                'to'   => $to->toDateString(),
-            ]
+                'to' => $to->toDateString(),
+            ],
         ]);
     }
-
 
     public function myStatementPdf(Request $request)
     {
@@ -419,13 +416,11 @@ class TransactionController extends Controller
             'opening_balance' => $openingBalance,
             'closing_balance' => $closingBalance,
             'from' => $from->toDateString(),
-            'to' => $to->toDateString()
+            'to' => $to->toDateString(),
         ]);
 
         return $pdf->stream('transaction-statement.pdf');
     }
-
-
 
     /**
      * Get transaction statistics.
@@ -473,7 +468,7 @@ class TransactionController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $statistics
+            'data' => $statistics,
         ]);
     }
 

@@ -5,26 +5,26 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PaymentVoucherRequest;
 use App\Http\Requests\StorePaymentVoucherRequest;
 use App\Http\Requests\UpdatePaymentVoucherRequest;
-use App\Models\PaymentVoucher;
+use App\Models\Account;
 use App\Models\BudgetItem;
+use App\Models\ChartOfAccount;
 use App\Models\Loan;
 use App\Models\Member;
+use App\Models\PaymentVoucher;
 use App\Models\User;
+use App\Services\Vouchers\VoucherPaymentService;
+use App\Support\ErrorMessage;
+use Barryvdh\DomPDF\Facade\Pdf;
+use DomainException;
+use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
-use App\Models\Account;
-use App\Models\ChartOfAccount;
-use App\Services\Vouchers\VoucherPaymentService;
-use App\Support\ErrorMessage;
-use Barryvdh\DomPDF\Facade\Pdf;
-use DomainException;
-use Exception;
-use Illuminate\Support\Arr;
 use Throwable;
 
 class PaymentVoucherController extends Controller
@@ -104,7 +104,7 @@ class PaymentVoucherController extends Controller
             'members' => Member::active()
                 ->with('user:id,phone')
                 ->get()
-                ->map(fn($member) => [
+                ->map(fn ($member) => [
                     'id' => $member->id,
                     'first_name' => $member->first_name,
                     'last_name' => $member->last_name,
@@ -187,13 +187,12 @@ class PaymentVoucherController extends Controller
         ]);
     }
 
-
     /**
      * Show the form for editing the specified payment voucher.
      */
     public function edit(PaymentVoucher $voucher)
     {
-        if (!$this->canEdit($voucher)) {
+        if (! $this->canEdit($voucher)) {
             return redirect()->back()->withErrors(['error' => 'You cannot edit this voucher.']);
         }
 
@@ -221,7 +220,7 @@ class PaymentVoucherController extends Controller
      */
     public function update(UpdatePaymentVoucherRequest $request, PaymentVoucher $voucher)
     {
-        if (!$this->canEdit($voucher)) {
+        if (! $this->canEdit($voucher)) {
             return redirect()->back()->withErrors(['error' => 'You cannot edit this voucher.']);
         }
 
@@ -253,7 +252,7 @@ class PaymentVoucherController extends Controller
      */
     public function destroy(PaymentVoucher $voucher)
     {
-        if (!$this->canDelete($voucher)) {
+        if (! $this->canDelete($voucher)) {
             return redirect()->back()->withErrors(['error' => 'You cannot delete this voucher.']);
         }
 
@@ -274,10 +273,10 @@ class PaymentVoucherController extends Controller
                 ->with('success', 'Payment voucher deleted successfully.');
         } catch (Exception $e) {
             DB::rollBack();
+
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
         }
     }
-
 
     // Stores the uploaded files and returns their details for the voucher.
     private function storeDocuments(array $files): array
@@ -308,14 +307,14 @@ class PaymentVoucherController extends Controller
     // Throws when the budget line cannot cover the amount.
     private function assertWithinBudget(int|string|null $budgetItemId, float $amount): void
     {
-        if (!$budgetItemId) {
+        if (! $budgetItemId) {
             return;
         }
 
         $item = BudgetItem::whereKey($budgetItemId)->lockForUpdate()->first();
 
         if ($item && (float) $item->remaining_amount < $amount) {
-            throw new DomainException('Insufficient budget allocation. Available: ' . number_format((float) $item->remaining_amount, 2));
+            throw new DomainException('Insufficient budget allocation. Available: '.number_format((float) $item->remaining_amount, 2));
         }
     }
 
@@ -344,7 +343,7 @@ class PaymentVoucherController extends Controller
      */
     public function approve(Request $request, PaymentVoucher $voucher)
     {
-        if (!$this->canApprove($voucher)) {
+        if (! $this->canApprove($voucher)) {
             return redirect()->back()->withErrors(['error' => 'You cannot approve this voucher.']);
         }
 
@@ -372,8 +371,9 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.show', $voucher)
                 ->with('success', 'Payment voucher approved successfully.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
+
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
         }
     }
@@ -383,7 +383,7 @@ class PaymentVoucherController extends Controller
      */
     public function reject(Request $request, PaymentVoucher $voucher)
     {
-        if (!$this->canApprove($voucher)) {
+        if (! $this->canApprove($voucher)) {
             return redirect()->back()->withErrors(['error' => 'You cannot reject this voucher.']);
         }
 
@@ -411,8 +411,9 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.show', $voucher)
                 ->with('success', 'Payment voucher rejected.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
+
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
         }
     }
@@ -422,7 +423,7 @@ class PaymentVoucherController extends Controller
      */
     public function pay(PaymentVoucherRequest $request, PaymentVoucher $voucher, VoucherPaymentService $payments)
     {
-        if (!$this->canPay($voucher)) {
+        if (! $this->canPay($voucher)) {
             return redirect()->back()->withErrors(['error' => 'You cannot process payment for this voucher.']);
         }
 
@@ -446,7 +447,7 @@ class PaymentVoucherController extends Controller
      */
     public function cancel(Request $request, PaymentVoucher $voucher)
     {
-        if (!in_array($voucher->status, ['pending', 'approved'])) {
+        if (! in_array($voucher->status, ['pending', 'approved'])) {
             return redirect()->back()->withErrors(['error' => 'Only pending or approved vouchers can be cancelled.']);
         }
 
@@ -473,9 +474,10 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.show', $voucher)
                 ->with('success', 'Payment voucher cancelled.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' =>  ErrorMessage::from($e)]);
+
+            return back()->withErrors(['error' => ErrorMessage::from($e)]);
         }
     }
 
@@ -518,8 +520,9 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.show', $voucher)
                 ->with('success', 'Documents uploaded successfully.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
+
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
         }
     }
@@ -559,8 +562,9 @@ class PaymentVoucherController extends Controller
 
             return redirect()->route('vouchers.show', $voucher)
                 ->with('success', 'Document deleted successfully.');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
+
             return back()->withErrors(['error' => ErrorMessage::from($e)]);
         }
     }
@@ -652,7 +656,6 @@ class PaymentVoucherController extends Controller
     /**
      * Helper methods
      */
-
     private function generateVoucherNumber()
     {
         $year = date('Y');
@@ -662,7 +665,7 @@ class PaymentVoucherController extends Controller
             ->orderBy('id', 'desc')
             ->first();
 
-        $sequence = $lastVoucher ? (int)substr($lastVoucher->voucher_number, -4) + 1 : 1;
+        $sequence = $lastVoucher ? (int) substr($lastVoucher->voucher_number, -4) + 1 : 1;
 
         return sprintf('PV%s%s%04d', $year, $month, $sequence);
     }
@@ -703,7 +706,7 @@ class PaymentVoucherController extends Controller
             return false;
         }
 
-        if (!in_array($user->role, ['admin', 'management', 'accountant'])) {
+        if (! in_array($user->role, ['admin', 'management', 'accountant'])) {
             return false;
         }
 
@@ -715,7 +718,7 @@ class PaymentVoucherController extends Controller
     {
         $user = Auth::user();
 
-        if (!in_array($user->role, ['admin', 'management', 'accountant'])) {
+        if (! in_array($user->role, ['admin', 'management', 'accountant'])) {
             return false;
         }
 
@@ -730,7 +733,7 @@ class PaymentVoucherController extends Controller
     {
         $user = Auth::user();
 
-        if ($voucher->created_by !== $user->id && !in_array($user->role, ['admin', 'management'])) {
+        if ($voucher->created_by !== $user->id && ! in_array($user->role, ['admin', 'management'])) {
             return false;
         }
 
@@ -747,7 +750,6 @@ class PaymentVoucherController extends Controller
 
         return $voucher->status === 'pending';
     }
-
 
     private function notifyApprovers(PaymentVoucher $voucher)
     {
@@ -775,7 +777,7 @@ class PaymentVoucherController extends Controller
         $creator = User::find($voucher->created_by);
         if ($creator) {
             $creator->notifications()->create([
-                'title' => 'Payment Voucher ' . ucfirst($status),
+                'title' => 'Payment Voucher '.ucfirst($status),
                 'message' => "Your voucher {$voucher->voucher_number} has been {$status}.",
                 'type' => 'voucher',
                 'metadata' => [
@@ -791,7 +793,7 @@ class PaymentVoucherController extends Controller
             $loan = Loan::with('member.user')->find($voucher->loan_id);
             if ($loan && $loan->member && $loan->member->user) {
                 $loan->member->user->notifications()->create([
-                    'title' => 'Loan Disbursement ' . ucfirst($status),
+                    'title' => 'Loan Disbursement '.ucfirst($status),
                     'message' => "Disbursement voucher for your loan has been {$status}.",
                     'type' => 'loan',
                     'metadata' => [
@@ -804,8 +806,6 @@ class PaymentVoucherController extends Controller
             }
         }
     }
-
-
 
     /**
      * Preview voucher as PDF
@@ -823,12 +823,11 @@ class PaymentVoucherController extends Controller
         $pdf = Pdf::loadView('vouchers.pdf', compact('voucher'))
             ->setPaper('a4');
 
-        return $pdf->stream('Voucher-' . $voucher->voucher_number . '.pdf');
+        return $pdf->stream('Voucher-'.$voucher->voucher_number.'.pdf');
     }
 
-
     /**
-     * Duplicate voucher 
+     * Duplicate voucher
      */
     public function duplicate(PaymentVoucher $voucher)
     {

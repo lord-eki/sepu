@@ -44,7 +44,7 @@ return new class extends Migration
             $table->id();
             $table->string('entry_number')->unique();
             $table->date('entry_date');
-            $table->string('reference_type')->nullable(); 
+            $table->string('reference_type')->nullable();
             $table->unsignedBigInteger('reference_id')->nullable();
             $table->text('description');
             $table->decimal('total_debit', 15, 2)->default(0);
@@ -74,5 +74,4 @@ return new class extends Migration
             $table->index('account_id');
         });
     }
-
 };

@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Carbon\Carbon;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,12 +16,11 @@ class StoreBudgetRequest extends FormRequest
         return true;
     }
 
-  
-       // Rules for creating a budget with its lines.
+    // Rules for creating a budget with its lines.
     public function rules(): array
     {
         return [
-            'budget_year' => ['required', 'integer', 'min:' . Carbon::now()->year, 'max:' . (Carbon::now()->year + 5), Rule::unique('budgets', 'budget_year')],
+            'budget_year' => ['required', 'integer', 'min:'.Carbon::now()->year, 'max:'.(Carbon::now()->year + 5), Rule::unique('budgets', 'budget_year')],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'total_budget' => ['required', 'numeric', 'min:0'],

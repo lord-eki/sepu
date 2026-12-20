@@ -1,7 +1,15 @@
 <template>
     <!-- Loader Overlay -->
-    <div v-if="form.processing" class="fixed inset-0 z-50 flex cursor-wait flex-col items-center justify-center bg-gray-800/50">
-        <svg class="h-10 w-10 animate-spin text-orange-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+    <div
+        v-if="form.processing"
+        class="fixed inset-0 z-50 flex cursor-wait flex-col items-center justify-center bg-gray-800/50"
+    >
+        <svg
+            class="h-10 w-10 animate-spin text-orange-500"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+        >
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>
@@ -43,17 +51,30 @@
                         :class="flashType === 'success' ? 'text-green-600' : 'text-red-600'"
                     />
                     <p class="ml-3 text-sm">{{ flashMessage }}</p>
-                    <button type="button" class="ml-auto text-gray-500 hover:text-gray-700" @click="flashMessage = null">✕</button>
+                    <button
+                        type="button"
+                        class="ml-auto text-gray-500 hover:text-gray-700"
+                        @click="flashMessage = null"
+                    >
+                        ✕
+                    </button>
                 </div>
             </transition>
 
             <!-- Import Errors -->
-            <div v-if="importErrors && importErrors.length > 0" class="mb-4 rounded-md border-l-4 border-yellow-400 bg-yellow-50 p-4 shadow-sm">
+            <div
+                v-if="importErrors && importErrors.length > 0"
+                class="mb-4 rounded-md border-l-4 border-yellow-400 bg-yellow-50 p-4 shadow-sm"
+            >
                 <div class="flex items-start">
                     <AlertCircle class="mt-0.5 h-6 w-6 flex-shrink-0 text-yellow-600" />
                     <div class="ml-3 flex-1">
-                        <h3 class="text-base font-bold text-yellow-900">Import Errors - {{ importErrors.length }} row(s) failed</h3>
-                        <p class="mt-1 text-sm text-yellow-700">Please review and fix the following errors, then re-import the file.</p>
+                        <h3 class="text-base font-bold text-yellow-900">
+                            Import Errors - {{ importErrors.length }} row(s) failed
+                        </h3>
+                        <p class="mt-1 text-sm text-yellow-700">
+                            Please review and fix the following errors, then re-import the file.
+                        </p>
                         <div class="mt-3">
                             <button
                                 @click="showErrors = !showErrors"
@@ -80,7 +101,11 @@
                                                 {{ error.name || 'Unknown Member' }}
                                             </p>
                                             <div class="mt-2 space-y-1">
-                                                <div v-for="(msg, idx) in error.errors" :key="idx" class="flex items-start text-sm text-red-700">
+                                                <div
+                                                    v-for="(msg, idx) in error.errors"
+                                                    :key="idx"
+                                                    class="flex items-start text-sm text-red-700"
+                                                >
                                                     <span class="mr-2 text-red-500">•</span>
                                                     <span>{{ msg }}</span>
                                                 </div>
@@ -150,7 +175,13 @@
                             <form @submit.prevent="submitImport" class="space-y-4">
                                 <!-- File Input -->
                                 <div>
-                                    <input type="file" ref="fileInput" accept=".csv,.xlsx,.xls" class="hidden" @change="handleFileSelect" />
+                                    <input
+                                        type="file"
+                                        ref="fileInput"
+                                        accept=".csv,.xlsx,.xls"
+                                        class="hidden"
+                                        @change="handleFileSelect"
+                                    />
 
                                     <div
                                         v-if="!selectedFile"
@@ -159,8 +190,12 @@
                                     >
                                         <FileSpreadsheet class="mx-auto h-12 w-12 text-gray-400" />
                                         <div class="mt-2 flex flex-col items-center">
-                                            <span class="text-darkBlue block text-sm font-medium">Click to upload Excel/CSV file</span>
-                                            <span class="mt-1 block text-xs text-gray-500">XLS, XLSX, or CSV up to 5MB</span>
+                                            <span class="text-darkBlue block text-sm font-medium"
+                                                >Click to upload Excel/CSV file</span
+                                            >
+                                            <span class="mt-1 block text-xs text-gray-500"
+                                                >XLS, XLSX, or CSV up to 5MB</span
+                                            >
                                         </div>
                                     </div>
 
@@ -170,17 +205,27 @@
                                             <div class="flex items-center">
                                                 <FileSpreadsheet class="h-8 w-8 text-green-600" />
                                                 <div class="ml-3">
-                                                    <p class="text-sm font-medium text-gray-900">{{ selectedFile.name }}</p>
-                                                    <p class="text-xs text-gray-500">{{ formatFileSize(selectedFile.size) }}</p>
+                                                    <p class="text-sm font-medium text-gray-900">
+                                                        {{ selectedFile.name }}
+                                                    </p>
+                                                    <p class="text-xs text-gray-500">
+                                                        {{ formatFileSize(selectedFile.size) }}
+                                                    </p>
                                                 </div>
                                             </div>
-                                            <button type="button" @click="removeFile" class="text-red-600 hover:text-red-800 focus:outline-none">
+                                            <button
+                                                type="button"
+                                                @click="removeFile"
+                                                class="text-red-600 hover:text-red-800 focus:outline-none"
+                                            >
                                                 <X class="h-5 w-5" />
                                             </button>
                                         </div>
                                     </div>
 
-                                    <p v-if="form.errors.file" class="mt-2 text-sm text-red-600">{{ form.errors.file }}</p>
+                                    <p v-if="form.errors.file" class="mt-2 text-sm text-red-600">
+                                        {{ form.errors.file }}
+                                    </p>
                                 </div>
 
                                 <!-- Preview Info -->

@@ -23,8 +23,8 @@ class UpdateUtilizationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'amount'      => ['required','numeric|min:0'],
-            'description' => ['nullable','string|max:255'],
+            'amount' => ['required', 'numeric|min:0'],
+            'description' => ['nullable', 'string|max:255'],
         ];
     }
 }

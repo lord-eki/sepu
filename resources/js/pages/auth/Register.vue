@@ -70,7 +70,9 @@ const submit = () => {
 
                 <!-- Email -->
                 <div class="grid gap-1.5">
-                    <Label for="email" class="text-sm font-medium text-gray-700 dark:text-gray-200">Email address</Label>
+                    <Label for="email" class="text-sm font-medium text-gray-700 dark:text-gray-200"
+                        >Email address</Label
+                    >
                     <Input
                         id="email"
                         type="email"
@@ -96,7 +98,9 @@ const submit = () => {
                             v-model="selectedCode"
                             class="bg-white/80 px-3 py-1.5 text-sm text-gray-900 focus:outline-none dark:bg-gray-800/60 dark:text-gray-100"
                         >
-                            <option v-for="c in countryCodes" :key="c.code" :value="c.code">{{ c.flag }} {{ c.code }}</option>
+                            <option v-for="c in countryCodes" :key="c.code" :value="c.code">
+                                {{ c.flag }} {{ c.code }}
+                            </option>
                         </select>
 
                         <!-- Phone input -->
@@ -133,7 +137,9 @@ const submit = () => {
 
                 <!-- Confirm Password -->
                 <div class="grid gap-1.5">
-                    <Label for="password_confirmation" class="text-sm font-medium text-gray-700 dark:text-gray-200"> Confirm password </Label>
+                    <Label for="password_confirmation" class="text-sm font-medium text-gray-700 dark:text-gray-200">
+                        Confirm password
+                    </Label>
                     <Input
                         id="password_confirmation"
                         type="password"

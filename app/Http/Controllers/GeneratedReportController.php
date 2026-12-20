@@ -29,7 +29,7 @@ class GeneratedReportController extends Controller
             404
         );
 
-        return Storage::disk('local')->download($report->file_path, 'SEPU-monthly-reports-' . $report->period_start->format('Y-m') . '.xlsx');
+        return Storage::disk('local')->download($report->file_path, 'SEPU-monthly-reports-'.$report->period_start->format('Y-m').'.xlsx');
     }
 
     // Queues the report pack for a chosen month.

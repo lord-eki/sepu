@@ -9,5 +9,4 @@ return new class extends Migration
     {
         DB::table('loans')->where('status', 'disbursed')->update(['status' => 'active']);
     }
-
 };

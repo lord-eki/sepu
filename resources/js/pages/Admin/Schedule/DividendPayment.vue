@@ -151,7 +151,9 @@ const processPayments = () => {
     >
         <Head title="Dividend Payment Schedule" />
 
-        <div class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+        <div
+            class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
+        >
             <!-- HERO -->
             <section class="relative overflow-hidden rounded-2xl border-b border-slate-200 dark:border-slate-800">
                 <!-- Background -->
@@ -168,11 +170,13 @@ const processPayments = () => {
                     <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                         <!-- LEFT CONTENT -->
                         <div>
-                            <h1 class="text-3xl font-bold tracking-tight text-white lg:text-4xl">Dividend Payment Schedule</h1>
+                            <h1 class="text-3xl font-bold tracking-tight text-white lg:text-4xl">
+                                Dividend Payment Schedule
+                            </h1>
 
                             <p class="mt-3 max-w-3xl text-base leading-7 text-slate-300">
-                                Process approved annual dividends, credit member accounts automatically, and manage dividend distributions with
-                                accuracy and transparency.
+                                Process approved annual dividends, credit member accounts automatically, and manage
+                                dividend distributions with accuracy and transparency.
                             </p>
                         </div>
 
@@ -201,14 +205,20 @@ const processPayments = () => {
 
             <!-- NO DIVIDEND -->
             <section v-if="!dividend" class="px-6 py-10 lg:px-10">
-                <div class="rounded-3xl border border-amber-200 bg-amber-50 p-8 dark:border-amber-500/20 dark:bg-amber-500/10">
+                <div
+                    class="rounded-3xl border border-amber-200 bg-amber-50 p-8 dark:border-amber-500/20 dark:bg-amber-500/10"
+                >
                     <div class="flex items-start gap-4">
-                        <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-500/20">
+                        <div
+                            class="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 dark:bg-amber-500/20"
+                        >
                             <AlertTriangle class="h-7 w-7 text-amber-600" />
                         </div>
 
                         <div>
-                            <h2 class="text-xl font-bold text-amber-700 dark:text-amber-400">No Approved Dividend Found</h2>
+                            <h2 class="text-xl font-bold text-amber-700 dark:text-amber-400">
+                                No Approved Dividend Found
+                            </h2>
 
                             <p class="mt-2 text-sm text-amber-700/80 dark:text-amber-300">
                                 {{ message }}
@@ -222,7 +232,9 @@ const processPayments = () => {
                 <!-- SUMMARY -->
                 <section class="px-6 py-8 lg:px-10">
                     <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-                        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div
+                            class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        >
                             <div class="flex items-center justify-between">
                                 <div>
                                     <p class="text-sm text-slate-500 dark:text-slate-400">Total Members</p>
@@ -238,7 +250,9 @@ const processPayments = () => {
                             </div>
                         </div>
 
-                        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div
+                            class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        >
                             <div class="flex items-center justify-between">
                                 <div>
                                     <p class="text-sm text-slate-500 dark:text-slate-400">Pending Amount</p>
@@ -255,7 +269,9 @@ const processPayments = () => {
                             </div>
                         </div>
 
-                        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div
+                            class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        >
                             <div class="flex items-center justify-between">
                                 <div>
                                     <p class="text-sm text-slate-500 dark:text-slate-400">Paid Members</p>
@@ -271,12 +287,16 @@ const processPayments = () => {
                             </div>
                         </div>
 
-                        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                        <div
+                            class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        >
                             <div class="flex items-center justify-between">
                                 <div>
                                     <p class="text-sm text-slate-500 dark:text-slate-400">Dividend Rate</p>
 
-                                    <h2 class="mt-2 text-3xl font-bold text-orange-600 dark:text-orange-400">{{ summary?.dividend_rate }}%</h2>
+                                    <h2 class="mt-2 text-3xl font-bold text-orange-600 dark:text-orange-400">
+                                        {{ summary?.dividend_rate }}%
+                                    </h2>
                                 </div>
 
                                 <div class="rounded-2xl bg-orange-100 p-4 dark:bg-orange-500/10">
@@ -289,13 +309,19 @@ const processPayments = () => {
 
                 <!-- TABLE -->
                 <section class="px-6 pb-10 lg:px-10">
-                    <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <div
+                        class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    >
                         <div class="border-b border-slate-200 px-6 py-5 dark:border-slate-800">
                             <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                                 <div>
-                                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">Member Dividend Distribution</h2>
+                                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+                                        Member Dividend Distribution
+                                    </h2>
 
-                                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Process eligible member dividend payouts.</p>
+                                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                        Process eligible member dividend payouts.
+                                    </p>
                                 </div>
 
                                 <div class="relative">
@@ -322,7 +348,9 @@ const processPayments = () => {
                                     @change="toggleSelectAll"
                                 />
 
-                                <span class="text-sm font-medium text-slate-700 dark:text-slate-300"> Select All Eligible Members </span>
+                                <span class="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                    Select All Eligible Members
+                                </span>
                             </label>
 
                             <div class="flex flex-wrap items-center gap-4 text-sm font-medium">
@@ -347,18 +375,38 @@ const processPayments = () => {
                                     <tr>
                                         <th class="px-6 py-4"></th>
 
-                                        <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Member</th>
+                                        <th
+                                            class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                        >
+                                            Member
+                                        </th>
 
-                                        <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Shares</th>
+                                        <th
+                                            class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                        >
+                                            Shares
+                                        </th>
 
-                                        <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Dividend</th>
+                                        <th
+                                            class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                        >
+                                            Dividend
+                                        </th>
 
-                                        <th class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase">Status</th>
+                                        <th
+                                            class="px-6 py-4 text-left text-xs font-bold tracking-wider text-slate-500 uppercase"
+                                        >
+                                            Status
+                                        </th>
                                     </tr>
                                 </thead>
 
                                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                                    <tr v-for="row in filteredRows" :key="row.id" class="transition hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                    <tr
+                                        v-for="row in filteredRows"
+                                        :key="row.id"
+                                        class="transition hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                                    >
                                         <td class="px-6 py-5">
                                             <input
                                                 v-if="row.status === 'pending' && row.eligible"
@@ -428,19 +476,26 @@ const processPayments = () => {
 
             <!-- MODAL -->
             <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                <div class="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-                    <div class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-500/10">
+                <div
+                    class="w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-8 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+                >
+                    <div
+                        class="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-500/10"
+                    >
                         <ShieldCheck class="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
                     </div>
 
                     <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Confirm Dividend Payment</h2>
 
                     <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-400">
-                        Choose how the selected dividends should be posted. The system will use each member's configured account where available.
+                        Choose how the selected dividends should be posted. The system will use each member's configured
+                        account where available.
                     </p>
 
                     <fieldset class="mt-6">
-                        <legend class="text-sm font-semibold text-slate-800 dark:text-slate-200">Distribution destination</legend>
+                        <legend class="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                            Distribution destination
+                        </legend>
 
                         <div class="mt-3 grid gap-3 sm:grid-cols-2">
                             <label
@@ -451,9 +506,16 @@ const processPayments = () => {
                                         : 'border-slate-200 dark:border-slate-700'
                                 "
                             >
-                                <input v-model="distributionMode" type="radio" value="payout" class="mt-1 text-emerald-600" />
+                                <input
+                                    v-model="distributionMode"
+                                    type="radio"
+                                    value="payout"
+                                    class="mt-1 text-emerald-600"
+                                />
                                 <span>
-                                    <span class="block font-semibold text-slate-900 dark:text-white"> Dividend payout </span>
+                                    <span class="block font-semibold text-slate-900 dark:text-white">
+                                        Dividend payout
+                                    </span>
                                     <span class="mt-1 block text-xs text-slate-500 dark:text-slate-400">
                                         Credit the member's configured dividend account.
                                     </span>
@@ -468,9 +530,16 @@ const processPayments = () => {
                                         : 'border-slate-200 dark:border-slate-700'
                                 "
                             >
-                                <input v-model="distributionMode" type="radio" value="reinvest" class="mt-1 text-emerald-600" />
+                                <input
+                                    v-model="distributionMode"
+                                    type="radio"
+                                    value="reinvest"
+                                    class="mt-1 text-emerald-600"
+                                />
                                 <span>
-                                    <span class="block font-semibold text-slate-900 dark:text-white"> Reinvest as deposit </span>
+                                    <span class="block font-semibold text-slate-900 dark:text-white">
+                                        Reinvest as deposit
+                                    </span>
                                     <span class="mt-1 block text-xs text-slate-500 dark:text-slate-400">
                                         Credit the member's configured deposit account.
                                     </span>
@@ -479,7 +548,9 @@ const processPayments = () => {
                         </div>
                     </fieldset>
 
-                    <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800">
+                    <div
+                        class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800"
+                    >
                         <div class="space-y-3 text-sm">
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-500"> Selected Members </span>

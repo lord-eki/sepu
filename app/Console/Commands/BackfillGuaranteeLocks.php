@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 class BackfillGuaranteeLocks extends Command
 {
     protected $signature = 'sepu:backfill-guarantee-locks';
+
     protected $description = 'Lock deposits for accepted guarantees on open loans that have no lock yet';
 
     public function handle(AccountBalanceService $balances): int
@@ -33,19 +34,19 @@ class BackfillGuaranteeLocks extends Command
                                 ->orderBy('id')
                                 ->first();
 
-                            if (!$account) {
+                            if (! $account) {
                                 throw new \DomainException('no active deposits account');
                             }
 
                             $balances->hold($account->id, $g->guaranteed_amount);
 
                             GuaranteeLock::create([
-                                'loan_id'             => $g->loan_id,
-                                'loan_guarantor_id'   => $g->id,
+                                'loan_id' => $g->loan_id,
+                                'loan_guarantor_id' => $g->id,
                                 'guarantor_member_id' => $g->guarantor_member_id,
-                                'account_id'          => $account->id,
-                                'amount'              => $g->guaranteed_amount,
-                                'status'              => 'active',
+                                'account_id' => $account->id,
+                                'amount' => $g->guaranteed_amount,
+                                'status' => 'active',
                             ]);
                         });
 

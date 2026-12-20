@@ -7,7 +7,8 @@
                     <div>
                         <h2 class="text-lg leading-tight font-semibold text-blue-900 sm:text-xl">Edit Account</h2>
                         <p class="mt-1 text-sm text-gray-500">
-                            {{ account.account_number }} - {{ account.member.first_name }} {{ account.member.last_name }}
+                            {{ account.account_number }} - {{ account.member.first_name }}
+                            {{ account.member.last_name }}
                         </p>
                     </div>
                     <Link
@@ -26,23 +27,38 @@
                             <div class="rounded-xl border border-blue-100 bg-blue-50 p-4">
                                 <h3 class="mb-4 text-lg font-semibold text-blue-900">Current Account Information</h3>
                                 <div class="grid grid-cols-2 gap-4 text-sm text-gray-700">
-                                    <div><span class="font-medium">Account Number:</span> {{ account.account_number }}</div>
-                                    <div><span class="font-medium">Member:</span> {{ account.member.first_name }} {{ account.member.last_name }}</div>
-                                    <div><span class="font-medium">Current Type:</span> {{ getAccountTypeLabel(account.account_type) }}</div>
-                                    <div><span class="font-medium">Current Balance:</span> {{ formatCurrency(account.balance) }}</div>
+                                    <div>
+                                        <span class="font-medium">Account Number:</span> {{ account.account_number }}
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">Member:</span> {{ account.member.first_name }}
+                                        {{ account.member.last_name }}
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">Current Type:</span>
+                                        {{ getAccountTypeLabel(account.account_type) }}
+                                    </div>
+                                    <div>
+                                        <span class="font-medium">Current Balance:</span>
+                                        {{ formatCurrency(account.balance) }}
+                                    </div>
                                     <div>
                                         <span class="font-medium">Status:</span>
                                         <span :class="account.is_active ? 'text-green-600' : 'text-red-600'">
                                             {{ account.is_active ? 'Active' : 'Inactive' }}
                                         </span>
                                     </div>
-                                    <div><span class="font-medium">Created:</span> {{ formatDate(account.created_at) }}</div>
+                                    <div>
+                                        <span class="font-medium">Created:</span> {{ formatDate(account.created_at) }}
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- Account Type -->
                             <div>
-                                <label for="account_type" class="block text-sm font-medium text-blue-900"> Account Type * </label>
+                                <label for="account_type" class="block text-sm font-medium text-blue-900">
+                                    Account Type *
+                                </label>
                                 <select
                                     id="account_type"
                                     v-model="form.account_type"
@@ -92,13 +108,16 @@
                                         </svg>
                                     </div>
                                     <div class="ml-3">
-                                        <h3 class="text-sm font-semibold text-orange-800">Account Type Change Warning</h3>
+                                        <h3 class="text-sm font-semibold text-orange-800">
+                                            Account Type Change Warning
+                                        </h3>
                                         <p class="mt-2 text-sm text-orange-700">
                                             You are changing the account type from
                                             <strong>{{ getAccountTypeLabel(account.account_type) }}</strong>
                                             to
                                             <strong>{{ getAccountTypeLabel(form.account_type) }}</strong
-                                            >. This change may affect account functionality and reporting. Please ensure this change is intentional.
+                                            >. This change may affect account functionality and reporting. Please ensure
+                                            this change is intentional.
                                         </p>
                                     </div>
                                 </div>
@@ -122,15 +141,19 @@
                                     <div class="ml-3">
                                         <h3 class="text-sm font-semibold text-red-800">Account Deactivation Warning</h3>
                                         <p class="mt-2 text-sm text-red-700">
-                                            You are about to deactivate this account. Deactivated accounts cannot perform transactions and will be
-                                            excluded from most operations. This action can be reversed later if needed.
+                                            You are about to deactivate this account. Deactivated accounts cannot
+                                            perform transactions and will be excluded from most operations. This action
+                                            can be reversed later if needed.
                                         </p>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- Account Type Description -->
-                            <div v-if="form.account_type !== account.account_type" class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+                            <div
+                                v-if="form.account_type !== account.account_type"
+                                class="rounded-xl border border-blue-100 bg-blue-50 p-4"
+                            >
                                 <div class="flex">
                                     <div class="flex-shrink-0">
                                         <svg class="h-5 w-5 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
@@ -170,7 +193,14 @@
                                         fill="none"
                                         viewBox="0 0 24 24"
                                     >
-                                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                                        <circle
+                                            class="opacity-25"
+                                            cx="12"
+                                            cy="12"
+                                            r="10"
+                                            stroke="currentColor"
+                                            stroke-width="4"
+                                        />
                                         <path
                                             class="opacity-75"
                                             fill="currentColor"

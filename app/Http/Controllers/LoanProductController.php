@@ -5,9 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreLoanProductRequest;
 use App\Http\Requests\UpdateLoanProductRequest;
 use App\Models\LoanProduct;
-use Inertia\Inertia;
 use Illuminate\Http\RedirectResponse;
-
+use Inertia\Inertia;
 
 class LoanProductController extends Controller
 {
@@ -17,9 +16,9 @@ class LoanProductController extends Controller
     public function index()
     {
         $loanProducts = LoanProduct::orderBy('created_at', 'desc')->get();
-        
+
         return Inertia::render('LoanProducts/Index', [
-            'loanProducts' => $loanProducts
+            'loanProducts' => $loanProducts,
         ]);
     }
 
@@ -31,20 +30,20 @@ class LoanProductController extends Controller
         return Inertia::render('LoanProducts/Create');
     }
 
- // Creates a loan product from validated input, including its top-up settings.
+    // Creates a loan product from validated input, including its top-up settings.
     public function store(StoreLoanProductRequest $request): RedirectResponse
     {
         LoanProduct::create($request->validated());
- 
+
         return redirect()->route('loan-products.index')
             ->with('success', 'Loan product created successfully.');
     }
- 
+
     // Updates a loan product from validated input.
     public function update(UpdateLoanProductRequest $request, LoanProduct $loanProduct): RedirectResponse
     {
         $loanProduct->update($request->validated());
- 
+
         return redirect()->route('loan-products.index')
             ->with('success', 'Loan product updated successfully.');
     }
@@ -55,7 +54,7 @@ class LoanProductController extends Controller
     public function show(LoanProduct $loanProduct)
     {
         return Inertia::render('LoanProducts/Show', [
-            'loanProduct' => $loanProduct
+            'loanProduct' => $loanProduct,
         ]);
     }
 
@@ -65,10 +64,9 @@ class LoanProductController extends Controller
     public function edit(LoanProduct $loanProduct)
     {
         return Inertia::render('LoanProducts/Edit', [
-            'loanProduct' => $loanProduct
+            'loanProduct' => $loanProduct,
         ]);
     }
-
 
     /**
      * Remove the specified loan product.
@@ -90,7 +88,7 @@ class LoanProductController extends Controller
      */
     public function toggleStatus(LoanProduct $loanProduct)
     {
-        $loanProduct->update(['is_active' => !$loanProduct->is_active]);
+        $loanProduct->update(['is_active' => ! $loanProduct->is_active]);
 
         return back()->with('success', 'Loan product status updated successfully.');
     }

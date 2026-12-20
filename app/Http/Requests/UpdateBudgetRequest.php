@@ -20,7 +20,7 @@ class UpdateBudgetRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'budget_year' => ['required', 'integer', 'min:' . Carbon::now()->year, 'max:' . (Carbon::now()->year + 5), Rule::unique('budgets', 'budget_year')->ignore($this->route('budget')?->id)],
+            'budget_year' => ['required', 'integer', 'min:'.Carbon::now()->year, 'max:'.(Carbon::now()->year + 5), Rule::unique('budgets', 'budget_year')->ignore($this->route('budget')?->id)],
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'total_budget' => ['required', 'numeric', 'min:0'],

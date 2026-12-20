@@ -41,7 +41,9 @@ const reports = [
         <!-- Header -->
         <div class="mx-6 mt-5 mb-6">
             <h2 class="text-xl font-bold text-gray-900 sm:text-2xl dark:text-gray-100">Financial Reports</h2>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">View and analyze financial performance and statements</p>
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                View and analyze financial performance and statements
+            </p>
         </div>
 
         <!-- Reports Grid -->
@@ -58,7 +60,9 @@ const reports = [
                 />
 
                 <!-- Icon -->
-                <div class="relative mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10">
+                <div
+                    class="relative mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10"
+                >
                     <component :is="report.icon" class="h-6 w-6 text-orange-600 dark:text-orange-400" />
                 </div>
 
@@ -75,7 +79,11 @@ const reports = [
                 </div>
 
                 <!-- Arrow -->
-                <span class="absolute right-5 bottom-5 text-gray-300 transition group-hover:text-orange-500 dark:text-gray-600"> → </span>
+                <span
+                    class="absolute right-5 bottom-5 text-gray-300 transition group-hover:text-orange-500 dark:text-gray-600"
+                >
+                    →
+                </span>
             </Link>
         </div>
     </AppLayout>

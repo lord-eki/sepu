@@ -7,10 +7,14 @@
             <div
                 class="relative overflow-hidden rounded-b-3xl border-b border-white/10 bg-gradient-to-br from-blue-900 via-blue-950 to-slate-900 px-6 py-6 shadow-2xl shadow-blue-950/20 sm:px-8"
             >
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(249,115,22,0.18),_transparent_30%)]" />
+                <div
+                    class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(249,115,22,0.18),_transparent_30%)]"
+                />
                 <div class="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div>
-                        <h1 class="text-2xl font-bold tracking-tight text-white md:text-3xl">SEPU <span class="text-orange-400">SACCO</span></h1>
+                        <h1 class="text-2xl font-bold tracking-tight text-white md:text-3xl">
+                            SEPU <span class="text-orange-400">SACCO</span>
+                        </h1>
                         <p class="mt-1 text-sm text-slate-300 md:text-base">Administrative Financial Overview</p>
                     </div>
 
@@ -35,7 +39,9 @@
                         :key="stat.title"
                         class="group relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900/80"
                     >
-                        <div class="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-slate-50/40 dark:to-slate-800/20" />
+                        <div
+                            class="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-slate-50/40 dark:to-slate-800/20"
+                        />
 
                         <div class="relative flex items-start justify-between">
                             <div>
@@ -65,10 +71,14 @@
                 <!-- LEFT -->
                 <div class="space-y-6 xl:col-span-2">
                     <!-- Pending Approvals -->
-                    <div class="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+                    <div
+                        class="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
+                    >
                         <div class="mb-5 flex items-center justify-between">
                             <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Pending Approvals</h3>
-                            <span class="text-xs font-medium tracking-[0.2em] text-slate-400 uppercase"> Quick Review </span>
+                            <span class="text-xs font-medium tracking-[0.2em] text-slate-400 uppercase">
+                                Quick Review
+                            </span>
                         </div>
 
                         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -92,7 +102,9 @@
                     </div>
 
                     <!-- Recent Activity -->
-                    <div class="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+                    <div
+                        class="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
+                    >
                         <h3 class="mb-5 text-lg font-semibold text-slate-900 dark:text-white">Recent Activity</h3>
 
                         <div class="custom-scroll max-h-[460px] space-y-3 overflow-y-auto pr-1">
@@ -136,11 +148,15 @@
                                                 {{ item.status }}
                                             </span>
 
-                                            <span v-if="item.status === 'pending'" class="font-medium text-orange-500"> Click to view → </span>
+                                            <span v-if="item.status === 'pending'" class="font-medium text-orange-500">
+                                                Click to view →
+                                            </span>
                                         </div>
                                     </div>
 
-                                    <div class="shrink-0 text-sm font-semibold whitespace-nowrap text-slate-700 dark:text-slate-300">
+                                    <div
+                                        class="shrink-0 text-sm font-semibold whitespace-nowrap text-slate-700 dark:text-slate-300"
+                                    >
                                         <span v-if="item.amount"> Ksh {{ Number(item.amount).toLocaleString() }} </span>
                                     </div>
                                 </div>
@@ -152,7 +168,9 @@
                 <!-- RIGHT -->
                 <div class="space-y-6">
                     <!-- System Health -->
-                    <div class="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+                    <div
+                        class="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
+                    >
                         <h3 class="mb-6 text-lg font-semibold text-slate-900 dark:text-white">System Health</h3>
 
                         <div class="space-y-4 text-sm">
@@ -180,7 +198,9 @@
                     </div>
 
                     <!-- Admin Tools -->
-                    <div class="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+                    <div
+                        class="rounded-3xl border border-slate-200/70 bg-white/90 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
+                    >
                         <h3 class="mb-6 text-lg font-semibold text-slate-900 dark:text-white">Administrative Tools</h3>
 
                         <div class="space-y-3">
@@ -211,7 +231,9 @@
             </div>
 
             <!-- Footer -->
-            <div class="border-t border-slate-200 px-6 py-5 text-center text-xs text-slate-400 sm:px-8 dark:border-slate-800 dark:text-slate-500">
+            <div
+                class="border-t border-slate-200 px-6 py-5 text-center text-xs text-slate-400 sm:px-8 dark:border-slate-800 dark:text-slate-500"
+            >
                 © {{ new Date().getFullYear() }} SEPU SACCO — Administrative Suite
             </div>
         </div>

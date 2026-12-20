@@ -10,7 +10,12 @@
                     <p class="text-sm text-gray-500">{{ member.first_name }} {{ member.last_name }}</p>
                 </div>
 
-                <button @click="createNew" class="rounded-xl bg-[#0a2342] px-5 py-2.5 text-white shadow hover:bg-[#06172c]">+ New Commitment</button>
+                <button
+                    @click="createNew"
+                    class="rounded-xl bg-[#0a2342] px-5 py-2.5 text-white shadow hover:bg-[#06172c]"
+                >
+                    + New Commitment
+                </button>
             </div>
 
             <!-- TABLE -->
@@ -38,7 +43,9 @@
 
                                 <td class="px-4 py-3">{{ c.account_type }}</td>
 
-                                <td class="px-4 py-3 font-semibold text-[#0a2342]">KES {{ Number(c.monthly_amount).toLocaleString() }}</td>
+                                <td class="px-4 py-3 font-semibold text-[#0a2342]">
+                                    KES {{ Number(c.monthly_amount).toLocaleString() }}
+                                </td>
 
                                 <td class="px-4 py-3">{{ c.deduction_day }}</td>
 
@@ -49,7 +56,9 @@
                                 <td class="px-4 py-3">
                                     <span
                                         class="rounded-full px-3 py-1 text-xs font-semibold"
-                                        :class="c.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-500'"
+                                        :class="
+                                            c.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-500'
+                                        "
                                     >
                                         {{ c.is_active ? 'Active' : 'Paused' }}
                                     </span>
@@ -85,7 +94,9 @@
                             <label class="text-sm text-gray-600">Savings Account</label>
                             <select v-model="form.account_id" class="mt-1 w-full rounded-lg border p-2">
                                 <option value="">Select Account</option>
-                                <option v-for="a in savingsAccounts" :key="a.id" :value="a.id">{{ a.account_number }} ({{ a.account_type }})</option>
+                                <option v-for="a in savingsAccounts" :key="a.id" :value="a.id">
+                                    {{ a.account_number }} ({{ a.account_type }})
+                                </option>
                             </select>
                         </div>
 
@@ -103,19 +114,33 @@
                         <!-- AMOUNT -->
                         <div>
                             <label class="text-sm text-gray-600">Monthly Amount</label>
-                            <input v-model="form.monthly_amount" type="number" class="mt-1 w-full rounded-lg border p-2" />
+                            <input
+                                v-model="form.monthly_amount"
+                                type="number"
+                                class="mt-1 w-full rounded-lg border p-2"
+                            />
                         </div>
 
                         <!-- DAY -->
                         <div>
                             <label class="text-sm text-gray-600">Deduction Day</label>
-                            <input v-model="form.deduction_day" type="number" min="1" max="28" class="mt-1 w-full rounded-lg border p-2" />
+                            <input
+                                v-model="form.deduction_day"
+                                type="number"
+                                min="1"
+                                max="28"
+                                class="mt-1 w-full rounded-lg border p-2"
+                            />
                         </div>
 
                         <!-- FROM -->
                         <div>
                             <label class="text-sm text-gray-600">Effective From</label>
-                            <input v-model="form.effective_from" type="date" class="mt-1 w-full rounded-lg border p-2" />
+                            <input
+                                v-model="form.effective_from"
+                                type="date"
+                                class="mt-1 w-full rounded-lg border p-2"
+                            />
                         </div>
 
                         <!-- TO -->
@@ -133,9 +158,14 @@
 
                     <!-- ACTIONS -->
                     <div class="flex justify-end gap-3 border-t pt-3">
-                        <button @click="showForm = false" class="rounded-lg border px-4 py-2 hover:bg-gray-100">Cancel</button>
+                        <button @click="showForm = false" class="rounded-lg border px-4 py-2 hover:bg-gray-100">
+                            Cancel
+                        </button>
 
-                        <button @click="submit" class="rounded-lg bg-[#0a2342] px-5 py-2 text-white shadow hover:bg-[#06172c]">
+                        <button
+                            @click="submit"
+                            class="rounded-lg bg-[#0a2342] px-5 py-2 text-white shadow hover:bg-[#06172c]"
+                        >
                             Save Commitment
                         </button>
                     </div>
@@ -203,7 +233,9 @@ const submit = () => {
             { onSuccess: () => (showForm.value = false) },
         );
     } else {
-        router.post(route('members.deposit-commitments.store', props.member.id), form.value, { onSuccess: () => (showForm.value = false) });
+        router.post(route('members.deposit-commitments.store', props.member.id), form.value, {
+            onSuccess: () => (showForm.value = false),
+        });
     }
 };
 

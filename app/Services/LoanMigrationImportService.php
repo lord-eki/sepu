@@ -2,25 +2,25 @@
 
 namespace App\Services;
 
+use App\Enums\LoanMigrationProcessingStatus;
+use App\Enums\LoanMigrationRecordValidationStatus;
+use App\Http\Requests\ImportLoanMigrationRequest;
 use App\Models\LoanMigrationBatch;
 use App\Models\LoanMigrationRecord;
 use App\Models\LoanProduct;
 use App\Models\Member;
-use App\Enums\LoanMigrationProcessingStatus;
-use App\Enums\LoanMigrationRecordValidationStatus;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
-use App\Http\Requests\ImportLoanMigrationRequest;
-use Illuminate\Support\Arr;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class LoanMigrationImportService
 {
-
     private const GUARANTOR_SLOTS = 5;
 
     public function import(ImportLoanMigrationRequest $request, LoanMigrationBatch $batch, bool $canCreateBatch): RedirectResponse
@@ -58,7 +58,7 @@ class LoanMigrationImportService
         foreach ($rows as $row) {
             $rowIsEmpty = collect($row)
                 ->except('_row_number')
-                ->filter(fn($value) => $value !== null && $value !== '')
+                ->filter(fn ($value) => $value !== null && $value !== '')
                 ->isEmpty();
 
             if ($rowIsEmpty) {
@@ -90,10 +90,10 @@ class LoanMigrationImportService
                 'next_due_date' => $this->parseSpreadsheetDate($row['next_due_date'] ?? null),
                 'loan_status' => strtolower(trim((string) ($row['loan_status'] ?? ''))),
                 'is_top_up' => $validation['is_top_up'],
-                'parent_loan_number' => !empty($row['parent_loan_number'] ?? null)
+                'parent_loan_number' => ! empty($row['parent_loan_number'] ?? null)
                     ? trim((string) $row['parent_loan_number'])
                     : null,
-                'remarks' => !empty($row['remarks'] ?? null)
+                'remarks' => ! empty($row['remarks'] ?? null)
                     ? trim((string) $row['remarks'])
                     : $validated['remarks'] ?? null,
                 'guarantors' => $this->guarantorsFromRow($row),
@@ -127,10 +127,9 @@ class LoanMigrationImportService
             ->route('loan-migration.show', $batch)
             ->with(
                 'success',
-                count($records) . ' loan records imported successfully.'
+                count($records).' loan records imported successfully.'
             );
     }
-
 
     // Reads an uploaded file and reports each row's problems without saving anything.
     public function preview(UploadedFile $file, LoanMigrationBatch $batch): array
@@ -161,7 +160,7 @@ class LoanMigrationImportService
             ];
         }
 
-        $invalid = count(array_filter($preview, fn($row) => $row['errors'] !== []));
+        $invalid = count(array_filter($preview, fn ($row) => $row['errors'] !== []));
 
         return ['total' => count($preview), 'valid' => count($preview) - $invalid, 'invalid' => $invalid, 'rows' => $preview];
     }
@@ -169,9 +168,8 @@ class LoanMigrationImportService
     // Tells whether every cell of a spreadsheet row is blank.
     private function rowIsEmpty(array $row): bool
     {
-        return collect($row)->except('_row_number')->filter(fn($value) => $value !== null && $value !== '')->isEmpty();
+        return collect($row)->except('_row_number')->filter(fn ($value) => $value !== null && $value !== '')->isEmpty();
     }
-
 
     private function readSpreadsheet(UploadedFile $file): array
     {
@@ -185,7 +183,6 @@ class LoanMigrationImportService
     {
         return str($heading)->lower()->trim()->replace([' ', '_', '/'], '_')->toString();
     }
-
 
     private function normalizeRows(array $rows): array
     {
@@ -201,6 +198,7 @@ class LoanMigrationImportService
                 $normalized[$heading] = $row[$column] ?? null;
             }
             $normalized['_row_number'] = $index + 2;
+
             return $normalized;
         })->values()->all();
     }
@@ -213,10 +211,9 @@ class LoanMigrationImportService
         $missing = array_diff($required, $available);
 
         if ($missing !== []) {
-            throw  ValidationException::withMessages(['file' => 'Missing required columns: ' . implode(',', $missing)]);
+            throw ValidationException::withMessages(['file' => 'Missing required columns: '.implode(',', $missing)]);
         }
     }
-
 
     private function validateMigrationRow(array $row, LoanMigrationBatch $batch, array &$loanNumbers): array
     {
@@ -227,7 +224,7 @@ class LoanMigrationImportService
             trim((string) $row['member_number'])
         )->first();
 
-        if (!$member) {
+        if (! $member) {
             $errors['member_number'][] =
                 'Member does not exist.';
         }
@@ -237,7 +234,7 @@ class LoanMigrationImportService
             ->orWhere('name', trim((string) $row['loan_product']))
             ->first();
 
-        if (!$loanProduct) {
+        if (! $loanProduct) {
             $errors['loan_product'][] =
                 'Loan product does not exist.';
         }
@@ -256,15 +253,15 @@ class LoanMigrationImportService
 
         if (
             LoanMigrationRecord::where('batch_id', $batch->id)
-            ->where('loan_number', $loanNumber)
-            ->exists()
+                ->where('loan_number', $loanNumber)
+                ->exists()
         ) {
             $errors['loan_number'][] =
                 'Loan number already exists in this batch.';
         }
 
         if (
-            !is_numeric($row['original_loan_amount']) ||
+            ! is_numeric($row['original_loan_amount']) ||
             $row['original_loan_amount'] < 0
         ) {
             $errors['original_loan_amount'][] =
@@ -272,7 +269,7 @@ class LoanMigrationImportService
         }
 
         if (
-            !is_numeric($row['outstanding_balance']) ||
+            ! is_numeric($row['outstanding_balance']) ||
             $row['outstanding_balance'] < 0
         ) {
             $errors['outstanding_balance'][] =
@@ -280,7 +277,7 @@ class LoanMigrationImportService
         }
 
         if (
-            !is_numeric($row['total_amount_paid']) ||
+            ! is_numeric($row['total_amount_paid']) ||
             $row['total_amount_paid'] < 0
         ) {
             $errors['total_amount_paid'][] =
@@ -378,7 +375,6 @@ class LoanMigrationImportService
         }
     }
 
-
     private function recalculateBatchTotals(LoanMigrationBatch $batch): void
     {
         $records = $batch->records();
@@ -418,13 +414,12 @@ class LoanMigrationImportService
         }
 
         if (is_numeric($value)) {
-            return \PhpOffice\PhpSpreadsheet\Shared\Date
-                ::excelToDateTimeObject($value)
+            return Date::excelToDateTimeObject($value)
                 ->format('Y-m-d');
         }
 
         try {
-            return \Carbon\Carbon::parse($value)->format('Y-m-d');
+            return Carbon::parse($value)->format('Y-m-d');
         } catch (\Throwable) {
             return null;
         }

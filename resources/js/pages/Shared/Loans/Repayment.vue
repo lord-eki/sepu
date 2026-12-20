@@ -70,7 +70,9 @@ const totals = computed(() => {
 
             <!-- TABLE -->
             <div class="overflow-hidden rounded-2xl bg-white shadow">
-                <div class="border-b bg-gradient-to-r from-blue-900 to-orange-500 px-4 py-3 font-semibold text-white">Repayment Breakdown</div>
+                <div class="border-b bg-gradient-to-r from-blue-900 to-orange-500 px-4 py-3 font-semibold text-white">
+                    Repayment Breakdown
+                </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
@@ -87,7 +89,11 @@ const totals = computed(() => {
                         </thead>
 
                         <tbody>
-                            <tr v-for="row in repayments" :key="row.payment_number" class="border-b transition hover:bg-gray-50">
+                            <tr
+                                v-for="row in repayments"
+                                :key="row.payment_number"
+                                class="border-b transition hover:bg-gray-50"
+                            >
                                 <td class="px-4 py-3 font-medium">
                                     {{ row.payment_number }}
                                 </td>
@@ -118,7 +124,9 @@ const totals = computed(() => {
                             </tr>
 
                             <tr v-if="repayments.length === 0">
-                                <td colspan="7" class="py-6 text-center text-gray-500">No repayment schedule available</td>
+                                <td colspan="7" class="py-6 text-center text-gray-500">
+                                    No repayment schedule available
+                                </td>
                             </tr>
                         </tbody>
                     </table>
