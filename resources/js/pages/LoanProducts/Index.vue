@@ -167,9 +167,21 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { onMounted, ref, watch } from 'vue';
 
-const props = defineProps({
-    loanProducts: Array,
-});
+
+
+interface LoanProduct {
+    id: number;
+    name: string;
+    code: string;
+    interest_rate: number;
+    min_amount: number;
+    max_amount: number;
+    is_active: boolean;
+}
+
+ defineProps<{
+    loanProducts: LoanProduct[];
+}>();
 
 const page = usePage();
 const flash = page.props.flash;
@@ -227,18 +239,23 @@ function confirmDelete(product: any) {
 
 function deleteProduct() {
     if (!selectedProduct.value) return;
+
     deleting.value = true;
 
     router.delete(route('loan-products.destroy', selectedProduct.value.id), {
         onSuccess: (page) => {
-            showFlashMsg(page.props.flash.success || page.props.flash.error, !!page.props.flash.error);
-            const index = props.loanProducts.findIndex((p) => p.id === selectedProduct.value.id);
-            if (index !== -1) props.loanProducts.splice(index, 1);
+            showFlashMsg(
+                page.props.flash.success || page.props.flash.error,
+                !!page.props.flash.error,
+            );
         },
-        onError: () => showFlashMsg('Failed to delete product. Please try again.', true),
+        onError: () => {
+            showFlashMsg('Failed to delete product. Please try again.', true);
+        },
         onFinish: () => {
             deleting.value = false;
             showDeleteModal.value = false;
+            selectedProduct.value = null;
         },
     });
 }

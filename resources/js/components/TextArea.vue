@@ -1,3 +1,4 @@
+
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 
@@ -24,16 +25,21 @@ const props = defineProps({
     },
 });
 
+const emit = defineEmits<{
+    (e: 'update:modelValue', value: string): void
+}>();
 
-const textarea = ref(null);
+const textarea = ref<HTMLTextAreaElement | null>(null);
 
 onMounted(() => {
-    if (props.autofocus && textarea.value) {
-        textarea.value.focus();
+    if (props.autofocus) {
+        textarea.value?.focus();
     }
 });
 
-defineExpose({ focus: () => textarea.value?.focus() });
+defineExpose({
+    focus: () => textarea.value?.focus(),
+});
 </script>
 
 <template>
@@ -42,8 +48,8 @@ defineExpose({ focus: () => textarea.value?.focus() });
         :id="id"
         :rows="rows"
         class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-        :class="class"
+        :class="props.class"
         :value="modelValue"
-        @input="$emit('update:modelValue', $event.target.value)"
-    ></textarea>
+        @input="emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)"
+    />
 </template>

@@ -1,5 +1,6 @@
+
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
     for?: string
     value?: string
 }>()
@@ -8,10 +9,10 @@ defineProps<{
 <template>
     <label
         v-bind="$attrs"
-        :for="for"
+        :for="props.for"
         class="block text-sm font-medium text-gray-700"
     >
-        <span v-if="value">{{ value }}</span>
+        <span v-if="props.value">{{ props.value }}</span>
         <slot v-else />
     </label>
 </template>

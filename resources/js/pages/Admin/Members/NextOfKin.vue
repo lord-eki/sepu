@@ -305,19 +305,14 @@
 </template>
 
 <script lang="ts">
-import AppLayout from '@/layouts/AppLayout.vue';
 import { ArrowLeftIcon, PencilIcon, PlusIcon, TrashIcon, UserIcon, UsersIcon } from '@heroicons/vue/24/outline';
-import {  Link, router, usePage } from '@inertiajs/vue3';
+import { router, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref, watch } from 'vue';
 
 export default {
     components: {
-        ArrowLeftIcon,
-        PlusIcon,
-        UserIcon,
-        UsersIcon,
-        PencilIcon,
-        TrashIcon,
+        ArrowLeftIcon,PlusIcon, UserIcon,
+        UsersIcon,PencilIcon,TrashIcon,
     },
     props: {
         member: Object,
@@ -357,13 +352,8 @@ export default {
                 }
 
                 if (flashMessage.value) {
-                    // Scroll to top of page to ensure flash is visible
                     window.scrollTo({ top: 0, behavior: 'smooth' });
-
-                    // Optional: also ensure the flash container itself is in view
                     flashBox.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-                    // Auto-hide after 3s
                     setTimeout(() => (flashMessage.value = null), 3000);
                 }
             },
@@ -444,21 +434,8 @@ export default {
             return new Date(date).toLocaleDateString();
         };
 
-        return {
-            showAddModal,
-            showEditModal,
-            editingKin,
-            processing,
-            kinForm,
-            canManage,
-            editNextOfKin,
-            deleteNextOfKin,
-            closeModals,
-            submitForm,
-            formatDate,
-            flashMessage,
-            flashType,
-            flashBox,
+        return {showAddModal, showEditModal, editingKin, processing, kinForm, canManage, editNextOfKin, deleteNextOfKin,
+            closeModals, submitForm,formatDate,flashMessage,flashType, flashBox,
         };
     },
 };

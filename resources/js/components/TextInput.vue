@@ -1,3 +1,4 @@
+
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 
@@ -24,16 +25,21 @@ const props = defineProps({
     },
 });
 
+const emit = defineEmits<{
+    (e: 'update:modelValue', value: string): void
+}>();
 
-const input = ref(null);
+const input = ref<HTMLInputElement | null>(null);
 
 onMounted(() => {
-    if (props.autofocus && input.value) {
-        input.value.focus();
+    if (props.autofocus) {
+        input.value?.focus();
     }
 });
 
-defineExpose({ focus: () => input.value?.focus() });
+defineExpose({
+    focus: () => input.value?.focus(),
+});
 </script>
 
 <template>
@@ -42,8 +48,8 @@ defineExpose({ focus: () => input.value?.focus() });
         :id="id"
         :type="type"
         class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-        :class="class"
+        :class="props.class"
         :value="modelValue"
-        @input="$emit('update:modelValue', $event.target.value)"
+        @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
     />
 </template>
