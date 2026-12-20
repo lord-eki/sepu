@@ -167,8 +167,6 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { onMounted, ref, watch } from 'vue';
 
-
-
 interface LoanProduct {
     id: number;
     name: string;
@@ -179,7 +177,7 @@ interface LoanProduct {
     is_active: boolean;
 }
 
- defineProps<{
+defineProps<{
     loanProducts: LoanProduct[];
 }>();
 
@@ -192,7 +190,7 @@ const deleting = ref(false);
 
 const showStatusModal = ref(false);
 const statusProduct = ref<any>(null);
-const statusAction = ref(''); 
+const statusAction = ref('');
 const statusProcessing = ref(false);
 
 const headers = ['#', 'Name', 'Code', 'Interest Rate', 'Range (Ksh)', 'Status', 'Actions'];
@@ -244,10 +242,7 @@ function deleteProduct() {
 
     router.delete(route('loan-products.destroy', selectedProduct.value.id), {
         onSuccess: (page) => {
-            showFlashMsg(
-                page.props.flash.success || page.props.flash.error,
-                !!page.props.flash.error,
-            );
+            showFlashMsg(page.props.flash.success || page.props.flash.error, !!page.props.flash.error);
         },
         onError: () => {
             showFlashMsg('Failed to delete product. Please try again.', true);

@@ -1,16 +1,35 @@
 <template>
-    <FinancialReportLayout title="Income Statement" :subtitle="`${report.start_date} to ${report.end_date}`" :breadcrumbs="breadcrumbs" @csv="exportCsv">
+    <FinancialReportLayout
+        title="Income Statement"
+        :subtitle="`${report.start_date} to ${report.end_date}`"
+        :breadcrumbs="breadcrumbs"
+        @csv="exportCsv"
+    >
         <template #filters>
-            <input type="date" v-model="start" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
+            <input
+                type="date"
+                v-model="start"
+                class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                @change="apply"
+            />
             <span class="text-sm text-gray-500">to</span>
-            <input type="date" v-model="end" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
+            <input
+                type="date"
+                v-model="end"
+                class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                @change="apply"
+            />
         </template>
 
         <StatementSection title="Income" :section="report.revenue" total-label="Total income" />
         <StatementSection title="Expenses" :section="report.expenses" total-label="Total expenses" />
 
         <div
-            :class="[wrapClass, 'flex justify-between px-4 py-3 text-lg font-bold', report.totals.net_surplus >= 0 ? 'text-emerald-700' : 'text-rose-700']"
+            :class="[
+                wrapClass,
+                'flex justify-between px-4 py-3 text-lg font-bold',
+                report.totals.net_surplus >= 0 ? 'text-emerald-700' : 'text-rose-700',
+            ]"
         >
             <span>{{ report.totals.net_surplus >= 0 ? 'Net surplus' : 'Net deficit' }}</span>
             <span class="tabular-nums">KES {{ money(Math.abs(report.totals.net_surplus)) }}</span>

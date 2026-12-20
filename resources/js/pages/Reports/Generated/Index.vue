@@ -13,9 +13,20 @@
             <div :class="[wrapClass, 'flex flex-wrap items-end gap-3 p-4']">
                 <div>
                     <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-200" for="month">Month</label>
-                    <input id="month" v-model="month" type="month" :max="currentMonth" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" />
+                    <input
+                        id="month"
+                        v-model="month"
+                        type="month"
+                        :max="currentMonth"
+                        class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                    />
                 </div>
-                <button type="button" :disabled="generating || !month" class="rounded-xl bg-orange-500 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-orange-600 disabled:opacity-50" @click="generate">
+                <button
+                    type="button"
+                    :disabled="generating || !month"
+                    class="rounded-xl bg-orange-500 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-orange-600 disabled:opacity-50"
+                    @click="generate"
+                >
                     {{ generating ? 'Queuing...' : 'Generate pack' }}
                 </button>
                 <p v-if="page.props.errors?.month" class="text-sm text-rose-600">{{ page.props.errors.month }}</p>
@@ -39,13 +50,20 @@
                         <tr v-for="report in reports" :key="report.id" class="border-t border-gray-100 align-top dark:border-gray-800">
                             <td :class="cellClass">{{ String(report.period_start).slice(0, 7) }}</td>
                             <td :class="cellClass">
-                                <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="statusClass(report.status)">{{ statusText(report.status) }}</span>
+                                <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="statusClass(report.status)">{{
+                                    statusText(report.status)
+                                }}</span>
                                 <p v-if="report.error" class="mt-1 max-w-xs text-xs text-rose-600">{{ report.error }}</p>
                             </td>
                             <td :class="cellClass">{{ report.file_size ? size(report.file_size) : '—' }}</td>
                             <td :class="cellClass">{{ report.generated_at ? String(report.generated_at).slice(0, 16).replace('T', ' ') : '—' }}</td>
                             <td :class="cellClass">
-                                <a v-if="report.status === 'completed'" :href="route('reports.generated.download', report.id)" class="text-blue-700 hover:underline dark:text-blue-300">Download</a>
+                                <a
+                                    v-if="report.status === 'completed'"
+                                    :href="route('reports.generated.download', report.id)"
+                                    class="text-blue-700 hover:underline dark:text-blue-300"
+                                    >Download</a
+                                >
                             </td>
                         </tr>
                     </tbody>

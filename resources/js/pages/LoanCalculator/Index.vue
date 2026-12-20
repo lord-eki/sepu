@@ -620,8 +620,6 @@ const resetAdminForm = () => {
     setupError.value = '';
 };
 
-
-
 const isFormValid = computed(() => {
     return form.value.loan_product_id && form.value.principal_amount > 0 && form.value.term_months > 0;
 });

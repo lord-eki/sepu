@@ -8,7 +8,10 @@
                     <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">{{ memberName }}</h1>
                     <p class="mt-1 text-sm text-gray-500">{{ memberDividend.member?.membership_id }} · {{ dividend.dividend_year }} dividend</p>
                 </div>
-                <span class="w-fit rounded-full px-4 py-1.5 text-sm font-semibold" :class="memberDividend.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'">
+                <span
+                    class="w-fit rounded-full px-4 py-1.5 text-sm font-semibold"
+                    :class="memberDividend.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                >
                     {{ memberDividend.status === 'paid' ? `Paid on ${String(memberDividend.payment_date).slice(0, 10)}` : 'Pending payment' }}
                 </span>
             </div>
@@ -24,7 +27,12 @@
                 <h2 class="px-4 pt-4 text-lg font-semibold text-gray-900 dark:text-white">How the amount was worked out</h2>
                 <table class="mt-2 w-full text-sm">
                     <tbody>
-                        <tr v-for="row in workings" :key="row.label" class="border-t border-gray-100 dark:border-gray-800" :class="row.bold ? 'font-semibold' : ''">
+                        <tr
+                            v-for="row in workings"
+                            :key="row.label"
+                            class="border-t border-gray-100 dark:border-gray-800"
+                            :class="row.bold ? 'font-semibold' : ''"
+                        >
                             <td :class="cellClass">{{ row.label }}</td>
                             <td :class="numClass">{{ money(row.value) }}</td>
                         </tr>
@@ -113,7 +121,10 @@ const breadcrumbs = [
 const cards = computed(() => [
     { label: 'Share capital at year end', value: props.breakdown?.share_capital },
     { label: 'Gross dividend', value: props.breakdown?.gross },
-    { label: 'Deductions', value: Number(props.breakdown?.tax ?? 0) + Number(props.breakdown?.processing_fee ?? 0) + Number(props.breakdown?.excise_duty ?? 0) },
+    {
+        label: 'Deductions',
+        value: Number(props.breakdown?.tax ?? 0) + Number(props.breakdown?.processing_fee ?? 0) + Number(props.breakdown?.excise_duty ?? 0),
+    },
     { label: 'Net payable', value: props.memberDividend.dividend_amount },
 ]);
 

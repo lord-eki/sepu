@@ -9,9 +9,19 @@
         @csv="exportCsv"
     >
         <template #filters>
-            <input type="date" v-model="start" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
+            <input
+                type="date"
+                v-model="start"
+                class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                @change="apply"
+            />
             <span class="text-sm text-gray-500">to</span>
-            <input type="date" v-model="end" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
+            <input
+                type="date"
+                v-model="end"
+                class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                @change="apply"
+            />
         </template>
 
         <section :class="wrapClass">
@@ -55,7 +65,9 @@
                     </tr>
                     <template v-for="source in report.sources" :key="source.source">
                         <tr class="bg-gray-50 dark:bg-gray-950">
-                            <td colspan="2" class="px-4 py-2 text-xs font-semibold tracking-wide text-gray-500 uppercase">{{ sourceLabels[source.source] ?? label(source.source) }}</td>
+                            <td colspan="2" class="px-4 py-2 text-xs font-semibold tracking-wide text-gray-500 uppercase">
+                                {{ sourceLabels[source.source] ?? label(source.source) }}
+                            </td>
                         </tr>
                         <tr v-for="account in source.accounts" :key="account.account_code" class="border-t border-gray-100 dark:border-gray-800">
                             <td :class="cellClass">{{ account.account_code }} · {{ account.account_name }}</td>

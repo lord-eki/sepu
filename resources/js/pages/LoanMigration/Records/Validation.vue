@@ -43,7 +43,11 @@
                             {{ record.loan_number }}
                             <span class="ml-2 text-sm font-normal text-slate-500">Member {{ record.member_number }}</span>
                         </p>
-                        <Link v-if="editable" :href="route('loan-migration.records.edit', [batch.id, record.id])" class="text-sm text-blue-600 hover:underline">
+                        <Link
+                            v-if="editable"
+                            :href="route('loan-migration.records.edit', [batch.id, record.id])"
+                            class="text-sm text-blue-600 hover:underline"
+                        >
                             Fix this record
                         </Link>
                     </div>
@@ -73,7 +77,8 @@ const props = defineProps<{
 const page = usePage<any>();
 const working = ref(false);
 
-const secondaryButton = 'rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200';
+const secondaryButton =
+    'rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200';
 const primaryButton = 'rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-orange-600 disabled:opacity-50';
 
 const editable = computed(() => ['draft', 'validation_failed'].includes(props.batch.status));

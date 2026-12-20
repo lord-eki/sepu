@@ -1,6 +1,5 @@
-
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 
 const props = defineProps({
     modelValue: {
@@ -26,7 +25,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits<{
-    (e: 'update:modelValue', value: string): void
+    (e: 'update:modelValue', value: string): void;
 }>();
 
 const textarea = ref<HTMLTextAreaElement | null>(null);

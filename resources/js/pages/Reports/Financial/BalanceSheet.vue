@@ -9,7 +9,12 @@
         @csv="exportCsv"
     >
         <template #filters>
-            <input type="date" v-model="date" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
+            <input
+                type="date"
+                v-model="date"
+                class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                @change="apply"
+            />
         </template>
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">

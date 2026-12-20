@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
-
 </script>
 
 <template>
@@ -14,6 +13,5 @@ import AppLogoIcon from '@/components/AppLogoIcon.vue';
 
     <div
         class="ml-1 grid flex-1 text-left text-sm transition-opacity duration-200 group-data-[state=collapsed]:w-0 group-data-[state=collapsed]:overflow-hidden group-data-[state=collapsed]:opacity-0"
-    >
-    </div>
+    ></div>
 </template>

@@ -1,30 +1,33 @@
 <template>
     <AppLayout :breadcrumbs="[{ title: 'Accounts', href: route('accounts.index') }, { title: 'Transactions' }]">
-
         <Head title="Account Transactions" />
 
         <div class="min-h-screen bg-slate-50 py-8">
             <div class="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
                 <!-- HEADER -->
                 <div
-                    class="flex flex-col rounded-2xl bg-gradient-to-r from-blue-900 to-blue-800 p-6 text-white shadow-xl sm:flex-row sm:items-center sm:justify-between">
+                    class="flex flex-col rounded-2xl bg-gradient-to-r from-blue-900 to-blue-800 p-6 text-white shadow-xl sm:flex-row sm:items-center sm:justify-between"
+                >
                     <div>
                         <h2 class="text-xl font-bold tracking-tight">Account Transactions</h2>
 
                         <p class="mt-1 text-sm text-blue-200">
-                            {{ account.account_number }} — {{ account.member.first_name }} {{ account.member.last_name
-                            }}
+                            {{ account.account_number }} — {{ account.member.first_name }} {{ account.member.last_name }}
                         </p>
                     </div>
 
                     <div class="mt-4 flex gap-3 sm:mt-0">
-                        <Link :href="route('accounts.show', account.id)"
-                            class="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-blue-900 shadow-sm transition hover:bg-slate-100">
+                        <Link
+                            :href="route('accounts.show', account.id)"
+                            class="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-blue-900 shadow-sm transition hover:bg-slate-100"
+                        >
                             Back to Account
                         </Link>
 
-                        <button @click="exportTransactions"
-                            class="rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600">
+                        <button
+                            @click="exportTransactions"
+                            class="rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600"
+                        >
                             Export
                         </button>
                     </div>
@@ -39,8 +42,10 @@
                             <div>
                                 <label class="text-sm font-medium text-slate-600"> Transaction Type </label>
 
-                                <select v-model="filters.transaction_type"
-                                    class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500">
+                                <select
+                                    v-model="filters.transaction_type"
+                                    class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                                >
                                     <option value="">All Types</option>
                                     <option v-for="(label, value) in transactionTypes" :key="value" :value="value">
                                         {{ label }}
@@ -51,8 +56,10 @@
                             <div>
                                 <label class="text-sm font-medium text-slate-600"> Status </label>
 
-                                <select v-model="filters.status"
-                                    class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500">
+                                <select
+                                    v-model="filters.status"
+                                    class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                                >
                                     <option value="">All Statuses</option>
 
                                     <option v-for="(label, value) in statuses" :key="value" :value="value">
@@ -64,26 +71,37 @@
                             <div>
                                 <label class="text-sm font-medium text-slate-600"> Date From </label>
 
-                                <input v-model="filters.date_from" type="date"
-                                    class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500" />
+                                <input
+                                    v-model="filters.date_from"
+                                    type="date"
+                                    class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                                />
                             </div>
 
                             <div>
                                 <label class="text-sm font-medium text-slate-600"> Date To </label>
 
-                                <input v-model="filters.date_to" type="date"
-                                    class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500" />
+                                <input
+                                    v-model="filters.date_to"
+                                    type="date"
+                                    class="mt-2 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                                />
                             </div>
                         </div>
 
                         <div class="flex items-center justify-between">
-                            <button @click="clearFilters" type="button"
-                                class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100">
+                            <button
+                                @click="clearFilters"
+                                type="button"
+                                class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                            >
                                 Clear Filters
                             </button>
 
-                            <button type="submit"
-                                class="rounded-xl bg-blue-900 px-5 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-blue-800">
+                            <button
+                                type="submit"
+                                class="rounded-xl bg-blue-900 px-5 py-2 text-sm font-semibold text-white shadow-md transition hover:bg-blue-800"
+                            >
                                 Apply Filters
                             </button>
                         </div>
@@ -120,22 +138,31 @@
                                     <td colspan="7" class="py-8 text-center text-slate-400">No transactions found</td>
                                 </tr>
 
-                                <tr v-for="transaction in transactions.data" :key="transaction.id"
-                                    class="transition hover:bg-slate-50">
+                                <tr v-for="transaction in transactions.data" :key="transaction.id" class="transition hover:bg-slate-50">
                                     <!-- Transaction -->
 
                                     <td class="px-6 py-4">
                                         <div class="flex items-center">
-                                            <div class="flex h-9 w-9 items-center justify-center rounded-full"
-                                                :class="getTransactionIconClass(transaction.transaction_type)">
-                                                <svg class="h-4 w-4" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
-                                                    <path v-if="isDebitTransaction(transaction.transaction_type)"
-                                                        stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                        d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                                            <div
+                                                class="flex h-9 w-9 items-center justify-center rounded-full"
+                                                :class="getTransactionIconClass(transaction.transaction_type)"
+                                            >
+                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path
+                                                        v-if="isDebitTransaction(transaction.transaction_type)"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M17 8l4 4m0 0l-4 4m4-4H3"
+                                                    />
 
-                                                    <path v-else stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18" />
+                                                    <path
+                                                        v-else
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        stroke-width="2"
+                                                        d="M7 16l-4-4m0 0l4-4m-4 4h18"
+                                                    />
                                                 </svg>
                                             </div>
 
@@ -154,16 +181,20 @@
                                     <!-- TYPE -->
 
                                     <td class="px-6 py-4">
-                                        <span class="rounded-full px-3 py-1 text-xs font-medium"
-                                            :class="getTransactionTypeBadgeClass(transaction.transaction_type)">
+                                        <span
+                                            class="rounded-full px-3 py-1 text-xs font-medium"
+                                            :class="getTransactionTypeBadgeClass(transaction.transaction_type)"
+                                        >
                                             {{ transactionTypes[transaction.transaction_type] }}
                                         </span>
                                     </td>
 
                                     <!-- AMOUNT -->
 
-                                    <td class="px-6 py-4 font-semibold"
-                                        :class="isDebitTransaction(transaction.transaction_type) ? 'text-red-600' : 'text-emerald-600'">
+                                    <td
+                                        class="px-6 py-4 font-semibold"
+                                        :class="isDebitTransaction(transaction.transaction_type) ? 'text-red-600' : 'text-emerald-600'"
+                                    >
                                         {{ isDebitTransaction(transaction.transaction_type) ? '-' : '+' }}
                                         {{ formatCurrency(transaction.amount) }}
                                     </td>
@@ -173,8 +204,10 @@
                                     </td>
 
                                     <td class="px-6 py-4">
-                                        <span class="rounded-full px-3 py-1 text-xs font-medium"
-                                            :class="getTransactionStatusClass(transaction.status)">
+                                        <span
+                                            class="rounded-full px-3 py-1 text-xs font-medium"
+                                            :class="getTransactionStatusClass(transaction.status)"
+                                        >
                                             {{ statuses[transaction.status] }}
                                         </span>
                                     </td>
@@ -196,12 +229,16 @@
                     <div v-if="transactions.links.length > 3" class="border-t border-slate-200 px-6 py-4">
                         <nav class="flex justify-center gap-2">
                             <template v-for="(link, index) in transactions.links" :key="index">
-                                <Link v-if="link.url" :href="link.url"
-                                    class="rounded-lg border px-3 py-1 text-sm font-medium" :class="[
+                                <Link
+                                    v-if="link.url"
+                                    :href="link.url"
+                                    class="rounded-lg border px-3 py-1 text-sm font-medium"
+                                    :class="[
                                         link.active
                                             ? 'border-blue-900 bg-blue-900 text-white'
                                             : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100',
-                                    ]">
+                                    ]"
+                                >
                                     {{ formatPaginationLabel(link.label) }}
                                 </Link>
 

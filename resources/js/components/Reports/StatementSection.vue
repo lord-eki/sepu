@@ -14,7 +14,10 @@
                     </tr>
                     <tr v-for="account in group.accounts" :key="account.account_id" class="border-t border-gray-100 dark:border-gray-800">
                         <td :class="cellClass">
-                            <Link :href="route('reports.financial.general-ledger', account.account_id)" class="text-blue-700 hover:underline dark:text-blue-300">
+                            <Link
+                                :href="route('reports.financial.general-ledger', account.account_id)"
+                                class="text-blue-700 hover:underline dark:text-blue-300"
+                            >
                                 {{ account.account_code }} · {{ account.account_name }}
                             </Link>
                         </td>
@@ -43,7 +46,10 @@ import { Link } from '@inertiajs/vue3';
 
 defineProps<{
     title: string;
-    section: { groups: { category: string; total: number; accounts: { account_id: number; account_code: string; account_name: string; amount: number }[] }[]; total: number };
+    section: {
+        groups: { category: string; total: number; accounts: { account_id: number; account_code: string; account_name: string; amount: number }[] }[];
+        total: number;
+    };
     totalLabel: string;
     total?: number;
 }>();

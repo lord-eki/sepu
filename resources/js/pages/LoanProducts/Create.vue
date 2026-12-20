@@ -247,7 +247,7 @@ const form = useForm({
 });
 
 const showFlash = ref(!!(flash.success || flash.error));
-const rawDocs = ref(''); 
+const rawDocs = ref('');
 
 watch(
     () => [flash.success, flash.error],

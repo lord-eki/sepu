@@ -35,7 +35,9 @@
                         </tr>
                         <tr v-for="guarantee in guarantees" :key="guarantee.id" class="border-t border-gray-100 dark:border-gray-800">
                             <td :class="cellClass">
-                                <Link :href="route('loans.show', guarantee.loan_id)" class="text-blue-700 hover:underline dark:text-blue-300">{{ guarantee.loan?.loan_number }}</Link>
+                                <Link :href="route('loans.show', guarantee.loan_id)" class="text-blue-700 hover:underline dark:text-blue-300">{{
+                                    guarantee.loan?.loan_number
+                                }}</Link>
                             </td>
                             <td :class="cellClass">{{ guarantee.loan?.member?.first_name }} {{ guarantee.loan?.member?.last_name }}</td>
                             <td :class="cellClass">{{ guarantee.loan?.loan_product?.name ?? '—' }}</td>
@@ -44,7 +46,11 @@
                             <td :class="cellClass">{{ guarantee.loan?.status }}</td>
                             <td :class="cellClass">{{ guarantee.status }}</td>
                             <td :class="cellClass">
-                                <span v-if="guarantee.lock" class="rounded-full px-2 py-0.5 text-xs font-medium" :class="guarantee.lock.status === 'active' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'">
+                                <span
+                                    v-if="guarantee.lock"
+                                    class="rounded-full px-2 py-0.5 text-xs font-medium"
+                                    :class="guarantee.lock.status === 'active' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'"
+                                >
                                     {{ guarantee.lock.status === 'active' ? 'Locked' : 'Released' }}
                                 </span>
                                 <span v-else class="text-gray-400">—</span>
@@ -69,7 +75,11 @@ const memberName = computed(() => `${props.member.first_name} ${props.member.las
 
 const locked = computed(() => props.guarantees.filter((guarantee) => guarantee.lock?.status === 'active'));
 
-const breadcrumbs = [{ title: 'Members', href: route('members.index') }, { title: memberName.value, href: route('members.show', props.member.id) }, { title: 'Guarantees' }];
+const breadcrumbs = [
+    { title: 'Members', href: route('members.index') },
+    { title: memberName.value, href: route('members.show', props.member.id) },
+    { title: 'Guarantees' },
+];
 
 const cards = computed(() => [
     { label: 'Guarantees given', text: String(props.guarantees.length) },

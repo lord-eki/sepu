@@ -9,7 +9,9 @@ export function money(value: number | string | null | undefined): string {
 }
 
 export function label(value: string | null | undefined): string {
-    const text = String(value ?? '').replace(/_/g, ' ').trim();
+    const text = String(value ?? '')
+        .replace(/_/g, ' ')
+        .trim();
 
     return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
 }

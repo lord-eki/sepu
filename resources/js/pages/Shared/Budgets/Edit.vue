@@ -338,12 +338,10 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { onMounted, ref, watch } from 'vue';
 
-
 const page = usePage();
 
 const flashMessage = ref(page.props.flash?.success || page.props.flash?.error);
 const flashType = ref(page.props.flash?.success ? 'success' : 'error');
-
 
 const addBudgetItem = () => {
     form.budget_items.push({
@@ -412,8 +410,6 @@ watch(
 
 const showDeleteConfirm = ref(false);
 const deleteIndex = ref(null);
-
-
 
 const confirmDelete = (index) => {
     deleteIndex.value = index;

@@ -9,8 +9,12 @@
                     <p class="mt-1 text-sm text-gray-500">Rate {{ dividend.dividend_rate }}% · status {{ dividend.status }}</p>
                 </div>
                 <div class="flex gap-3 print:hidden">
-                    <button type="button" class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700" @click="exportCsv">Download CSV</button>
-                    <button type="button" class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800" @click="printPage">Print</button>
+                    <button type="button" class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700" @click="exportCsv">
+                        Download CSV
+                    </button>
+                    <button type="button" class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800" @click="printPage">
+                        Print
+                    </button>
                 </div>
             </div>
 

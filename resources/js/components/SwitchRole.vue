@@ -17,7 +17,7 @@ const allowedRoles = computed(() => {
         management: ['management', 'member'],
         loan_officer: ['loan_officer', 'member'],
         accountant: ['accountant', 'member'],
-        member: [], 
+        member: [],
     };
 
     return map[realRole] ?? [];
@@ -33,7 +33,6 @@ const switchRole = (role: string) => {
         },
     );
 };
-
 </script>
 
 <template>

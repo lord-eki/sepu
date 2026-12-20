@@ -11,8 +11,6 @@ const props = defineProps<{
     saved_reports: Array<any>;
 }>();
 
-
-
 const reportName = ref('');
 const selectedSources = ref<string[]>([]);
 const selectedFields = ref<string[]>([]);
@@ -23,7 +21,6 @@ const saveReport = ref(false);
 const results = ref<any[]>([]);
 const loading = ref(false);
 
-
 const availableFields = computed(() => {
     const fields: string[] = [];
     selectedSources.value.forEach((source) => {
@@ -33,7 +30,6 @@ const availableFields = computed(() => {
     });
     return fields;
 });
-
 
 const toggleField = (field: string) => {
     if (selectedFields.value.includes(field)) {

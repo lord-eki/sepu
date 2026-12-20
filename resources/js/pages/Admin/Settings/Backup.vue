@@ -2,7 +2,6 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 
-
 const form = useForm({
     auto_backup: true,
     backup_frequency: 'Daily',

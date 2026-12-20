@@ -14,8 +14,15 @@
                     </p>
                 </div>
                 <div class="flex gap-3">
-                    <Link :href="route('dividends.report', dividend.id)" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200">Report</Link>
-                    <Link :href="route('dividends.show', dividend.id)" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200">
+                    <Link
+                        :href="route('dividends.report', dividend.id)"
+                        class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200"
+                        >Report</Link
+                    >
+                    <Link
+                        :href="route('dividends.show', dividend.id)"
+                        class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200"
+                    >
                         Back to dividend
                     </Link>
                 </div>
@@ -41,7 +48,10 @@
                         </tr>
                         <tr v-for="row in memberDividends.data" :key="row.id" class="border-t border-gray-100 dark:border-gray-800">
                             <td :class="cellClass">
-                                <Link :href="route('dividends.member-details', [dividend.id, row.member_id])" class="text-blue-700 hover:underline dark:text-blue-300">
+                                <Link
+                                    :href="route('dividends.member-details', [dividend.id, row.member_id])"
+                                    class="text-blue-700 hover:underline dark:text-blue-300"
+                                >
                                     {{ row.member?.first_name }} {{ row.member?.last_name }}
                                 </Link>
                                 <p class="text-xs text-gray-500">{{ row.member?.membership_id }}</p>
@@ -51,13 +61,23 @@
                             <td :class="numClass">{{ money(deductions(row)) }}</td>
                             <td :class="[numClass, 'font-semibold']">{{ money(row.dividend_amount) }}</td>
                             <td :class="cellClass">
-                                <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="row.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'">
+                                <span
+                                    class="rounded-full px-2 py-0.5 text-xs font-medium"
+                                    :class="row.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                                >
                                     {{ row.status }}
                                 </span>
                             </td>
                             <td :class="cellClass">{{ row.payment_date ? String(row.payment_date).slice(0, 10) : '—' }}</td>
                             <td v-if="canPay" :class="cellClass">
-                                <button v-if="row.status === 'pending'" type="button" class="text-sm text-orange-600 hover:underline" @click="pay(row)">Pay now</button>
+                                <button
+                                    v-if="row.status === 'pending'"
+                                    type="button"
+                                    class="text-sm text-orange-600 hover:underline"
+                                    @click="pay(row)"
+                                >
+                                    Pay now
+                                </button>
                             </td>
                         </tr>
                     </tbody>

@@ -364,7 +364,6 @@ const flash = computed(() => page.props.flash || {});
 const flashMessage = ref(null);
 const flashType = ref('success');
 
-
 watch(flash, (val) => {
     if (val.success) {
         flashMessage.value = val.success;

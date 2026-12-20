@@ -15,21 +15,20 @@ function toggleActive(id: number) {
 </script>
 
 <template>
-    <AppLayout :breadcrumbs="[
-        { title: 'Finance', href: '/finance' },
-        { title: 'Chart of Accounts', href: route('chart-of-accounts.index') },
-        { title: props.account.account_code + ' – ' + props.account.account_name, href: route('chart-of-accounts.show', props.account.id) },
-    ]">
-
+    <AppLayout
+        :breadcrumbs="[
+            { title: 'Finance', href: '/finance' },
+            { title: 'Chart of Accounts', href: route('chart-of-accounts.index') },
+            { title: props.account.account_code + ' – ' + props.account.account_name, href: route('chart-of-accounts.show', props.account.id) },
+        ]"
+    >
         <Head title="Account Details" />
 
         <div class="mx-auto max-w-4xl space-y-6 p-6">
             <!-- HEADER -->
             <div class="flex items-center justify-between">
-                <h1 class="text-dark-blue text-2xl font-bold">Account: {{ account.account_code }} – {{
-                    account.account_name }}</h1>
-                <Link :href="route('chart-of-accounts.index')"
-                    class="hover:text-dark-blue flex items-center gap-2 text-gray-600">
+                <h1 class="text-dark-blue text-2xl font-bold">Account: {{ account.account_code }} – {{ account.account_name }}</h1>
+                <Link :href="route('chart-of-accounts.index')" class="hover:text-dark-blue flex items-center gap-2 text-gray-600">
                     <ArrowLeft class="h-4 w-4" /> Back
                 </Link>
             </div>
@@ -109,8 +108,7 @@ function toggleActive(id: number) {
                         <template v-for="child in children" :key="child.id">
                             <tr class="border-t transition hover:bg-gray-50">
                                 <td class="p-3 font-mono">{{ child.account_code }}</td>
-                                <td class="p-3" :style="{ paddingLeft: child.level * 20 + 'px' }">{{ child.account_name
-                                }}</td>
+                                <td class="p-3" :style="{ paddingLeft: child.level * 20 + 'px' }">{{ child.account_name }}</td>
                                 <td class="p-3">{{ child.account_type_label }}</td>
                                 <td class="p-3">{{ child.parent_name ?? '-' }}</td>
                                 <td class="p-3 font-semibold">{{ child.current_balance.toLocaleString() }}</td>
@@ -119,12 +117,10 @@ function toggleActive(id: number) {
                                     <span v-else class="font-semibold text-red-600">Inactive</span>
                                 </td>
                                 <td class="flex justify-end gap-3 p-3">
-                                    <Link :href="route('chart-of-accounts.edit', child.id)"
-                                        class="text-amber-600 hover:text-orange-600">
+                                    <Link :href="route('chart-of-accounts.edit', child.id)" class="text-amber-600 hover:text-orange-600">
                                         <Pencil class="h-4 w-4" />
                                     </Link>
-                                    <button @click="toggleActive(child.id)"
-                                        class="text-gray-600 transition hover:text-red-600">
+                                    <button @click="toggleActive(child.id)" class="text-gray-600 transition hover:text-red-600">
                                         <Power class="h-4 w-4" />
                                     </button>
                                 </td>
@@ -134,23 +130,19 @@ function toggleActive(id: number) {
                             <template v-for="grandchild in child.children" :key="grandchild.id">
                                 <tr class="border-t transition hover:bg-gray-50">
                                     <td class="p-3 font-mono">{{ grandchild.account_code }}</td>
-                                    <td class="p-3" :style="{ paddingLeft: grandchild.level * 20 + 'px' }">{{
-                                        grandchild.account_name }}</td>
+                                    <td class="p-3" :style="{ paddingLeft: grandchild.level * 20 + 'px' }">{{ grandchild.account_name }}</td>
                                     <td class="p-3">{{ grandchild.account_type_label }}</td>
                                     <td class="p-3">{{ grandchild.parent_name ?? '-' }}</td>
                                     <td class="p-3 font-semibold">{{ grandchild.current_balance.toLocaleString() }}</td>
                                     <td class="p-3">
-                                        <span v-if="grandchild.is_active"
-                                            class="font-semibold text-green-600">Active</span>
+                                        <span v-if="grandchild.is_active" class="font-semibold text-green-600">Active</span>
                                         <span v-else class="font-semibold text-red-600">Inactive</span>
                                     </td>
                                     <td class="flex justify-end gap-3 p-3">
-                                        <Link :href="route('chart-of-accounts.edit', grandchild.id)"
-                                            class="text-amber-600 hover:text-orange-600">
+                                        <Link :href="route('chart-of-accounts.edit', grandchild.id)" class="text-amber-600 hover:text-orange-600">
                                             <Pencil class="h-4 w-4" />
                                         </Link>
-                                        <button @click="toggleActive(grandchild.id)"
-                                            class="text-gray-600 transition hover:text-red-600">
+                                        <button @click="toggleActive(grandchild.id)" class="text-gray-600 transition hover:text-red-600">
                                             <Power class="h-4 w-4" />
                                         </button>
                                     </td>

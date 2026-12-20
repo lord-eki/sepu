@@ -543,7 +543,6 @@ import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { AlertCircle, ArrowLeft, CheckCircle, CloudUpload, User } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
-
 const page = usePage();
 const flash = computed(() => page.value?.props?.flash || {});
 const flashMessage = ref(null);
@@ -590,7 +589,7 @@ const form = useForm({
     employer: '',
     monthly_income: '',
 
-    password_type: 'id_number', 
+    password_type: 'id_number',
     custom_password: '',
     must_change_password: true,
 
@@ -603,7 +602,6 @@ const form = useForm({
 
 const selectedDocuments = ref([]);
 const photoPreview = ref(null);
-
 
 watch(
     () => form.id_number,

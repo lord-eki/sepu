@@ -83,7 +83,12 @@
                         <button v-if="batch.status === 'submitted' && can.verify" type="button" :class="primaryButton" @click="openDialog('verify')">
                             Verify accounts
                         </button>
-                        <button v-if="batch.status === 'accounts_verified' && can.approve" type="button" :class="primaryButton" @click="openDialog('approve')">
+                        <button
+                            v-if="batch.status === 'accounts_verified' && can.approve"
+                            type="button"
+                            :class="primaryButton"
+                            @click="openDialog('approve')"
+                        >
                             Approve
                         </button>
                         <button v-if="batch.status === 'approved' && can.process" type="button" :class="primaryButton" @click="openDialog('process')">
@@ -164,7 +169,8 @@ const page = usePage<any>();
 
 const cardClass = 'rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80';
 const primaryButton = 'rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-orange-600 disabled:opacity-50';
-const secondaryButton = 'rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200';
+const secondaryButton =
+    'rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200';
 const warnButton = 'rounded-xl bg-amber-100 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-200';
 
 const steps = [
@@ -200,7 +206,10 @@ const labelByStatus: Record<string, string> = {
     processed: 'Processed',
 };
 
-const dialogs: Record<Step, { title: string; text: string; button: string; route: string; field: 'remarks' | 'reason' | null; placeholder?: string }> = {
+const dialogs: Record<
+    Step,
+    { title: string; text: string; button: string; route: string; field: 'remarks' | 'reason' | null; placeholder?: string }
+> = {
     submit: {
         title: 'Submit for verification',
         text: 'An Accounts Officer will check the figures. The records cannot be edited after this.',

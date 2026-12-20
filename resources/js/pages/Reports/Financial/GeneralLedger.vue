@@ -6,10 +6,22 @@
         @csv="exportCsv"
     >
         <template #filters>
-            <input type="date" v-model="start" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
+            <input
+                type="date"
+                v-model="start"
+                class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                @change="apply"
+            />
             <span class="text-sm text-gray-500">to</span>
-            <input type="date" v-model="end" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
-            <Link :href="route('reports.financial.trial-balance')" class="text-sm text-blue-700 hover:underline dark:text-blue-300">Trial balance</Link>
+            <input
+                type="date"
+                v-model="end"
+                class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                @change="apply"
+            />
+            <Link :href="route('reports.financial.trial-balance')" class="text-sm text-blue-700 hover:underline dark:text-blue-300"
+                >Trial balance</Link
+            >
         </template>
 
         <div :class="wrapClass">
@@ -71,7 +83,11 @@ const breadcrumbs = [
 ];
 
 function apply() {
-    router.get(route('reports.financial.general-ledger', props.report.account.id), { start_date: start.value, end_date: end.value }, { preserveState: true, replace: true });
+    router.get(
+        route('reports.financial.general-ledger', props.report.account.id),
+        { start_date: start.value, end_date: end.value },
+        { preserveState: true, replace: true },
+    );
 }
 
 function exportCsv() {

@@ -14,7 +14,9 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 gap-3 rounded-3xl border border-slate-200/70 bg-white/90 p-4 md:grid-cols-4 dark:border-slate-800 dark:bg-slate-900/80">
+            <div
+                class="grid grid-cols-1 gap-3 rounded-3xl border border-slate-200/70 bg-white/90 p-4 md:grid-cols-4 dark:border-slate-800 dark:bg-slate-900/80"
+            >
                 <input v-model="filter.search" type="text" placeholder="Search loan or member number" :class="inputClass" @keyup.enter="apply" />
                 <select v-model="filter.validation" :class="inputClass" @change="apply">
                     <option value="">All validation results</option>
@@ -34,7 +36,7 @@
 
             <div class="overflow-x-auto rounded-3xl border border-slate-200/70 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
                 <table class="min-w-full text-sm">
-                    <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+                    <thead class="bg-slate-50 text-left text-xs tracking-wide text-slate-500 uppercase dark:bg-slate-900 dark:text-slate-400">
                         <tr>
                             <th class="px-4 py-3">Loan</th>
                             <th class="px-4 py-3">Member</th>
@@ -77,7 +79,9 @@
                                 <p v-if="record.processing_error" class="mt-1 text-xs text-rose-600">{{ record.processing_error }}</p>
                             </td>
                             <td v-if="editable" class="space-x-3 px-4 py-3 text-right whitespace-nowrap">
-                                <Link :href="route('loan-migration.records.edit', [batch.id, record.id])" class="text-blue-600 hover:underline">Edit</Link>
+                                <Link :href="route('loan-migration.records.edit', [batch.id, record.id])" class="text-blue-600 hover:underline"
+                                    >Edit</Link
+                                >
                                 <button type="button" class="text-rose-600 hover:underline" @click="remove(record)">Delete</button>
                             </td>
                         </tr>
@@ -102,7 +106,8 @@ const props = defineProps<{
     filters: { validation?: string | null; processing?: string | null; search?: string | null };
 }>();
 
-const secondaryButton = 'rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200';
+const secondaryButton =
+    'rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200';
 const primaryButton = 'rounded-xl bg-orange-500 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-orange-600';
 const inputClass = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950';
 

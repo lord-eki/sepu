@@ -9,10 +9,18 @@
                     <p class="mt-1 text-sm text-gray-500">The last {{ years }} years of dividends</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <select v-model="selected" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply">
+                    <select
+                        v-model="selected"
+                        class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                        @change="apply"
+                    >
                         <option v-for="count in [3, 5, 10]" :key="count" :value="count">Last {{ count }} years</option>
                     </select>
-                    <Link :href="route('dividends.analytics.projections')" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200">Projections</Link>
+                    <Link
+                        :href="route('dividends.analytics.projections')"
+                        class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200"
+                        >Projections</Link
+                    >
                 </div>
             </div>
 
@@ -37,7 +45,9 @@
                         <tbody>
                             <tr v-for="row in rows" :key="row.year" class="border-t border-gray-100 dark:border-gray-800">
                                 <td :class="cellClass">
-                                    <Link :href="route('dividends.show', row.id)" class="text-blue-700 hover:underline dark:text-blue-300">{{ row.year }}</Link>
+                                    <Link :href="route('dividends.show', row.id)" class="text-blue-700 hover:underline dark:text-blue-300">{{
+                                        row.year
+                                    }}</Link>
                                 </td>
                                 <td :class="numClass">{{ row.rate }}%</td>
                                 <td :class="numClass">{{ money(row.profit) }}</td>

@@ -4,7 +4,6 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { CreditCard, FileCheck, FileWarning, Landmark, Wallet } from 'lucide-vue-next';
 
-
 const fmt = (v: number | string | null | undefined) => {
     const num = parseFloat(v as string);
     if (isNaN(num)) return 'KES 0';

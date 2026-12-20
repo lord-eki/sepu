@@ -8,7 +8,12 @@
         @csv="exportCsv"
     >
         <template #filters>
-            <input type="date" v-model="date" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
+            <input
+                type="date"
+                v-model="date"
+                class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                @change="apply"
+            />
             <label class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                 <input type="checkbox" v-model="includeZero" @change="apply" /> Include zero balances
             </label>
@@ -32,7 +37,10 @@
                     <tr v-for="row in report.accounts" :key="row.account_id" class="border-t border-gray-100 dark:border-gray-800">
                         <td :class="cellClass">{{ row.account_code }}</td>
                         <td :class="cellClass">
-                            <Link :href="route('reports.financial.general-ledger', row.account_id)" class="text-blue-700 hover:underline dark:text-blue-300">
+                            <Link
+                                :href="route('reports.financial.general-ledger', row.account_id)"
+                                class="text-blue-700 hover:underline dark:text-blue-300"
+                            >
                                 {{ row.account_name }}
                             </Link>
                         </td>
@@ -66,7 +74,11 @@ const includeZero = ref(new URLSearchParams(window.location.search).has('include
 const breadcrumbs = [{ title: 'Financial Reports', href: route('reports.financial.index') }, { title: 'Trial Balance' }];
 
 function apply() {
-    router.get(route('reports.financial.trial-balance'), { date: date.value, include_zero: includeZero.value ? 1 : undefined }, { preserveState: true, replace: true });
+    router.get(
+        route('reports.financial.trial-balance'),
+        { date: date.value, include_zero: includeZero.value ? 1 : undefined },
+        { preserveState: true, replace: true },
+    );
 }
 
 function exportCsv() {

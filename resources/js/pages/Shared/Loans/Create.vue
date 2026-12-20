@@ -462,11 +462,7 @@
                                     <template v-if="uploadedFiles.multiple.length">
                                         <strong class="mb-1 block text-sm">Uploaded Documents:</strong>
                                         <ul class="list-disc space-y-1 pl-5 text-sm">
-                                            <li
-                                                v-for="(file) in uploadedFiles.multiple"
-                                                :key="file.type"
-                                                class="flex items-center justify-between"
-                                            >
+                                            <li v-for="file in uploadedFiles.multiple" :key="file.type" class="flex items-center justify-between">
                                                 <div>
                                                     <span class="font-medium">{{ file.type }}</span> —
                                                     {{ file.file.name }}
@@ -758,7 +754,6 @@ const filteredMembers = (index) => {
     });
 };
 
-
 const selectedMember = ref(null);
 const selectedProduct = ref(null);
 const loanCalculation = ref(null);
@@ -875,7 +870,7 @@ const remainingDocTypes = computed(() => docTypes.filter((doc) => !uploadedFiles
 function chooseDocType(type) {
     selectedDocType.value = type;
     showDocTypeSelector.value = false;
-    supportFileInput.value.click(); 
+    supportFileInput.value.click();
 }
 
 function handleSupportFiles(event) {
@@ -893,7 +888,7 @@ function handleSupportFiles(event) {
 
     uploadedFiles.multiple.push({ type: selectedDocType.value, file });
     selectedDocType.value = null;
-    supportFileInput.value.value = ''; 
+    supportFileInput.value.value = '';
 }
 
 function removeSingleFile(type) {
@@ -917,10 +912,9 @@ function humanFileSize(bytes) {
     return bytes.toFixed(1) + ' ' + units[u];
 }
 
-
 async function checkEligibilityServer() {
     if (!form.member_id || !form.loan_product_id || !form.applied_amount) {
-        return { eligible: true }; 
+        return { eligible: true };
     }
 
     if (!eligibility) {
@@ -972,7 +966,6 @@ async function checkEligibilityServer() {
     }
 }
 
-
 function triggerEligibilityCheckDebounced() {
     if (eligibilityDebounceTimer) clearTimeout(eligibilityDebounceTimer);
 
@@ -1017,7 +1010,6 @@ const hasSelfGuarantor = computed(() => {
 const hasMandatoryPayslip = computed(() => uploadedFiles.multiple.some((f) => f.type === 'Current Payslip'));
 
 const hasGuarantor = computed(() => form.guarantors.some((g) => g.member_id));
-
 
 const canSubmit = computed(() => {
     const hasBasicInfo = !!form.member_id && !!form.loan_product_id && !!form.applied_amount && !!form.term_months && !!form.purpose;
@@ -1076,7 +1068,6 @@ const resetForm = () => {
 };
 
 const submitApplication = () => {
-
     if (!hasGuarantor.value) {
         showMessage('error', 'Please add at least one guarantor before submitting.');
         return;
@@ -1120,14 +1111,12 @@ const submitApplication = () => {
     checkEligibilityServer()
         .then((result) => {
             if (!result.eligible) {
-             
                 showMessage('error', null, { eligibility: [result.reason || 'Member not eligible for this loan'] });
             } else {
                 showConfirm.value = true;
             }
         })
-        .catch(() => {
-        })
+        .catch(() => {})
         .finally(() => {
             processing.value = false;
         });
@@ -1208,11 +1197,10 @@ const confirmSubmit = async () => {
 const isEligible = ref(true);
 const ineligibleReasons = ref([]);
 
-
 const checkEligibility = async () => {
     const memberId = form.member_id;
-    const productId = form.loan_product_id || 1; 
-    const amount = form.applied_amount || 1; 
+    const productId = form.loan_product_id || 1;
+    const amount = form.applied_amount || 1;
 
     if (!memberId) {
         console.log('No member ID available for eligibility check');

@@ -2,7 +2,6 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head } from '@inertiajs/vue3';
 
-
 function money(value: number) {
     return new Intl.NumberFormat('en-KE', {
         style: 'currency',

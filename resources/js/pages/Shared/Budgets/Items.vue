@@ -388,7 +388,7 @@ watch(
         }
 
         if (flashMessage.value) {
-         window.scrollTo({
+            window.scrollTo({
                 top: 0,
                 behavior: 'smooth',
             });
@@ -445,8 +445,6 @@ const openDeleteModal = (item) => {
     showDeleteModal.value = true;
 };
 
-
-
 const filteredCategories = computed(() => {
     const results = {};
 
@@ -472,7 +470,6 @@ const filteredCategories = computed(() => {
 const totalItems = computed(() => {
     return Object.entries(localItems.value || {}).reduce((total, items) => total + items.length, 0);
 });
-
 
 const toggleAddForm = () => {
     showAddForm.value = !showAddForm.value;
@@ -533,8 +530,6 @@ const addNewItem = async () => {
         addingItem.value = false;
     }
 };
-
-
 
 const getCategoryTotal = (items) => {
     const budgeted = items.reduce((total, item) => total + parseFloat(item.budgeted_amount), 0);

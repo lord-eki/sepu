@@ -4,7 +4,6 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { AlertTriangle, ArrowUpRight, BarChart3, ClipboardCheck, HandCoins, TrendingUp, Wallet } from 'lucide-vue-next';
 
-
 const fmt = (v: number) => new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(v);
 </script>
 

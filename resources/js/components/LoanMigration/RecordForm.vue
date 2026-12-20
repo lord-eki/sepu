@@ -85,8 +85,8 @@
             </div>
 
             <p class="mb-3 text-xs text-slate-500">
-                Optional. Each guarantor's deposits are locked for the amount while the loan is open. The guarantor must have enough free deposits, and the
-                total cannot exceed the outstanding balance.
+                Optional. Each guarantor's deposits are locked for the amount while the loan is open. The guarantor must have enough free deposits,
+                and the total cannot exceed the outstanding balance.
             </p>
 
             <p v-if="!form.guarantors.length" class="text-sm text-slate-500">No guarantors listed.</p>
@@ -100,7 +100,9 @@
                     <input v-model="row.amount" type="number" step="0.01" min="0.01" placeholder="Amount (KES)" :class="inputClass" />
                     <p v-if="form.errors[`guarantors.${index}.amount`]" :class="errorClass">{{ form.errors[`guarantors.${index}.amount`] }}</p>
                 </div>
-                <button type="button" class="rounded-xl px-3 py-2 text-sm text-rose-600 hover:bg-rose-50" @click="removeGuarantor(index)">Remove</button>
+                <button type="button" class="rounded-xl px-3 py-2 text-sm text-rose-600 hover:bg-rose-50" @click="removeGuarantor(index)">
+                    Remove
+                </button>
             </div>
 
             <p v-if="form.errors.guarantors" :class="errorClass">{{ form.errors.guarantors }}</p>

@@ -3,8 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head } from '@inertiajs/vue3';
 import { CheckCircle2, Info, LockKeyhole, ShieldCheck, Users } from 'lucide-vue-next';
-
-
 </script>
 
 <template>

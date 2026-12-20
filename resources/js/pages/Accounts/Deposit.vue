@@ -211,7 +211,6 @@ const isMemberRole = computed(() => authUser.user.role?.includes('member'));
 const isAdmin = computed(() => authUser.user.role?.includes('admin'));
 const depositLocked = computed(() => !isAdmin.value);
 
-
 const form = useForm({
     amount: '',
     payment_method: '',

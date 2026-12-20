@@ -50,7 +50,6 @@ function confirmDelete(id: number) {
     deleteTargetId.value = id;
     showDeleteModal.value = true;
 }
-
 </script>
 
 <template>

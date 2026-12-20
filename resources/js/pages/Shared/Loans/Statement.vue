@@ -13,8 +13,12 @@
                     </p>
                 </div>
                 <div class="flex gap-3 print:hidden">
-                    <button type="button" class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700" @click="exportCsv">Download CSV</button>
-                    <button type="button" class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800" @click="printPage">Print</button>
+                    <button type="button" class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700" @click="exportCsv">
+                        Download CSV
+                    </button>
+                    <button type="button" class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800" @click="printPage">
+                        Print
+                    </button>
                 </div>
             </div>
 
@@ -91,7 +95,9 @@
                             <td :class="numClass">{{ money(instalment.paid_amount) }}</td>
                             <td :class="numClass">{{ money(instalment.outstanding_amount) }}</td>
                             <td :class="cellClass">
-                                <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="statusClass(instalment.status)">{{ instalment.status }}</span>
+                                <span class="rounded-full px-2 py-0.5 text-xs font-medium" :class="statusClass(instalment.status)">{{
+                                    instalment.status
+                                }}</span>
                             </td>
                         </tr>
                     </tbody>
@@ -102,8 +108,8 @@
 </template>
 
 <script setup lang="ts">
-import { cellClass, downloadCsv, headClass, money, numClass, wrapClass } from '@/lib/reportFormat';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { cellClass, downloadCsv, headClass, money, numClass, wrapClass } from '@/lib/reportFormat';
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -114,7 +120,11 @@ const props = defineProps<{
     entries: any[];
 }>();
 
-const breadcrumbs = [{ title: 'Loans', href: route('loans.index') }, { title: props.loan.loan_number, href: route('loans.show', props.loan.id) }, { title: 'Statement' }];
+const breadcrumbs = [
+    { title: 'Loans', href: route('loans.index') },
+    { title: props.loan.loan_number, href: route('loans.show', props.loan.id) },
+    { title: 'Statement' },
+];
 
 const cards = computed(() => [
     { label: 'Disbursed', value: props.summary.disbursed },
@@ -139,7 +149,19 @@ function printPage() {
 function exportCsv() {
     downloadCsv(`loan-statement-${props.loan.loan_number}.csv`, [
         ['Date', 'Entry', 'Description', 'Type', 'Status', 'Disbursed', 'Principal', 'Interest', 'Penalty', 'Fees', 'Balance'],
-        ...props.entries.map((e) => [e.date, e.entry_number, e.description, e.type, e.status, e.disbursed, e.principal, e.interest, e.penalty, e.fees, e.balance]),
+        ...props.entries.map((e) => [
+            e.date,
+            e.entry_number,
+            e.description,
+            e.type,
+            e.status,
+            e.disbursed,
+            e.principal,
+            e.interest,
+            e.penalty,
+            e.fees,
+            e.balance,
+        ]),
     ]);
 }
 </script>

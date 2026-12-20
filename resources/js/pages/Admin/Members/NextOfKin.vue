@@ -93,7 +93,7 @@
 
                 <!-- Next of Kin List -->
                 <div class="space-y-6" v-if="nextOfKin.length > 0">
-                    <div v-for="(kin) in nextOfKin" :key="kin.id" class="overflow-hidden rounded-lg bg-white shadow">
+                    <div v-for="kin in nextOfKin" :key="kin.id" class="overflow-hidden rounded-lg bg-white shadow">
                         <div class="px-6 py-4">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center">
@@ -311,8 +311,12 @@ import { computed, reactive, ref, watch } from 'vue';
 
 export default {
     components: {
-        ArrowLeftIcon,PlusIcon, UserIcon,
-        UsersIcon,PencilIcon,TrashIcon,
+        ArrowLeftIcon,
+        PlusIcon,
+        UserIcon,
+        UsersIcon,
+        PencilIcon,
+        TrashIcon,
     },
     props: {
         member: Object,
@@ -434,8 +438,21 @@ export default {
             return new Date(date).toLocaleDateString();
         };
 
-        return {showAddModal, showEditModal, editingKin, processing, kinForm, canManage, editNextOfKin, deleteNextOfKin,
-            closeModals, submitForm,formatDate,flashMessage,flashType, flashBox,
+        return {
+            showAddModal,
+            showEditModal,
+            editingKin,
+            processing,
+            kinForm,
+            canManage,
+            editNextOfKin,
+            deleteNextOfKin,
+            closeModals,
+            submitForm,
+            formatDate,
+            flashMessage,
+            flashType,
+            flashBox,
         };
     },
 };

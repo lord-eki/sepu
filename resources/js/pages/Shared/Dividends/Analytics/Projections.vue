@@ -6,19 +6,33 @@
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">Dividend projections</h1>
-                    <p class="mt-1 text-sm text-gray-500">Estimates for the next {{ projectionYears }} years, from your last {{ historicalData.length }} dividends</p>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Estimates for the next {{ projectionYears }} years, from your last {{ historicalData.length }} dividends
+                    </p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <select v-model="selected" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply">
-                        <option v-for="count in [1, 2, 3, 4, 5]" :key="count" :value="count">Next {{ count }} year{{ count === 1 ? '' : 's' }}</option>
+                    <select
+                        v-model="selected"
+                        class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                        @change="apply"
+                    >
+                        <option v-for="count in [1, 2, 3, 4, 5]" :key="count" :value="count">
+                            Next {{ count }} year{{ count === 1 ? '' : 's' }}
+                        </option>
                     </select>
-                    <Link :href="route('dividends.analytics.history')" class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200">History</Link>
+                    <Link
+                        :href="route('dividends.analytics.history')"
+                        class="rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200"
+                        >History</Link
+                    >
                 </div>
             </div>
 
-            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                These are rough estimates that extend past years' trends. They assume average past profit growth, 10% more members a year and 5% more share capital a year.
-                They are not a forecast of the surplus you will actually certify.
+            <div
+                class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+            >
+                These are rough estimates that extend past years' trends. They assume average past profit growth, 10% more members a year and 5% more
+                share capital a year. They are not a forecast of the surplus you will actually certify.
             </div>
 
             <div v-if="!projections.length" :class="[wrapClass, 'p-6 text-sm text-gray-500']">

@@ -12,14 +12,33 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 print:hidden">
-                    <input v-model="from" type="date" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
+                    <input
+                        v-model="from"
+                        type="date"
+                        class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                        @change="apply"
+                    />
                     <span class="text-sm text-gray-500">to</span>
-                    <input v-model="to" type="date" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
-                    <Link v-for="link in otherReports" :key="link.type" :href="route(`vouchers.reports.${link.type}`)" class="text-sm text-blue-700 hover:underline">
+                    <input
+                        v-model="to"
+                        type="date"
+                        class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+                        @change="apply"
+                    />
+                    <Link
+                        v-for="link in otherReports"
+                        :key="link.type"
+                        :href="route(`vouchers.reports.${link.type}`)"
+                        class="text-sm text-blue-700 hover:underline"
+                    >
                         {{ link.label }}
                     </Link>
-                    <button type="button" class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700" @click="exportCsv">Download CSV</button>
-                    <button type="button" class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800" @click="printPage">Print</button>
+                    <button type="button" class="rounded-xl bg-green-600 px-4 py-2 text-sm text-white shadow hover:bg-green-700" @click="exportCsv">
+                        Download CSV
+                    </button>
+                    <button type="button" class="rounded-xl bg-slate-700 px-4 py-2 text-sm text-white shadow hover:bg-slate-800" @click="printPage">
+                        Print
+                    </button>
                 </div>
             </div>
 
@@ -44,7 +63,9 @@
                         </tr>
                         <tr v-for="voucher in vouchers" :key="voucher.id" class="border-t border-gray-100 dark:border-gray-800">
                             <td :class="cellClass">
-                                <Link :href="route('vouchers.show', voucher.id)" class="text-blue-700 hover:underline dark:text-blue-300">{{ voucher.voucher_number }}</Link>
+                                <Link :href="route('vouchers.show', voucher.id)" class="text-blue-700 hover:underline dark:text-blue-300">{{
+                                    voucher.voucher_number
+                                }}</Link>
                             </td>
                             <td :class="cellClass">{{ voucher.payee_name }}</td>
                             <td :class="cellClass">{{ label(voucher.voucher_type) }}</td>
@@ -70,8 +91,8 @@
 </template>
 
 <script setup lang="ts">
-import { cellClass, downloadCsv, headClass, label, money, numClass, totalRowClass, wrapClass } from '@/lib/reportFormat';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { cellClass, downloadCsv, headClass, label, money, numClass, totalRowClass, wrapClass } from '@/lib/reportFormat';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -90,7 +111,9 @@ const dateHeadings = { pending: 'Created', approved: 'Approved on', paid: 'Paid 
 
 const title = computed(() => titles[props.type]);
 const dateHeading = computed(() => dateHeadings[props.type]);
-const otherReports = computed(() => (['pending', 'approved', 'paid'] as const).filter((type) => type !== props.type).map((type) => ({ type, label: titles[type] })));
+const otherReports = computed(() =>
+    (['pending', 'approved', 'paid'] as const).filter((type) => type !== props.type).map((type) => ({ type, label: titles[type] })),
+);
 
 const breadcrumbs = computed(() => [{ title: 'Payment Vouchers', href: route('vouchers.index') }, { title: title.value }]);
 
@@ -101,7 +124,11 @@ function dateOf(voucher: any): string {
 }
 
 function apply() {
-    router.get(route(`vouchers.reports.${props.type}`), { date_from: from.value || undefined, date_to: to.value || undefined }, { preserveState: true, replace: true });
+    router.get(
+        route(`vouchers.reports.${props.type}`),
+        { date_from: from.value || undefined, date_to: to.value || undefined },
+        { preserveState: true, replace: true },
+    );
 }
 
 function printPage() {
@@ -111,7 +138,17 @@ function printPage() {
 function exportCsv() {
     downloadCsv(`vouchers-${props.type}.csv`, [
         ['Voucher', 'Payee', 'Type', 'Budget line', 'Amount', 'Created by', 'Approved by', 'Paid by', dateHeading.value],
-        ...props.vouchers.map((v) => [v.voucher_number, v.payee_name, label(v.voucher_type), v.budget_item?.item_name ?? '', v.amount, v.creator?.name ?? '', v.approver?.name ?? '', v.payer?.name ?? '', dateOf(v)]),
+        ...props.vouchers.map((v) => [
+            v.voucher_number,
+            v.payee_name,
+            label(v.voucher_type),
+            v.budget_item?.item_name ?? '',
+            v.amount,
+            v.creator?.name ?? '',
+            v.approver?.name ?? '',
+            v.payer?.name ?? '',
+            dateOf(v),
+        ]),
     ]);
 }
 </script>

@@ -394,8 +394,19 @@
 import Pagination from '@/components/Pagination.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import {AlertCircle,ArrowRightLeft, CheckCircle2,CircleDollarSign,CreditCard,
-    Download,Filter,Plus,RotateCcw,Search,Wallet,X,
+import {
+    AlertCircle,
+    ArrowRightLeft,
+    CheckCircle2,
+    CircleDollarSign,
+    CreditCard,
+    Download,
+    Filter,
+    Plus,
+    RotateCcw,
+    Search,
+    Wallet,
+    X,
 } from 'lucide-vue-next';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 
@@ -645,8 +656,6 @@ function reverseTransaction() {
         },
     );
 }
-
-
 </script>
 
 <style scoped>
