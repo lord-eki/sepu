@@ -483,12 +483,10 @@ const calculateDividends = async () => {
                 payout_ratio: form.total_profit > 0 ? Math.round((data.total_dividends / form.total_profit) * 100) : 0,
             };
         }
-    } catch (_error) {
-    }
+    } catch (_error) {}
 };
 
 const generateMemberImpactPreview = () => {
-
     const sampleMembers = [
         { member_id: 1, member_name: 'John Doe', membership_id: 'MEM001', shares_balance: 50000 },
         { member_id: 2, member_name: 'Jane Smith', membership_id: 'MEM002', shares_balance: 35000 },

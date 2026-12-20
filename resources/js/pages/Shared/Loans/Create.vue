@@ -1138,8 +1138,7 @@ function triggerEligibilityCheckDebounced() {
     eligibilityDebounceTimer = setTimeout(async () => {
         try {
             await checkEligibilityServer();
-        } catch (_e) {
-        }
+        } catch (_e) {}
     }, 500);
 }
 
