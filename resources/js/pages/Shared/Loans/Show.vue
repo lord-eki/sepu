@@ -131,6 +131,10 @@
                             class="rounded-2xl bg-orange-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-orange-600">
                             Repayments
                         </Link>
+                        <Link v-if="canViewRepayments" :href="route('loans.statement', loan.id)"
+                            class="rounded-2xl bg-slate-100 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-200">
+                            Statement
+                        </Link>
                         <button v-if="reversal" @click="openReversalModal"
                             class="rounded-2xl border border-rose-300 bg-white px-4 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-50">
                             Reverse last repayment
@@ -312,7 +316,7 @@
                             <div class="flex justify-between">
                                 <span class="text-slate-500">Outstanding</span>
                                 <span class="font-bold text-rose-600"> KES {{ formatCurrency(loan.outstanding_balance)
-                                    }} </span>
+                                }} </span>
                             </div>
 
                             <div class="flex justify-between">
@@ -324,7 +328,7 @@
                             <div class="flex justify-between">
                                 <span class="text-slate-500">Interest</span>
                                 <span class="font-semibold text-slate-900"> KES {{ formatCurrency(loan.interest_balance)
-                                    }} </span>
+                                }} </span>
                             </div>
                         </div>
                     </div>
@@ -336,7 +340,7 @@
                             <div class="flex justify-between">
                                 <span class="text-slate-500">Processing Fee</span>
                                 <span class="font-semibold text-slate-900"> KES {{ formatCurrency(loan.processing_fee)
-                                    }} </span>
+                                }} </span>
                             </div>
 
                             <div class="flex justify-between">

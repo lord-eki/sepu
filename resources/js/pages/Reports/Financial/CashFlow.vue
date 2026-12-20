@@ -1,160 +1,122 @@
+<template>
+    <FinancialReportLayout
+        title="Cash and Bank Movement"
+        :subtitle="`${report.start_date} to ${report.end_date}`"
+        :breadcrumbs="breadcrumbs"
+        :balanced="report.reconciles"
+        balanced-label="The sources of cash add up to the net movement"
+        unbalanced-label="The sources of cash do not add up to the net movement"
+        @csv="exportCsv"
+    >
+        <template #filters>
+            <input type="date" v-model="start" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
+            <span class="text-sm text-gray-500">to</span>
+            <input type="date" v-model="end" class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900" @change="apply" />
+        </template>
+
+        <section :class="wrapClass">
+            <h2 class="px-4 pt-4 text-lg font-semibold text-gray-900 dark:text-white">Cash and bank accounts</h2>
+            <table class="mt-2 w-full text-sm">
+                <thead :class="headClass">
+                    <tr>
+                        <th :class="cellClass">Account</th>
+                        <th :class="[cellClass, 'text-right']">Opening</th>
+                        <th :class="[cellClass, 'text-right']">Receipts</th>
+                        <th :class="[cellClass, 'text-right']">Payments</th>
+                        <th :class="[cellClass, 'text-right']">Closing</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="account in report.accounts" :key="account.account_code" class="border-t border-gray-100 dark:border-gray-800">
+                        <td :class="cellClass">{{ account.account_code }} · {{ account.account_name }}</td>
+                        <td :class="numClass">{{ money(account.opening) }}</td>
+                        <td :class="numClass">{{ money(account.receipts) }}</td>
+                        <td :class="numClass">{{ money(account.payments) }}</td>
+                        <td :class="numClass">{{ money(account.closing) }}</td>
+                    </tr>
+                    <tr :class="totalRowClass">
+                        <td :class="cellClass">Total</td>
+                        <td :class="numClass">{{ money(report.totals.opening) }}</td>
+                        <td :class="numClass" colspan="2">Net movement {{ money(report.totals.net_movement) }}</td>
+                        <td :class="numClass">{{ money(report.totals.closing) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section :class="wrapClass">
+            <h2 class="px-4 pt-4 text-lg font-semibold text-gray-900 dark:text-white">Where the cash came from and went</h2>
+            <p class="px-4 text-xs text-gray-500">Positive amounts brought cash in. Negative amounts took cash out.</p>
+
+            <table class="mt-2 w-full text-sm">
+                <tbody>
+                    <tr v-if="!report.sources.length">
+                        <td class="px-4 py-3 text-gray-500">No cash movement in this period.</td>
+                    </tr>
+                    <template v-for="source in report.sources" :key="source.source">
+                        <tr class="bg-gray-50 dark:bg-gray-950">
+                            <td colspan="2" class="px-4 py-2 text-xs font-semibold tracking-wide text-gray-500 uppercase">{{ sourceLabels[source.source] ?? label(source.source) }}</td>
+                        </tr>
+                        <tr v-for="account in source.accounts" :key="account.account_code" class="border-t border-gray-100 dark:border-gray-800">
+                            <td :class="cellClass">{{ account.account_code }} · {{ account.account_name }}</td>
+                            <td :class="numClass">{{ money(account.amount) }}</td>
+                        </tr>
+                        <tr class="border-t border-gray-100 text-gray-600 dark:border-gray-800">
+                            <td :class="cellClass">Subtotal</td>
+                            <td :class="numClass">{{ money(source.total) }}</td>
+                        </tr>
+                    </template>
+                    <tr :class="totalRowClass">
+                        <td :class="cellClass">Net cash movement</td>
+                        <td :class="numClass">{{ money(report.totals.net_movement) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </FinancialReportLayout>
+</template>
+
 <script setup lang="ts">
-import AppLayout from '@/layouts/AppLayout.vue';
-import type { BreadcrumbItem } from '@/types';
-import { Head, router } from '@inertiajs/vue3';
-import { CalendarDays } from 'lucide-vue-next';
+import FinancialReportLayout from '@/components/Reports/FinancialReportLayout.vue';
+import { cellClass, downloadCsv, headClass, label, money, numClass, totalRowClass, wrapClass } from '@/lib/reportFormat';
+import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
-import { route } from 'ziggy-js';
 
-const props = defineProps<{
-    operating_activities: Record<string, number>;
-    investing_activities: Record<string, number>;
-    financing_activities: Record<string, number>;
-    totals: {
-        operating: number;
-        investing: number;
-        financing: number;
-        net_cash_flow: number;
-    };
-    start_date: string;
-    end_date: string;
-}>();
+const props = defineProps<{ report: any; start_date: string; end_date: string }>();
 
-const startDate = ref(props.start_date);
-const endDate = ref(props.end_date);
+const start = ref(props.start_date);
+const end = ref(props.end_date);
+const breadcrumbs = [{ title: 'Financial Reports', href: route('reports.financial.index') }, { title: 'Cash and Bank Movement' }];
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Financial Reports', href: route('reports.financial.index') }, { title: 'Cash Flow' }];
+const sourceLabels: Record<string, string> = {
+    asset: 'Loans and other assets',
+    contra_asset: 'Contra assets',
+    liability: 'Member deposits and other liabilities',
+    equity: 'Share capital and equity',
+    income_and_expenses: 'Income and expenses',
+};
 
-function applyDateFilter() {
-    router.get(
-        route('reports.financial.cash-flow'),
-        { start_date: startDate.value, end_date: endDate.value },
-        { preserveState: true, replace: true },
-    );
+function apply() {
+    router.get(route('reports.financial.cash-flow'), { start_date: start.value, end_date: end.value }, { preserveState: true, replace: true });
 }
 
-function money(value: number) {
-    return new Intl.NumberFormat('en-KE', {
-        style: 'currency',
-        currency: 'KES',
-    }).format(value ?? 0);
+function exportCsv() {
+    const rows: (string | number)[][] = [['Account', 'Opening', 'Receipts', 'Payments', 'Closing']];
+
+    for (const account of props.report.accounts) {
+        rows.push([`${account.account_code} ${account.account_name}`, account.opening, account.receipts, account.payments, account.closing]);
+    }
+
+    rows.push(['Total', props.report.totals.opening, '', '', props.report.totals.closing], [], ['Source', 'Account', 'Amount']);
+
+    for (const source of props.report.sources) {
+        for (const account of source.accounts) {
+            rows.push([sourceLabels[source.source] ?? source.source, `${account.account_code} ${account.account_name}`, account.amount]);
+        }
+    }
+
+    rows.push(['Net cash movement', '', props.report.totals.net_movement]);
+
+    downloadCsv(`cash-movement-${props.report.start_date}-${props.report.end_date}.csv`, rows);
 }
 </script>
-
-<template>
-    <Head title="Cash Flow" />
-
-    <AppLayout title="Cash Flow" :breadcrumbs="breadcrumbs">
-        <!-- Header -->
-        <div class="mx-6 mt-6 mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h2 class="text-2xl font-extrabold text-[#0a2342] dark:text-blue-400">Cash Flow</h2>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Statement of cash flows for the selected period</p>
-            </div>
-
-            <!-- Date Range Picker -->
-            <div class="flex items-center gap-2">
-                <CalendarDays class="h-5 w-5 text-orange-500" />
-                <input
-                    type="date"
-                    v-model="startDate"
-                    @change="applyDateFilter"
-                    class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-orange-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
-                />
-                <span class="text-gray-500 dark:text-gray-400">to</span>
-                <input
-                    type="date"
-                    v-model="endDate"
-                    @change="applyDateFilter"
-                    class="rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 focus:ring-2 focus:ring-orange-500 focus:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200"
-                />
-            </div>
-        </div>
-
-        <!-- Main Grid -->
-        <div class="mx-6 grid grid-cols-1 gap-8 lg:grid-cols-3">
-            <!-- Operating Activities -->
-            <div class="rounded-3xl border border-gray-200 bg-white shadow-md transition-all hover:shadow-lg dark:border-gray-700 dark:bg-gray-900">
-                <div class="rounded-t-3xl border-b border-gray-200 bg-blue-50 px-6 py-4 dark:border-gray-700 dark:bg-[#0a2342]">
-                    <h3 class="text-lg font-semibold text-[#0a2342] dark:text-blue-400">Operating Activities</h3>
-                </div>
-
-                <div class="space-y-3 p-6">
-                    <div
-                        v-for="(value, key) in operating_activities"
-                        :key="key"
-                        class="flex justify-between text-sm text-gray-700 transition-colors hover:text-orange-500 dark:text-gray-300"
-                    >
-                        <span>{{ key.replace(/_/g, ' ').toUpperCase() }}</span>
-                        <span class="font-medium">{{ money(value) }}</span>
-                    </div>
-                </div>
-
-                <div
-                    class="flex items-center justify-between border-t-2 border-orange-400 px-6 py-4 text-base font-bold text-[#0a2342] dark:text-orange-400"
-                >
-                    <span>Total Operating</span>
-                    <span>{{ money(totals.operating) }}</span>
-                </div>
-            </div>
-
-            <!-- Investing Activities -->
-            <div class="rounded-3xl border border-gray-200 bg-white shadow-md transition-all hover:shadow-lg dark:border-gray-700 dark:bg-gray-900">
-                <div class="rounded-t-3xl border-b border-gray-200 bg-blue-50 px-6 py-4 dark:border-gray-700 dark:bg-[#0a2342]">
-                    <h3 class="text-lg font-semibold text-[#0a2342] dark:text-blue-400">Investing Activities</h3>
-                </div>
-
-                <div class="space-y-3 p-6">
-                    <div
-                        v-for="(value, key) in investing_activities"
-                        :key="key"
-                        class="flex justify-between text-sm text-gray-700 transition-colors hover:text-orange-500 dark:text-gray-300"
-                    >
-                        <span>{{ key.replace(/_/g, ' ').toUpperCase() }}</span>
-                        <span class="font-medium">{{ money(value) }}</span>
-                    </div>
-                </div>
-
-                <div
-                    class="flex items-center justify-between border-t-2 border-orange-400 px-6 py-4 text-base font-bold text-[#0a2342] dark:text-orange-400"
-                >
-                    <span>Total Investing</span>
-                    <span>{{ money(totals.investing) }}</span>
-                </div>
-            </div>
-
-            <!-- Financing Activities -->
-            <div class="rounded-3xl border border-gray-200 bg-white shadow-md transition-all hover:shadow-lg dark:border-gray-700 dark:bg-gray-900">
-                <div class="rounded-t-3xl border-b border-gray-200 bg-blue-50 px-6 py-4 dark:border-gray-700 dark:bg-[#0a2342]">
-                    <h3 class="text-lg font-semibold text-[#0a2342] dark:text-blue-400">Financing Activities</h3>
-                </div>
-
-                <div class="space-y-3 p-6">
-                    <div
-                        v-for="(value, key) in financing_activities"
-                        :key="key"
-                        class="flex justify-between text-sm text-gray-700 transition-colors hover:text-orange-500 dark:text-gray-300"
-                    >
-                        <span>{{ key.replace(/_/g, ' ').toUpperCase() }}</span>
-                        <span class="font-medium">{{ money(value) }}</span>
-                    </div>
-                </div>
-
-                <div
-                    class="flex items-center justify-between border-t-2 border-orange-400 px-6 py-4 text-base font-bold text-[#0a2342] dark:text-orange-400"
-                >
-                    <span>Total Financing</span>
-                    <span>{{ money(totals.financing) }}</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Net Cash Flow -->
-        <div
-            class="mt-8 flex items-center justify-between rounded-3xl border border-gray-200 bg-blue-50 p-6 text-lg font-bold text-[#0a2342] shadow-md dark:border-gray-700 dark:bg-[#0a2342] dark:text-orange-400"
-        >
-            <span>Net Cash Flow</span>
-            <span>{{ money(totals.net_cash_flow) }}</span>
-        </div>
-    </AppLayout>
-</template>

@@ -585,7 +585,8 @@ class PaymentVoucherController extends Controller
         $vouchers = $query->get();
         $totalAmount = $vouchers->sum('amount');
 
-        return Inertia::render('Vouchers/Reports/Pending', [
+        return Inertia::render('Shared/PaymentVouchers/Report', [
+            'type' => 'pending',
             'vouchers' => $vouchers,
             'totalAmount' => $totalAmount,
             'filters' => $request->only(['date_from', 'date_to']),
@@ -612,7 +613,8 @@ class PaymentVoucherController extends Controller
         $vouchers = $query->get();
         $totalAmount = $vouchers->sum('amount');
 
-        return Inertia::render('Vouchers/Reports/Approved', [
+        return Inertia::render('Shared/PaymentVouchers/Report', [
+            'type' => 'approved',
             'vouchers' => $vouchers,
             'totalAmount' => $totalAmount,
             'filters' => $request->only(['date_from', 'date_to']),
@@ -639,7 +641,8 @@ class PaymentVoucherController extends Controller
         $vouchers = $query->get();
         $totalAmount = $vouchers->sum('amount');
 
-        return Inertia::render('Vouchers/Reports/Paid', [
+        return Inertia::render('Shared/PaymentVouchers/Report', [
+            'type' => 'paid',
             'vouchers' => $vouchers,
             'totalAmount' => $totalAmount,
             'filters' => $request->only(['date_from', 'date_to']),
