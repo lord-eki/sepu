@@ -1632,14 +1632,12 @@ class MemberController extends Controller
 
 
 
-    /**
-     * Show deposit import form
-     */
+    // Shows the legacy deposits import form with the years that can be imported.
     public function showDepositsImportForm()
     {
         return Inertia::render('Admin/Members/ImportDeposits', [
-            'currentYear' => date('Y'),
-            'years' => range(2020, 2030),
+            'currentYear' => now()->year,
+            'years' => range(2020, now()->year),
         ]);
     }
 
@@ -1802,5 +1800,4 @@ class MemberController extends Controller
 
         return response()->download($temp_file, $fileName)->deleteFileAfterSend(true);
     }
-
 }
