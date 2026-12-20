@@ -58,8 +58,7 @@ const generateReport = async () => {
         if (response.data.success) {
             results.value = response.data.data;
         }
-    } catch (error) {
-        console.error(error);
+    } catch (_error) {
     } finally {
         loading.value = false;
     }

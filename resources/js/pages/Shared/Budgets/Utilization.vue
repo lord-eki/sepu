@@ -443,8 +443,7 @@ const initializeSpendingChart = async () => {
                 },
             },
         });
-    } catch (error) {
-        console.error('Error loading Chart.js:', error);
+    } catch (_error) {
     }
 };
 

@@ -636,12 +636,6 @@ const formatFileSize = (bytes) => {
 const submit = () => {
     form.post(route('vouchers.store'), {
         forceFormData: true,
-        onSuccess: () => {
-            console.log('Voucher created successfully');
-        },
-        onError: (errors) => {
-            console.log('Validation errors:', errors);
-        },
     });
 };
 </script>

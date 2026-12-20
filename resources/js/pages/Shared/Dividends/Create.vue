@@ -89,8 +89,7 @@ const previewCalculation = async () => {
 
         flashMessage.value = 'Dividend preview generated successfully.';
         flashType.value = 'success';
-    } catch (error) {
-        console.error(error);
+    } catch (_error) {
 
         flashMessage.value = 'Failed to preview dividend calculation.';
         flashType.value = 'error';

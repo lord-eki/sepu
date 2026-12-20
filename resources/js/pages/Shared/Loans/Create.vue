@@ -999,8 +999,7 @@ const calculateRepayment = async () => {
             netAmount: data.loan_details.net_disbursement,
             interestAmount: data.loan_details.total_repayment - form.applied_amount,
         };
-    } catch (error) {
-        console.error('Loan calculation failed:', error);
+    } catch (_error) {
         loanCalculation.value = null;
     }
 };
@@ -1118,8 +1117,7 @@ async function checkEligibilityServer() {
         }
 
         return { eligible, reason, raw: respData };
-    } catch (err) {
-        console.error('Eligibility check failed:', err.response?.data || err.message);
+    } catch (_err) {
         eligibility.eligible = false;
         eligibility.reason = 'Unable to verify eligibility at this time.';
         showMessage('error', 'Unable to verify eligibility at this time. Please try again.');
@@ -1140,8 +1138,7 @@ function triggerEligibilityCheckDebounced() {
     eligibilityDebounceTimer = setTimeout(async () => {
         try {
             await checkEligibilityServer();
-        } catch (e) {
-            console.log(e);
+        } catch (_e) {
         }
     }, 500);
 }
@@ -1356,7 +1353,6 @@ const confirmSubmit = async () => {
                 showMessage('error', data.message);
             }
         } else {
-            console.error('Unexpected error:', error);
             showMessage('error', 'Something went wrong. Please try again.');
         }
     } finally {
@@ -1373,7 +1369,6 @@ const checkEligibility = async () => {
     const amount = form.applied_amount || 1;
 
     if (!memberId) {
-        console.log('No member ID available for eligibility check');
         return;
     }
 
@@ -1390,8 +1385,7 @@ const checkEligibility = async () => {
 
         isEligible.value = data.eligible;
         ineligibleReasons.value = data.reasons || data.messages || [];
-    } catch (error) {
-        console.error('Eligibility check failed:', error);
+    } catch (_error) {
         isEligible.value = false;
         ineligibleReasons.value = ['Unable to verify eligibility. Please try again later.'];
     }

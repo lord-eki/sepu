@@ -1,4 +1,5 @@
-name: linter
+
+name: Code Quality
 
 on:
   push:
@@ -15,26 +16,28 @@ permissions:
 
 jobs:
   quality:
+    name: Code Quality Checks
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
 
       - name: Install PHP Dependencies
-        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+        run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Install Frontend Dependencies
+      - name: Install Node Dependencies
         run: npm ci
 
       - name: Check PHP Formatting

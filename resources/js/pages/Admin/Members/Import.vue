@@ -359,12 +359,10 @@ const submitImport = () => {
             form.reset();
             if (fileInput.value) fileInput.value.value = '';
         },
-        onError: (errors) => {
-            // Reset the input to allow re-selecting same file
+        onError: () => {
             if (fileInput.value) fileInput.value.value = '';
             selectedFile.value = null;
             form.file = null;
-            console.error('Import errors:', errors);
         },
     });
 };

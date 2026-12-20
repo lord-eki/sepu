@@ -22,8 +22,7 @@ const fetchMembers = async () => {
         pendingMembers.value = data.pending || [];
 
         awaitingActivation.value = [...(data.approvedAwaitingActivation || []), ...(data.approvedButUnpaid || [])];
-    } catch (error) {
-        console.error('Error fetching members:', error);
+    } catch (_error) {
     } finally {
         loading.value = false;
     }

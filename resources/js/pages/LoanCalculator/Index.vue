@@ -608,7 +608,6 @@ const calculateLoan = async () => {
         await nextTick();
         document.getElementById('loan-summary')?.scrollIntoView({ behavior: 'smooth' });
     } catch (err) {
-        console.error(err);
         error.value = err.response?.data?.error || 'An error occurred.';
         calculation.value = null;
     } finally {

@@ -36,8 +36,7 @@ const checkEligibility = async () => {
         });
 
         result.value = response.data.data;
-    } catch (error: any) {
-        console.error(error);
+    } catch (_error: any) {
         errors.value.push('Unable to check eligibility at this time.');
     } finally {
         checking.value = false;

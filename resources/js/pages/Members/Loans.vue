@@ -42,8 +42,7 @@ const checkEligibility = async () => {
         alertMessage.value = data.eligible
             ? 'You are eligible for a new loan.'
             : 'You are currently not eligible for a loan.';
-    } catch (e) {
-        console.error('Eligibility check failed:', e);
+    } catch (_e) {
         isEligible.value = false;
         reasons.value = ['Unable to verify eligibility at the moment.'];
         alertType.value = 'error';
