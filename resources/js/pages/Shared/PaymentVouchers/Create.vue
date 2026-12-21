@@ -1,38 +1,25 @@
 <template>
+
     <Head title="Create Payment Voucher" />
 
     <AppLayout :breadcrumbs="[{ title: 'Vouchers', href: '/vouchers' }, { title: 'Create' }]">
         <!-- Flash Messages -->
         <div ref="flashBox" class="mx-auto mt-4 max-w-3xl px-4">
-            <transition
-                enter-active-class="transition ease-out duration-300"
-                enter-from-class="opacity-0 -translate-y-2"
-                enter-to-class="opacity-100 translate-y-0"
-                leave-active-class="transition ease-in duration-200"
-                leave-from-class="opacity-100 translate-y-0"
-                leave-to-class="opacity-0 -translate-y-2"
-            >
-                <div
-                    v-if="flashMessage"
-                    class="flex gap-3"
-                    :class="[
-                        flashType === 'success'
-                            ? 'border border-green-200 bg-green-50 text-green-700'
-                            : 'border border-red-200 bg-red-50 text-red-700',
-                        'mb-4 flex items-center rounded-md p-4 shadow',
-                    ]"
-                >
-                    <component
-                        :is="flashType === 'success' ? CheckCircle : AlertCircle"
-                        class="h-5 w-5"
-                        :class="flashType === 'success' ? 'text-green-600' : 'text-red-600'"
-                    />
+            <transition enter-active-class="transition ease-out duration-300"
+                enter-from-class="opacity-0 -translate-y-2" enter-to-class="opacity-100 translate-y-0"
+                leave-active-class="transition ease-in duration-200" leave-from-class="opacity-100 translate-y-0"
+                leave-to-class="opacity-0 -translate-y-2">
+                <div v-if="flashMessage" class="flex gap-3" :class="[
+                    flashType === 'success'
+                        ? 'border border-green-200 bg-green-50 text-green-700'
+                        : 'border border-red-200 bg-red-50 text-red-700',
+                    'mb-4 flex items-center rounded-md p-4 shadow',
+                ]">
+                    <component :is="flashType === 'success' ? CheckCircle : AlertCircle" class="h-5 w-5"
+                        :class="flashType === 'success' ? 'text-green-600' : 'text-red-600'" />
                     <p class="ml-3 text-sm">{{ flashMessage }}</p>
-                    <button
-                        type="button"
-                        class="ml-auto text-gray-500 hover:text-gray-700"
-                        @click="flashMessage = null"
-                    >
+                    <button type="button" class="ml-auto text-gray-500 hover:text-gray-700"
+                        @click="flashMessage = null">
                         ✕
                     </button>
                 </div>
@@ -41,17 +28,14 @@
 
         <!-- Page Header -->
         <div
-            class="mb-8 flex items-center justify-between rounded-xl bg-[#0a2342] px-6 py-6 text-white shadow-md max-sm:flex-col max-sm:gap-4"
-        >
+            class="mb-8 flex items-center justify-between rounded-xl bg-[#0a2342] px-6 py-6 text-white shadow-md max-sm:flex-col max-sm:gap-4">
             <div>
                 <h2 class="text-2xl font-semibold">Create Payment Voucher</h2>
                 <p class="text-sm opacity-80">Create a new payment voucher for approval</p>
             </div>
 
-            <Link
-                :href="route('vouchers.index')"
-                class="flex items-center rounded-lg bg-white px-4 py-2 font-medium text-[#0a2342] shadow transition hover:bg-gray-100"
-            >
+            <Link :href="route('vouchers.index')"
+                class="flex items-center rounded-lg bg-white px-4 py-2 font-medium text-[#0a2342] shadow transition hover:bg-gray-100">
                 <ArrowBigLeft class="mr-2 h-5 w-5" />
                 Back to Vouchers
             </Link>
@@ -77,11 +61,9 @@
                                         Voucher Type <span class="text-red-500">*</span>
                                     </label>
 
-                                    <select
-                                        v-model="form.voucher_type"
+                                    <select v-model="form.voucher_type"
                                         class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                                        @change="handleVoucherTypeChange"
-                                    >
+                                        @change="handleVoucherTypeChange">
                                         <option value="">Select Voucher Type</option>
                                         <option v-for="(label, value) in voucherTypes" :key="value" :value="value">
                                             {{ label }}
@@ -100,11 +82,9 @@
                                     </label>
 
                                     <!-- Normal vouchers -->
-                                    <select
-                                        v-if="form.voucher_type !== 'loan_disbursement'"
+                                    <select v-if="form.voucher_type !== 'loan_disbursement'"
                                         v-model="form.budget_item_id"
-                                        class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                                    >
+                                        class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]">
                                         <option value="">Select Budget Item</option>
                                         <option v-for="item in props.budgetItems" :key="item.id" :value="item.id">
                                             {{ item.item_name }} — {{ item.budget?.title }}
@@ -112,18 +92,12 @@
                                     </select>
 
                                     <!-- Loan disbursement (read-only) -->
-                                    <input
-                                        v-else
-                                        type="text"
-                                        :value="selectedBudgetItem?.item_name || 'Loan Disbursement'"
-                                        disabled
-                                        class="w-full cursor-not-allowed rounded-lg border bg-gray-100 p-2 text-gray-700"
-                                    />
+                                    <input v-else type="text"
+                                        :value="selectedBudgetItem?.item_name || 'Loan Disbursement'" disabled
+                                        class="w-full cursor-not-allowed rounded-lg border bg-gray-100 p-2 text-gray-700" />
 
-                                    <p
-                                        v-if="form.voucher_type === 'loan_disbursement'"
-                                        class="mt-1 text-xs text-gray-500"
-                                    >
+                                    <p v-if="form.voucher_type === 'loan_disbursement'"
+                                        class="mt-1 text-xs text-gray-500">
                                         Automatically assigned for loan disbursement
                                     </p>
 
@@ -138,14 +112,8 @@
                                         Amount <span class="text-red-500">*</span>
                                     </label>
 
-                                    <input
-                                        v-model="form.amount"
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        placeholder="0.00"
-                                        class="w-full rounded-lg border border-gray-300 p-2 pl-3 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                                    />
+                                    <input v-model="form.amount" type="number" min="0" step="0.01" placeholder="0.00"
+                                        class="w-full rounded-lg border border-gray-300 p-2 pl-3 focus:border-[#ff7a00] focus:ring-[#ff7a00]" />
 
                                     <p v-if="$page.props.errors.amount" class="mt-1 text-sm text-red-600">
                                         {{ $page.props.errors.amount }}
@@ -159,11 +127,8 @@
                                     Purpose <span class="text-red-500">*</span>
                                 </label>
 
-                                <input
-                                    v-model="form.purpose"
-                                    type="text"
-                                    class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                                />
+                                <input v-model="form.purpose" type="text"
+                                    class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]" />
 
                                 <p v-if="$page.props.errors.purpose" class="mt-1 text-sm text-red-600">
                                     {{ $page.props.errors.purpose }}
@@ -174,11 +139,8 @@
                             <div>
                                 <label class="mb-2 block text-sm font-medium text-[#0a2342]"> Description </label>
 
-                                <textarea
-                                    v-model="form.description"
-                                    rows="3"
-                                    class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                                ></textarea>
+                                <textarea v-model="form.description" rows="3"
+                                    class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"></textarea>
 
                                 <p v-if="$page.props.errors.description" class="mt-1 text-sm text-red-600">
                                     {{ $page.props.errors.description }}
@@ -193,10 +155,8 @@
                             Payee Type <span class="text-red-500">*</span>
                         </label>
 
-                        <select
-                            v-model="form.payee_type"
-                            class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                        >
+                        <select v-model="form.payee_type"
+                            class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]">
                             <option value="">Select Payee Type</option>
                             <option value="direct">Direct Payee</option>
                             <option value="member">Member</option>
@@ -209,10 +169,8 @@
                             Select Member <span class="text-red-500">*</span>
                         </label>
 
-                        <select
-                            v-model="form.member_id"
-                            class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                        >
+                        <select v-model="form.member_id"
+                            class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]">
                             <option value="">Select Member</option>
                             <option v-for="member in props.members" :key="member.id" :value="member.id">
                                 {{ member.first_name }} {{ member.last_name }} – {{ member.membership_id }}
@@ -235,11 +193,8 @@
                                         Payee Name <span class="text-red-500">*</span>
                                     </label>
 
-                                    <input
-                                        v-model="form.payee_name"
-                                        type="text"
-                                        class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                                    />
+                                    <input v-model="form.payee_name" type="text"
+                                        class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]" />
 
                                     <p v-if="$page.props.errors.payee_name" class="mt-1 text-sm text-red-600">
                                         {{ $page.props.errors.payee_name }}
@@ -250,12 +205,8 @@
                                 <div>
                                     <label class="mb-2 block text-sm font-medium text-[#0a2342]"> Phone Number </label>
 
-                                    <input
-                                        v-model="form.payee_phone"
-                                        type="text"
-                                        placeholder="+2547..."
-                                        class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                                    />
+                                    <input v-model="form.payee_phone" type="text" placeholder="+2547..."
+                                        class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]" />
 
                                     <p v-if="$page.props.errors.payee_phone" class="mt-1 text-sm text-red-600">
                                         {{ $page.props.errors.payee_phone }}
@@ -271,10 +222,8 @@
                             Payment Type <span class="text-red-500">*</span>
                         </label>
 
-                        <select
-                            v-model="form.payment_type"
-                            class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                        >
+                        <select v-model="form.payment_type"
+                            class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]">
                             <option value="">Select Payment Type</option>
                             <option value="mpesa">M-Pesa</option>
                             <option value="bank">Bank Transfer</option>
@@ -286,12 +235,8 @@
                             M-Pesa Number <span class="text-red-500">*</span>
                         </label>
 
-                        <input
-                            v-model="form.payment_phone"
-                            type="text"
-                            placeholder="07XXXXXXXX"
-                            class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                        />
+                        <input v-model="form.payment_phone" type="text" placeholder="07XXXXXXXX"
+                            class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]" />
                     </div>
 
                     <div v-if="form.payment_type === 'bank'" class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -299,22 +244,16 @@
                             <label class="mb-2 block text-sm font-medium text-[#0a2342]">
                                 Bank Name <span class="text-red-500">*</span>
                             </label>
-                            <input
-                                v-model="form.bank_name"
-                                type="text"
-                                class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                            />
+                            <input v-model="form.bank_name" type="text"
+                                class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]" />
                         </div>
 
                         <div>
                             <label class="mb-2 block text-sm font-medium text-[#0a2342]">
                                 Account Number <span class="text-red-500">*</span>
                             </label>
-                            <input
-                                v-model="form.payment_account"
-                                type="text"
-                                class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]"
-                            />
+                            <input v-model="form.payment_account" type="text"
+                                class="w-full rounded-lg border border-gray-300 p-2 focus:border-[#ff7a00] focus:ring-[#ff7a00]" />
                         </div>
                     </div>
 
@@ -328,25 +267,18 @@
                         <div class="p-6">
                             <!-- Upload Box -->
                             <div
-                                class="rounded-xl border-2 border-dashed border-gray-300 p-6 text-center transition hover:bg-gray-50"
-                            >
+                                class="rounded-xl border-2 border-dashed border-gray-300 p-6 text-center transition hover:bg-gray-50">
                                 <File class="mx-auto h-12 w-12 text-gray-400" />
 
                                 <label class="mt-4 block cursor-pointer">
                                     <span class="font-medium text-[#0a2342]">Upload Files</span>
                                     <span class="block text-sm text-gray-500">PDF, DOC, JPG, PNG (5MB max)</span>
 
-                                    <input
-                                        type="file"
-                                        multiple
-                                        ref="fileInput"
-                                        class="hidden"
-                                        @change="handleFileUpload"
-                                    />
+                                    <input type="file" multiple ref="fileInput" class="hidden"
+                                        @change="handleFileUpload" />
 
                                     <div
-                                        class="mt-3 inline-block rounded-lg bg-[#ff7a00] px-4 py-2 text-white shadow transition hover:bg-orange-600"
-                                    >
+                                        class="mt-3 inline-block rounded-lg bg-[#ff7a00] px-4 py-2 text-white shadow transition hover:bg-orange-600">
                                         Choose Files
                                     </div>
                                 </label>
@@ -356,11 +288,8 @@
                             <div v-if="form.supporting_documents.length > 0" class="mt-4 space-y-3">
                                 <h4 class="text-sm font-medium text-[#0a2342]">Selected Files</h4>
 
-                                <div
-                                    v-for="(file, index) in form.supporting_documents"
-                                    :key="index"
-                                    class="flex items-center justify-between rounded-lg bg-gray-50 p-3"
-                                >
+                                <div v-for="(file, index) in form.supporting_documents" :key="index"
+                                    class="flex items-center justify-between rounded-lg bg-gray-50 p-3">
                                     <div class="flex items-center">
                                         <File class="mr-3 h-5 w-5 text-gray-500" />
                                         <div>
@@ -369,11 +298,8 @@
                                         </div>
                                     </div>
 
-                                    <button
-                                        type="button"
-                                        @click="removeFile(index)"
-                                        class="text-red-500 transition hover:text-red-700"
-                                    >
+                                    <button type="button" @click="removeFile(index)"
+                                        class="text-red-500 transition hover:text-red-700">
                                         <Cross class="h-5 w-5" />
                                     </button>
                                 </div>
@@ -383,37 +309,19 @@
 
                     <!-- FORM ACTIONS -->
                     <div class="mt-6 flex justify-end space-x-4">
-                        <Link
-                            :href="route('vouchers.index')"
-                            class="rounded-lg border bg-white px-4 py-2 text-[#0a2342] shadow-sm transition hover:bg-gray-50"
-                        >
+                        <Link :href="route('vouchers.index')"
+                            class="rounded-lg border bg-white px-4 py-2 text-[#0a2342] shadow-sm transition hover:bg-gray-50">
                             Cancel
                         </Link>
 
-                        <button
-                            type="submit"
-                            :disabled="form.processing"
-                            class="flex items-center rounded-lg bg-[#0a2342] px-5 py-2 text-white shadow transition hover:bg-[#0c2f63] disabled:opacity-50"
-                        >
-                            <svg
-                                v-if="form.processing"
-                                class="mr-2 h-4 w-4 animate-spin text-white"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                            >
-                                <circle
-                                    class="opacity-25"
-                                    cx="12"
-                                    cy="12"
-                                    r="10"
-                                    stroke="currentColor"
-                                    stroke-width="4"
-                                />
-                                <path
-                                    class="opacity-75"
-                                    fill="currentColor"
-                                    d="M4 12a8 8 0 018-8V0C5.38 0 0 5.38 0 12h4z"
-                                />
+                        <button type="submit" :disabled="form.processing"
+                            class="flex items-center rounded-lg bg-[#0a2342] px-5 py-2 text-white shadow transition hover:bg-[#0c2f63] disabled:opacity-50">
+                            <svg v-if="form.processing" class="mr-2 h-4 w-4 animate-spin text-white" viewBox="0 0 24 24"
+                                fill="none">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4" />
+                                <path class="opacity-75" fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.38 0 0 5.38 0 12h4z" />
                             </svg>
                             <span>{{ form.processing ? 'Creating...' : 'Create Voucher' }}</span>
                         </button>
@@ -423,10 +331,8 @@
         </div>
 
         <!-- FULL SCREEN LOADER -->
-        <div
-            v-if="form.processing"
-            class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm"
-        >
+        <div v-if="form.processing"
+            class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm">
             <div class="flex flex-col items-center space-y-3 rounded-xl bg-white p-6 shadow-xl">
                 <svg class="h-8 w-8 animate-spin text-[#0a2342]" viewBox="0 0 24 24" fill="none">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
@@ -534,12 +440,10 @@ const selectedLoan = computed(() => {
 });
 
 const handleVoucherTypeChange = () => {
-    // Clear related fields when voucher type changes
     if (form.voucher_type !== 'loan_disbursement') {
         form.loan_id = '';
     }
 
-    // Auto-populate amount and payee for loan disbursement
     if (form.voucher_type === 'loan_disbursement' && form.loan_id) {
         const loan = selectedLoan.value;
         if (loan) {
@@ -550,7 +454,6 @@ const handleVoucherTypeChange = () => {
     }
 };
 
-// Watch for loan selection changes
 watch(
     () => form.loan_id,
     (newLoanId) => {
@@ -634,6 +537,12 @@ const formatFileSize = (bytes) => {
 };
 
 const submit = () => {
+    form.transform((data) => ({
+        ...data,
+        payee_phone: data.payment_phone || data.payee_phone,
+        payee_account: [data.bank_name, data.payment_account].filter(Boolean).join(' · '),
+    }));
+
     form.post(route('vouchers.store'), {
         forceFormData: true,
     });

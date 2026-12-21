@@ -12,8 +12,7 @@ const form = useForm({
 });
 
 function saveLoanSettings() {
-    form.post(route('settings.loan.update'));
-}
+    form.post(route('admin.settings.update-loan'));}
 </script>
 
 <template>

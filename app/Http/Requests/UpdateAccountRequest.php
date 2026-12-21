@@ -15,18 +15,11 @@ class UpdateAccountRequest extends FormRequest
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
+    // Rules for editing an account: only whether it is active.
     public function rules(): array
     {
         return [
-            'is_active' => 'boolean',
-            'account_number' => 'required|string|max:255',
-            'account_type' => 'required|string|in:share_capital,share_deposits,dividend',
-            'available_balance' => 'required|numeric|min:0',
+            'is_active' => ['required', 'boolean'],
         ];
     }
 }

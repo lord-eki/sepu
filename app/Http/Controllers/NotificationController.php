@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SendBulkRequest;
+use App\Jobs\SendNotificationJob;
 use App\Models\Notification;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\EmailService;
 use App\Services\NotificationService;
 use App\Support\ErrorMessage;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -256,77 +258,41 @@ class NotificationController extends Controller
         ]);
     }
 
-    /**
-     * Send bulk notifications
-     */
+    // Queues one notification per recipient and channel for the chosen group.
     public function sendBulk(SendBulkRequest $request)
     {
-        if (! in_array(Auth::user()->role, ['admin', 'management'])) {
-            abort(403, 'Unauthorized to send bulk notifications');
+        abort_unless(in_array(Auth::user()->role, ['admin', 'management'], true), 403, 'Unauthorized to send bulk notifications');
+
+        $data = $request->validated();
+        $recipients = $this->getRecipients($data['recipient_group'], $data['custom_recipients'] ?? null);
+
+        if ($recipients->isEmpty()) {
+            return back()->withErrors(['recipient_group' => 'No recipients found for the selected group.'])->withInput();
         }
 
-        $validator = $request->validated();
+        $sendAt = empty($data['schedule_at']) ? null : Carbon::parse($data['schedule_at']);
+        $queued = 0;
 
-        try {
-            DB::beginTransaction();
-
-            $recipients = $this->getRecipients($request->recipient_group, $request->custom_recipients);
-
-            if ($recipients->isEmpty()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'No recipients found for the selected group',
-                ], 400);
-            }
-
-            $sendCount = 0;
-            $failedCount = 0;
-
+        DB::transaction(function () use ($data, $recipients, $sendAt, &$queued) {
             foreach ($recipients as $recipient) {
-                try {
-                    foreach ($request->channels as $channel) {
-                        $notification = SystemNotification::create([
-                            'user_id' => $recipient->id,
-                            'title' => $request->title,
-                            'message' => $request->message,
-                            'type' => $request->type,
-                            'channel' => $channel,
-                            'status' => 'pending',
-                            'metadata' => [
-                                'bulk_notification' => true,
-                                'sent_by' => Auth::id(),
-                                'scheduled_at' => $request->schedule_at,
-                            ],
-                        ]);
+                foreach ($data['channels'] as $channel) {
+                    $notification = Notification::create([
+                        'user_id' => $recipient->id,
+                        'title' => $data['title'],
+                        'message' => $data['message'],
+                        'type' => $data['type'],
+                        'channel' => $channel,
+                        'status' => 'pending',
+                        'metadata' => ['bulk_notification' => true, 'sent_by' => Auth::id(), 'scheduled_at' => $data['schedule_at'] ?? null],
+                    ]);
 
-                        if (! $request->schedule_at) {
-                            $this->sendNotification($notification, $recipient);
-                        }
-
-                        $sendCount++;
-                    }
-                } catch (\Exception $e) {
-                    $failedCount++;
-                    Log::error('Failed to send bulk notification to user '.$recipient->id.': '.ErrorMessage::from($e));
+                    SendNotificationJob::dispatch($notification->id)->afterCommit()->delay($sendAt);
+                    $queued++;
                 }
             }
+        });
 
-            DB::commit();
-
-            return response()->json([
-                'success' => true,
-                'message' => "Bulk notification sent successfully. {$sendCount} notifications sent, {$failedCount} failed.",
-            ]);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Bulk notification failed: '.ErrorMessage::from($e));
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to send bulk notification: '.ErrorMessage::from($e),
-            ], 500);
-        }
+        return redirect()->route('notifications.index')->with('success', "{$queued} notifications queued for delivery.");
     }
 
     /**
@@ -361,7 +327,7 @@ class NotificationController extends Controller
 
             case 'share_holders':
                 return User::whereHas('member.accounts', function ($query) {
-                    $query->where('account_type', 'shares')
+                    $query->where('account_type', 'share_capital')
                         ->where('balance', '>', 0);
                 })->get();
 
@@ -379,36 +345,6 @@ class NotificationController extends Controller
 
             default:
                 return collect();
-        }
-    }
-
-    /**
-     * Send individual notification
-     */
-    protected function sendNotification($notification, $recipient)
-    {
-        try {
-            switch ($notification->channel) {
-                case 'sms':
-                    if ($recipient->phone) {
-                        $notification->update(['status' => 'sent', 'sent_at' => now()]);
-                    }
-                    break;
-
-                case 'email':
-                    if ($recipient->email) {
-                        $this->emailService->send($recipient->email, $notification->title, $notification->message);
-                        $notification->update(['status' => 'sent', 'sent_at' => now()]);
-                    }
-                    break;
-
-                case 'system':
-                    $notification->update(['status' => 'sent', 'sent_at' => now()]);
-                    break;
-            }
-        } catch (\Exception $e) {
-            $notification->update(['status' => 'failed']);
-            throw $e;
         }
     }
 }

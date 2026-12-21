@@ -42,6 +42,7 @@ class StoreSettingsRequest extends FormRequest
             'auto_generate_member_id' => ['nullable', 'boolean'],
             'require_email_verification' => ['nullable', 'boolean'],
             'require_phone_verification' => ['nullable', 'boolean'],
+            'sacco_registration_number' => ['nullable', 'string', 'max:100'],
         ];
     }
 }
