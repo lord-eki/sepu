@@ -89,6 +89,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
 
         Route::middleware('member.owner')->group(function () {
             Route::get('/{member}', [MemberController::class, 'show'])->name('show');
+            Route::get('/{member}/documents/{index}', [MemberController::class, 'document'])->whereNumber('index')->name('documents.show');
             Route::get('/{member}/accounts', [MemberController::class, 'accounts'])->name('accounts');
             Route::get('/{member}/transactions', [MemberController::class, 'transactions'])->name('transactions');
             Route::get('/{member}/loans', [MemberController::class, 'loans'])->name('loans');
@@ -294,6 +295,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::post('/{voucher}/duplicate', [PaymentVoucherController::class, 'duplicate'])->name('duplicate');
         Route::get('/{voucher}/pdf', [PaymentVoucherController::class, 'downloadPdf'])->name('pdf');
         Route::post('/{voucher}/documents', [PaymentVoucherController::class, 'uploadDocuments'])->name('upload-documents');
+        Route::get('/{voucher}/documents/{index}', [PaymentVoucherController::class, 'document'])->whereNumber('index')->name('documents.show');
         Route::delete('/{voucher}/documents/{document}', [PaymentVoucherController::class, 'deleteDocument'])->name('delete-document');
         Route::get('/reports/pending', [PaymentVoucherController::class, 'pendingReport'])->name('reports.pending');
         Route::get('/reports/approved', [PaymentVoucherController::class, 'approvedReport'])->name('reports.approved');

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Models\Member;
+use App\Services\Files\PrivateFileStore;
 use App\Support\ErrorMessage;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
@@ -18,6 +19,11 @@ use Inertia\Response;
 
 class ProfileController extends Controller
 {
+
+    // Injects the store that keeps member documents on the private disk.
+    public function __construct(private PrivateFileStore $files) {}
+
+
     /**
      * Show the user's profile settings page.
      */
@@ -127,16 +133,10 @@ class ProfileController extends Controller
         if ($request->hasFile('documents')) {
             $documents = [];
 
-            foreach ($request->file('documents') as $doc) {
-                $path = $doc->store('member_documents', 'public');
-
-                $documents[] = [
-                    'name' => $doc->getClientOriginalName(),
-                    'path' => $path,
-                    'size' => $doc->getSize(),
-                    'type' => strtoupper($doc->getClientOriginalExtension()),
-                    'uploaded_at' => now()->toDateTimeString(),
-                ];
+            if ($request->hasFile('documents')) {
+                $validated['documents'] = collect($request->file('documents'))
+                    ->map(fn($doc) => $this->files->put($doc, 'member_documents'))
+                    ->all();
             }
 
             $validated['documents'] = $documents;
@@ -208,7 +208,7 @@ class ProfileController extends Controller
     private function generateMembershipId(): string
     {
         do {
-            $id = 'MEM'.str_pad(random_int(1, 999999), 6, '0', STR_PAD_LEFT);
+            $id = 'MEM' . str_pad(random_int(1, 999999), 6, '0', STR_PAD_LEFT);
         } while (Member::where('membership_id', $id)->exists());
 
         return $id;
@@ -217,7 +217,7 @@ class ProfileController extends Controller
     private function generateAccountNumber(string $prefix): string
     {
         do {
-            $number = $prefix.str_pad(random_int(1, 9999999), 7, '0', STR_PAD_LEFT);
+            $number = $prefix . str_pad(random_int(1, 9999999), 7, '0', STR_PAD_LEFT);
         } while (DB::table('accounts')->where('account_number', $number)->exists());
 
         return $number;
@@ -272,7 +272,7 @@ class ProfileController extends Controller
                 'error' => ErrorMessage::from($e),
             ]);
 
-            return back()->with('error', 'Something went wrong: '.ErrorMessage::from($e));
+            return back()->with('error', 'Something went wrong: ' . ErrorMessage::from($e));
         }
     }
 }
