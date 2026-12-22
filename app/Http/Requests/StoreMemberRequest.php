@@ -45,11 +45,11 @@ class StoreMemberRequest extends FormRequest
             'profile_photo' => 'nullable|image|max:2048',
             'documents' => 'nullable|array',
             'documents.*' => 'file|mimes:pdf,jpg,jpeg,png|max:2048',
-            "email" => "required|email|max:255|unique:users,email",
-            "phone" => "required|string|max:20",
-            "password_type" => "nullable|string|max:20",
-            "custom_password" => "required_if:password_type,custom|nullable|string|min:8|max:100",
-            "must_change_password" => "nullable|boolean",
+            'email' => 'required|email|max:255|unique:users,email',
+            'phone' => 'required|string|max:20',
+            'password_type' => 'nullable|string|max:20',
+            'custom_password' => 'required_if:password_type,custom|nullable|string|min:8|max:100',
+            'must_change_password' => 'nullable|boolean',
         ];
     }
 }

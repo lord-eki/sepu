@@ -1000,7 +1000,7 @@ const loadTopUpCandidates = async () => {
 
         topUp.allowed = response.data.allowed;
         topUp.loans = response.data.loans;
-    } catch (error) {
+    } catch (_error) {
         topUp.allowed = false;
     } finally {
         topUp.loading = false;
