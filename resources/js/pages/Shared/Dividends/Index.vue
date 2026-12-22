@@ -1,37 +1,51 @@
 <template>
     <AppLayout :breadcrumbs="[{ title: 'Dividends', href: '/dividends' }]">
-
         <Head title="Dividends" />
 
         <div class="min-h-screen space-y-6 bg-slate-50 p-4 sm:p-6 dark:bg-[#081122]">
             <!-- Flash -->
             <div ref="flashBox" class="mx-auto max-w-3xl">
-                <transition enter-active-class="transition duration-300 ease-out"
-                    enter-from-class="opacity-0 -translate-y-2" enter-to-class="opacity-100 translate-y-0"
-                    leave-active-class="transition duration-200 ease-in" leave-from-class="opacity-100"
-                    leave-to-class="opacity-0 -translate-y-2">
-                    <div v-if="flashMessage"
-                        class="flex items-start gap-3 rounded-2xl border px-5 py-4 shadow-lg backdrop-blur-xl" :class="flashType === 'success'
+                <transition
+                    enter-active-class="transition duration-300 ease-out"
+                    enter-from-class="opacity-0 -translate-y-2"
+                    enter-to-class="opacity-100 translate-y-0"
+                    leave-active-class="transition duration-200 ease-in"
+                    leave-from-class="opacity-100"
+                    leave-to-class="opacity-0 -translate-y-2"
+                >
+                    <div
+                        v-if="flashMessage"
+                        class="flex items-start gap-3 rounded-2xl border px-5 py-4 shadow-lg backdrop-blur-xl"
+                        :class="
+                            flashType === 'success'
                                 ? 'border-emerald-200 bg-emerald-50/90 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300'
                                 : 'border-rose-200 bg-rose-50/90 text-rose-700 dark:border-rose-800 dark:bg-rose-900/30 dark:text-rose-300'
-                            ">
+                        "
+                    >
                         <div class="mt-0.5 shrink-0">
                             <svg v-if="flashType === 'success'" class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd"
+                                <path
+                                    fill-rule="evenodd"
                                     d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
+                                    clip-rule="evenodd"
+                                />
                             </svg>
                             <svg v-else class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd"
+                                <path
+                                    fill-rule="evenodd"
                                     d="M18 10A8 8 0 114.293 4.293 8 8 0 0118 10zM9 7a1 1 0 012 0v3a1 1 0 11-2 0V7zm1 8a1.25 1.25 0 100-2.5A1.25 1.25 0 0010 15z"
-                                    clip-rule="evenodd" />
+                                    clip-rule="evenodd"
+                                />
                             </svg>
                         </div>
 
                         <div class="flex-1 text-sm font-medium">{{ flashMessage }}</div>
 
-                        <button type="button" class="text-current/70 transition hover:text-current"
-                            @click="flashMessage = null">
+                        <button
+                            type="button"
+                            class="text-current/70 transition hover:text-current"
+                            @click="flashMessage = null"
+                        >
                             ✕
                         </button>
                     </div>
@@ -40,9 +54,11 @@
 
             <!-- Hero -->
             <section
-                class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-6 shadow-2xl shadow-blue-950/20 sm:p-8">
+                class="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 p-6 shadow-2xl shadow-blue-950/20 sm:p-8"
+            >
                 <div
-                    class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(249,115,22,0.18),_transparent_30%)]" />
+                    class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(249,115,22,0.18),_transparent_30%)]"
+                />
                 <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                     <div>
                         <h1 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Dividends Management</h1>
@@ -52,20 +68,26 @@
                     </div>
 
                     <div class="flex flex-wrap gap-3">
-                        <Link :href="route('dividends.analytics.history')"
-                            class="inline-flex items-center gap-2 rounded-2xl border border-orange-400/20 bg-white/10 px-4 py-3 text-sm font-medium text-orange-300 backdrop-blur-xl transition hover:bg-white/15">
+                        <Link
+                            :href="route('dividends.analytics.history')"
+                            class="inline-flex items-center gap-2 rounded-2xl border border-orange-400/20 bg-white/10 px-4 py-3 text-sm font-medium text-orange-300 backdrop-blur-xl transition hover:bg-white/15"
+                        >
                             <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path
-                                    d="M4 13l4-4 3 3 5-6a1 1 0 111.6 1.2l-6 7a1 1 0 01-1.4.1L8 11l-3.3 3.3a1 1 0 11-1.4-1.4z" />
+                                    d="M4 13l4-4 3 3 5-6a1 1 0 111.6 1.2l-6 7a1 1 0 01-1.4.1L8 11l-3.3 3.3a1 1 0 11-1.4-1.4z"
+                                />
                             </svg>
                             Analytics
                         </Link>
 
-                        <Link :href="route('dividends.create')"
-                            class="inline-flex items-center gap-2 rounded-2xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600">
+                        <Link
+                            :href="route('dividends.create')"
+                            class="inline-flex items-center gap-2 rounded-2xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600"
+                        >
                             <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
                                 <path
-                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" />
+                                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                                />
                             </svg>
                             Calculate New Dividend
                         </Link>
@@ -75,18 +97,23 @@
 
             <!-- Stats -->
             <section class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                <div v-for="card in cards" :key="card.label"
-                    class="rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm transition-all duration-300 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900/80">
+                <div
+                    v-for="card in cards"
+                    :key="card.label"
+                    class="rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm transition-all duration-300 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900/80"
+                >
                     <div class="flex items-start justify-between">
                         <div>
                             <p class="text-sm text-slate-500 dark:text-slate-400">{{ card.label }}</p>
                             <h3 class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{{ card.value }}</h3>
                         </div>
 
-                        <div :class="[
-                            card.color,
-                            'flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg',
-                        ]">
+                        <div
+                            :class="[
+                                card.color,
+                                'flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg',
+                            ]"
+                        >
                             <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
                                 <path :d="card.icon" />
                             </svg>
@@ -97,7 +124,8 @@
 
             <!-- Filters -->
             <section
-                class="rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+                class="rounded-3xl border border-slate-200/70 bg-white/90 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
+            >
                 <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                     <div class="flex flex-wrap gap-3">
                         <select v-model="filters.status" @change="applyFilters" class="filter-input">
@@ -119,21 +147,28 @@
 
             <!-- Table -->
             <section
-                class="overflow-hidden rounded-3xl border border-slate-200/70 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/80">
+                class="overflow-hidden rounded-3xl border border-slate-200/70 bg-white/90 shadow-sm dark:border-slate-800 dark:bg-slate-900/80"
+            >
                 <div class="overflow-x-auto">
                     <table class="min-w-full text-sm">
                         <thead class="bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
                             <tr>
-                                <th v-for="head in tableHeaders" :key="head"
-                                    class="px-6 py-4 text-left text-xs font-semibold tracking-wider uppercase">
+                                <th
+                                    v-for="head in tableHeaders"
+                                    :key="head"
+                                    class="px-6 py-4 text-left text-xs font-semibold tracking-wider uppercase"
+                                >
                                     {{ head }}
                                 </th>
                             </tr>
                         </thead>
 
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                            <tr v-for="dividend in dividends.data" :key="dividend.id"
-                                class="transition hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                            <tr
+                                v-for="dividend in dividends.data"
+                                :key="dividend.id"
+                                class="transition hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                            >
                                 <td class="px-6 py-4 font-semibold text-blue-700 dark:text-blue-400">
                                     {{ dividend.dividend_year }}
                                 </td>
@@ -151,10 +186,12 @@
                                 </td>
 
                                 <td class="px-6 py-4">
-                                    <span :class="[
-                                        getStatusClass(dividend.status),
-                                        'rounded-full px-3 py-1 text-xs font-semibold',
-                                    ]">
+                                    <span
+                                        :class="[
+                                            getStatusClass(dividend.status),
+                                            'rounded-full px-3 py-1 text-xs font-semibold',
+                                        ]"
+                                    >
                                         {{ formatStatus(dividend.status) }}
                                     </span>
                                 </td>
@@ -171,31 +208,42 @@
 
                                 <td class="px-6 py-4">
                                     <div class="flex flex-wrap items-center justify-end gap-3 text-sm font-medium">
-                                        <Link :href="route('dividends.show', dividend.id)"
-                                            class="text-blue-600 hover:text-blue-800 dark:text-blue-400">
+                                        <Link
+                                            :href="route('dividends.show', dividend.id)"
+                                            class="text-blue-600 hover:text-blue-800 dark:text-blue-400"
+                                        >
                                             View
                                         </Link>
 
-                                        <Link v-if="dividend.status === 'calculated'"
+                                        <Link
+                                            v-if="dividend.status === 'calculated'"
                                             :href="route('dividends.edit', dividend.id)"
-                                            class="text-orange-500 hover:text-orange-600">
+                                            class="text-orange-500 hover:text-orange-600"
+                                        >
                                             Edit
                                         </Link>
 
-                                        <button v-if="dividend.status === 'calculated'"
+                                        <button
+                                            v-if="dividend.status === 'calculated'"
                                             @click="approveDividend(dividend)"
-                                            class="text-emerald-600 hover:text-emerald-700">
+                                            class="text-emerald-600 hover:text-emerald-700"
+                                        >
                                             Approve
                                         </button>
 
-                                        <button v-if="dividend.status === 'approved'"
+                                        <button
+                                            v-if="dividend.status === 'approved'"
                                             @click="distributeDividend(dividend)"
-                                            class="text-violet-600 hover:text-violet-700">
+                                            class="text-violet-600 hover:text-violet-700"
+                                        >
                                             Distribute
                                         </button>
 
-                                        <button v-if="dividend.status === 'calculated'" @click="confirmDelete(dividend)"
-                                            class="text-rose-600 hover:text-rose-700">
+                                        <button
+                                            v-if="dividend.status === 'calculated'"
+                                            @click="confirmDelete(dividend)"
+                                            class="text-rose-600 hover:text-rose-700"
+                                        >
                                             Delete
                                         </button>
                                     </div>
@@ -226,12 +274,17 @@
                 </p>
 
                 <div class="mt-6 flex justify-end gap-3">
-                    <button @click="showDeleteModal = false"
-                        class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
+                    <button
+                        @click="showDeleteModal = false"
+                        class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    >
                         Cancel
                     </button>
-                    <button @click="deleteDividend" :disabled="processing"
-                        class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700">
+                    <button
+                        @click="deleteDividend"
+                        :disabled="processing"
+                        class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700"
+                    >
                         Delete
                     </button>
                 </div>
@@ -248,27 +301,41 @@
                 <label class="mb-1 block text-sm text-gray-700 dark:text-gray-300" for="index_distributable_surplus">
                     Certified distributable surplus (KES)
                 </label>
-                <input id="index_distributable_surplus" v-model="approvalForm.distributable_surplus" type="number"
-                    step="0.01" min="0"
-                    class="mb-1 w-full rounded-md border border-gray-200 bg-gray-50 p-2 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" />
-                <p v-if="approvalForm.errors.distributable_surplus" class="mb-3 text-sm text-red-600">{{
-                    approvalForm.errors.distributable_surplus }}</p>
+                <input
+                    id="index_distributable_surplus"
+                    v-model="approvalForm.distributable_surplus"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="mb-1 w-full rounded-md border border-gray-200 bg-gray-50 p-2 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+                />
+                <p v-if="approvalForm.errors.distributable_surplus" class="mb-3 text-sm text-red-600">
+                    {{ approvalForm.errors.distributable_surplus }}
+                </p>
 
                 <div class="mt-4">
                     <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">
                         Approval Notes (Optional)
                     </label>
-                    <textarea v-model="approvalForm.approval_notes" rows="3"
-                        class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+                    <textarea
+                        v-model="approvalForm.approval_notes"
+                        rows="3"
+                        class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    />
                 </div>
 
                 <div class="mt-6 flex justify-end gap-3">
-                    <button @click="showApproveModal = false"
-                        class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
+                    <button
+                        @click="showApproveModal = false"
+                        class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    >
                         Cancel
                     </button>
-                    <button @click="submitApproval" :disabled="processing"
-                        class="rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
+                    <button
+                        @click="submitApproval"
+                        :disabled="processing"
+                        class="rounded-xl bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+                    >
                         Approve
                     </button>
                 </div>
@@ -284,12 +351,17 @@
                 </p>
 
                 <div class="mt-6 flex justify-end gap-3">
-                    <button @click="showDistributeModal = false"
-                        class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200">
+                    <button
+                        @click="showDistributeModal = false"
+                        class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    >
                         Cancel
                     </button>
-                    <button @click="submitDistribution" :disabled="processing"
-                        class="rounded-xl bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700">
+                    <button
+                        @click="submitDistribution"
+                        :disabled="processing"
+                        class="rounded-xl bg-orange-600 px-4 py-2 text-sm font-medium text-white hover:bg-orange-700"
+                    >
                         Distribute
                     </button>
                 </div>
@@ -344,7 +416,7 @@ const showDistributeModal = ref(false);
 const selectedDividend = ref(null);
 const processing = ref(false);
 
-const filters = reactive({ status: props.filters?.status || 'all', year: props.filters?.year || '', });
+const filters = reactive({ status: props.filters?.status || 'all', year: props.filters?.year || '' });
 const approvalForm = useForm({ distributable_surplus: '', approval_notes: '' });
 
 const formatCurrency = (amount) =>
@@ -356,10 +428,10 @@ const formatCurrency = (amount) =>
 const formatDate = (date) =>
     date
         ? new Date(date).toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-        })
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+          })
         : 'N/A';
 
 const formatStatus = (status) => status.charAt(0).toUpperCase() + status.slice(1);

@@ -6,6 +6,7 @@ use App\Exceptions\LoanApplicationRejected;
 use App\Http\Requests\RecordLoanRepaymentRequest;
 use App\Http\Requests\ReverseLoanRepaymentRequest;
 use App\Http\Requests\StoreLoanApplicationRequest;
+use App\Http\Requests\TopUpCandidatesRequest;
 use App\Models\Account;
 use App\Models\AuditLog;
 use App\Models\Loan;
@@ -229,6 +230,35 @@ class LoanController extends Controller
         Gate::authorize('view', $loan);
 
         return response()->json($topUps->check($loan));
+    }
+
+    // Lists the member's active loans on a product, each with whether it can be topped up and why not.
+    public function topUpCandidates(TopUpCandidatesRequest $request, TopUpEligibilityService $topUps): JsonResponse
+    {
+        $data = $request->validated();
+        $user = Auth::user();
+
+        abort_if($user->role === 'member' && (int) $user->member?->id !== (int) $data['member_id'], 403);
+
+        $product = LoanProduct::findOrFail($data['loan_product_id']);
+
+        if (! $product->allow_top_up) {
+            return response()->json(['allowed' => false, 'loans' => []]);
+        }
+
+        $loans = Loan::where('member_id', $data['member_id'])
+            ->where('loan_product_id', $product->id)
+            ->where('status', 'active')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Loan $loan) => array_merge([
+                'id' => $loan->id,
+                'loan_number' => $loan->loan_number,
+                'outstanding_balance' => (float) $loan->outstanding_balance,
+                'principal_balance' => (float) $loan->principal_balance,
+            ], $topUps->check($loan, $product)));
+
+        return response()->json(['allowed' => true, 'loans' => $loans->values()]);
     }
 
     // Shows one loan and, for admins, the repayment that could be reversed next.

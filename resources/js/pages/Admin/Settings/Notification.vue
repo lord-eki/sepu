@@ -14,7 +14,8 @@ const form = useForm({
 });
 
 function saveNotificationSettings() {
-    form.post(route('admin.settings.update-notification'));}
+    form.post(route('admin.settings.update-notification'));
+}
 </script>
 
 <template>

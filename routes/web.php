@@ -197,6 +197,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::get('/', [LoanController::class, 'index'])->name('index');
         Route::get('/create', [LoanController::class, 'create'])->middleware('role:member,admin,loan_officer')->name('create');
         Route::post('/', [LoanController::class, 'store'])->middleware('role:member,admin,loan_officer')->name('store');
+        Route::get('/top-up-candidates', [LoanController::class, 'topUpCandidates'])->name('top-up-candidates');
         Route::get('/{loan}', [LoanController::class, 'show'])->name('show');
         Route::get('/{loan}/edit', [LoanController::class, 'edit'])->name('edit');
         Route::put('/{loan}', [LoanController::class, 'update'])->name('update');

@@ -100,7 +100,7 @@ class AccountController extends Controller
                 ->map(function ($member) {
                     return [
                         'id' => $member->id,
-                        'name' => $member->first_name . ' ' . $member->last_name,
+                        'name' => $member->first_name.' '.$member->last_name,
                         'membership_id' => $member->membership_id,
                         'email' => $member->user->email,
                     ];
@@ -160,7 +160,7 @@ class AccountController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return back()->withErrors(['error' => 'Failed to create account: ' . ErrorMessage::from($e)]);
+            return back()->withErrors(['error' => 'Failed to create account: '.ErrorMessage::from($e)]);
         }
     }
 
@@ -222,7 +222,7 @@ class AccountController extends Controller
             return redirect()->route('accounts.show', $account)
                 ->with('success', 'Account updated successfully');
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Failed to update account: ' . ErrorMessage::from($e)]);
+            return back()->withErrors(['error' => 'Failed to update account: '.ErrorMessage::from($e)]);
         }
     }
 
@@ -265,7 +265,7 @@ class AccountController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return back()->withErrors(['error' => 'Failed to close account: ' . ErrorMessage::from($e)]);
+            return back()->withErrors(['error' => 'Failed to close account: '.ErrorMessage::from($e)]);
         }
     }
 
@@ -284,7 +284,7 @@ class AccountController extends Controller
     public function deactivate(DeactivateAccountRequest $request, Account $account, AccountStatusService $statuses): RedirectResponse
     {
         return $this->changeStatus(
-            fn() => $statuses->deactivate($account, Auth::user(), $request->validated('reason')),
+            fn () => $statuses->deactivate($account, Auth::user(), $request->validated('reason')),
             'The account was deactivated.'
         );
     }
@@ -292,7 +292,7 @@ class AccountController extends Controller
     // Reactivates an inactive account.
     public function activate(Account $account, AccountStatusService $statuses): RedirectResponse
     {
-        return $this->changeStatus(fn() => $statuses->activate($account, Auth::user()), 'The account was activated.');
+        return $this->changeStatus(fn () => $statuses->activate($account, Auth::user()), 'The account was activated.');
     }
 
     // Runs an account status change and returns its message, or the domain error it raised.
@@ -354,7 +354,7 @@ class AccountController extends Controller
             DB::rollBack();
 
             return back()->withErrors([
-                'error' => 'Failed to submit deposit: ' . ErrorMessage::from($e),
+                'error' => 'Failed to submit deposit: '.ErrorMessage::from($e),
             ]);
         }
     }
@@ -413,7 +413,7 @@ class AccountController extends Controller
                 ->map(function ($member) {
                     return [
                         'id' => $member->id,
-                        'name' => $member->first_name . ' ' . $member->last_name,
+                        'name' => $member->first_name.' '.$member->last_name,
                         'membership_id' => $member->membership_id,
                     ];
                 }),
@@ -430,10 +430,10 @@ class AccountController extends Controller
         $data = $request->validated();
         $recipient = Member::findOrFail($data['recipient_member_id']);
         $sender = $account->member;
-        $note = trim(($data['transfer_reason'] ?? '') . ' ' . ($data['description'] ?? ''));
+        $note = trim(($data['transfer_reason'] ?? '').' '.($data['description'] ?? ''));
 
         try {
-            DB::transaction(function () use ($account, $recipient, $sender, $data, $balances,$note) {
+            DB::transaction(function () use ($account, $recipient, $sender, $data, $balances, $note) {
                 $recipientAccount = Account::firstOrCreate(
                     ['member_id' => $recipient->id, 'account_type' => 'share_capital'],
                     [
@@ -446,14 +446,14 @@ class AccountController extends Controller
 
                 $balances->debit($account->id, $data['amount'], [
                     'transaction_type' => 'share_transfer_out',
-                    'description' => "Share capital transfer to {$recipient->first_name} {$recipient->last_name}" . ($note ? " - {$note}" : ''),
+                    'description' => "Share capital transfer to {$recipient->first_name} {$recipient->last_name}".($note ? " - {$note}" : ''),
                     'payment_method' => 'system_transfer',
                     'payment_reference' => "TRANSFER-{$recipient->membership_id}",
                 ]);
 
                 $balances->credit($recipientAccount->id, $data['amount'], [
                     'transaction_type' => 'share_purchase',
-                    'description' => "Share capital received from {$sender->first_name} {$sender->last_name}" . ($note ? " - {$note}" : ''),
+                    'description' => "Share capital received from {$sender->first_name} {$sender->last_name}".($note ? " - {$note}" : ''),
                     'payment_method' => 'system_transfer',
                     'payment_reference' => "TRANSFER-{$sender->membership_id}",
                 ]);
@@ -465,7 +465,7 @@ class AccountController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return back()->withErrors(['error' => 'Failed to process share transfer: ' . ErrorMessage::from($e)]);
+            return back()->withErrors(['error' => 'Failed to process share transfer: '.ErrorMessage::from($e)]);
         }
     }
 
@@ -498,8 +498,8 @@ class AccountController extends Controller
             ->where('member_id', $memberId)
             ->with(['member', 'transactions' => function ($query) use ($from, $to) {
                 $query->whereBetween('created_at', [
-                    $from . ' 00:00:00',
-                    $to . ' 23:59:59',
+                    $from.' 00:00:00',
+                    $to.' 23:59:59',
                 ])->orderBy('created_at', 'desc');
             }])->firstOrFail();
 
@@ -531,7 +531,7 @@ class AccountController extends Controller
         $account = Account::where('id', $accountId)
             ->where('member_id', $memberId)
             ->with(['member', 'transactions' => function ($q) use ($from, $to) {
-                $q->whereBetween('created_at', [$from . ' 00:00:00', $to . ' 23:59:59'])
+                $q->whereBetween('created_at', [$from.' 00:00:00', $to.' 23:59:59'])
                     ->orderBy('created_at', 'desc');
             }])->firstOrFail();
 
@@ -603,7 +603,7 @@ class AccountController extends Controller
         };
 
         do {
-            $number = $prefix . str_pad(rand(1000000, 9999999), 7, '0', STR_PAD_LEFT);
+            $number = $prefix.str_pad(rand(1000000, 9999999), 7, '0', STR_PAD_LEFT);
         } while (Account::where('account_number', $number)->exists());
 
         return $number;
@@ -615,7 +615,7 @@ class AccountController extends Controller
     private function generateTransactionId(): string
     {
         do {
-            $id = 'TXN' . date('Ymd') . str_pad(rand(100000, 999999), 6, '0', STR_PAD_LEFT);
+            $id = 'TXN'.date('Ymd').str_pad(rand(100000, 999999), 6, '0', STR_PAD_LEFT);
         } while (Transaction::where('transaction_id', $id)->exists());
 
         return $id;
