@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreFinancialSettingRequest;
 use App\Http\Requests\StoreSettingsRequest;
+use App\Http\Requests\UpdateFinancialSettingsRequest;
 use App\Http\Requests\UpdateLoanSettingsRequest;
 use App\Http\Requests\UpdateNotificationSettingRequest;
+use App\Http\Requests\UpdateSaccoRulesRequest;
 use App\Http\Requests\UpdateSecuritySettingRequest;
 use App\Models\AuditLog;
 use App\Models\SystemSetting;
+use App\Services\Settings\SaccoRules;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -127,7 +129,7 @@ class SettingsController extends Controller
     /**
      * Update financial settings
      */
-    public function updateFinancial(StoreFinancialSettingRequest $request)
+    public function updateFinancial(UpdateFinancialSettingsRequest $request)
     {
         $validated = $request->validated();
 
@@ -156,6 +158,26 @@ class SettingsController extends Controller
             'loanStatuses' => $this->getLoanStatuses(),
             'repaymentFrequencies' => $this->getRepaymentFrequencies(),
         ]);
+    }
+
+    // Shows the membership and loan rules that decide who can be activated and who can borrow.
+    public function membershipRules(SaccoRules $rules)
+    {
+        return Inertia::render('Admin/Settings/Rules', ['rules' => $rules->all()]);
+    }
+
+    // Saves the membership and loan rules.
+    public function updateMembershipRules(UpdateSaccoRulesRequest $request)
+    {
+        DB::transaction(function () use ($request) {
+            foreach ($request->validated() as $key => $value) {
+                $this->updateSetting($key, $value, 'rules');
+            }
+
+            $this->logActivity('sacco_rules_updated', 'Membership and loan rules updated');
+        });
+
+        return redirect()->back()->with('success', 'Rules updated successfully.');
     }
 
     /**
@@ -407,7 +429,7 @@ class SettingsController extends Controller
                 return ! in_array($file, ['.', '..']) && pathinfo($file, PATHINFO_EXTENSION) === 'zip';
             })
             ->map(function ($file) use ($backupPath) {
-                $fullPath = $backupPath.'/'.$file;
+                $fullPath = $backupPath . '/' . $file;
 
                 return [
                     'name' => $file,
@@ -447,7 +469,7 @@ class SettingsController extends Controller
         if (is_dir($backupPath)) {
             foreach (scandir($backupPath) as $file) {
                 if ($file !== '.' && $file !== '..') {
-                    $size += filesize($backupPath.'/'.$file);
+                    $size += filesize($backupPath . '/' . $file);
                 }
             }
         }

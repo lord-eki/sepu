@@ -64,10 +64,12 @@ import { Link } from '@inertiajs/vue3';
 <script lang="ts">
 const links = [
     { title: 'General', href: route('admin.settings.general'), desc: 'Organization name, timezone, currency, etc.' },
-    { title: 'Financial', href: route('admin.settings.financial'), desc: 'Interest rates, fees, and limits.' },
-    { title: 'Loan', href: route('admin.settings.loan'), desc: 'Loan policies and parameters.' },
+    {
+        title: 'Membership and loan rules',
+        href: route('admin.settings.rules'),
+        desc: 'Activation amounts and loan eligibility limits.',
+    },
     { title: 'Notification', href: route('admin.settings.notification'), desc: 'Email, SMS, and push settings.' },
-    { title: 'Security', href: route('admin.settings.security'), desc: 'Passwords, sessions, and IP restrictions.' },
-    { title: 'Backup', href: route('admin.settings.backup'), desc: 'Database and file backups.' },
+    { title: 'Backup', href: route('admin.settings.backup'), desc: 'Backup history.' },
 ];
 </script>

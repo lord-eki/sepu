@@ -45,9 +45,12 @@
                     <h3 class="mb-2 text-lg font-semibold text-[#081642]">Membership Payment Details</h3>
 
                     <ul class="mb-4 space-y-1 text-sm">
-                        <li>• Registration Fee: <strong>Kshs. 2,500</strong></li>
-                        <li>• Minimum Share Capital: <strong>Kshs. 5,000</strong></li>
-                        <li>• Minimum Share Deposits: <strong>Kshs. 5,000</strong></li>
+                        <li>
+                            • Minimum Share Capital: <strong>Kshs. {{ kes(activation.share_capital) }}</strong>
+                        </li>
+                        <li>
+                            • Minimum Share Deposits: <strong>Kshs. {{ kes(activation.deposits) }}</strong>
+                        </li>
                     </ul>
 
                     <!-- Payment Method -->
@@ -146,6 +149,10 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+
+const activation = computed(() => (usePage().props as any).saccoRules ?? { deposits: 7500, share_capital: 5000 });
+
+const kes = (value: number) => Number(value).toLocaleString('en-KE');
 
 const selectedPaymentMethod = ref('');
 const loading = ref(false);

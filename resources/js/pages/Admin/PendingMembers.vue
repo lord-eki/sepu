@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { AlertCircle, CheckCircle2, ChevronRight, Clock3, Search, User2Icon, Users } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
 const loading = ref(true);
+const requirements = computed(() => (usePage().props as any).saccoRules ?? { deposits: 7500, share_capital: 5000 });
 const pendingMembers = ref<any[]>([]);
 const awaitingActivation = ref<any[]>([]);
 const paymentFilter = ref<'all' | 'paid' | 'unpaid'>('all');
@@ -38,8 +39,12 @@ const formatDate = (date: string) =>
     });
 
 const isFullyPaid = (member: any) =>
-    member.accounts?.some((a: any) => a.account_type === 'share_deposits' && a.available_balance >= 7500) &&
-    member.accounts?.some((a: any) => a.account_type === 'share_capital' && a.available_balance >= 5000);
+    member.accounts?.some(
+        (a: any) => a.account_type === 'share_deposits' && a.available_balance >= requirements.value.deposits,
+    ) &&
+    member.accounts?.some(
+        (a: any) => a.account_type === 'share_capital' && a.available_balance >= requirements.value.share_capital,
+    );
 
 const filteredPending = computed(() =>
     pendingMembers.value.filter((member) => {
