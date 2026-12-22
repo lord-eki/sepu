@@ -5,15 +5,28 @@ namespace App\Services;
 use App\Models\LoanProduct;
 use App\Models\Member;
 use App\Services\Loans\LoanCalculatorService;
+use App\Services\Settings\SaccoRules;
 use Carbon\Carbon;
 
 class LoanEligibilityService
 {
-    const MINIMUM_SHARE_CAPITAL = 5000;
+    // Returns the share capital a member needs before they can borrow.
+    private function minimumShareCapital(): float
+    {
+        return app(SaccoRules::class)->loanMinShareCapital();
+    }
 
-    const MINIMUM_MEMBERSHIP_MONTHS = 6;
+    // Returns the months of membership a member needs before they can borrow.
+    private function minimumMembershipMonths(): int
+    {
+        return app(SaccoRules::class)->loanMinMembershipMonths();
+    }
 
-    const MAX_DEDUCTION_RATIO = 0.67;
+    // Returns the share of monthly income that loan deductions may take.
+    private function maxDeductionRatio(): float
+    {
+        return app(SaccoRules::class)->maxDeductionRatio();
+    }
 
     public function checkEligibility(Member $member, LoanProduct $loanProduct, float $requestedAmount, ?int $excludeLoanId = null): array
     {
@@ -80,7 +93,7 @@ class LoanEligibilityService
             return false;
         }
 
-        return $sharesAccount->balance >= self::MINIMUM_SHARE_CAPITAL;
+        return $sharesAccount->balance >= $this->minimumShareCapital();
     }
 
     /**
@@ -95,7 +108,7 @@ class LoanEligibilityService
         $membershipMonths = Carbon::parse($member->membership_date)
             ->diffInMonths(Carbon::now());
 
-        return $membershipMonths >= self::MINIMUM_MEMBERSHIP_MONTHS;
+        return $membershipMonths >= $this->minimumMembershipMonths();
     }
 
     /**
@@ -146,12 +159,12 @@ class LoanEligibilityService
 
         $existingLoansRepayment = $member->loans()
             ->where('status', 'active')
-            ->when($excludeLoanId, fn ($query) => $query->where('id', '!=', $excludeLoanId))
+            ->when($excludeLoanId, fn($query) => $query->where('id', '!=', $excludeLoanId))
             ->sum('monthly_repayment');
 
         $totalDeductions = $existingLoansRepayment + $proposedRepayment;
 
-        $maxAllowedDeduction = $member->monthly_income * self::MAX_DEDUCTION_RATIO;
+        $maxAllowedDeduction = $member->monthly_income * $this->maxDeductionRatio();
 
         return $totalDeductions <= $maxAllowedDeduction;
     }
@@ -179,9 +192,9 @@ class LoanEligibilityService
             $current = $sharesAccount?->balance ?? 0;
 
             $messages[] = 'Insufficient share capital. Current: KES '
-                .number_format($current)
-                .', Required: KES '
-                .number_format(self::MINIMUM_SHARE_CAPITAL).'.';
+                . number_format($current)
+                . ', Required: KES '
+                . number_format($this->minimumShareCapital()) . '.';
         }
 
         if (! $checks['meets_membership_duration']) {
@@ -190,8 +203,8 @@ class LoanEligibilityService
                 : 0;
 
             $messages[] = 'Membership period is too short ('
-                .$months.' months). Minimum required is '
-                .self::MINIMUM_MEMBERSHIP_MONTHS.' months.';
+                . $months . ' months). Minimum required is '
+                . $this->minimumMembershipMonths() . ' months.';
         }
 
         if (! $checks['has_income_source']) {
@@ -214,13 +227,13 @@ class LoanEligibilityService
             );
 
             $total = $existingRepayment + $proposedRepayment;
-            $maxAllowed = $member?->monthly_income * self::MAX_DEDUCTION_RATIO;
+            $maxAllowed = $member?->monthly_income * $this->maxDeductionRatio();
 
             $messages[] = 'Repayment capacity exceeded. Total deductions (KES '
-                .number_format($total)
-                .') exceed allowed limit (KES '
-                .number_format($maxAllowed)
-                .').';
+                . number_format($total)
+                . ') exceed allowed limit (KES '
+                . number_format($maxAllowed)
+                . ').';
         }
 
         if ($member && $loanProduct && $requestedAmount > 0) {
@@ -228,9 +241,9 @@ class LoanEligibilityService
 
             if ($requestedAmount > $maxLoan) {
                 $messages[] = 'Requested amount (KES '
-                    .number_format($requestedAmount)
-                    .') exceeds eligible loan limit (KES '
-                    .number_format($maxLoan).').';
+                    . number_format($requestedAmount)
+                    . ') exceeds eligible loan limit (KES '
+                    . number_format($maxLoan) . ').';
             }
         }
 
@@ -259,19 +272,19 @@ class LoanEligibilityService
             ->where('status', 'active')
             ->sum('monthly_repayment');
 
-        $maxAllowedDeduction = $member->monthly_income * self::MAX_DEDUCTION_RATIO;
+        $maxAllowedDeduction = $member->monthly_income * $this->maxDeductionRatio();
         $availableDeduction = $maxAllowedDeduction - $existingLoansRepayment;
 
         return [
             'share_capital' => [
-                'required' => self::MINIMUM_SHARE_CAPITAL,
+                'required' => $this->minimumShareCapital(),
                 'current' => $currentShareCapital,
-                'met' => $currentShareCapital >= self::MINIMUM_SHARE_CAPITAL,
+                'met' => $currentShareCapital >= $this->minimumShareCapital(),
             ],
             'membership_duration' => [
-                'required_months' => self::MINIMUM_MEMBERSHIP_MONTHS,
+                'required_months' => $this->minimumMembershipMonths(),
                 'current_months' => $membershipMonths,
-                'met' => $membershipMonths >= self::MINIMUM_MEMBERSHIP_MONTHS,
+                'met' => $membershipMonths >= $this->minimumMembershipMonths(),
             ],
             'income_verification' => [
                 'monthly_income' => $member->monthly_income,
@@ -303,7 +316,7 @@ class LoanEligibilityService
             ->where('status', 'active')
             ->sum('monthly_repayment');
 
-        $maxAllowedDeduction = $member->monthly_income * self::MAX_DEDUCTION_RATIO;
+        $maxAllowedDeduction = $member->monthly_income * $this->maxDeductionRatio();
         $availableDeduction = $maxAllowedDeduction - $existingLoansRepayment;
 
         if ($availableDeduction <= 0) {

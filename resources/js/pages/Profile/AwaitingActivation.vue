@@ -88,9 +88,12 @@
                         </p>
 
                         <ul class="mb-4 space-y-1 text-sm">
-                            <li>• Registration Fee: <strong>Kshs. 2,500</strong></li>
-                            <li>• Minimum Share Capital: <strong>Kshs. 5,000</strong></li>
-                            <li>• Minimum Share Deposits: <strong>Kshs. 5,000</strong></li>
+                            <li>
+                                • Minimum Share Capital: <strong>Kshs. {{ kes(activation.share_capital) }}</strong>
+                            </li>
+                            <li>
+                                • Minimum Share Deposits: <strong>Kshs. {{ kes(activation.deposits) }}</strong>
+                            </li>
                         </ul>
 
                         <div class="space-y-3">
@@ -141,13 +144,13 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
 const page = usePage();
+const activation = computed(() => (page.props as any).saccoRules ?? { deposits: 7500, share_capital: 5000 });
+const kes = (value: number) => Number(value).toLocaleString('en-KE');
 
-// local flash state
 const flash = ref({ ...page.props.flash });
 const flashMessage = computed(() => flash.value.success || flash.value.error);
 const flashType = computed(() => (flash.value.success ? 'success' : 'error'));
 
-// watch for changes to page.props.flash
 watch(
     () => page.props.flash,
     (newFlash) => {
@@ -161,23 +164,4 @@ watch(
     },
     { immediate: true },
 );
-
-// const showPaymentModal = ref(false)
-
-// const submit = () => {
-//   // Example eligibility check logic
-//   const registrationFeePaid = false
-//   const shareCapitalPaid = false
-//   const shareDepositsPaid = false
-
-//   // If all minimums met, complete profile
-//   if (registrationFeePaid && shareCapitalPaid && shareDepositsPaid) {
-//     form.post(route('profile.complete.store'), {
-//       forceFormData: true,
-//     })
-//   } else {
-//     // Otherwise show payment modal
-//     showPaymentModal.value = true
-//   }
-// }
 </script>

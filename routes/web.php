@@ -32,9 +32,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn () => Inertia::render('Welcome'))->name('home');
+Route::get('/', fn() => Inertia::render('Welcome'))->name('home');
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
 
 Route::get('/email/verify', function (Request $request) {
     return Inertia::render('auth/VerifyEmail', ['status' => session('status')]);
@@ -53,10 +53,10 @@ Route::get('/api/loan-products/{id}', [LoanCalculatorController::class, 'getLoan
     ->name('api.loan-products.public');
 
 // Static pages
-Route::get('/about', fn () => Inertia::render('AboutUs'))->name('about');
-Route::get('/terms', fn () => Inertia::render('Terms'))->name('terms');
-Route::get('/awaiting-activation', fn () => Inertia::render('Profile/AwaitingActivation'))->name('awaiting-activation');
-Route::get('/awaiting-payment', fn () => Inertia::render('Profile/AwaitingPayment'))->name('awaiting-payment');
+Route::get('/about', fn() => Inertia::render('AboutUs'))->name('about');
+Route::get('/terms', fn() => Inertia::render('Terms'))->name('terms');
+Route::get('/awaiting-activation', fn() => Inertia::render('Profile/AwaitingActivation'))->name('awaiting-activation');
+Route::get('/awaiting-payment', fn() => Inertia::render('Profile/AwaitingPayment'))->name('awaiting-payment');
 
 Route::middleware(['auth', 'verified', 'force.password.change'])->group(function () {
 
@@ -364,6 +364,8 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::post('/general', [SettingsController::class, 'updateGeneral'])->name('update-general');
         Route::get('/financial', [SettingsController::class, 'financial'])->name('financial');
         Route::post('/financial', [SettingsController::class, 'updateFinancial'])->name('update-financial');
+        Route::get('/rules', [SettingsController::class, 'membershipRules'])->name('rules');
+        Route::post('/rules', [SettingsController::class, 'updateMembershipRules'])->name('update-rules');
         Route::get('/loan', [SettingsController::class, 'loan'])->name('loan');
         Route::post('/loan', [SettingsController::class, 'updateLoan'])->name('update-loan');
         Route::get('/notification', [SettingsController::class, 'notification'])->name('notification');
@@ -409,7 +411,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
     });
 });
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';
 
 Route::prefix('profile')->name('profile.')->middleware('role:member')->group(function () {
     Route::get('/', function () {
