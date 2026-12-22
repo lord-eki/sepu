@@ -8,12 +8,14 @@ use App\Http\Requests\StoreMemberRequest;
 use App\Http\Requests\StoreNextOfKinRequest;
 use App\Http\Requests\UpdateMemberRequest;
 use App\Http\Requests\UpdateNextOfKinRequest;
+use App\Http\Requests\UploadMemberDocumentsRequest;
 use App\Models\Account;
 use App\Models\LoanProduct;
 use App\Models\Member;
 use App\Models\MemberNextOfKin;
 use App\Models\User;
 use App\Services\Accounts\AccountBalanceService;
+use App\Services\Files\PrivateFileStore;
 use App\Services\LoanEligibilityService;
 use App\Services\Members\LegacyDepositImportService;
 use App\Services\Settings\SaccoRules;
@@ -38,6 +40,11 @@ use Throwable;
 
 class MemberController extends Controller
 {
+
+    // Injects the store that keeps member documents on the private disk.
+    public function __construct(private PrivateFileStore $files) {}
+
+
     /**
      * Show the import form
      */
@@ -187,21 +194,9 @@ class MemberController extends Controller
             }
 
             if ($request->hasFile('documents')) {
-                $documents = [];
-
-                foreach ($request->file('documents') as $file) {
-                    $path = $file->store('members/documents', 'public');
-
-                    $documents[] = [
-                        'name' => $file->getClientOriginalName(),
-                        'path' => $path,
-                        'size' => $file->getSize(),
-                        'type' => $file->getClientMimeType(),
-                        'uploaded_at' => now(),
-                    ];
-                }
-
-                $memberData['documents'] = json_encode($documents);
+                $memberData['documents'] = collect($request->file('documents'))
+                    ->map(fn($file) => $this->files->put($file, 'members/documents'))
+                    ->all();
             }
 
             $member = Member::create($memberData);
@@ -344,20 +339,11 @@ class MemberController extends Controller
             }
 
             if ($request->hasFile('documents')) {
-                $existingDocuments = json_decode($member->documents, true) ?? [];
-                $newDocuments = [];
-                foreach ($request->file('documents') as $file) {
-                    $path = $file->store('members/documents', 'public');
-                    $newDocuments[] = [
-                        'name' => $file->getClientOriginalName(),
-                        'path' => $path,
-                        'size' => $file->getSize(),
-                        'type' => $file->getClientMimeType(),
-                        'uploaded_at' => now(),
-                    ];
-                }
+                $uploaded = collect($request->file('documents'))
+                    ->map(fn($file) => $this->files->put($file, 'members/documents'))
+                    ->all();
 
-                $memberData['documents'] = json_encode(array_merge($existingDocuments, $newDocuments));
+                $memberData['documents'] = array_merge($member->documentList(), $uploaded);
             }
 
             $member->update($memberData);
@@ -452,9 +438,8 @@ class MemberController extends Controller
                 }
 
                 if (! empty($member->documents)) {
-                    $docs = json_decode($member->documents, true);
-                    foreach ($docs as $doc) {
-                        Storage::disk('public')->delete($doc['path']);
+                    foreach ($member->documentList() as $doc) {
+                        $this->files->delete($doc);
                     }
                 }
 
@@ -977,97 +962,49 @@ class MemberController extends Controller
         return back()->with('success', 'Next of kin deleted successfully');
     }
 
-    /**
-     * Upload member documents
-     */
-    public function uploadDocuments(Request $request, Member $member): RedirectResponse
+      // Adds uploaded documents to the member's private files.
+    public function uploadDocuments(UploadMemberDocumentsRequest $request, Member $member): RedirectResponse
     {
-        $request->validate([
-            'documents.*' => 'required|file|max:10240|mimes:pdf,jpg,jpeg,png,doc,docx',
-        ]);
+        $uploaded = collect($request->file('documents'))
+            ->map(fn ($file) => $this->files->put($file, 'members/documents'))
+            ->all();
 
-        if ($request->hasFile('documents')) {
-
-            $existingDocuments = $member->documents ?? [];
-
-            if (is_string($existingDocuments)) {
-                $existingDocuments = json_decode($existingDocuments, true) ?? [];
-            }
-
-            $existingDocuments = array_map(function ($doc) {
-                if (is_string($doc)) {
-                    return [
-                        'name' => basename($doc),
-                        'path' => $doc,
-                        'size' => null,
-                        'type' => strtoupper(pathinfo($doc, PATHINFO_EXTENSION)),
-                        'uploaded_at' => null,
-                    ];
-                }
-
-                return $doc;
-            }, $existingDocuments);
-
-            foreach ($request->file('documents') as $file) {
-                $path = $file->store('member_documents', 'public');
-
-                $existingDocuments[] = [
-                    'name' => $file->getClientOriginalName(),
-                    'path' => $path,
-                    'size' => $file->getSize(),
-                    'type' => strtoupper($file->getClientOriginalExtension()),
-                    'uploaded_at' => now()->toDateTimeString(),
-                ];
-            }
-
-            $member->update([
-                'documents' => $existingDocuments,
-            ]);
-        }
+        $member->update(['documents' => array_merge($member->documentList(), $uploaded)]);
 
         return back()->with('success', 'Documents uploaded successfully.');
     }
 
-    /**
-     * Delete member document
-     */
+    // Deletes one of the member's documents and its file.
     public function deleteDocument(Member $member, $documentIndex): RedirectResponse
     {
-        $documents = $member->documents ?? [];
+        $documents = $member->documentList();
+        $index = (int) $documentIndex;
 
-        if (is_string($documents)) {
-            $documents = json_decode($documents, true) ?? [];
-        }
-
-        $documents = array_map(function ($doc) {
-            if (is_string($doc)) {
-                return [
-                    'name' => basename($doc),
-                    'path' => $doc,
-                    'size' => null,
-                    'type' => strtoupper(pathinfo($doc, PATHINFO_EXTENSION)),
-                    'uploaded_at' => null,
-                ];
-            }
-
-            return $doc;
-        }, $documents);
-
-        if (! isset($documents[$documentIndex])) {
+        if (! isset($documents[$index])) {
             return back()->with('error', 'Document not found.');
         }
 
-        if (! empty($documents[$documentIndex]['path'])) {
-            Storage::disk('public')->delete($documents[$documentIndex]['path']);
-        }
+        $this->files->delete($documents[$index]);
+        unset($documents[$index]);
 
-        unset($documents[$documentIndex]);
-
-        $member->update([
-            'documents' => array_values($documents),
-        ]);
+        $member->update(['documents' => array_values($documents)]);
 
         return back()->with('success', 'Document deleted successfully.');
+    }
+
+    // Shows or downloads one of the member's documents to staff or to the member themselves.
+    public function document(Request $request, Member $member, int $index)
+    {
+        $user = $request->user();
+        $isStaff = in_array($user->role, ['admin', 'management', 'accountant', 'loan_officer'], true);
+
+        abort_unless($isStaff || (int) $user->member?->id === (int) $member->id, 403);
+
+        $document = $member->documentList()[$index] ?? null;
+
+        abort_unless($document, 404);
+
+        return $this->files->respond($document, ['members/', 'member_documents/'], $request->boolean('download'));
     }
 
     /**

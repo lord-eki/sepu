@@ -5,18 +5,38 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder;
 
 class Member extends Model
 {
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id', 'membership_id', 'first_name', 'last_name', 'middle_name',
-        'id_number', 'id_type', 'date_of_birth', 'gender', 'marital_status',
-        'occupation', 'employer', 'monthly_income', 'physical_address',
-        'postal_address', 'city', 'county', 'country', 'emergency_contact_name',
-        'emergency_contact_phone', 'emergency_contact_relationship',
-        'membership_status', 'membership_date', 'profile_photo', 'documents',
+        'user_id',
+        'membership_id',
+        'first_name',
+        'last_name',
+        'middle_name',
+        'id_number',
+        'id_type',
+        'date_of_birth',
+        'gender',
+        'marital_status',
+        'occupation',
+        'employer',
+        'monthly_income',
+        'physical_address',
+        'postal_address',
+        'city',
+        'county',
+        'country',
+        'emergency_contact_name',
+        'emergency_contact_phone',
+        'emergency_contact_relationship',
+        'membership_status',
+        'membership_date',
+        'profile_photo',
+        'documents',
     ];
 
     protected $casts = [
@@ -86,11 +106,29 @@ class Member extends Model
 
     public function getFullNameAttribute(): string
     {
-        return trim($this->first_name.' '.$this->middle_name.' '.$this->last_name);
+        return trim($this->first_name . ' ' . $this->middle_name . ' ' . $this->last_name);
     }
 
-    public function scopeActive($query)
+    public function scopeActive(Builder $query)
     {
         return $query->where('membership_status', 'active');
+    }
+
+    // Returns the member's documents as a list of entries, whichever way they were stored.
+    public function documentList(): array
+    {
+        $documents = $this->documents ?? [];
+
+        if (is_string($documents)) {
+            $documents = json_decode($documents, true) ?? [];
+        }
+
+        return array_values(array_map(fn($doc) => is_string($doc) ? [
+            'name' => basename($doc),
+            'path' => $doc,
+            'size' => null,
+            'type' => strtoupper(pathinfo($doc, PATHINFO_EXTENSION)),
+            'uploaded_at' => null,
+        ] : $doc, $documents));
     }
 }

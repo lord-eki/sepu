@@ -588,9 +588,7 @@
                         </div>
                     </div>
 
-                    <!-- ================================================================ -->
                     <!-- Finance Setup Tab                                                 -->
-                    <!-- ================================================================ -->
                     <div v-if="activeTab === 'deposit-commitments'" class="space-y-6">
                         <div>
                             <h3 class="text-lg font-semibold text-gray-900">Financial Configuration</h3>
@@ -602,7 +600,6 @@
 
                         <!-- 3 info cards -->
                         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                            <!-- 1. MONTHLY CONTRIBUTIONS -->
                             <div class="space-y-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
                                 <div class="flex items-center justify-between">
                                     <h4 class="font-semibold text-[#0a2342]">Monthly Contributions</h4>
@@ -799,14 +796,19 @@
                                     </div>
                                     <div class="flex space-x-2">
                                         <a
-                                            :href="`/storage/${doc.path}`"
+                                            :href="route('members.documents.show', { member: member.id, index })"
                                             target="_blank"
                                             class="text-sm text-indigo-600 hover:text-indigo-500"
                                             >View</a
                                         >
                                         <a
-                                            :href="`/storage/${doc.path}`"
-                                            :download="doc.name"
+                                            :href="
+                                                route('members.documents.show', {
+                                                    member: member.id,
+                                                    index,
+                                                    download: 1,
+                                                })
+                                            "
                                             class="text-sm text-green-600 hover:text-green-500"
                                             >Download</a
                                         >

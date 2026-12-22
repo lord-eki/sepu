@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PaymentVoucherRequest;
 use App\Http\Requests\StorePaymentVoucherRequest;
 use App\Http\Requests\UpdatePaymentVoucherRequest;
+use App\Http\Requests\UploadVoucherDocumentsRequest;
 use App\Models\Account;
 use App\Models\BudgetItem;
 use App\Models\ChartOfAccount;
@@ -12,6 +13,7 @@ use App\Models\Loan;
 use App\Models\Member;
 use App\Models\PaymentVoucher;
 use App\Models\User;
+use App\Services\Files\PrivateFileStore;
 use App\Services\Vouchers\VoucherPaymentService;
 use App\Support\ErrorMessage;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -21,6 +23,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -29,6 +32,10 @@ use Throwable;
 
 class PaymentVoucherController extends Controller
 {
+
+    // Injects the store that keeps voucher documents on the private disk.
+    public function __construct(private PrivateFileStore $files) {}
+
     /**
      * Display a listing of payment vouchers.
      */
@@ -104,7 +111,7 @@ class PaymentVoucherController extends Controller
             'members' => Member::active()
                 ->with('user:id,phone')
                 ->get()
-                ->map(fn ($member) => [
+                ->map(fn($member) => [
                     'id' => $member->id,
                     'first_name' => $member->first_name,
                     'last_name' => $member->last_name,
@@ -261,7 +268,7 @@ class PaymentVoucherController extends Controller
         try {
             if ($voucher->supporting_documents) {
                 foreach ($voucher->supporting_documents as $doc) {
-                    Storage::disk('public')->delete($doc['path']);
+                    $this->files->delete($doc);
                 }
             }
 
@@ -278,29 +285,17 @@ class PaymentVoucherController extends Controller
         }
     }
 
-    // Stores the uploaded files and returns their details for the voucher.
+    // Stores the uploaded files on the private disk and returns their details for the voucher.
     private function storeDocuments(array $files): array
     {
-        $documents = [];
-
-        foreach ($files as $file) {
-            $documents[] = [
-                'name' => $file->getClientOriginalName(),
-                'path' => $file->store('vouchers/documents', 'public'),
-                'size' => $file->getSize(),
-                'type' => $file->getClientMimeType(),
-                'uploaded_at' => now(),
-            ];
-        }
-
-        return $documents;
+        return collect($files)->map(fn($file) => $this->files->put($file, 'vouchers/documents'))->all();
     }
 
     // Removes files that were stored for a voucher that failed to save.
     private function deleteStoredDocuments(array $documents): void
     {
         foreach ($documents as $document) {
-            Storage::disk('public')->delete($document['path']);
+            $this->files->delete($document);
         }
     }
 
@@ -314,7 +309,7 @@ class PaymentVoucherController extends Controller
         $item = BudgetItem::whereKey($budgetItemId)->lockForUpdate()->first();
 
         if ($item && (float) $item->remaining_amount < $amount) {
-            throw new DomainException('Insufficient budget allocation. Available: '.number_format((float) $item->remaining_amount, 2));
+            throw new DomainException('Insufficient budget allocation. Available: ' . number_format((float) $item->remaining_amount, 2));
         }
     }
 
@@ -481,50 +476,26 @@ class PaymentVoucherController extends Controller
         }
     }
 
-    /**
-     * Upload supporting documents.
-     */
-    public function uploadDocuments(Request $request, PaymentVoucher $voucher)
+    // Adds supporting documents to a voucher on the private disk.
+    public function uploadDocuments(UploadVoucherDocumentsRequest $request, PaymentVoucher $voucher)
     {
-        $validator = Validator::make($request->all(), [
-            'documents' => 'required|array',
-            'documents.*' => 'file|max:5120|mimes:pdf,doc,docx,jpg,jpeg,png',
-        ]);
+        $uploaded = $this->storeDocuments($request->file('documents'));
 
-        if ($validator->fails()) {
-            throw new ValidationException($validator);
-        }
+        $voucher->update(['supporting_documents' => array_merge($voucher->supporting_documents ?? [], $uploaded)]);
 
-        DB::beginTransaction();
+        return redirect()->route('vouchers.show', $voucher)->with('success', 'Documents uploaded successfully.');
+    }
 
-        try {
-            $existingDocuments = $voucher->supporting_documents ?? [];
-            $newDocuments = [];
+    // Shows or downloads one of the voucher's supporting documents.
+    public function document(Request $request, PaymentVoucher $voucher, int $index)
+    {
+        Gate::authorize('view-vouchers');
 
-            foreach ($request->file('documents') as $file) {
-                $path = $file->store('vouchers/documents', 'public');
-                $newDocuments[] = [
-                    'name' => $file->getClientOriginalName(),
-                    'path' => $path,
-                    'size' => $file->getSize(),
-                    'type' => $file->getClientMimeType(),
-                    'uploaded_at' => now(),
-                ];
-            }
+        $document = ($voucher->supporting_documents ?? [])[$index] ?? null;
 
-            $voucher->update([
-                'supporting_documents' => array_merge($existingDocuments, $newDocuments),
-            ]);
+        abort_unless($document, 404);
 
-            DB::commit();
-
-            return redirect()->route('vouchers.show', $voucher)
-                ->with('success', 'Documents uploaded successfully.');
-        } catch (Exception $e) {
-            DB::rollBack();
-
-            return back()->withErrors(['error' => ErrorMessage::from($e)]);
-        }
+        return $this->files->respond($document, ['vouchers/'], $request->boolean('download'));
     }
 
     /**
@@ -549,7 +520,7 @@ class PaymentVoucherController extends Controller
         DB::beginTransaction();
 
         try {
-            Storage::disk('public')->delete($documents[$documentIndex]['path']);
+            $this->files->delete($documents[$documentIndex]);
 
             unset($documents[$documentIndex]);
             $documents = array_values($documents);
@@ -777,7 +748,7 @@ class PaymentVoucherController extends Controller
         $creator = User::find($voucher->created_by);
         if ($creator) {
             $creator->notifications()->create([
-                'title' => 'Payment Voucher '.ucfirst($status),
+                'title' => 'Payment Voucher ' . ucfirst($status),
                 'message' => "Your voucher {$voucher->voucher_number} has been {$status}.",
                 'type' => 'voucher',
                 'metadata' => [
@@ -793,7 +764,7 @@ class PaymentVoucherController extends Controller
             $loan = Loan::with('member.user')->find($voucher->loan_id);
             if ($loan && $loan->member && $loan->member->user) {
                 $loan->member->user->notifications()->create([
-                    'title' => 'Loan Disbursement '.ucfirst($status),
+                    'title' => 'Loan Disbursement ' . ucfirst($status),
                     'message' => "Disbursement voucher for your loan has been {$status}.",
                     'type' => 'loan',
                     'metadata' => [
@@ -823,7 +794,7 @@ class PaymentVoucherController extends Controller
         $pdf = Pdf::loadView('vouchers.pdf', compact('voucher'))
             ->setPaper('a4');
 
-        return $pdf->stream('Voucher-'.$voucher->voucher_number.'.pdf');
+        return $pdf->stream('Voucher-' . $voucher->voucher_number . '.pdf');
     }
 
     /**

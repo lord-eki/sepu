@@ -343,7 +343,7 @@
 
                                 <div class="flex items-center gap-3">
                                     <button
-                                        @click="downloadDocument(doc)"
+                                        @click="downloadDocument(idx)"
                                         class="text-[#0A2342] hover:underline"
                                         title="Download"
                                     >
@@ -1027,14 +1027,11 @@ function duplicateVoucherConfirmed() {
     );
 }
 
-// Download PDF
 function downloadPDF() {
     isExporting.value = true;
 
-    // Open PDF in new tab (pass route params as object)
     window.open(route('vouchers.pdf', { voucher: voucher.id }), '_blank');
 
-    // Reset loading
     setTimeout(() => {
         isExporting.value = false;
     }, 1000);
@@ -1048,7 +1045,6 @@ function confirmDeleteDocument(document) {
 function deleteDocumentConfirmed() {
     if (!docToDelete.value) return;
     docDeleteProcessing.value = true;
-    // Assuming route expects [voucherId, documentPath] like original
     router.delete(route('vouchers.delete-document', [voucher.id, docToDelete.value.path]), {
         onFinish: () => {
             docDeleteProcessing.value = false;
@@ -1072,10 +1068,8 @@ function deleteVoucherConfirmed() {
     });
 }
 
-// Document download & upload
-function downloadDocument(document) {
-    if (!document || !document.path) return;
-    window.open(`/storage/${document.path}`, '_blank');
+function downloadDocument(index) {
+    window.open(route('vouchers.documents.show', { voucher: voucher.id, index }), '_blank');
 }
 
 function uploadAdditionalDocuments(event) {
@@ -1095,7 +1089,6 @@ function uploadAdditionalDocuments(event) {
 </script>
 
 <style scoped>
-/* Small transitions used for menus/modals */
 .fade-enter-active,
 .fade-leave-active {
     transition: opacity 0.15s ease;

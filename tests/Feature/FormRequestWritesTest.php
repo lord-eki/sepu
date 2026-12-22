@@ -87,7 +87,7 @@ it('adds a line to a draft budget', function () {
 })->group('writes');
 
 it('creates a payment voucher and keeps its supporting document', function () {
-    Storage::fake('public');
+    Storage::fake('local');
 
     $this->actingAs(Scenario::user('accountant'))
         ->post(route('vouchers.store'), [
@@ -103,7 +103,7 @@ it('creates a payment voucher and keeps its supporting document', function () {
 
     expect($voucher->payee_name)->toBe('Stationers Ltd')
         ->and($voucher->supporting_documents)->toHaveCount(1);
-    Storage::disk('public')->assertExists($voucher->supporting_documents[0]['path']);
+    Storage::disk('local')->assertExists($voucher->supporting_documents[0]['path']);
 })->group('writes');
 
 it('transfers share capital and leaves locked amounts locked', function () {
