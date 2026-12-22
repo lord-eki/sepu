@@ -242,12 +242,17 @@ const form = useForm({
         regular_deposits_required: !!props.loanProduct?.eligibility_criteria?.regular_deposits_required,
     },
     required_documents: Array.isArray(props.loanProduct.required_documents) ? props.loanProduct.required_documents : [],
+    allow_top_up: !!props.loanProduct?.allow_top_up,
+    top_up_eligibility_percent: props.loanProduct?.top_up_eligibility_percent ?? 50,
+    max_top_ups: props.loanProduct?.max_top_ups ?? 1,
+    settle_existing_balance: props.loanProduct?.settle_existing_balance ?? true,
+    max_top_up_amount: props.loanProduct?.max_top_up_amount ?? '',
 });
 
 const limitsAndRates = [
     { label: 'Minimum Amount', key: 'min_amount' },
     { label: 'Maximum Amount', key: 'max_amount' },
-    { label: 'Interest Rate (% per month)', key: 'interest_rate' },
+    { label: 'Interest Rate (% a year, reducing balance)', key: 'interest_rate' },
     { label: 'Min Term (Months)', key: 'min_term_months' },
     { label: 'Max Term (Months)', key: 'max_term_months' },
     { label: 'Processing Fee Rate (%)', key: 'processing_fee_rate' },
@@ -262,8 +267,6 @@ const eligibilityFields = [
     { label: 'Max Loan:Shares Ratio', key: 'maximum_loan_to_shares_ratio' },
     { label: 'Max Salary Deduction Ratio', key: 'maximum_salary_deduction_ratio' },
 ];
-
-// (duplicate field arrays removed)
 
 const annualRate = computed(() => {
     const r = parseFloat(form.interest_rate);
@@ -322,6 +325,7 @@ function submit() {
 .border-red-500 {
     border-color: #dc2626 !important;
 }
+
 .bg-red-50 {
     background-color: #fef2f2 !important;
 }

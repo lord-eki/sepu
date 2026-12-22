@@ -32,9 +32,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', fn () => Inertia::render('Welcome'))->name('home');
+Route::get('/', fn() => Inertia::render('Welcome'))->name('home');
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';
 
 Route::get('/email/verify', function (Request $request) {
     return Inertia::render('auth/VerifyEmail', ['status' => session('status')]);
@@ -53,10 +53,10 @@ Route::get('/api/loan-products/{id}', [LoanCalculatorController::class, 'getLoan
     ->name('api.loan-products.public');
 
 // Static pages
-Route::get('/about', fn () => Inertia::render('AboutUs'))->name('about');
-Route::get('/terms', fn () => Inertia::render('Terms'))->name('terms');
-Route::get('/awaiting-activation', fn () => Inertia::render('Profile/AwaitingActivation'))->name('awaiting-activation');
-Route::get('/awaiting-payment', fn () => Inertia::render('Profile/AwaitingPayment'))->name('awaiting-payment');
+Route::get('/about', fn() => Inertia::render('AboutUs'))->name('about');
+Route::get('/terms', fn() => Inertia::render('Terms'))->name('terms');
+Route::get('/awaiting-activation', fn() => Inertia::render('Profile/AwaitingActivation'))->name('awaiting-activation');
+Route::get('/awaiting-payment', fn() => Inertia::render('Profile/AwaitingPayment'))->name('awaiting-payment');
 
 Route::middleware(['auth', 'verified', 'force.password.change'])->group(function () {
 
@@ -197,6 +197,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
         Route::get('/', [LoanController::class, 'index'])->name('index');
         Route::get('/create', [LoanController::class, 'create'])->middleware('role:member,admin,loan_officer')->name('create');
         Route::post('/', [LoanController::class, 'store'])->middleware('role:member,admin,loan_officer')->name('store');
+        Route::get('/top-up-candidates', [LoanController::class, 'topUpCandidates'])->name('top-up-candidates');
         Route::get('/{loan}', [LoanController::class, 'show'])->name('show');
         Route::get('/{loan}/edit', [LoanController::class, 'edit'])->name('edit');
         Route::put('/{loan}', [LoanController::class, 'update'])->name('update');
@@ -408,7 +409,7 @@ Route::middleware(['auth', 'verified', 'force.password.change'])->group(function
     });
 });
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';
 
 Route::prefix('profile')->name('profile.')->middleware('role:member')->group(function () {
     Route::get('/', function () {

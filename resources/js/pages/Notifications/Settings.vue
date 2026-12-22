@@ -19,7 +19,6 @@ const saveSettings = () => {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-
         <Head title="Notification Settings" />
 
         <div class="mx-auto max-w-3xl rounded-2xl bg-white p-6 shadow">
@@ -32,8 +31,11 @@ const saveSettings = () => {
                         <h2 class="font-medium text-gray-700">Email Notifications</h2>
                         <p class="text-sm text-gray-500">Receive alerts and updates via your registered email.</p>
                     </div>
-                    <input type="checkbox" v-model="form.email_notifications"
-                        class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-orange-500" />
+                    <input
+                        type="checkbox"
+                        v-model="form.email_notifications"
+                        class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-orange-500"
+                    />
                 </div>
 
                 <!-- SMS Notifications -->
@@ -42,8 +44,11 @@ const saveSettings = () => {
                         <h2 class="font-medium text-gray-700">SMS Notifications</h2>
                         <p class="text-sm text-gray-500">Get instant text message updates on your phone.</p>
                     </div>
-                    <input type="checkbox" v-model="form.sms_notifications"
-                        class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-orange-500" />
+                    <input
+                        type="checkbox"
+                        v-model="form.sms_notifications"
+                        class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-orange-500"
+                    />
                 </div>
 
                 <!-- System Alerts -->
@@ -54,14 +59,20 @@ const saveSettings = () => {
                             Show notifications directly inside the SACCO system dashboard.
                         </p>
                     </div>
-                    <input type="checkbox" v-model="form.system_notifications"
-                        class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-orange-500" />
+                    <input
+                        type="checkbox"
+                        v-model="form.system_notifications"
+                        class="h-5 w-5 rounded border-gray-300 text-blue-600 focus:ring-orange-500"
+                    />
                 </div>
 
                 <!-- Save Button -->
                 <div class="flex justify-end pt-4">
-                    <button type="submit" :disabled="form.processing"
-                        class="rounded-lg bg-blue-600 px-6 py-2 font-medium text-white transition hover:bg-blue-700 disabled:opacity-50">
+                    <button
+                        type="submit"
+                        :disabled="form.processing"
+                        class="rounded-lg bg-blue-600 px-6 py-2 font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
+                    >
                         Save Preferences
                     </button>
                 </div>

@@ -249,6 +249,8 @@
                 </div>
             </details>
 
+            <TopUpSettings :form="form" />
+
             <!-- Submit Button -->
             <div class="flex justify-end pt-4">
                 <button
@@ -264,6 +266,7 @@
 </template>
 
 <script setup lang="ts">
+import TopUpSettings from '@/components/LoanProducts/TopUpSettings.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
@@ -292,6 +295,11 @@ const form = useForm({
         regular_deposits_required: false,
     },
     required_documents: [],
+    allow_top_up: false,
+    top_up_eligibility_percent: 50,
+    max_top_ups: 1,
+    settle_existing_balance: true,
+    max_top_up_amount: '',
     requires_guarantor: false,
     min_guarantors: 0,
     is_active: true,
@@ -314,7 +322,7 @@ watch(
 const requiredNumericFields = [
     { key: 'min_amount', label: 'Minimum Amount', placeholder: 'e.g. 1000' },
     { key: 'max_amount', label: 'Maximum Amount', placeholder: 'e.g. 50000' },
-    { key: 'interest_rate', label: 'Interest Rate (% per month)', placeholder: 'e.g. 1.5' },
+    { key: 'interest_rate', label: 'Interest Rate (% a year, reducing balance)', placeholder: 'e.g. 12' },
     { key: 'min_term_months', label: 'Min Term (Months)', placeholder: 'e.g. 6' },
     { key: 'max_term_months', label: 'Max Term (Months)', placeholder: 'e.g. 24' },
     { key: 'processing_fee_rate', label: 'Processing Fee Rate (%)', placeholder: 'e.g. 1' },

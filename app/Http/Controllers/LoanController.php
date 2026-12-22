@@ -6,6 +6,7 @@ use App\Exceptions\LoanApplicationRejected;
 use App\Http\Requests\RecordLoanRepaymentRequest;
 use App\Http\Requests\ReverseLoanRepaymentRequest;
 use App\Http\Requests\StoreLoanApplicationRequest;
+use App\Http\Requests\TopUpCandidatesRequest;
 use App\Models\Account;
 use App\Models\AuditLog;
 use App\Models\Loan;
@@ -53,7 +54,7 @@ class LoanController extends Controller
         }
 
         $query = Loan::with(['member', 'loanProduct', 'approvedBy', 'disbursedBy'])
-            ->when($scopeMemberId, fn ($q) => $q->where('member_id', $scopeMemberId));
+            ->when($scopeMemberId, fn($q) => $q->where('member_id', $scopeMemberId));
 
         if ($request->has('status') && $request->status !== '') {
             $query->where('status', $request->status);
@@ -116,8 +117,8 @@ class LoanController extends Controller
             return back()->with('success', 'This repayment was already recorded.');
         }
 
-        $message = 'Repayment of KES '.number_format($result['amount'], 2).' recorded.'
-            .($result['completed'] ? ' The loan is now fully repaid.' : '');
+        $message = 'Repayment of KES ' . number_format($result['amount'], 2) . ' recorded.'
+            . ($result['completed'] ? ' The loan is now fully repaid.' : '');
 
         return back()->with('success', $message);
     }
@@ -131,7 +132,7 @@ class LoanController extends Controller
             return back()->withErrors(['reason' => $e->getMessage()]);
         }
 
-        $message = 'Repayment of KES '.number_format($result['amount'], 2).' reversed.';
+        $message = 'Repayment of KES ' . number_format($result['amount'], 2) . ' reversed.';
 
         if ($result['reopened']) {
             $message .= ' The loan was re-opened and its guarantors\' deposits are locked again.';
@@ -157,7 +158,7 @@ class LoanController extends Controller
 
         $loanProducts = LoanProduct::where('is_active', true)->get();
         $members = Member::where('membership_status', 'active')
-            ->when($user->role === 'member', fn ($q) => $q->where('id', $user->member?->id))
+            ->when($user->role === 'member', fn($q) => $q->where('id', $user->member?->id))
             ->get();
 
         return Inertia::render('Shared/Loans/Create', [
@@ -229,6 +230,35 @@ class LoanController extends Controller
         Gate::authorize('view', $loan);
 
         return response()->json($topUps->check($loan));
+    }
+
+    // Lists the member's active loans on a product, each with whether it can be topped up and why not.
+    public function topUpCandidates(TopUpCandidatesRequest $request, TopUpEligibilityService $topUps): JsonResponse
+    {
+        $data = $request->validated();
+        $user = Auth::user();
+
+        abort_if($user->role === 'member' && (int) $user->member?->id !== (int) $data['member_id'], 403);
+
+        $product = LoanProduct::findOrFail($data['loan_product_id']);
+
+        if (! $product->allow_top_up) {
+            return response()->json(['allowed' => false, 'loans' => []]);
+        }
+
+        $loans = Loan::where('member_id', $data['member_id'])
+            ->where('loan_product_id', $product->id)
+            ->where('status', 'active')
+            ->orderBy('id')
+            ->get()
+            ->map(fn(Loan $loan) => array_merge([
+                'id' => $loan->id,
+                'loan_number' => $loan->loan_number,
+                'outstanding_balance' => (float) $loan->outstanding_balance,
+                'principal_balance' => (float) $loan->principal_balance,
+            ], $topUps->check($loan, $product)));
+
+        return response()->json(['allowed' => true, 'loans' => $loans->values()]);
     }
 
     // Shows one loan and, for admins, the repayment that could be reversed next.
@@ -377,7 +407,7 @@ class LoanController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Error updating loan: '.ErrorMessage::from($e),
+                'message' => 'Error updating loan: ' . ErrorMessage::from($e),
             ], 500);
         }
     }
@@ -519,7 +549,7 @@ class LoanController extends Controller
     // Get loan statistics and summary
     private function getLoansSummary(?int $memberId = null)
     {
-        $loans = fn () => Loan::query()->when($memberId, fn ($q) => $q->where('member_id', $memberId));
+        $loans = fn() => Loan::query()->when($memberId, fn($q) => $q->where('member_id', $memberId));
 
         return [
             'total_loans' => $loans()->count(),
@@ -541,7 +571,7 @@ class LoanController extends Controller
     private function generateAccountNumber()
     {
         do {
-            $accountNumber = '01'.str_pad(rand(1, 999999), 6, '0', STR_PAD_LEFT);
+            $accountNumber = '01' . str_pad(rand(1, 999999), 6, '0', STR_PAD_LEFT);
         } while (Account::where('account_number', $accountNumber)->exists());
 
         return $accountNumber;
@@ -691,7 +721,7 @@ class LoanController extends Controller
 
             return redirect()->back()->with(
                 'success',
-                'Guarantee accepted. KES '.number_format($g->guaranteed_amount, 2).' of your deposits is now locked until the loan is cleared.'
+                'Guarantee accepted. KES ' . number_format($g->guaranteed_amount, 2) . ' of your deposits is now locked until the loan is cleared.'
             );
         } catch (DomainException $e) {
             return redirect()->back()->with('error', $e->getMessage());
@@ -711,7 +741,7 @@ class LoanController extends Controller
                 app(NotificationService::class)->create(
                     $loan->member->user->id,
                     'Guarantor declined',
-                    trim($member->first_name.' '.$member->last_name).
+                    trim($member->first_name . ' ' . $member->last_name) .
                         " declined to guarantee loan {$loan->loan_number}. Please add another guarantor.",
                     'guarantor_rejected',
                     'system',
@@ -751,7 +781,7 @@ class LoanController extends Controller
                 app(NotificationService::class)->create(
                     $g->guarantorMember->user->id,
                     'Guarantor Request',
-                    'You have been requested to guarantee a loan of KES '.number_format($g->guaranteed_amount),
+                    'You have been requested to guarantee a loan of KES ' . number_format($g->guaranteed_amount),
                     'guarantor_request',
                     'system',
                     ['loan_id' => $loan->id, 'loan_number' => $loan->loan_number]

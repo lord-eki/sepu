@@ -63,3 +63,34 @@ it('tells the sender when a group has no recipients', function () {
 
     Queue::assertNothingPushed();
 })->group('forms');
+
+it('lists the active loans a member can top up on a product', function () {
+    $member = Scenario::member();
+    $loan = Scenario::loan($member);
+    $loan->loanProduct->forceFill(['allow_top_up' => true, 'top_up_eligibility_percent' => 0, 'max_top_ups' => 2])->save();
+
+    $this->actingAs(Scenario::user('admin'))
+        ->getJson(route('loans.top-up-candidates', ['member_id' => $member->id, 'loan_product_id' => $loan->loan_product_id]))
+        ->assertOk()
+        ->assertJsonPath('allowed', true)
+        ->assertJsonPath('loans.0.loan_number', $loan->loan_number);
+})->group('forms');
+
+it('returns nothing when the product does not allow top-ups', function () {
+    $member = Scenario::member();
+    $loan = Scenario::loan($member);
+
+    $this->actingAs(Scenario::user('admin'))
+        ->getJson(route('loans.top-up-candidates', ['member_id' => $member->id, 'loan_product_id' => $loan->loan_product_id]))
+        ->assertOk()
+        ->assertJsonPath('allowed', false);
+})->group('forms');
+
+it('stops a member listing another member\'s loans', function () {
+    $member = Scenario::member();
+    $loan = Scenario::loan($member);
+
+    $this->actingAs(Scenario::user('member'))
+        ->getJson(route('loans.top-up-candidates', ['member_id' => $member->id, 'loan_product_id' => $loan->loan_product_id]))
+        ->assertForbidden();
+})->group('forms');

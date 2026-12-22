@@ -185,7 +185,7 @@
                             >
                                 <option value="">Choose a loan product...</option>
                                 <option v-for="product in loanProducts" :key="product.id" :value="product.id">
-                                    {{ product.name }} - {{ product.interest_rate }}% per month
+                                    {{ product.name }} - {{ product.interest_rate }}% a year
                                 </option>
                             </select>
 
@@ -197,7 +197,7 @@
                                 <div class="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
                                     <div>
                                         <span class="text-blue-700">Interest Rate:</span>
-                                        <p class="font-medium">{{ selectedProduct.interest_rate }}% p.m</p>
+                                        <p class="font-medium">{{ selectedProduct.interest_rate }}% a year</p>
                                     </div>
                                     <div>
                                         <span class="text-blue-700">Amount Range:</span>
@@ -222,6 +222,62 @@
                                 <div class="mt-3">
                                     <span class="text-blue-700">Description:</span>
                                     <p class="text-sm text-gray-700">{{ selectedProduct.description }}</p>
+                                </div>
+                            </div>
+
+                            <div
+                                v-if="topUp.allowed && topUp.loans.length"
+                                class="mt-4 rounded-lg border border-orange-200 bg-orange-50 p-4"
+                            >
+                                <h4 class="mb-2 font-semibold text-orange-900">Is this a new loan or a top-up?</h4>
+
+                                <label class="mr-6 inline-flex items-center gap-2 text-sm">
+                                    <input
+                                        v-model="form.application_type"
+                                        type="radio"
+                                        value="new"
+                                        @change="clearParent"
+                                    />
+                                    New loan
+                                </label>
+                                <label class="inline-flex items-center gap-2 text-sm">
+                                    <input v-model="form.application_type" type="radio" value="top_up" /> Top up an
+                                    existing loan
+                                </label>
+
+                                <div v-if="form.application_type === 'top_up'" class="mt-3 space-y-2">
+                                    <label
+                                        v-for="loan in topUp.loans"
+                                        :key="loan.id"
+                                        class="block rounded-lg border bg-white p-3 text-sm"
+                                        :class="loan.eligible ? 'border-gray-200' : 'border-gray-200 opacity-70'"
+                                    >
+                                        <input
+                                            v-model="form.parent_loan_id"
+                                            type="radio"
+                                            :value="loan.id"
+                                            :disabled="!loan.eligible"
+                                            class="mr-2"
+                                        />
+                                        <span class="font-medium">{{ loan.loan_number }}</span>
+                                        · outstanding KES {{ formatCurrency(loan.outstanding_balance) }} ·
+                                        {{ loan.progress_percent }}% of the principal repaid
+                                        <ul v-if="!loan.eligible" class="mt-1 list-disc pl-6 text-xs text-rose-700">
+                                            <li v-for="reason in loan.reasons" :key="reason">{{ reason }}</li>
+                                        </ul>
+                                    </label>
+
+                                    <p v-if="selectedParent" class="text-sm text-gray-700">
+                                        <template v-if="selectedParent.settlement_amount > 0">
+                                            KES {{ formatCurrency(selectedParent.settlement_amount) }} of the new loan
+                                            will be used to settle {{ selectedParent.loan_number }}.
+                                        </template>
+                                        <template v-if="selectedParent.max_top_up_amount">
+                                            The new loan can be at most KES
+                                            {{ formatCurrency(selectedParent.max_top_up_amount) }}.
+                                        </template>
+                                        Fees are charged on the new loan amount and come off the payout.
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -271,7 +327,7 @@
                                 ></textarea>
                             </div>
 
-                            <!-- Repayment preview (if available) -->
+                            <!-- Repayment preview  -->
                             <div
                                 v-if="loanCalculation"
                                 class="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-4 md:col-span-2"
@@ -422,13 +478,12 @@
                                 <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                                     <div>
                                         <!-- Select -->
-                                        <!-- SEARCH INPUT -->
                                         <div class="relative">
                                             <label class="block text-sm font-medium text-gray-700">
                                                 Select Member *
                                             </label>
 
-                                            <!-- Input (styled like your other fields) -->
+                                            <!-- Input -->
                                             <input
                                                 v-model="guarantorSearch[index]"
                                                 @input="handleSearchInput(index)"
@@ -602,7 +657,7 @@
                                 </div>
                             </div>
 
-                            <!-- Modal: Choose Document Type -->
+                            <!-- Modal Document Type -->
                             <div
                                 v-if="showDocTypeSelector"
                                 class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
@@ -698,6 +753,10 @@
                                 <span class="font-medium text-gray-900">Loan Product:</span>
                                 {{ loanProducts.find((p) => p.id === form.loan_product_id)?.name }}
                             </div>
+                            <div v-if="form.application_type === 'top_up' && selectedParent">
+                                <span class="font-medium text-gray-900">Application type:</span> Top-up of
+                                {{ selectedParent.loan_number }}
+                            </div>
                             <div>
                                 <span class="font-medium text-gray-900">Applied Amount:</span> KES
                                 {{ form.applied_amount }}
@@ -740,7 +799,7 @@
                                 <span class="font-medium text-gray-900">Attached Documents:</span>
 
                                 <div class="mt-2 ml-4 space-y-1 text-sm">
-                                    <!-- Combined PDF (if uploaded) -->
+                                    <!-- Combined PDF -->
                                     <div v-if="uploadedFiles.combined">
                                         <svg
                                             class="mr-1 inline-block h-4 w-4 text-blue-600"
@@ -802,7 +861,7 @@
                     </div>
                 </div>
 
-                <!-- Fullscreen loader (subtle) -->
+                <!-- Fullscreen loader -->
                 <div v-if="processing" class="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.6)]">
                     <div class="flex items-center gap-3 rounded-lg bg-white px-6 py-4 shadow-lg">
                         <svg
@@ -854,6 +913,8 @@ const openSearchIndex = ref(null);
 const form = reactive({
     member_id: '',
     loan_product_id: '',
+    application_type: 'new',
+    parent_loan_id: '',
     applied_amount: '',
     term_months: '',
     purpose: '',
@@ -914,6 +975,38 @@ const selectedMember = ref(null);
 const selectedProduct = ref(null);
 const loanCalculation = ref(null);
 
+const topUp = reactive({ loading: false, allowed: false, loans: [] });
+
+const selectedParent = computed(() => topUp.loans.find((loan) => loan.id == form.parent_loan_id) ?? null);
+
+function clearParent() {
+    form.parent_loan_id = '';
+}
+
+const loadTopUpCandidates = async () => {
+    form.application_type = 'new';
+    form.parent_loan_id = '';
+    topUp.allowed = false;
+    topUp.loans = [];
+
+    if (!form.member_id || !form.loan_product_id) return;
+
+    topUp.loading = true;
+
+    try {
+        const response = await axios.get(route('loans.top-up-candidates'), {
+            params: { member_id: form.member_id, loan_product_id: form.loan_product_id },
+        });
+
+        topUp.allowed = response.data.allowed;
+        topUp.loans = response.data.loans;
+    } catch (error) {
+        topUp.allowed = false;
+    } finally {
+        topUp.loading = false;
+    }
+};
+
 const eligibility = reactive({
     checking: false,
     eligible: true,
@@ -955,12 +1048,14 @@ const onMemberChange = () => {
     form.guarantors = [];
 
     triggerEligibilityCheckDebounced();
+    loadTopUpCandidates();
 };
 
 const onProductChange = () => {
     selectedProduct.value = props.loanProducts.find((p) => p.id == form.loan_product_id);
     calculateRepayment();
     triggerEligibilityCheckDebounced();
+    loadTopUpCandidates();
 };
 
 watch(
@@ -1220,6 +1315,8 @@ const resetForm = () => {
     form.applied_amount = '';
     form.term_months = '';
     form.purpose = '';
+    form.application_type = 'new';
+    form.parent_loan_id = '';
     form.guarantors = [];
     uploadedFiles.combined = null;
     selectedMember.value = isMemberRole.value ? props.auth.user.member : null;
@@ -1234,6 +1331,11 @@ const resetForm = () => {
 };
 
 const submitApplication = () => {
+    if (form.application_type === 'top_up' && !form.parent_loan_id) {
+        showMessage('error', 'Choose the loan you are topping up.');
+        return;
+    }
+
     if (!hasGuarantor.value) {
         showMessage('error', 'Please add at least one guarantor before submitting.');
         return;
@@ -1302,6 +1404,11 @@ const confirmSubmit = async () => {
         formData.append('applied_amount', form.applied_amount);
         formData.append('term_months', form.term_months);
         formData.append('purpose', form.purpose);
+        formData.append('application_type', form.application_type);
+
+        if (form.application_type === 'top_up') {
+            formData.append('parent_loan_id', form.parent_loan_id);
+        }
 
         formData.append('disbursement_method', disbursementMethod.value);
 
