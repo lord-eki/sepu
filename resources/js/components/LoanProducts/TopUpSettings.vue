@@ -57,10 +57,14 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ form: any }>();
+const form = defineModel<any>('form', {
+    required: true,
+});
 
 const labelClass = 'mb-1 block text-sm font-medium text-gray-700';
+
 const inputClass =
     'w-full rounded-lg border border-gray-300 p-2.5 text-sm focus:ring-2 focus:ring-orange-400 focus:outline-none';
+
 const errorClass = 'mt-1 text-xs text-rose-600';
 </script>

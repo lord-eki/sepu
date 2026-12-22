@@ -249,7 +249,7 @@
                 </div>
             </details>
 
-            <TopUpSettings :form="form" />
+            <TopUpSettings v-model:form="form" />
 
             <!-- Submit Button -->
             <div class="flex justify-end pt-4">
