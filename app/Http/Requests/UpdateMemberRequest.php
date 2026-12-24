@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateMemberRequest extends FormRequest
 {
@@ -23,11 +24,8 @@ class UpdateMemberRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // / User info
             'email' => 'required|email',
             'phone' => 'required|string|max:15',
-
-            // Member info
             'first_name' => 'required|string|max:100',
             'last_name' => 'required|string|max:100',
             'middle_name' => 'nullable|string|max:100',
@@ -41,15 +39,13 @@ class UpdateMemberRequest extends FormRequest
             'employer' => 'nullable|string|max:100',
             'occupation' => 'nullable|string|max:100',
             'monthly_income' => 'nullable|numeric|min:0',
-
-            // Emergency contact
             'emergency_contact_name' => 'nullable|string|max:150',
             'emergency_contact_relationship' => 'nullable|string|max:100',
             'emergency_contact_phone' => 'nullable|string|max:15',
-
-            // Uploads
             'profile_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'documents.*' => 'nullable|file|mimes:pdf,jpg,png,doc,docx|max:4096',
+            'id_type' => ['required', 'string', 'max:50'],
+            'id_number' => ['required', 'string', 'max:50', Rule::unique('members', 'id_number')->ignore($this->route('member'))],
         ];
     }
 }

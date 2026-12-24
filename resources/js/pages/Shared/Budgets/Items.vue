@@ -213,23 +213,16 @@
 
                     <form @submit.prevent="addNewItem" class="space-y-5 p-6">
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-                            <div>
+                            <div class="md:col-span-2">
                                 <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
-                                    >Category</label
+                                    >Account</label
                                 >
-                                <select v-model="newItemForm.category" required class="input-modern">
-                                    <option value="">Select category</option>
-                                    <option v-for="category in availableCategories" :key="category" :value="category">
-                                        {{ category }}
+                                <select v-model="newItemForm.chart_of_account_id" required class="input-modern">
+                                    <option value="" disabled>Select an expense account</option>
+                                    <option v-for="account in accounts" :key="account.id" :value="account.id">
+                                        {{ account.account_code }} · {{ account.account_name }}
                                     </option>
                                 </select>
-                            </div>
-
-                            <div>
-                                <label class="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300"
-                                    >Item Name</label
-                                >
-                                <input v-model="newItemForm.item_name" type="text" required class="input-modern" />
                             </div>
 
                             <div class="md:col-span-2">
@@ -437,7 +430,7 @@
 
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, ref, watch } from 'vue';
 const searchQuery = ref('');
 const selectedCategory = ref('');
@@ -449,6 +442,7 @@ const props = defineProps({
     budget: Object,
     items_by_category: Object,
     can_edit: Boolean,
+    accounts: Array,
 });
 
 const localItems = ref({});
@@ -505,8 +499,7 @@ const addingItem = ref(false);
 const editingItem = ref(null);
 
 const newItemForm = ref({
-    category: '',
-    item_name: '',
+    chart_of_account_id: '',
     description: '',
     budgeted_amount: 0,
 });
@@ -564,8 +557,7 @@ const toggleAddForm = () => {
 
 const resetNewItemForm = () => {
     newItemForm.value = {
-        category: '',
-        item_name: '',
+        chart_of_account_id: '',
         description: '',
         budgeted_amount: 0,
     };
@@ -588,30 +580,29 @@ const addNewItem = async () => {
     try {
         const response = await axios.post(route('budgets.store-item', props.budget.id), newItemForm.value);
 
-        const category = newItemForm.value.category;
-        if (!localItems.value[category]) localItems.value[category] = [];
-
-        localItems.value[category].push({
-            id: response.data.id || Date.now(),
-            spent_amount: 0,
-            remaining_amount: parseFloat(newItemForm.value.budgeted_amount),
-            ...newItemForm.value,
-        });
-
         flashMessage.value = response.data.message;
         flashType.value = 'success';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        setTimeout(() => (flashMessage.value = null), 5000);
-
         showAddForm.value = false;
         resetNewItemForm();
+
+        router.reload({
+            only: ['budget', 'items_by_category'],
+            onSuccess: () => {
+                localItems.value = JSON.parse(JSON.stringify(props.items_by_category));
+            },
+        });
     } catch (error) {
-        flashMessage.value = error.response?.data?.message;
+        const errors = error.response?.data?.errors;
+
+        flashMessage.value =
+            (errors ? Object.values(errors).flat()[0] : null) ??
+            error.response?.data?.message ??
+            'The item could not be added.';
         flashType.value = 'error';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        setTimeout(() => (flashMessage.value = null), 5000);
     } finally {
         addingItem.value = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => (flashMessage.value = null), 5000);
     }
 };
 

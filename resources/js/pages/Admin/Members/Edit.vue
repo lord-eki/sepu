@@ -250,10 +250,14 @@
                             </div>
                             <div class="col-span-6 sm:col-span-3">
                                 <label class="label">Account Status</label>
-                                <select v-model="form.status" class="input">
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>
-                                </select>
+                                <input
+                                    :value="member.membership_status"
+                                    disabled
+                                    class="input bg-gray-100 capitalize"
+                                />
+                                <p class="mt-1 text-xs text-gray-500">
+                                    Status changes through approval and activation, not here.
+                                </p>
                             </div>
                         </div>
                     </section>
@@ -379,10 +383,11 @@ const formValid = computed(() =>
 );
 
 const submit = () => {
-    form.transform((data) => ({
-        ...data,
-        _method: 'PUT',
-    })).post(route('members.update', props.member.id), {
+    form.transform((data) => {
+        const { id_document, ...rest } = data;
+
+        return { ...rest, _method: 'PUT', documents: id_document ? [id_document] : undefined };
+    }).post(route('members.update', props.member.id), {
         preserveScroll: true,
     });
 };
