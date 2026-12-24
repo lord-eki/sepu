@@ -103,9 +103,9 @@ class BudgetController extends Controller
             return redirect()->route('budgets.show', $budget)->with('success', 'Budget created successfully.');
         } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget creation failed: '.ErrorMessage::from($e));
+            Log::error('Budget creation failed: ' . ErrorMessage::from($e));
 
-            return back()->withErrors(['error' => 'Failed to create budget: '.ErrorMessage::from($e)])->withInput();
+            return back()->withErrors(['error' => 'Failed to create budget: ' . ErrorMessage::from($e)])->withInput();
         }
     }
 
@@ -181,9 +181,9 @@ class BudgetController extends Controller
             return redirect()->route('budgets.show', $budget)->with('success', 'Budget updated successfully.');
         } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget update failed: '.ErrorMessage::from($e));
+            Log::error('Budget update failed: ' . ErrorMessage::from($e));
 
-            return back()->withErrors(['error' => 'Failed to update budget: '.ErrorMessage::from($e)])->withInput();
+            return back()->withErrors(['error' => 'Failed to update budget: ' . ErrorMessage::from($e)])->withInput();
         }
     }
 
@@ -205,9 +205,9 @@ class BudgetController extends Controller
                 ->with('success', 'Budget deleted successfully.');
         } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget deletion failed: '.ErrorMessage::from($e));
+            Log::error('Budget deletion failed: ' . ErrorMessage::from($e));
 
-            return back()->with('error', 'Failed to delete budget: '.ErrorMessage::from($e));
+            return back()->with('error', 'Failed to delete budget: ' . ErrorMessage::from($e));
         }
     }
 
@@ -234,9 +234,9 @@ class BudgetController extends Controller
             return redirect()->route('budgets.show', $budget)
                 ->with('success', 'Budget submitted for approval successfully.');
         } catch (Exception $e) {
-            Log::error('Budget submission failed: '.ErrorMessage::from($e));
+            Log::error('Budget submission failed: ' . ErrorMessage::from($e));
 
-            return back()->with('error', 'Failed to submit budget: '.ErrorMessage::from($e));
+            return back()->with('error', 'Failed to submit budget: ' . ErrorMessage::from($e));
         }
     }
 
@@ -263,9 +263,9 @@ class BudgetController extends Controller
             return redirect()->route('budgets.show', $budget)
                 ->with('success', 'Budget approved successfully.');
         } catch (Exception $e) {
-            Log::error('Budget approval failed: '.ErrorMessage::from($e));
+            Log::error('Budget approval failed: ' . ErrorMessage::from($e));
 
-            return back()->with('error', 'Failed to approve budget: '.ErrorMessage::from($e));
+            return back()->with('error', 'Failed to approve budget: ' . ErrorMessage::from($e));
         }
     }
 
@@ -297,9 +297,9 @@ class BudgetController extends Controller
                 ->with('success', 'Budget activated successfully.');
         } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget activation failed: '.ErrorMessage::from($e));
+            Log::error('Budget activation failed: ' . ErrorMessage::from($e));
 
-            return back()->with('error', 'Failed to activate budget: '.ErrorMessage::from($e));
+            return back()->with('error', 'Failed to activate budget: ' . ErrorMessage::from($e));
         }
     }
 
@@ -322,9 +322,9 @@ class BudgetController extends Controller
             return redirect()->route('budgets.show', $budget)
                 ->with('success', 'Budget closed successfully.');
         } catch (Exception $e) {
-            Log::error('Budget closure failed: '.ErrorMessage::from($e));
+            Log::error('Budget closure failed: ' . ErrorMessage::from($e));
 
-            return back()->with('error', 'Failed to close budget: '.ErrorMessage::from($e));
+            return back()->with('error', 'Failed to close budget: ' . ErrorMessage::from($e));
         }
     }
 
@@ -333,12 +333,16 @@ class BudgetController extends Controller
     {
         $budget->load(['budgetItems.chartOfAccount']);
         $itemsByCategory = $budget->budgetItems
-            ->groupBy(fn ($item) => $item->chartOfAccount?->account_type ?? $item->category);
+            ->groupBy(fn($item) => $item->chartOfAccount?->account_type ?? $item->category);
 
         return Inertia::render('Shared/Budgets/Items', [
             'budget' => $budget,
             'items_by_category' => $itemsByCategory,
             'can_edit' => $this->canEditBudget($budget),
+            'accounts' => ChartOfAccount::where('is_active', true)
+                ->where('account_type', 'expense')
+                ->orderBy('account_code')
+                ->get(['id', 'account_code', 'account_name']),
         ]);
     }
 
@@ -377,9 +381,9 @@ class BudgetController extends Controller
             ]);
         } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget item creation failed: '.ErrorMessage::from($e));
+            Log::error('Budget item creation failed: ' . ErrorMessage::from($e));
 
-            return response()->json(['error' => 'Failed to add budget item: '.ErrorMessage::from($e)], 500);
+            return response()->json(['error' => 'Failed to add budget item: ' . ErrorMessage::from($e)], 500);
         }
     }
 
@@ -422,9 +426,9 @@ class BudgetController extends Controller
             ]);
         } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget item update failed: '.ErrorMessage::from($e));
+            Log::error('Budget item update failed: ' . ErrorMessage::from($e));
 
-            return response()->json(['error' => 'Failed to update budget item: '.ErrorMessage::from($e)], 500);
+            return response()->json(['error' => 'Failed to update budget item: ' . ErrorMessage::from($e)], 500);
         }
     }
 
@@ -452,9 +456,9 @@ class BudgetController extends Controller
             return response()->json(['message' => 'Budget item deleted successfully.']);
         } catch (Exception $e) {
             DB::rollBack();
-            Log::error('Budget item deletion failed: '.ErrorMessage::from($e));
+            Log::error('Budget item deletion failed: ' . ErrorMessage::from($e));
 
-            return response()->json(['error' => 'Failed to delete budget item: '.ErrorMessage::from($e)], 500);
+            return response()->json(['error' => 'Failed to delete budget item: ' . ErrorMessage::from($e)], 500);
         }
     }
 
@@ -534,14 +538,14 @@ class BudgetController extends Controller
             ->with('parentAccount')
             ->orderBy('account_code')
             ->get()
-            ->map(fn ($a) => [
+            ->map(fn($a) => [
                 'id' => $a->id,
                 'account_code' => $a->account_code,
                 'account_name' => $a->account_name,
                 'account_type' => $a->account_type,
                 'full_path' => $a->full_path_name,
                 'label' => str_repeat('　', max(0, ($a->level ?? 1) - 1))
-                    .$a->account_code.' – '.$a->account_name,
+                    . $a->account_code . ' – ' . $a->account_name,
             ])
             ->toArray();
     }
@@ -549,7 +553,7 @@ class BudgetController extends Controller
     private function formatBudget(Budget $budget): array
     {
         return array_merge($budget->toArray(), [
-            'budget_items' => $budget->budgetItems->map(fn ($i) => $this->formatBudgetItem($i))->values(),
+            'budget_items' => $budget->budgetItems->map(fn($i) => $this->formatBudgetItem($i))->values(),
         ]);
     }
 
@@ -607,7 +611,7 @@ class BudgetController extends Controller
     private function getCategoryUtilization(Budget $budget)
     {
         return $budget->budgetItems
-            ->groupBy(fn ($item) => $item->chartOfAccount?->account_type ?? $item->category)
+            ->groupBy(fn($item) => $item->chartOfAccount?->account_type ?? $item->category)
             ->map(function ($items, $type) {
                 $budgeted = $items->sum('budgeted_amount');
                 $spent = $items->sum('spent_amount');
@@ -621,7 +625,7 @@ class BudgetController extends Controller
                     'remaining' => $remaining,
                     'utilization_percentage' => $utilization,
                     'items_count' => $items->count(),
-                    'accounts' => $items->map(fn ($i) => [
+                    'accounts' => $items->map(fn($i) => [
                         'account_code' => $i->chartOfAccount?->account_code,
                         'account_name' => $i->chartOfAccount?->account_name ?? $i->item_name,
                         'budgeted' => (float) $i->budgeted_amount,

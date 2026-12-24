@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RunDividendPaymentsRequest;
+use App\Http\Requests\RunLoanDisbursementsRequest;
 use App\Http\Requests\RunLoanRepaymentsRequest;
 use App\Http\Requests\RunMonthlyDepositsRequest;
 use App\Models\Dividend;
 use App\Models\Loan;
 use App\Models\LoanRepayment;
-use App\Models\Member;
 use App\Models\MemberDividend;
 use App\Models\MemberFinanceConfig;
 use App\Models\ScheduleExecutionLog;
@@ -323,15 +323,10 @@ class ScheduleController extends Controller
         ]);
     }
 
-    public function runLoanDisbursements(Request $request, LoanService $loans)
+    public function runLoanDisbursements(RunLoanDisbursementsRequest $request, LoanService $loans)
     {
-        $request->validate([
-            'loan_ids' => 'required|array|min:1',
-            'loan_ids.*' => 'required|exists:loans,id',
-            'year' => 'required|integer',
-        ]);
-
-        $loanIds = array_values(array_unique($request->input('loan_ids')));
+      
+        $loanIds = array_values(array_unique($request->validated('loan_ids')));
         $by = Auth::user();
         $now = now();
         $processed = 0;
